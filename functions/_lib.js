@@ -178,6 +178,7 @@ export async function sendWelcome(env, email) {
 <p style="margin:0 0 6px">🎲 <b>Indicações ilimitadas</b> para sortear filmes</p>
 <p style="margin:0 0 6px">🎬 Mais de 500 filmes inusitados de mais de 40 países</p>
 <p style="margin:0 0 6px">🎞️ Curiosidades de bastidores dos filmes</p>
+<p style="margin:0 0 6px">🔎 Busca personalizada e filtros exclusivos</p>
 <p style="margin:0 0 18px">🆕 Novos títulos e curiosidades toda semana</p>
 </td></tr>
 <tr><td align="center" style="padding:4px 28px 10px">
