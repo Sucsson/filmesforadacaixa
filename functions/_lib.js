@@ -178,7 +178,7 @@ export async function sendWelcome(env, email) {
 <p style="margin:0 0 6px">🎲 <b>Giros ilimitados</b> para sortear filmes</p>
 <p style="margin:0 0 6px">🎬 Mais de 500 filmes inusitados de mais de 40 países</p>
 <p style="margin:0 0 6px">🎞️ Curiosidades de bastidores de todo o acervo</p>
-<p style="margin:0 0 18px">🆕 Novos filmes e curiosidades toda semana</p>
+<p style="margin:0 0 18px">🆕 Novos títulos e curiosidades toda semana</p>
 </td></tr>
 <tr><td align="center" style="padding:4px 28px 10px">
 <a href="${link}" style="display:inline-block;background:#f2b41f;color:#3b1a05;text-decoration:none;font-weight:bold;font-size:17px;padding:15px 30px;border-radius:999px">Entrar no acervo</a></td></tr>
