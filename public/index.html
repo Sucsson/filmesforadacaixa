@@ -244,6 +244,17 @@ body.guest .gx2{display:flex}
 .md .card.busy{opacity:.7;pointer-events:none}
 .md form input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid #c9b8b0;padding:0 14px;font:500 16px Inter,sans-serif;margin:4px 0 10px;box-sizing:border-box;background:#fff;color:#2a1216;color-scheme:light}
 .md .ok.wide{width:100%;min-height:48px}
+
+.acts .brk{flex-basis:100%;height:0}
+.acts .bsb,.acts .watch{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 10px;font:600 14px Inter,sans-serif;margin-left:0;white-space:nowrap}
+.acts button.bsb{background:light-dark(#fff8e6,#2a2010);color:light-dark(#7a4a00,#ffd76a);border:1.5px solid #e0a526}
+.acts button.bsb[aria-expanded=true]{background:light-dark(#ffe7a8,#3a2a12)}
+.acts .watch{background:#b3142f;color:#fff;border:1.5px solid #b3142f}
+.watch::before,.pick .go::before{content:"";border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.pick .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick .row a,.pick .row button{justify-content:center;gap:6px}
+.pick .row .go{grid-column:1/-1;order:-1;background:#b3142f;color:#fff;border-color:#b3142f}
+.pick .row .sv:last-child{grid-column:1/-1}
 </style>
 </head>
 <body class="guest"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
