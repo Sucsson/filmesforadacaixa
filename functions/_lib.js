@@ -171,7 +171,7 @@ export async function sendWelcome(env, email) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6efe4;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fffaf1;border-radius:18px;overflow:hidden">
 <tr><td style="background:#b3142f;padding:28px 28px 22px;color:#fff">
-<div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#ffd76a;font-weight:bold">Filmes fora da caixa</div>
+<div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#ffd76a;font-weight:bold">Filmes Fora da Caixa</div>
 <div style="font-size:28px;font-weight:bold;line-height:1.2;margin-top:8px">Bem-vindo ao acervo completo! 🍿</div></td></tr>
 <tr><td style="padding:26px 28px 8px;font-size:16px;line-height:1.55">
 <p style="margin:0 0 14px">Sua assinatura está ativa. A partir de agora você tem:</p>
@@ -191,10 +191,10 @@ Você pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder 
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
       body: JSON.stringify({
-        from: env.MAIL_FROM || 'Filmes fora da caixa <contato@filmesforadacaixa.com.br>',
+        from: env.MAIL_FROM || 'Filmes Fora da Caixa <contato@filmesforadacaixa.com.br>',
         reply_to: env.MAIL_REPLY_TO || 'contato@filmesforadacaixa.com.br',
         to: [email],
-        subject: 'Sua assinatura está ativa 🍿 Filmes fora da caixa',
+        subject: 'Sua assinatura está ativa 🍿 Filmes Fora da Caixa',
         html,
       }),
     });

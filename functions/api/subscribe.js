@@ -13,7 +13,7 @@ const handle = async ({ request, env }) => {
     // O Mercado Pago às vezes recusa o pedido com "invalid or disallowed content".
     // Tentamos variações seguras (endereço de retorno e referência) até uma passar.
     const base = (back, ext) => ({
-      reason: 'Acervo completo - Filmes fora da caixa',
+      reason: 'Acervo completo - Filmes Fora da Caixa',
       external_reference: ext,
       payer_email: user.email,
       back_url: back,
