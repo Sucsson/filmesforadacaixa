@@ -20,7 +20,7 @@ details.gift summary::-webkit-details-marker{display:none}
 details.gift summary::after{content:"+";font:600 22px Inter,sans-serif;opacity:.8}
 details.gift[open] summary::after{content:"−"}
 details.gift[open] summary{margin-bottom:8px}
-.tot{display:flex;gap:8px;margin:4px 0 10px}.tot div{flex:1;background:rgba(255,255,255,.1);border-radius:12px;padding:8px;text-align:center}.tot b{display:block;font:700 22px Oswald,sans-serif;color:#ffd76a}.tot span{font-size:11.5px}
+.tot{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 10px}.tot div{flex:1;background:rgba(255,255,255,.1);border-radius:12px;padding:8px;text-align:center}.tot b{display:block;font:700 22px Oswald,sans-serif;color:#ffd76a}.tot span{font-size:11.5px}
 .mon{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}.mon select{min-height:36px;border-radius:8px;border:0;padding:0 8px;font:600 14px Inter,sans-serif}
 .pend{background:rgba(255,255,255,.2)}.exp{background:rgba(0,0,0,.3);color:#ffe9b8}
 </style></head><body><main>
@@ -51,14 +51,15 @@ function drawPix(px, sel) {
   const inM = px.filter((o) => mkey(o.paid_at || o.created_at) === m);
   const ok = inM.filter(paid);
   const qty = ok.reduce((a, o) => a + (o.qty || 0), 0), val = ok.reduce((a, o) => a + Number(o.amount || 0), 0);
+  const hasNet = ok.length && ok.every((o) => o.net != null), net = ok.reduce((a, o) => a + Number(o.net != null ? o.net : o.amount || 0), 0);
   const chip = (o) => paid(o) ? '<span class="chip ok">Pago</span>'
     : (now - new Date(o.created_at)) > 31 * 60e3 || ['cancelled', 'rejected', 'expired'].includes(o.status) ? '<span class="chip exp">Não pago</span>' : '<span class="chip pend">Aguardando</span>';
   el.innerHTML = `<h2>Compras de indicações (Pix)</h2>
   <div class="mon"><label for="pm">Mês</label><select id="pm">${months.map((k) => `<option value="${k}"${k === m ? ' selected' : ''}>${mlabel(k)}</option>`).join('')}</select></div>
-  <div class="tot"><div><b>${ok.length}</b><span>compras pagas</span></div><div><b>${qty}</b><span>indicações vendidas</span></div><div><b>${brl(val)}</b><span>arrecadado</span></div></div>
+  <div class="tot"><div><b>${ok.length}</b><span>compras pagas</span></div><div><b>${qty}</b><span>indicações vendidas</span></div><div><b>${brl(val)}</b><span>bruto</span></div><div><b>${brl(ok.length ? net : 0)}</b><span>líquido${ok.length && !hasNet ? '*' : ''}</span></div></div>
   ${inM.length ? '<ul>' + inM.map((o) => { const t = new Date(o.paid_at || o.created_at);
-    return `<li><div class="e">${esc(o.email)}<small>${o.qty} ${o.qty === 1 ? 'indicação' : 'indicações'} · ${brl(o.amount)} · ${t.toLocaleDateString('pt-BR')} ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>${chip(o)}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma compra neste mês.</p>'}
-  <p class="msg" style="margin-top:8px">Valores brutos, antes da taxa do Mercado Pago. Pix gerados e não pagos em 30 minutos aparecem como "Não pago".</p>`;
+    return `<li><div class="e">${esc(o.email)}<small>${o.qty} ${o.qty === 1 ? 'indicação' : 'indicações'} · ${brl(o.amount)}${o.net != null ? ' (líquido ' + brl(o.net) + ')' : ''} · ${t.toLocaleDateString('pt-BR')} ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>${chip(o)}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma compra neste mês.</p>'}
+  <p class="msg" style="margin-top:8px">Bruto é o valor pago pelo cliente; líquido é o que cai na sua conta, já sem a taxa do Mercado Pago.${ok.length && !hasNet ? ' *Algumas compras ainda sem o líquido informado.' : ''} Pix gerados e não pagos em 30 minutos aparecem como "Não pago".</p>`;
   document.getElementById('pm').onchange = (e) => drawPix(px, e.target.value);
 }
 async function load(openGift = false) {
