@@ -1,0 +1,57 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel · Filmes fora da caixa</title><link rel="icon" href="/icone.png"><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#5c0716;color:#fff6e6;min-height:100vh;background:radial-gradient(circle at 50% 0,#c81a35,#7a0a1e 60%,#3d040e)}
+main{max-width:720px;margin:0 auto;padding:24px 16px 60px}
+h1{font:700 30px Oswald,sans-serif;margin:0 0 4px}a{color:#ffd76a}
+.sum{display:flex;gap:8px;margin:16px 0}.sum div{flex:1;background:rgba(255,255,255,.1);border-radius:14px;padding:10px;text-align:center}.sum b{display:block;font:700 28px Oswald,sans-serif;color:#ffd76a}.sum span{font-size:12px}
+.card{background:rgba(0,0,0,.25);border-radius:16px;padding:14px 16px;margin:14px 0}
+h2{font:700 18px Oswald,sans-serif;color:#ffd76a;margin:0 0 8px}
+label{display:block;font-size:13px;margin:10px 0 4px}
+input{width:100%;min-height:44px;border-radius:10px;border:0;padding:0 12px;font:500 16px Inter,sans-serif;color-scheme:light}
+button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:#ffd76a;color:#3b1a05;font:700 14px Inter,sans-serif;cursor:pointer;margin-top:12px}
+ul{list-style:none;margin:0;padding:0}li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.15)}
+.e{flex:1 1 200px;min-width:0;word-break:break-all}.e small{display:block;opacity:.8;font-size:12.5px;word-break:normal}
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}.ok{background:#2e7d32}.soon{background:#ffd76a;color:#3b1a05}.off{background:rgba(255,255,255,.2)}
+.msg{font-size:13px;color:#ffe9b8;min-height:18px}
+</style></head><body><main>
+<h1>Painel do dono</h1><p><a href="/">← Voltar ao site</a></p>
+<div id="app"><p>Carregando…</p></div>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const app = document.getElementById('app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cfg = await fetch('/api/config').then((r) => r.json());
+const sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+const { data } = await sb.auth.getSession();
+const s = data.session;
+if (!s) { app.innerHTML = '<p>Entre no site com o seu e-mail de dono e volte aqui.</p>'; throw 0; }
+const H = { authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json' };
+const STATUS = { authorized: 'cartão ativo', pending: 'aguardando pagamento', paused: 'pausada', cancelled: 'cancelada', manual: 'liberada à mão' };
+async function load() {
+  const r = await fetch('/api/admin/subs', { headers: H });
+  if (r.status === 403) { app.innerHTML = '<p>Esta conta não é a do dono.</p>'; return; }
+  const rows = await r.json(); const now = Date.now();
+  const act = rows.filter((x) => x.until && new Date(x.until) > now);
+  const soon = act.filter((x) => new Date(x.until) - now <= 5 * 864e5);
+  app.innerHTML = `<div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>no cartão</span></div></div>
+  <div class="card"><h2>Liberar acesso manualmente</h2><p class="msg">Para quem pagou por fora (como no Pix antigo). A pessoa entra no site com este e-mail.</p>
+  <label for="em">E-mail</label><input id="em" type="email" placeholder="cliente@email.com">
+  <label for="ut">Acesso até</label><input id="ut" type="date">
+  <label for="nt">Observação (opcional)</label><input id="nt" placeholder="Ex.: Thatyane, Pix de dezembro">
+  <button id="go">Liberar</button><p class="msg" id="gm"></p></div>
+  <div class="card"><h2>Assinaturas</h2>${rows.length ? '<ul>' + rows.map((x) => { const t = x.until ? new Date(x.until) : null; const on = t && t > now; const dl = t ? Math.ceil((t - now) / 864e5) : 0;
+    const chip = !on ? '<span class="chip off">Sem acesso</span>' : dl <= 5 ? `<span class="chip soon">Vence em ${dl} ${dl === 1 ? 'dia' : 'dias'}</span>` : '<span class="chip ok">Ativa</span>';
+    return `<li><div class="e">${esc(x.email)}<small>${esc(STATUS[x.status] || x.status || '')}${t ? ' · até ' + t.toLocaleDateString('pt-BR') : ''}${x.note ? ' · ' + esc(x.note) : ''}</small></div>${chip}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma assinatura ainda.</p>'}</div>`;
+  const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
+  document.getElementById('go').onclick = async () => {
+    const gm = document.getElementById('gm');
+    const body = { email: document.getElementById('em').value, until: document.getElementById('ut').value + 'T23:59:00-03:00', note: document.getElementById('nt').value || null };
+    const r = await fetch('/api/admin/subs', { method: 'POST', headers: H, body: JSON.stringify(body) });
+    const j = await r.json(); gm.textContent = j.ok ? 'Liberado!' : 'Erro: ' + (j.error || r.status); if (j.ok) setTimeout(load, 600);
+  };
+}
+load();
+</script></body></html>

@@ -1,0 +1,323 @@
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// ---------- utilidades ----------
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const LS = {
+  get(k, def) { try { const v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+
+// ---------- estado ----------
+let D = [];                 // acervo (só chega para assinantes)
+let ME = { loggedIn: false, active: false, admin: false };
+let SESSION = null;
+let MK = LS.get('filmes-marcas', {}) || {};        // avaliações {titulo: 'bom'|'ruim'}
+let SV = new Set(LS.get('filmes-lista', []));      // minha lista (títulos)
+let SVD = LS.get('filmes-lista-dados', {}) || {};  // dados dos filmes salvos no modo grátis
+let FAV = new Set();                               // favoritos do dono
+let tab = 'all';
+const KEEP = new Set();
+const FULL = () => ME.admin || ME.active;
+
+// ---------- Supabase ----------
+let sb = null;
+async function initSupabase() {
+  const cfg = await fetch('/api/config').then((r) => r.json());
+  sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  const { data } = await sb.auth.getSession();
+  SESSION = data.session;
+  sb.auth.onAuthStateChange((_ev, session) => {
+    const changed = (session && session.user && session.user.id) !== (SESSION && SESSION.user && SESSION.user.id);
+    SESSION = session;
+    if (changed) refreshMe();
+  });
+}
+const authHeaders = () => (SESSION ? { authorization: `Bearer ${SESSION.access_token}` } : {});
+const api = (path, opts = {}) => fetch(path, { ...opts, headers: { 'content-type': 'application/json', ...authHeaders(), ...(opts.headers || {}) } });
+
+async function refreshMe() {
+  try { ME = SESSION ? await api('/api/me').then((r) => r.json()) : { loggedIn: false }; } catch (e) { ME = { loggedIn: false }; }
+  if (FULL() && !D.length) {
+    try { const r = await api('/api/catalog'); if (r.ok) { D = await r.json(); initFilters(); } } catch (e) {}
+  }
+  if (ME.loggedIn) await loadUserState();
+  setMode();
+}
+
+// ---------- avaliações e lista sincronizadas ----------
+let pushT = null;
+function saveLocal() { LS.set('filmes-marcas', MK); LS.set('filmes-lista', [...SV]); LS.set('filmes-lista-dados', SVD); }
+function pushState() {
+  saveLocal();
+  if (!sb || !SESSION) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(async () => {
+    const marks = Object.fromEntries(Object.entries(MK).filter(([, v]) => v === 'bom' || v === 'ruim'));
+    try { await sb.from('user_state').upsert({ user_id: SESSION.user.id, marks, lista: [...SV], updated_at: new Date().toISOString() }); } catch (e) {}
+  }, 600);
+}
+async function loadUserState() {
+  try {
+    const { data } = await sb.from('user_state').select('marks,lista').eq('user_id', SESSION.user.id).maybeSingle();
+    if (data) {
+      for (const [t, v] of Object.entries(data.marks || {})) if (!(t in MK) && (v === 'bom' || v === 'ruim')) MK[t] = v;
+      (data.lista || []).forEach((t) => typeof t === 'string' && SV.add(t));
+    }
+    pushState();
+  } catch (e) {}
+}
+async function loadFavs() {
+  try { const L = await fetch('/api/favs').then((r) => r.json()); FAV = new Set(Array.isArray(L) ? L : []); } catch (e) {}
+  render();
+}
+let favT = null;
+function pushFavs() {
+  clearTimeout(favT);
+  favT = setTimeout(() => api('/api/favs', { method: 'POST', body: JSON.stringify([...FAV]) }).catch(() => {}), 500);
+}
+
+// ---------- catálogo: filtros ----------
+const list = $('list'), q = $('q'), selP = $('pais'), selA = $('ano'), selG = $('grp'), selV = $('vis'), selGe = $('gen'), selN = $('nota'), selC = $('cont'), selDu = $('dur');
+const CONT = { 'EUA': 'América do Norte', 'Canadá': 'América do Norte', 'México': 'América do Norte', 'Brasil': 'América do Sul', 'Argentina': 'América do Sul', 'Chile': 'América do Sul', 'Uruguai': 'América do Sul', 'Paraguai': 'América do Sul', 'Colômbia': 'América do Sul', 'Peru': 'América do Sul', 'Japão': 'Ásia', 'Coreia do Sul': 'Ásia', 'Hong Kong': 'Ásia', 'China': 'Ásia', 'Índia': 'Ásia', 'Taiwan': 'Ásia', 'Tailândia': 'Ásia', 'Irã': 'Ásia', 'Austrália': 'Oceania', 'Israel': 'Ásia', 'Nova Zelândia': 'Oceania' };
+const ctry = (d) => d[5].split(', ');
+const conts = (d) => [...new Set(ctry(d).filter((c) => c !== 'Não identificado').map((c) => CONT[c] || 'Europa'))];
+const gens = (d) => (d[8] === 'Indefinido' ? [] : d[8].split(', '));
+const dec = (y) => (y ? Math.floor(y / 10) * 10 : null);
+const durOk = (d, v) => { const m = d[11]; if (!v) return true; if (v === 's') return m == null; if (m == null) return false; if (v === 'c') return m <= 40; if (v === '90') return m > 40 && m <= 90; if (v === '120') return m > 90 && m <= 120; return m > 120; };
+const st = (d) => MK[d[0]] || '';
+const base = (t) => t.replace(/\s*\([^()]*\)\s*$/, '').trim();
+const sameT = (a, b) => norm(a).replace(/[^a-z0-9]/g, '') === norm(b).replace(/[^a-z0-9]/g, '');
+const disp = (d) => { const b = base(d[0]), o = d[10] || ''; const parts = [d[4] || '', o && !sameT(b, o) ? o : ''].filter(Boolean); return b + (parts.length ? ' (' + parts.join(' · ') + ')' : ''); };
+const qname = (t) => { const m = t.match(/\(([^)]*?),\s*\d{4}\)$/); return (m && !/^\d/.test(m[1]) ? m[1] : t.replace(/\s*\(.*\)\s*$/, '')).trim(); };
+const durTxt = (d) => { const m = d[11]; if (m == null) return 'Série'; const h = Math.floor(m / 60), mm = m % 60; return h ? h + 'h' + (mm ? ' ' + String(mm).padStart(2, '0') + 'min' : '') : mm + ' min'; };
+const meta = (d) => [d[5] === 'Não identificado' ? '' : d[5], d[8] === 'Indefinido' ? '' : d[8], durTxt(d), d[9] != null ? 'IMDb ' + d[9].toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
+const watchUrl = (d) => 'https://www.google.com/search?hl=pt-BR&gl=br&q=' + encodeURIComponent(qname(d[0]) + (d[4] ? ' ' + d[4] : '') + ' filme onde assistir');
+
+function initFilters() {
+  { const cnt = {}; D.forEach((d) => conts(d).forEach((c) => (cnt[c] = (cnt[c] || 0) + 1)));
+    selC.innerHTML = '<option value="">Todos os continentes</option>' + ['América do Norte', 'América do Sul', 'Europa', 'Ásia', 'Oceania'].filter((k) => cnt[k]).map((k) => `<option value="${k}">${k} (${cnt[k]})</option>`).join(''); }
+  { const cnt = {}; D.forEach((d) => ctry(d).forEach((c) => (cnt[c] = (cnt[c] || 0) + 1)));
+    const ks = Object.keys(cnt).filter((k) => k !== 'Não identificado').sort((x, y) => x.localeCompare(y, 'pt'));
+    selP.innerHTML = '<option value="">Todos os países</option><option value="!EUA">Fora dos EUA</option>' + ks.map((k) => `<option value="${esc(k)}">${esc(k)} (${cnt[k]})</option>`).join(''); }
+  { const ds = [...new Set(D.map((d) => dec(d[4])))].filter((x) => x !== null).sort((x, y) => x - y);
+    const yrs = [...new Set(D.map((d) => d[4]).filter(Boolean))].sort((x, y) => y - x);
+    selA.innerHTML = '<option value="">Todos os anos</option><optgroup label="Década">' + ds.map((x) => `<option value="d${x}">${x < 1950 ? 'Antes de 1950' : x + '–' + (x + 9)}</option>`).join('') + '</optgroup><optgroup label="Ano">' + yrs.map((y) => `<option value="y${y}">${y}</option>`).join('') + '</optgroup>'; }
+  { const cnt = {}; D.forEach((d) => gens(d).forEach((g) => (cnt[g] = (cnt[g] || 0) + 1)));
+    selGe.innerHTML = '<option value="">Todos os gêneros</option>' + Object.keys(cnt).sort((x, y) => x.localeCompare(y, 'pt')).map((k) => `<option value="${esc(k)}">${esc(k)} (${cnt[k]})</option>`).join(''); }
+  { const r = D.map((d) => d[9]); const c = (f) => r.filter(f).length;
+    const L = { '': 'Todas as notas IMDb (' + D.length + ')', '8': 'IMDb 8 ou mais (' + c((x) => x != null && x >= 8) + ')', '7': 'IMDb 7 ou mais (' + c((x) => x != null && x >= 7) + ')', '6': 'IMDb 6 ou mais (' + c((x) => x != null && x >= 6) + ')', '-6': 'IMDb abaixo de 6 (' + c((x) => x != null && x < 6) + ')', 'none': 'Sem nota (' + c((x) => x == null) + ')' };
+    for (const o of selN.options) o.textContent = L[o.value]; }
+  { const L = { '': 'Todas as durações', c: 'Curtas (até 40 min)', '90': 'Até 1h30', '120': 'De 1h30 a 2h', '121': 'Mais de 2h', s: 'Séries' };
+    for (const o of selDu.options) o.textContent = L[o.value] + ' (' + D.filter((d) => durOk(d, o.value)).length + ')'; }
+}
+
+function ok(d, t) {
+  const v = selV.value, x = st(d);
+  if (tab === 'aval' && !x && !KEEP.has(d[0])) return false;
+  if (tab === 'fav' && !FAV.has(d[0])) return false;
+  if (tab === 'lista' && !SV.has(d[0]) && !KEEP.has(d[0])) return false;
+  if (selGe.value && !gens(d).includes(selGe.value)) return false;
+  if (!durOk(d, selDu.value)) return false;
+  if (selC.value && !conts(d).includes(selC.value)) return false;
+  const nv = selN.value, r = d[9];
+  if (nv === 'none' && r != null) return false;
+  if (nv && nv !== 'none') { if (r == null) return false; const lim = +nv; if (lim > 0 ? r < lim : r >= -lim) return false; }
+  if (v === 'nao' && x) return false;
+  if ((v === 'bom' || v === 'ruim') && x !== v) return false;
+  if (t && !norm(d[0] + ' ' + (d[10] || '') + ' ' + d[7]).includes(t)) return false;
+  const p = selP.value;
+  if (p === '!EUA') { if ((ctry(d).includes('EUA') && ctry(d).length === 1) || d[5] === 'Não identificado') return false; }
+  else if (p && !ctry(d).includes(p)) return false;
+  const a = selA.value;
+  if (a[0] === 'd') { const y = +a.slice(1); if (y < 1950 ? !(d[4] && d[4] < 1950) : dec(d[4]) !== y) return false; }
+  if (a[0] === 'y' && d[4] !== +a.slice(1)) return false;
+  return true;
+}
+
+const THUMB = '<svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 10v10H4.5A1.5 1.5 0 0 1 3 18.5v-7A1.5 1.5 0 0 1 4.5 10H7zm0 0l3.6-6.3a1.9 1.9 0 0 1 3.5 1.2L13.4 9h5.1a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20H7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const STAR = (w) => `<svg class="ic star${w < 20 ? ' sm' : ''}" viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9-4.4-4.1 6-.8z" fill="#f2b41f" stroke="#c98a07" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+const TICK = '<svg class="tick" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LBL = { bom: THUMB.replace('width="20" height="20"', 'width="14" height="14"'), ruim: THUMB.replace('width="20" height="20"', 'width="14" height="14" style="transform:scaleY(-1)"') };
+
+function item(d) {
+  const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]), admin = ME.admin;
+  return `<li class="${x}"><div class="t">${esc(disp(d))}${fav ? `<span class="fv" title="Favorito do desenvolvedor">${STAR(15)}</span>` : ''}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${d[7] ? `<div class="sy">${esc(d[7])}</div>` : ''}<div class="m">${esc(meta(d))}</div><div class="acts" data-t="${k}"><button type="button" class="ico${admin && fav ? ' isfav' : ''}" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="${admin ? 'Bom (toque de novo para recomendar)' : 'Bom'}">${admin && fav ? STAR(20) : THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Ruim">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button><button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button><a class="watch" href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a></div></li>`;
+}
+
+function stats() {
+  if (!FULL()) { $('stats').innerHTML = ''; return; }
+  const n = D.filter((d) => st(d)).length, fv = D.filter((d) => FAV.has(d[0])).length;
+  $('stats').innerHTML = `<button type="button" class="stat tab" data-tab="all" aria-pressed="${tab === 'all'}"><b>${D.length}</b><span>títulos</span></button><button type="button" class="stat tab" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b><span>avaliados</span></button><button type="button" class="stat tab" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${D.filter((d) => SV.has(d[0])).length}</b><span>minha lista</span></button>` + (!ME.admin && fv ? `<button type="button" class="stat tab" data-tab="fav" aria-pressed="${tab === 'fav'}"><b>${fv}</b><span>Favoritos do desenvolvedor</span></button>` : '');
+}
+
+function render() {
+  stats();
+  if (!FULL()) { list.innerHTML = ''; return; }
+  const t = norm(q.value.trim());
+  const rows = D.filter((d) => ok(d, t)).sort((x, y) => x[0].localeCompare(y[0], 'pt', { sensitivity: 'base', numeric: true }));
+  const g = selG.value; let groups = [];
+  if (g === 'fonte') groups = [['', rows]];
+  else if (g === 'cont') { const m = {}; rows.forEach((d) => { const cs = conts(d); (cs.length ? cs : ['Continente não identificado']).forEach((c) => (m[c] = m[c] || []).push(d)); });
+    groups = ['América do Norte', 'América do Sul', 'Europa', 'Ásia', 'Oceania', 'Continente não identificado'].filter((k) => m[k]).map((k) => [k, m[k]]); }
+  else if (g === 'pais') { const m = {}; rows.forEach((d) => ctry(d).forEach((c) => (m[c] = m[c] || []).push(d)));
+    groups = Object.keys(m).sort((x, y) => (x === 'Não identificado' ? 1 : y === 'Não identificado' ? -1 : m[y].length - m[x].length || x.localeCompare(y, 'pt'))).map((k) => [k, m[k]]); }
+  else { const m = {}; rows.forEach((d) => { const k = d[4] ? (d[4] < 1950 ? 1900 : dec(d[4])) : '?'; (m[k] = m[k] || []).push(d); });
+    groups = Object.keys(m).sort((x, y) => (x === '?' ? 1 : y === '?' ? -1 : y - x)).map((k) => [k === '?' ? 'Ano desconhecido' : k == 1900 ? 'Antes de 1950' : k + '–' + (+k + 9), m[k]]); }
+  const nv = D.filter((d) => st(d)).length;
+  let html = `<p class="keep">${rows.length} ${rows.length === 1 ? 'título' : 'títulos'} · você avaliou ${nv}. Notas IMDb e durações aproximadas: podem diferir um pouco do site.</p>`;
+  for (const [name, rs] of groups) { if (!rs.length) continue; html += (name ? `<h2>${esc(name)} <span class="note">· ${rs.length}</span></h2>` : '') + `<ul style="margin-top:${name ? 0 : 14}px">` + rs.map(item).join('') + '</ul>'; }
+  list.innerHTML = rows.length ? html : tab === 'lista' && !SV.size ? '<p class="empty">Sua lista está vazia. Toque em Salvar num filme para guardá-lo aqui.</p>' : tab === 'aval' && !nv ? '<p class="empty">Você ainda não avaliou nenhum filme.</p>' : '<p class="empty">Nenhum título com esses filtros.</p>';
+}
+
+function rate(t, v) {
+  KEEP.add(t);
+  const nx = MK[t] === v ? '' : v;
+  if (nx) MK[t] = nx; else delete MK[t];
+  if (nx !== 'bom' && FAV.has(t) && ME.admin) { FAV.delete(t); pushFavs(); }
+  pushState(); render();
+}
+function toggleSave(t, row) {
+  if (SV.has(t)) { SV.delete(t); delete SVD[t]; } else { SV.add(t); if (row && !FULL()) SVD[t] = row; }
+  pushState();
+}
+list.addEventListener('click', (e) => {
+  const b = e.target.closest('.acts button'); if (!b) return;
+  const t = b.parentElement.dataset.t, v = b.dataset.v;
+  if (v === 'salvar') { KEEP.add(t); toggleSave(t); render(); return; }
+  if (ME.admin && v === 'bom' && MK[t] === 'bom' && !FAV.has(t)) { FAV.add(t); pushFavs(); render(); return; }
+  rate(t, v);
+});
+$('stats').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.tab; KEEP.clear(); render(); });
+q.addEventListener('input', render);
+[selP, selA, selG, selV, selGe, selN, selC, selDu].forEach((x) => x.addEventListener('change', render));
+
+// ---------- sorteio ----------
+const pickEl = $('pick'), rollB = $('roll'), quotaEl = $('quota');
+let PICK = null;
+const FREE = 3;
+const wkKey = () => { const d = new Date(); const day = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - day); return d.toISOString().slice(0, 10); };
+let QT = LS.get('filmes-giros', { wk: '', used: 0 });
+function qNorm() { const w = wkKey(); if (QT.wk !== w) { QT = { wk: w, used: 0 }; LS.set('filmes-giros', QT); } }
+function showQuota() {
+  if (FULL()) { quotaEl.hidden = !ME.active || ME.admin; rollB.disabled = false;
+    if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`;
+    return; }
+  qNorm(); const f = Math.max(0, FREE - QT.used);
+  quotaEl.hidden = false; rollB.disabled = f === 0;
+  quotaEl.innerHTML = f === 0 ? 'Seus giros grátis da semana acabaram. Eles voltam na segunda, ou assine o acervo completo para girar à vontade.' : `<b>${f}</b> ${f === 1 ? 'giro grátis' : 'giros grátis'} esta semana`;
+}
+async function roll() {
+  if (!FULL()) { qNorm(); if (QT.used >= FREE) { showQuota(); return; } }
+  rollB.disabled = true;
+  try {
+    let d;
+    if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); d = pool[Math.floor(Math.random() * pool.length)]; }
+    else { d = await fetch('/api/roll?skip=' + encodeURIComponent(PICK ? PICK[0] : '')).then((r) => r.json()); }
+    if (!FULL()) { QT.used++; LS.set('filmes-giros', QT); }
+    PICK = d;
+    rollB.classList.remove('spin'); void rollB.offsetWidth; rollB.classList.add('spin');
+    showPick();
+  } catch (e) {}
+  rollB.disabled = false; showQuota();
+}
+function showPick() {
+  const d = PICK; if (!d) { pickEl.hidden = true; return; }
+  pickEl.innerHTML = `<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${d[7] ? `<p class="sy">${esc(d[7])}</p>` : ''}<p class="m">${esc(meta(d))}</p><div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a></div>`;
+  pickEl.hidden = false;
+}
+pickEl.addEventListener('click', (e) => {
+  if (e.target.closest('.x')) { PICK = null; showPick(); return; }
+  if (e.target.closest('.sv') && PICK) { toggleSave(PICK[0], PICK); showPick(); showSaved(); render(); }
+});
+rollB.addEventListener('click', roll);
+
+// Lista salva no modo grátis
+const savedEl = $('saved');
+function showSaved() {
+  if (FULL()) { savedEl.hidden = true; return; }
+  const L = [...SV].map((t) => SVD[t]).filter(Boolean);
+  savedEl.hidden = !L.length; if (!L.length) return;
+  savedEl.innerHTML = '<h4>Seus filmes salvos</h4><ul>' + L.map((d) => `<li><span>${esc(disp(d))}</span><span><a href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a><button type="button" data-rm="${esc(d[0])}" aria-label="Remover">×</button></span></li>`).join('') + '</ul>';
+}
+savedEl.addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (!b) return; toggleSave(b.dataset.rm); showSaved(); showPick(); });
+
+// ---------- conta, login e assinatura ----------
+const dLogin = $('dLogin'), dApoio = $('dApoio');
+const openD = (d) => { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } };
+document.querySelectorAll('dialog [data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+
+let afterLogin = null;
+function askLogin(then) { afterLogin = then || null; $('lgMsg').textContent = ''; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
+$('lgForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('lgEmail').value.trim(), msg = $('lgMsg'), btn = $('lgBtn');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = 'Digite um e-mail válido.'; return; }
+  btn.disabled = true; msg.textContent = 'Enviando…';
+  LS.set('filmes-apos-login', afterLogin === 'assinar' ? 'assinar' : '');
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + '/' } });
+  btn.disabled = false;
+  msg.innerHTML = error ? 'Não consegui enviar agora. Tente de novo em alguns minutos.' : `Pronto! Enviamos um link de acesso para <b>${esc(email)}</b>. Abra o e-mail e toque no link (veja também o spam).`;
+});
+
+async function subscribe() {
+  if (!SESSION) { askLogin('assinar'); return; }
+  const btn = $('subBtn'), msg = $('subMsg');
+  btn.classList.add('busy'); msg.textContent = 'Abrindo o Mercado Pago…';
+  try {
+    const r = await api('/api/subscribe', { method: 'POST' }); const j = await r.json();
+    if (j.url) { location.href = j.url; return; }
+    msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes.';
+  } catch (e) { msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes.'; }
+  btn.classList.remove('busy');
+}
+$('subBtn').addEventListener('click', subscribe);
+$('apoiar').addEventListener('click', () => { $('subMsg').textContent = ''; openD(dApoio); });
+$('entrar').addEventListener('click', async () => {
+  if (SESSION) { await sb.auth.signOut(); SESSION = null; D = []; ME = { loggedIn: false }; tab = 'all'; setMode(); return; }
+  askLogin();
+});
+
+function setMode() {
+  const full = FULL();
+  document.body.classList.toggle('guest', !full);
+  document.body.classList.toggle('admin', !!ME.admin);
+  $('entrar').textContent = SESSION ? 'Sair' : 'Entrar';
+  $('acct').textContent = SESSION ? (ME.email || SESSION.user.email) : '';
+  $('acct').hidden = !SESSION;
+  $('apoiar').hidden = full;
+  $('teaser').hidden = full;
+  $('adminLink').hidden = !ME.admin;
+  if (!FAV.size && tab === 'fav') tab = 'all';
+  showQuota(); showSaved(); render();
+}
+
+// Aviso para quem abre pelo navegador do Instagram/Facebook
+const UA = navigator.userAgent || '';
+if (/Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(UA)) {
+  $('igb').classList.add('on');
+  const BRW = /Android/i.test(UA) ? 'Chrome' : 'Safari';
+  document.querySelectorAll('[data-steps]').forEach((p) => (p.textContent = `1. Toque em Copiar link · 2. Abra o ${BRW} e cole na barra de endereço`));
+}
+document.querySelectorAll('[data-cplink]').forEach((b) => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(location.origin); b.textContent = 'Link copiado!'; } catch (e) { b.textContent = location.origin; }
+  setTimeout(() => (b.textContent = 'Copiar link'), 2500);
+}));
+
+// ---------- início ----------
+(async () => {
+  setMode();
+  loadFavs();
+  try { await initSupabase(); } catch (e) { return; }
+  await refreshMe();
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('assinatura') === 'ok') {
+    history.replaceState(null, '', '/');
+    $('okMsg').hidden = false;
+    // O aviso do Mercado Pago pode levar alguns segundos: confere de novo.
+    for (let i = 0; i < 6 && !FULL(); i++) { await new Promise((r) => setTimeout(r, 4000)); await refreshMe(); }
+    $('okMsg').textContent = FULL() ? '🎉 Assinatura ativa! O acervo completo já está liberado.' : 'Pagamento recebido! A liberação pode levar alguns minutos. Atualize a página daqui a pouco.';
+  }
+  if (SESSION && LS.get('filmes-apos-login', '') === 'assinar' && !FULL()) { LS.set('filmes-apos-login', ''); $('subMsg').textContent = ''; openD(dApoio); }
+})();
