@@ -3,7 +3,7 @@ import { json, getUser, mp, upsertSub, getSub, PRICE } from '../_lib.js';
 // e devolve o link do checkout.
 export const onRequestPost = async (ctx) => {
   try { return await handle(ctx); }
-  catch (e) { console.log('subscribe crash', String(e && e.stack || e)); return json({ error: 'crash', msg: 'falha interna: ' + String(e && e.message || e).slice(0, 160) }, 500); }
+  catch (e) { console.log('subscribe crash', String(e && e.stack || e)); return json({ error: 'crash', msg: 'falha interna: ' + String(e && e.message || e).slice(0, 160) }); }
 };
 const handle = async ({ request, env }) => {
   const user = await getUser(request, env);
@@ -35,6 +35,6 @@ const handle = async ({ request, env }) => {
     let msg = ''; try { const j = JSON.parse(detail.slice(detail.indexOf('{'))); msg = j.message || j.error || ''; } catch (_) {}
     if (!msg) msg = detail.slice(0, 160);
     console.log('subscribe error', detail);
-    return json({ error: 'mp', msg }, 502);
+    return json({ error: 'mp', msg });
   }
 };
