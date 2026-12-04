@@ -220,7 +220,7 @@ function showQuota() {
     if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`;
     return; }
   quotaEl.hidden = false; rollB.disabled = false;
-  if (!SESSION) { quotaEl.innerHTML = '<button type="button" class="lnk" data-login>Entre com seu e-mail</button> e ganhe <b>3 indicações grátis</b>'; return; }
+  if (!SESSION) { quotaEl.innerHTML = '<button type="button" class="lnk" data-login>Entre com seu e-mail</button> e ganhe <b>3 indicações de boas-vindas!</b>'; return; }
   const w = ME.welcome || 0, c = CR(), parts = [];
   if (w) parts.push(`<b>${w}</b> ${pl(w, 'indicação grátis', 'indicações grátis')}`);
   else if (ME.monthly) parts.push('<b>1</b> indicação grátis este mês');
@@ -281,7 +281,7 @@ document.querySelectorAll('dialog [data-close]').forEach((b) => b.addEventListen
 
 let afterLogin = null;
 function askLogin(then) { afterLogin = then || null; $('lgMsg').textContent = '';
-  $('lgTx').innerHTML = then === 'girar' ? 'Entre com seu e-mail e ganhe <b>3 indicações grátis</b>. Depois, você tem <b>1 indicação grátis por mês</b>. Enviamos um link de acesso, sem senha.' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
+  $('lgTx').innerHTML = then === 'girar' ? 'Entre com seu e-mail e ganhe <b>3 indicações de boas-vindas</b>. Depois, você tem <b>1 indicação grátis por mês</b>. Enviamos um link de acesso, sem senha.' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
 $('lgForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = $('lgEmail').value.trim(), msg = $('lgMsg'), btn = $('lgBtn');
