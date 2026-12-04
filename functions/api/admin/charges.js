@@ -1,40 +1,64 @@
-import { json, getUser, isAdmin, db, mp } from '../../_lib.js';
+import { json, getUser, isAdmin, db, mp, PRICE } from '../../_lib.js';
 // Painel do dono: cobranças mensais das assinaturas no cartão, com valor bruto e líquido.
+// Busca direto nos pagamentos do Mercado Pago (os de assinatura) e, como reforço,
+// nas cobranças de cada assinatura. Junta as duas fontes sem repetir.
+const netOf = (p) => {
+  const td = p.transaction_details || {};
+  if (td.net_received_amount != null) return td.net_received_amount;
+  if (Array.isArray(p.fee_details)) return Number(p.transaction_amount || 0) - p.fee_details.reduce((x, f) => x + Number(f.amount || 0), 0);
+  return undefined;
+};
+const subIdOf = (p) => (p.metadata && (p.metadata.preapproval_id || p.metadata.preapprovalId))
+  || p.preapproval_id
+  || (p.point_of_interaction && p.point_of_interaction.transaction_data && p.point_of_interaction.transaction_data.subscription_id)
+  || null;
+const isSubPayment = (p) => p.operation_type === 'recurring_payment' || !!subIdOf(p)
+  || Math.abs(Number(p.transaction_amount || 0) - PRICE) < 0.001
+  || ((p.point_of_interaction && p.point_of_interaction.type) || '').toUpperCase().includes('SUBSCRIPTION');
+
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!isAdmin(user, env)) return json({ error: 'proibido' }, 403);
-  const subs = ((await db(env, 'subscriptions?select=email,preapproval_id&preapproval_id=not.is.null')) || []).filter((s) => s.preapproval_id);
-  const out = [];
-  await Promise.all(subs.map(async (s) => {
-    let list = [];
+  const debug = new URL(request.url).searchParams.has('debug');
+  const errors = [];
+  const subs = ((await db(env, 'subscriptions?select=email,preapproval_id').catch(() => [])) || []);
+  const byPre = Object.fromEntries(subs.filter((s) => s.preapproval_id).map((s) => [s.preapproval_id, s.email]));
+  const found = new Map();
+  const add = (p, email) => {
+    if (!p || !p.id || found.has(String(p.id))) return;
+    found.set(String(p.id), {
+      id: p.id,
+      email: email || byPre[subIdOf(p)] || (p.payer && p.payer.email) || '—',
+      amount: Number(p.transaction_amount || 0),
+      net: netOf(p),
+      status: p.status,
+      date: p.date_approved || p.date_created,
+    });
+  };
+
+  // 1) Pagamentos recentes da conta que são de assinatura (exclui Pix avulso).
+  try {
+    const begin = new Date(Date.now() - 400 * 864e5).toISOString();
+    for (let offset = 0; offset < 1000; offset += 100) {
+      const r = await mp(env, `/v1/payments/search?sort=date_created&criteria=desc&range=date_created&begin_date=${encodeURIComponent(begin)}&end_date=NOW&limit=100&offset=${offset}`);
+      const res = (r && r.results) || [];
+      res.filter((p) => p.payment_method_id !== 'pix' && isSubPayment(p)).forEach((p) => add(p));
+      if (res.length < 100) break;
+    }
+  } catch (e) { errors.push('payments/search: ' + e.message); }
+
+  // 2) Reforço: cobranças de cada assinatura.
+  await Promise.all(Object.entries(byPre).map(async ([pre, email]) => {
     try {
-      const r = await mp(env, `/authorized_payments/search?preapproval_id=${encodeURIComponent(s.preapproval_id)}&limit=100`);
-      list = (r && r.results) || [];
-    } catch (e) { return; }
-    await Promise.all(list.map(async (a) => {
-      if (a.status === 'scheduled') return; // cobrança futura, ainda não aconteceu
-      const pay = a.payment || {};
-      const o = {
-        id: pay.id || a.id,
-        email: s.email,
-        amount: Number(a.transaction_amount || 0),
-        status: pay.status || (a.status === 'processed' ? 'approved' : a.status === 'cancelled' ? 'cancelled' : 'pending'),
-        date: a.debit_date || a.date_created,
-      };
-      if (pay.id) {
-        try {
-          const p = await mp(env, `/v1/payments/${pay.id}`);
-          o.status = p.status || o.status;
-          o.amount = Number(p.transaction_amount ?? o.amount);
-          o.date = p.date_approved || p.date_created || o.date;
-          const td = p.transaction_details || {};
-          if (td.net_received_amount != null) o.net = td.net_received_amount;
-          else if (Array.isArray(p.fee_details)) o.net = o.amount - p.fee_details.reduce((x, f) => x + Number(f.amount || 0), 0);
-        } catch (e) {}
+      const r = await mp(env, `/authorized_payments/search?preapproval_id=${encodeURIComponent(pre)}`);
+      for (const a of (r && r.results) || []) {
+        const pid = a.payment && a.payment.id;
+        if (!pid || found.has(String(pid))) continue;
+        try { add(await mp(env, `/v1/payments/${pid}`), email); } catch (e) { errors.push('payment ' + pid + ': ' + e.message); }
       }
-      out.push(o);
-    }));
+    } catch (e) { errors.push('authorized_payments ' + pre + ': ' + e.message); }
   }));
-  out.sort((a, b) => new Date(b.date) - new Date(a.date));
-  return json(out);
+
+  const out = [...found.values()].sort((a, b) => new Date(b.date) - new Date(a.date));
+  return json(debug ? { charges: out, errors, subs: Object.keys(byPre).length } : out);
 };
