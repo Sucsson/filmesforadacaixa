@@ -13,7 +13,7 @@ const handle = async ({ request, env }) => {
     const p = await mp(env, '/preapproval', {
       method: 'POST',
       body: {
-        reason: 'Acervo completo · Filmes fora da caixa',
+        reason: 'Acervo completo - Filmes fora da caixa',
         external_reference: user.email,
         payer_email: user.email,
         back_url: `${site}/?assinatura=ok`,
