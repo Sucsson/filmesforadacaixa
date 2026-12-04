@@ -1,7 +1,11 @@
 import { json, getUser, mp, upsertSub, getSub, PRICE } from '../_lib.js';
 // Cria a assinatura no Mercado Pago ligada ao e-mail de quem está logado
 // e devolve o link do checkout.
-export const onRequestPost = async ({ request, env }) => {
+export const onRequestPost = async (ctx) => {
+  try { return await handle(ctx); }
+  catch (e) { console.log('subscribe crash', String(e && e.stack || e)); return json({ error: 'crash', msg: 'falha interna: ' + String(e && e.message || e).slice(0, 160) }, 500); }
+};
+const handle = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!user) return json({ error: 'login' }, 401);
   const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
@@ -29,6 +33,7 @@ export const onRequestPost = async ({ request, env }) => {
   } catch (e) {
     const detail = String(e.message || e);
     let msg = ''; try { const j = JSON.parse(detail.slice(detail.indexOf('{'))); msg = j.message || j.error || ''; } catch (_) {}
+    if (!msg) msg = detail.slice(0, 160);
     console.log('subscribe error', detail);
     return json({ error: 'mp', msg }, 502);
   }

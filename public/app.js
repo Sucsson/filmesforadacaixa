@@ -287,10 +287,10 @@ async function subscribe() {
   const btn = $('subBtn'), msg = $('subMsg');
   btn.classList.add('busy'); msg.textContent = 'Abrindo o Mercado Pago…';
   try {
-    const r = await api('/api/subscribe', { method: 'POST' }); const j = await r.json();
+    const r = await api('/api/subscribe', { method: 'POST' }); const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch (_) {}
     if (j.url) { location.href = j.url; return; }
-    msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes.' + (j.msg ? ' (Mercado Pago: ' + j.msg + ')' : '');
-  } catch (e) { msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes.'; }
+    msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes. (código ' + r.status + (j.msg ? ': ' + j.msg : j.error ? ': ' + j.error : '') + ')';
+  } catch (e) { msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes. (' + String(e && e.message || e).slice(0, 120) + ')'; }
   btn.classList.remove('busy');
 }
 $('subBtn').addEventListener('click', subscribe);
