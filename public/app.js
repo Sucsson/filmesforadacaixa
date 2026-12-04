@@ -297,7 +297,7 @@ const dGiros = $('dGiros'), GP = 2.99, SUBP = 9.99, GMAX = 10;
 const brl = (v) => 'R$\u00a0' + v.toFixed(2).replace('.', ',');
 let gN = 1, gTimer = null;
 function gDraw() {
-  $('gQty').textContent = gN; $('gTot').textContent = brl(gN * GP);
+  $('gQty').textContent = gN; $('gUn').textContent = pl(gN, 'giro', 'giros'); $('gTot').textContent = brl(gN * GP);
   $('gMinus').disabled = gN <= 1; $('gPlus').disabled = gN >= GMAX;
   const tot = gN * GP, w = $('gWarn');
   w.hidden = gN < 3;
