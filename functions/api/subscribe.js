@@ -34,6 +34,7 @@ const handle = async ({ request, env }) => {
     const detail = String(e.message || e);
     let msg = ''; try { const j = JSON.parse(detail.slice(detail.indexOf('{'))); msg = j.message || j.error || ''; } catch (_) {}
     if (!msg) msg = detail.slice(0, 160);
+    msg = detail.split(':')[0] + ' | ' + msg;
     console.log('subscribe error', detail);
     return json({ error: 'mp', msg });
   }
