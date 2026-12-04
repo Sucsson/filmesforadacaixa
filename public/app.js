@@ -200,7 +200,7 @@ q.addEventListener('input', render);
 
 // ---------- sorteio ----------
 const pickEl = $('pick'), rollB = $('roll'), quotaEl = $('quota');
-let PICK = null;
+let PICK = LS.get('fdc:pick', null); // último sorteio fica até fechar ou sortear de novo
 const CR = () => (ME && ME.credits) || 0;
 const pl = (n, a, b) => (n === 1 ? a : b);
 const left = () => ((ME && ME.welcome) || 0) + (ME && ME.monthly ? 1 : 0) + CR();
@@ -240,10 +240,12 @@ async function roll() {
   rollB.disabled = false; showQuota();
 }
 function showPick() {
+  LS.set('fdc:pick', PICK);
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
   pickEl.innerHTML = `<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${d[7] ? `<p class="sy">${esc(d[7])}</p>` : ''}<p class="m">${esc(meta(d))}</p><div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${BS[d[0]] ? bastHTML(d[0]) : ''}`;
   pickEl.hidden = false;
 }
+showPick();
 pickEl.addEventListener('click', (e) => {
   if (e.target.closest('.x')) { PICK = null; showPick(); return; }
   const bb = e.target.closest('.bs'); if (bb) { const box = pickEl.querySelector('.bst'); const open = box.hidden; box.hidden = !open; bb.setAttribute('aria-expanded', open); return; }
