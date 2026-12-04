@@ -321,8 +321,8 @@ function gDraw() {
   const tot = gN * GP, w = $('gWarn');
   w.hidden = gN < 3;
   if (gN >= 3) $('gWarnTx').innerHTML = tot < SUBP
-    ? `Com ${gN} indicações você paga <b>${brl(tot)}</b>. Por só <b>${brl(SUBP - tot)}</b> a mais, a assinatura dá <b>indicações ilimitadas</b> e o <b>acervo completo</b> por um mês. Vale muito mais a pena!`
-    : `Com ${gN} indicações você paga <b>${brl(tot)}</b>, mais que a assinatura de <b>${brl(SUBP)}</b>, que dá <b>indicações ilimitadas</b> e o <b>acervo completo</b> por um mês. Vale muito mais a pena!`;
+    ? `${gN} indicações custam <b>${brl(tot)}</b>. Por apenas <b>${brl(SUBP - tot)}</b> a mais, você assina por um mês e sorteia <b>quantas indicações quiser</b>, com acesso a <b>todo o catálogo</b>. Vale muito mais a pena!`
+    : `${gN} indicações custam <b>${brl(tot)}</b>, mais que a assinatura de <b>${brl(SUBP)}</b>, que libera <b>indicações ilimitadas</b> e <b>todo o catálogo</b> por um mês. Vale muito mais a pena!`;
 }
 function openGiros() {
   clearInterval(gTimer); gN = 1; gDraw();
