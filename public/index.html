@@ -254,7 +254,7 @@ body.guest .gx2{display:flex}
 .pick .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pick .row a,.pick .row button{justify-content:center;gap:6px}
 .pick .row .go{grid-column:1/-1;order:-1;background:#b3142f;color:#fff;border-color:#b3142f}
-.pick .row .sv:last-child{grid-column:1/-1}
+.pick .row:not(:has(.bs)) .sv{grid-column:1/-1}
 
 li:has(>.acts){display:flex;flex-direction:column}
 li:has(>.acts)>.acts{margin-top:auto;padding-top:8px}
