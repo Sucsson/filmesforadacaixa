@@ -95,7 +95,7 @@ async function load(openGift = false) {
   const soon = act.filter((x) => new Date(x.until) - now <= 5 * 864e5);
   const buyers = px.filter((o) => o.credited || o.status === 'approved').length;
   const gifts = act.filter((x) => x.status === 'manual');
-  app.innerHTML = `<h2 class="bal">Balanço</h2><div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>no cartão</span></div><div><b>${buyers}</b><span>compras pagas</span></div></div>
+  app.innerHTML = `<h2 class="bal">Balanço</h2><div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>Compra de assinatura</span></div><div><b>${buyers}</b><span>Compra de Pix</span></div></div>
   <div class="card" id="cardCard"></div>
   <div class="card" id="pixCard"></div>
   <details class="card gift"${openGift ? ' open' : ''}><summary>🎁 Dar cortesia</summary>
