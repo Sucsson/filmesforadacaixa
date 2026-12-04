@@ -27,6 +27,9 @@ export const onRequestPost = async ({ request, env }) => {
     });
     return json({ url: p.init_point });
   } catch (e) {
-    return json({ error: 'mp', detail: String(e.message || e) }, 502);
+    const detail = String(e.message || e);
+    let msg = ''; try { const j = JSON.parse(detail.slice(detail.indexOf('{'))); msg = j.message || j.error || ''; } catch (_) {}
+    console.log('subscribe error', detail);
+    return json({ error: 'mp', msg }, 502);
   }
 };

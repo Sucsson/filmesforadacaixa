@@ -289,7 +289,7 @@ async function subscribe() {
   try {
     const r = await api('/api/subscribe', { method: 'POST' }); const j = await r.json();
     if (j.url) { location.href = j.url; return; }
-    msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes.';
+    msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes.' + (j.msg ? ' (Mercado Pago: ' + j.msg + ')' : '');
   } catch (e) { msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes.'; }
   btn.classList.remove('busy');
 }
