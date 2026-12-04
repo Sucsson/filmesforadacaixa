@@ -78,7 +78,7 @@ function drawCharges(cx, sel) {
   <div class="tot"><div><b>${ok.length}</b><span>cobranças pagas</span></div><div><b>${people}</b><span>${people === 1 ? 'assinante pagante' : 'assinantes pagantes'}</span></div><div><b>${brl(val)}</b><span>bruto</span></div><div><b>${brl(ok.length ? net : 0)}</b><span>líquido${ok.length && !hasNet ? '*' : ''}</span></div></div>
   ${inM.length ? '<ul>' + inM.map((o) => { const t = new Date(o.date);
     return `<li><div class="e">${esc(o.email)}<small>${brl(o.amount)}${o.net != null ? ' (líquido ' + brl(o.net) + ')' : ''} · ${t.toLocaleDateString('pt-BR')} ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>${chip(o)}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma cobrança neste mês.</p>'}
-  <p class="msg" style="margin-top:8px">Cada linha é uma cobrança mensal no cartão. Bruto é o valor cobrado; líquido é o que cai na sua conta, já sem a taxa do Mercado Pago.${ok.length && !hasNet ? ' *Algumas cobranças ainda sem o líquido informado.' : ''}</p>`;
+  <p class="msg" style="margin-top:8px">Cada linha é uma cobrança mensal no cartão. Bruto é o valor cobrado; líquido é o que cai na sua conta, já sem a taxa do Mercado Pago.${ok.length && !hasNet ? ' *Algumas cobranças ainda sem o líquido informado.' : ''}</p>${!cx.length && window.__cerr.length ? '<p class="msg" style="font-size:12px;opacity:.7;word-break:break-all">Detalhe técnico: ' + esc(window.__cerr.join(' | ').slice(0, 400)) + '</p>' : ''}`;
   document.getElementById('cm').onchange = (e) => drawCharges(cx, e.target.value);
 }
 async function load(openGift = false) {
@@ -87,7 +87,8 @@ async function load(openGift = false) {
   const now = Date.now();
   // Tentativas de assinatura que nunca foram pagas (testes, checkout abandonado) não aparecem no Painel.
   const rows = (await r.json()).filter((x) => !(x.status === 'pending' && !(x.until && new Date(x.until) > now)));
-  const [px, cx] = await Promise.all(['pix', 'charges'].map((k) => fetch('/api/admin/' + k, { headers: H }).then((x) => (x.ok ? x.json() : [])).catch(() => [])));
+  const [px, cr] = await Promise.all(['pix', 'charges?debug=1'].map((k) => fetch('/api/admin/' + k, { headers: H }).then((x) => (x.ok ? x.json() : [])).catch(() => [])));
+  const cx = Array.isArray(cr) ? cr : (cr.charges || []); window.__cerr = (cr && cr.errors) || [];
   const act = rows.filter((x) => x.until && new Date(x.until) > now);
   const soon = act.filter((x) => new Date(x.until) - now <= 5 * 864e5);
   app.innerHTML = `<div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>no cartão</span></div></div>
