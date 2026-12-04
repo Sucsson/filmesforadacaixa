@@ -21,6 +21,11 @@ details.gift summary::after{content:"+";font:600 22px Inter,sans-serif;opacity:.
 details.gift[open] summary::after{content:"−"}
 details.gift[open] summary{margin-bottom:8px}
 .tot{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 10px}.tot div{flex:1;background:rgba(255,255,255,.1);border-radius:12px;padding:8px;text-align:center}.tot b{display:block;font:700 22px Oswald,sans-serif;color:#ffd76a}.tot span{font-size:11.5px}
+.seg{display:inline-flex;background:rgba(0,0,0,.25);border-radius:999px;padding:3px;margin:0 0 10px}.seg button{border:0;background:none;color:#fff;font:600 13px Inter,sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer;min-height:0}.seg button.on{background:#ffd76a;color:#3a0a0a}
+.dtot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.dtot div{background:rgba(255,255,255,.1);border-radius:12px;padding:8px;text-align:center}.dtot b{display:block;font:700 19px Oswald,sans-serif}.dtot span{font-size:11.5px}
+.lg{display:flex;gap:14px;font-size:12px;margin:2px 0 6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chart{width:100%;height:auto;display:block}.chart text{font:11px Inter,sans-serif;fill:rgba(255,255,255,.75)}
+.dt{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}.dt th,.dt td{padding:6px 4px;text-align:right;border-top:1px solid rgba(255,255,255,.12)}.dt th:first-child,.dt td:first-child{text-align:left}.dt th{font-weight:600;font-size:11.5px;opacity:.8}.dt tr.z td{opacity:.45}
 .mon{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}.mon select{min-height:36px;border-radius:8px;border:0;padding:0 8px;font:600 14px Inter,sans-serif}
 .pend{background:rgba(255,255,255,.2)}.exp{background:rgba(0,0,0,.3);color:#ffe9b8}
 </style></head><body><main>
@@ -83,6 +88,53 @@ function drawCharges(cx, sel, liveEmails = new Set()) {
   <p class="msg" style="margin-top:8px">Cada linha é uma cobrança mensal no cartão. Bruto é o valor cobrado; líquido é o que cai na sua conta, já sem a taxa do Mercado Pago.${ok.length && !hasNet ? ' *Algumas cobranças ainda sem o líquido informado.' : ''}</p>${!cx.length && window.__cerr.length ? '<p class="msg" style="font-size:12px;opacity:.7;word-break:break-all">Detalhe técnico: ' + esc(window.__cerr.join(' | ').slice(0, 400)) + '</p>' : ''}`;
   document.getElementById('cm').onchange = (e) => drawCharges(cx, e.target.value, liveEmails);
 }
+const IN = '#ffd76a', OUT = '#ff8f7a';
+function flows(px, cx) {
+  const f = [];
+  const push = (o, date, kind) => {
+    const amt = Number(o.amount || 0); if (!amt || !date) return;
+    if (['refunded', 'charged_back'].includes(o.status)) { f.push({ date, inn: amt, out: amt, fee: 0, back: amt, kind }); return; }
+    const fee = o.net != null ? Math.max(0, amt - Number(o.net)) : 0;
+    f.push({ date, inn: amt, out: fee, fee, back: 0, kind });
+  };
+  px.filter((o) => o.credited || ['approved', 'refunded', 'charged_back'].includes(o.status)).forEach((o) => push(o, o.paid_at || o.created_at, 'pix'));
+  cx.filter((o) => ['approved', 'refunded', 'charged_back'].includes(o.status)).forEach((o) => push(o, o.date, 'card'));
+  return f;
+}
+function drawDash(px, cx, st = {}) {
+  const el = document.getElementById('dashCard'); const f = flows(px, cx);
+  const yr = (d) => mkey(d).slice(0, 4);
+  const years = [...new Set([String(new Date().getFullYear()), ...f.map((x) => yr(x.date))])].sort().reverse();
+  const mode = st.mode || 'mes', y = st.y || years[0];
+  let buckets;
+  if (mode === 'mes') buckets = MES.map((n, i) => ({ k: y + '-' + String(i + 1).padStart(2, '0'), label: n }));
+  else buckets = [...years].reverse().map((k) => ({ k, label: k }));
+  const keyOf = (x) => (mode === 'mes' ? mkey(x.date) : yr(x.date));
+  buckets.forEach((b) => { const r = f.filter((x) => keyOf(x) === b.k);
+    b.inn = r.reduce((a, x) => a + x.inn, 0); b.out = r.reduce((a, x) => a + x.out, 0);
+    b.fee = r.reduce((a, x) => a + x.fee, 0); b.back = r.reduce((a, x) => a + x.back, 0);
+    b.card = r.filter((x) => x.kind === 'card').reduce((a, x) => a + x.inn, 0); b.pix = r.filter((x) => x.kind === 'pix').reduce((a, x) => a + x.inn, 0); });
+  const T = (k) => buckets.reduce((a, b) => a + b[k], 0);
+  const tin = T('inn'), tout = T('out'), max = Math.max(1, ...buckets.map((b) => Math.max(b.inn, b.out)));
+  const W = 640, Hh = 190, pl = 6, pb = 22, n = buckets.length, gw = (W - pl * 2) / n, bw = Math.min(16, gw * 0.32);
+  const h = (v) => (v / max) * (Hh - pb - 14);
+  const bars = buckets.map((b, i) => { const x = pl + i * gw + gw / 2;
+    return `<g><title>${b.label}: entradas ${brl(b.inn)} · saídas ${brl(b.out)}</title>
+      <rect x="${x - bw - 1}" y="${Hh - pb - h(b.inn)}" width="${bw}" height="${h(b.inn)}" rx="3" fill="${IN}"/>
+      <rect x="${x + 1}" y="${Hh - pb - h(b.out)}" width="${bw}" height="${h(b.out)}" rx="3" fill="${OUT}"/>
+      <text x="${x}" y="${Hh - 6}" text-anchor="middle">${b.label}</text></g>`; }).join('');
+  const rows = buckets.filter((b) => b.inn || b.out).reverse().map((b) => `<tr class="${b.inn || b.out ? '' : 'z'}"><td>${b.label}</td><td>${brl(b.inn)}</td><td>${brl(b.out)}</td><td><b>${brl(b.inn - b.out)}</b></td></tr>`).join('');
+  el.innerHTML = `<h2>Entradas e saídas</h2>
+  <div class="seg"><button data-m="mes" class="${mode === 'mes' ? 'on' : ''}">Por mês</button><button data-m="ano" class="${mode === 'ano' ? 'on' : ''}">Por ano</button></div>
+  ${mode === 'mes' ? `<div class="mon"><label for="dy">Ano</label><select id="dy">${years.map((k) => `<option${k === y ? ' selected' : ''}>${k}</option>`).join('')}</select></div>` : ''}
+  <div class="dtot"><div><b style="color:${IN}">${brl(tin)}</b><span>entradas</span></div><div><b style="color:${OUT}">${brl(tout)}</b><span>saídas</span></div><div><b>${brl(tin - tout)}</b><span>saldo</span></div></div>
+  <div class="lg"><span><i style="background:${IN}"></i>Entradas</span><span><i style="background:${OUT}"></i>Saídas</span></div>
+  <svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Entradas e saídas"><line x1="0" x2="${W}" y1="${Hh - pb}" y2="${Hh - pb}" stroke="rgba(255,255,255,.25)"/>${bars}</svg>
+  <table class="dt"><tr><th>${mode === 'mes' ? 'Mês' : 'Ano'}</th><th>Entradas</th><th>Saídas</th><th>Saldo</th></tr>${rows || '<tr><td colspan="4" style="text-align:center;opacity:.7">Sem movimento neste período.</td></tr>'}</table>
+  <p class="msg" style="margin-top:8px">Entradas: ${brl(T('card'))} de assinaturas + ${brl(T('pix'))} de Pix. Saídas: ${brl(T('fee'))} de taxas do Mercado Pago${T('back') ? ' + ' + brl(T('back')) + ' devolvidos' : ''}. Saldo é o que fica para você.</p>`;
+  el.querySelectorAll('.seg button').forEach((b) => (b.onclick = () => drawDash(px, cx, { mode: b.dataset.m, y })));
+  const dy = document.getElementById('dy'); if (dy) dy.onchange = (e) => drawDash(px, cx, { mode, y: e.target.value });
+}
 async function load(openGift = false) {
   const r = await fetch('/api/admin/subs', { headers: H });
   if (r.status === 403) { app.innerHTML = '<p>Esta conta não é a do dono.</p>'; return; }
@@ -99,6 +151,7 @@ async function load(openGift = false) {
   const gross = [...okPix, ...okCx].reduce((a, o) => a + Number(o.amount || 0), 0);
   const netAll = [...okPix, ...okCx].reduce((a, o) => a + Number(o.net != null ? o.net : o.amount || 0), 0);
   app.innerHTML = `<h2 class="bal">Balanço</h2><div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>Compra de assinatura</span></div><div><b>${buyers}</b><span>Compra de Pix</span></div><div class="tt"><b>${brl(gross)}</b><span>Total em R$</span><small>líquido ${brl(netAll)}</small></div></div>
+  <div class="card" id="dashCard"></div>
   <div class="card" id="cardCard"></div>
   <div class="card" id="pixCard"></div>
   <details class="card gift"${openGift ? ' open' : ''}><summary>🎁 Dar cortesia</summary>
@@ -110,7 +163,7 @@ async function load(openGift = false) {
   ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>
   <div class="card"><h2>E-mail de boas-vindas</h2><p class="msg">Todo assinante novo recebe este e-mail com o botão de entrar. Mande um para você para ver como chega.</p>
   <button id="tm">Enviar e-mail de teste para mim</button><p class="msg" id="tmm"></p></div>`;
-  drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawPix(px);
+  drawDash(px, cx); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawPix(px);
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('tm').onclick = async () => {
     const m = document.getElementById('tmm'); m.textContent = 'Enviando…';
