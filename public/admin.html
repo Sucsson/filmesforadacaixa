@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#5c0716;color:#fff6e6;min-height:100vh;background:radial-gradient(circle at 50% 0,#c81a35,#7a0a1e 60%,#3d040e)}
 main{max-width:720px;margin:0 auto;padding:24px 16px 60px}
 h1{font:700 30px Oswald,sans-serif;margin:0 0 4px}a{color:#ffd76a}
-.sum{display:flex;gap:8px;margin:16px 0}.sum div{flex:1;background:rgba(255,255,255,.1);border-radius:14px;padding:10px;text-align:center}.sum b{display:block;font:700 28px Oswald,sans-serif;color:#ffd76a}.sum span{font-size:12px}
+.sum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:16px 0}@media(min-width:600px){.sum{grid-template-columns:repeat(4,1fr)}}.sum div{flex:1;background:rgba(255,255,255,.1);border-radius:14px;padding:10px;text-align:center}.sum b{display:block;font:700 28px Oswald,sans-serif;color:#ffd76a}.sum span{font-size:12px}
 .card{background:rgba(0,0,0,.25);border-radius:16px;padding:14px 16px;margin:14px 0}
 h2{font:700 18px Oswald,sans-serif;color:#ffd76a;margin:0 0 8px}
 label{display:block;font-size:13px;margin:10px 0 4px}
@@ -62,7 +62,7 @@ function drawPix(px, sel) {
   <p class="msg" style="margin-top:8px">Bruto é o valor pago pelo cliente; líquido é o que cai na sua conta, já sem a taxa do Mercado Pago.${ok.length && !hasNet ? ' *Algumas compras ainda sem o líquido informado.' : ''} Pix gerados e não pagos em 30 minutos aparecem como "Não pago".</p>`;
   document.getElementById('pm').onchange = (e) => drawPix(px, e.target.value);
 }
-function drawCharges(cx, sel) {
+function drawCharges(cx, sel, liveEmails = new Set()) {
   const el = document.getElementById('cardCard');
   const paid = (o) => o.status === 'approved';
   const months = [...new Set([mkey(new Date().toISOString()), ...cx.map((o) => mkey(o.date))])].sort().reverse();
@@ -71,7 +71,9 @@ function drawCharges(cx, sel) {
   const ok = inM.filter(paid);
   const people = new Set(ok.map((o) => o.email)).size, val = ok.reduce((a, o) => a + Number(o.amount || 0), 0);
   const hasNet = ok.length && ok.every((o) => o.net != null), net = ok.reduce((a, o) => a + Number(o.net != null ? o.net : o.amount || 0), 0);
-  const chip = (o) => paid(o) ? '<span class="chip ok">Pago</span>'
+  const latest = new Set(); const seen = new Set();
+  [...cx].filter(paid).sort((a, b) => new Date(b.date) - new Date(a.date)).forEach((o) => { if (!seen.has(o.email)) { seen.add(o.email); latest.add(o); } });
+  const chip = (o) => paid(o) ? (latest.has(o) && liveEmails.has(o.email) ? '<span class="chip ok">Ativa</span>' : '<span class="chip ok">Paga</span>')
     : ['rejected', 'cancelled', 'refunded', 'charged_back'].includes(o.status) ? '<span class="chip exp">' + ({ refunded: 'Devolvido', charged_back: 'Contestado' }[o.status] || 'Recusado') + '</span>' : '<span class="chip pend">Processando</span>';
   el.innerHTML = `<h2>Cobranças das assinaturas (cartão)</h2>
   <div class="mon"><label for="cm">Mês</label><select id="cm">${months.map((k) => `<option value="${k}"${k === m ? ' selected' : ''}>${mlabel(k)}</option>`).join('')}</select></div>
@@ -79,7 +81,7 @@ function drawCharges(cx, sel) {
   ${inM.length ? '<ul>' + inM.map((o) => { const t = new Date(o.date);
     return `<li><div class="e">${esc(o.email)}<small>${brl(o.amount)}${o.net != null ? ' (líquido ' + brl(o.net) + ')' : ''} · ${t.toLocaleDateString('pt-BR')} ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>${chip(o)}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma cobrança neste mês.</p>'}
   <p class="msg" style="margin-top:8px">Cada linha é uma cobrança mensal no cartão. Bruto é o valor cobrado; líquido é o que cai na sua conta, já sem a taxa do Mercado Pago.${ok.length && !hasNet ? ' *Algumas cobranças ainda sem o líquido informado.' : ''}</p>${!cx.length && window.__cerr.length ? '<p class="msg" style="font-size:12px;opacity:.7;word-break:break-all">Detalhe técnico: ' + esc(window.__cerr.join(' | ').slice(0, 400)) + '</p>' : ''}`;
-  document.getElementById('cm').onchange = (e) => drawCharges(cx, e.target.value);
+  document.getElementById('cm').onchange = (e) => drawCharges(cx, e.target.value, liveEmails);
 }
 async function load(openGift = false) {
   const r = await fetch('/api/admin/subs', { headers: H });
@@ -91,10 +93,9 @@ async function load(openGift = false) {
   const cx = Array.isArray(cr) ? cr : (cr.charges || []); window.__cerr = (cr && cr.errors) || [];
   const act = rows.filter((x) => x.until && new Date(x.until) > now);
   const soon = act.filter((x) => new Date(x.until) - now <= 5 * 864e5);
-  app.innerHTML = `<div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>no cartão</span></div></div>
-  <div class="card"><h2>Assinaturas</h2>${rows.length ? '<ul>' + rows.map((x) => { const t = x.until ? new Date(x.until) : null; const on = t && t > now; const dl = t ? Math.ceil((t - now) / 864e5) : 0;
-    const chip = !on ? '<span class="chip off">Sem acesso</span>' : dl <= 5 ? `<span class="chip soon">Vence em ${dl} ${dl === 1 ? 'dia' : 'dias'}</span>` : '<span class="chip ok">Ativa</span>';
-    return `<li><div class="e">${esc(x.email)}<small>${esc(STATUS[x.status] || x.status || '')}${t ? ' · até ' + t.toLocaleDateString('pt-BR') : ''}${x.note ? ' · ' + esc(x.note) : ''}</small></div>${chip}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma assinatura ainda.</p>'}</div>
+  const buyers = new Set(px.filter((o) => o.credited || o.status === 'approved').map((o) => o.email)).size;
+  const gifts = act.filter((x) => x.status === 'manual');
+  app.innerHTML = `<div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>no cartão</span></div><div><b>${buyers}</b><span>compras de indicação</span></div></div>
   <div class="card" id="cardCard"></div>
   <div class="card" id="pixCard"></div>
   <details class="card gift"${openGift ? ' open' : ''}><summary>🎁 Dar cortesia</summary>
@@ -102,10 +103,11 @@ async function load(openGift = false) {
   <label for="em">E-mail</label><input id="em" type="email" placeholder="cliente@email.com">
   <label for="ut">Acesso até</label><input id="ut" type="date">
   <label for="nt">Observação (opcional)</label><input id="nt" placeholder="Ex.: sorteio do Instagram">
-  <button id="go">Dar cortesia</button><p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>
+  <button id="go">Dar cortesia</button>
+  ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>
   <div class="card"><h2>E-mail de boas-vindas</h2><p class="msg">Todo assinante novo recebe este e-mail com o botão de entrar. Mande um para você para ver como chega.</p>
   <button id="tm">Enviar e-mail de teste para mim</button><p class="msg" id="tmm"></p></div>`;
-  drawCharges(cx); drawPix(px);
+  drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawPix(px);
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('tm').onclick = async () => {
     const m = document.getElementById('tmm'); m.textContent = 'Enviando…';
