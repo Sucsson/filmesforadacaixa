@@ -20,6 +20,9 @@ details.gift summary::-webkit-details-marker{display:none}
 details.gift summary::after{content:"+";font:600 22px Inter,sans-serif;opacity:.8}
 details.gift[open] summary::after{content:"−"}
 details.gift[open] summary{margin-bottom:8px}
+.tot{display:flex;gap:8px;margin:4px 0 10px}.tot div{flex:1;background:rgba(255,255,255,.1);border-radius:12px;padding:8px;text-align:center}.tot b{display:block;font:700 22px Oswald,sans-serif;color:#ffd76a}.tot span{font-size:11.5px}
+.mon{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}.mon select{min-height:36px;border-radius:8px;border:0;padding:0 8px;font:600 14px Inter,sans-serif}
+.pend{background:rgba(255,255,255,.2)}.exp{background:rgba(0,0,0,.3);color:#ffe9b8}
 </style></head><body><main>
 <h1>Painel do dono</h1><p><a href="/">← Voltar ao site</a></p>
 <div id="app"><p>Carregando…</p></div>
@@ -35,16 +38,41 @@ const s = data.session;
 if (!s) { app.innerHTML = '<p>Entre no site com o seu e-mail de dono e volte aqui.</p>'; throw 0; }
 const H = { authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json' };
 const STATUS = { authorized: 'cartão ativo', pending: 'aguardando pagamento', paused: 'pausada', cancelled: 'cancelada', manual: 'cortesia' };
+
+const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const mkey = (iso) => new Date(new Date(iso).getTime() - 3 * 3600e3).toISOString().slice(0, 7); // mês no horário de Brasília
+const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const mlabel = (k) => MES[+k.slice(5) - 1] + '/' + k.slice(0, 4);
+function drawPix(px, sel) {
+  const el = document.getElementById('pixCard'); const now = Date.now();
+  const paid = (o) => o.credited || o.status === 'approved';
+  const months = [...new Set([mkey(new Date().toISOString()), ...px.map((o) => mkey(o.paid_at || o.created_at))])].sort().reverse();
+  const m = sel || months[0];
+  const inM = px.filter((o) => mkey(o.paid_at || o.created_at) === m);
+  const ok = inM.filter(paid);
+  const qty = ok.reduce((a, o) => a + (o.qty || 0), 0), val = ok.reduce((a, o) => a + Number(o.amount || 0), 0);
+  const chip = (o) => paid(o) ? '<span class="chip ok">Pago</span>'
+    : (now - new Date(o.created_at)) > 31 * 60e3 || ['cancelled', 'rejected', 'expired'].includes(o.status) ? '<span class="chip exp">Não pago</span>' : '<span class="chip pend">Aguardando</span>';
+  el.innerHTML = `<h2>Compras de indicações (Pix)</h2>
+  <div class="mon"><label for="pm">Mês</label><select id="pm">${months.map((k) => `<option value="${k}"${k === m ? ' selected' : ''}>${mlabel(k)}</option>`).join('')}</select></div>
+  <div class="tot"><div><b>${ok.length}</b><span>compras pagas</span></div><div><b>${qty}</b><span>indicações vendidas</span></div><div><b>${brl(val)}</b><span>arrecadado</span></div></div>
+  ${inM.length ? '<ul>' + inM.map((o) => { const t = new Date(o.paid_at || o.created_at);
+    return `<li><div class="e">${esc(o.email)}<small>${o.qty} ${o.qty === 1 ? 'indicação' : 'indicações'} · ${brl(o.amount)} · ${t.toLocaleDateString('pt-BR')} ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>${chip(o)}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma compra neste mês.</p>'}
+  <p class="msg" style="margin-top:8px">Valores brutos, antes da taxa do Mercado Pago. Pix gerados e não pagos em 30 minutos aparecem como "Não pago".</p>`;
+  document.getElementById('pm').onchange = (e) => drawPix(px, e.target.value);
+}
 async function load(openGift = false) {
   const r = await fetch('/api/admin/subs', { headers: H });
   if (r.status === 403) { app.innerHTML = '<p>Esta conta não é a do dono.</p>'; return; }
   const rows = await r.json(); const now = Date.now();
+  const px = await fetch('/api/admin/pix', { headers: H }).then((x) => (x.ok ? x.json() : [])).catch(() => []);
   const act = rows.filter((x) => x.until && new Date(x.until) > now);
   const soon = act.filter((x) => new Date(x.until) - now <= 5 * 864e5);
   app.innerHTML = `<div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>no cartão</span></div></div>
   <div class="card"><h2>Assinaturas</h2>${rows.length ? '<ul>' + rows.map((x) => { const t = x.until ? new Date(x.until) : null; const on = t && t > now; const dl = t ? Math.ceil((t - now) / 864e5) : 0;
     const chip = !on ? '<span class="chip off">Sem acesso</span>' : dl <= 5 ? `<span class="chip soon">Vence em ${dl} ${dl === 1 ? 'dia' : 'dias'}</span>` : '<span class="chip ok">Ativa</span>';
     return `<li><div class="e">${esc(x.email)}<small>${esc(STATUS[x.status] || x.status || '')}${t ? ' · até ' + t.toLocaleDateString('pt-BR') : ''}${x.note ? ' · ' + esc(x.note) : ''}</small></div>${chip}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma assinatura ainda.</p>'}</div>
+  <div class="card" id="pixCard"></div>
   <details class="card gift"${openGift ? ' open' : ''}><summary>🎁 Dar cortesia</summary>
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
   <label for="em">E-mail</label><input id="em" type="email" placeholder="cliente@email.com">
@@ -53,6 +81,7 @@ async function load(openGift = false) {
   <button id="go">Dar cortesia</button><p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>
   <div class="card"><h2>E-mail de boas-vindas</h2><p class="msg">Todo assinante novo recebe este e-mail com o botão de entrar. Mande um para você para ver como chega.</p>
   <button id="tm">Enviar e-mail de teste para mim</button><p class="msg" id="tmm"></p></div>`;
+  drawPix(px);
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('tm').onclick = async () => {
     const m = document.getElementById('tmm'); m.textContent = 'Enviando…';
