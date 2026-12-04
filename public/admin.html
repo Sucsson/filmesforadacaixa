@@ -21,7 +21,7 @@ details.gift summary::after{content:"+";font:600 22px Inter,sans-serif;opacity:.
 details.gift[open] summary::after{content:"−"}
 details.gift[open] summary{margin-bottom:8px}
 .tot{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 10px}.tot div{flex:1;background:rgba(255,255,255,.1);border-radius:12px;padding:8px;text-align:center}.tot b{display:block;font:700 22px Oswald,sans-serif;color:#ffd76a}.tot span{font-size:11.5px}
-.seg{display:inline-flex;background:rgba(0,0,0,.25);border-radius:999px;padding:3px;margin:0 0 10px}.seg button{border:0;background:none;color:#fff;font:600 13px Inter,sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer;min-height:0}.seg button.on{background:#ffd76a;color:#3a0a0a}
+.sk{display:flex;width:max-content;max-width:100%}.seg{display:inline-flex;background:rgba(0,0,0,.25);border-radius:999px;padding:3px;margin:0 0 10px}.seg button{border:0;background:none;color:#fff;font:600 13px Inter,sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer;min-height:0}.seg button.on{background:#ffd76a;color:#3a0a0a}
 .dtot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.dtot div{background:rgba(255,255,255,.1);border-radius:12px;padding:8px;text-align:center}.dtot b{display:block;font:700 19px Oswald,sans-serif}.dtot span{font-size:11.5px}
 .lg{display:flex;gap:14px;font-size:12px;margin:2px 0 6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .chart{width:100%;height:auto;display:block}.chart text{font:11px Inter,sans-serif;fill:rgba(255,255,255,.75)}
@@ -102,7 +102,7 @@ function flows(px, cx) {
   return f;
 }
 function drawDash(px, cx, st = {}) {
-  const el = document.getElementById('dashCard'); const f = flows(px, cx);
+  const el = document.getElementById('dashCard'); const kind = st.k || 'all'; const f = flows(px, cx).filter((x) => kind === 'all' || x.kind === kind);
   const yr = (d) => mkey(d).slice(0, 4);
   const years = [...new Set([String(new Date().getFullYear()), ...f.map((x) => yr(x.date))])].sort().reverse();
   const mode = st.mode || 'mes', y = st.y || years[0];
@@ -125,15 +125,17 @@ function drawDash(px, cx, st = {}) {
       <text x="${x}" y="${Hh - 6}" text-anchor="middle">${b.label}</text></g>`; }).join('');
   const rows = buckets.filter((b) => b.inn || b.out).reverse().map((b) => `<tr class="${b.inn || b.out ? '' : 'z'}"><td>${b.label}</td><td>${brl(b.inn)}</td><td>${brl(b.out)}</td><td><b>${brl(b.inn - b.out)}</b></td></tr>`).join('');
   el.innerHTML = `<h2>Entradas e saídas</h2>
-  <div class="seg"><button data-m="mes" class="${mode === 'mes' ? 'on' : ''}">Por mês</button><button data-m="ano" class="${mode === 'ano' ? 'on' : ''}">Por ano</button></div>
+  <div class="seg sk"><button data-k="all" class="${kind === 'all' ? 'on' : ''}">Tudo</button><button data-k="card" class="${kind === 'card' ? 'on' : ''}">Assinaturas</button><button data-k="pix" class="${kind === 'pix' ? 'on' : ''}">Indicações (Pix)</button></div>
+  <div class="seg sm"><button data-m="mes" class="${mode === 'mes' ? 'on' : ''}">Por mês</button><button data-m="ano" class="${mode === 'ano' ? 'on' : ''}">Por ano</button></div>
   ${mode === 'mes' ? `<div class="mon"><label for="dy">Ano</label><select id="dy">${years.map((k) => `<option${k === y ? ' selected' : ''}>${k}</option>`).join('')}</select></div>` : ''}
   <div class="dtot"><div><b style="color:${IN}">${brl(tin)}</b><span>entradas</span></div><div><b style="color:${OUT}">${brl(tout)}</b><span>saídas</span></div><div><b>${brl(tin - tout)}</b><span>saldo</span></div></div>
   <div class="lg"><span><i style="background:${IN}"></i>Entradas</span><span><i style="background:${OUT}"></i>Saídas</span></div>
   <svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Entradas e saídas"><line x1="0" x2="${W}" y1="${Hh - pb}" y2="${Hh - pb}" stroke="rgba(255,255,255,.25)"/>${bars}</svg>
   <table class="dt"><tr><th>${mode === 'mes' ? 'Mês' : 'Ano'}</th><th>Entradas</th><th>Saídas</th><th>Saldo</th></tr>${rows || '<tr><td colspan="4" style="text-align:center;opacity:.7">Sem movimento neste período.</td></tr>'}</table>
-  <p class="msg" style="margin-top:8px">Entradas: ${brl(T('card'))} de assinaturas + ${brl(T('pix'))} de Pix. Saídas: ${brl(T('fee'))} de taxas do Mercado Pago${T('back') ? ' + ' + brl(T('back')) + ' devolvidos' : ''}. Saldo é o que fica para você.</p>`;
-  el.querySelectorAll('.seg button').forEach((b) => (b.onclick = () => drawDash(px, cx, { mode: b.dataset.m, y })));
-  const dy = document.getElementById('dy'); if (dy) dy.onchange = (e) => drawDash(px, cx, { mode, y: e.target.value });
+  <p class="msg" style="margin-top:8px">Entradas: ${kind === 'all' ? brl(T('card')) + ' de assinaturas + ' + brl(T('pix')) + ' de Pix' : brl(tin) + (kind === 'card' ? ' de assinaturas' : ' de Pix')}. Saídas: ${brl(T('fee'))} de taxas do Mercado Pago${T('back') ? ' + ' + brl(T('back')) + ' devolvidos' : ''}. Saldo é o que fica para você.</p>`;
+  el.querySelectorAll('.sm button').forEach((b) => (b.onclick = () => drawDash(px, cx, { mode: b.dataset.m, y, k: kind })));
+  el.querySelectorAll('.sk button').forEach((b) => (b.onclick = () => drawDash(px, cx, { mode, y, k: b.dataset.k })));
+  const dy = document.getElementById('dy'); if (dy) dy.onchange = (e) => drawDash(px, cx, { mode, y: e.target.value, k: kind });
 }
 async function load(openGift = false) {
   const r = await fetch('/api/admin/subs', { headers: H });
