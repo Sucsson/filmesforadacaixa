@@ -220,13 +220,13 @@ function showQuota() {
     if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`;
     return; }
   quotaEl.hidden = false; rollB.disabled = false;
-  if (!SESSION) { quotaEl.innerHTML = '<button type="button" class="lnk" data-login>Entre com seu e-mail</button> e ganhe <b>3 giros grátis</b>'; return; }
+  if (!SESSION) { quotaEl.innerHTML = '<button type="button" class="lnk" data-login>Entre com seu e-mail</button> e ganhe <b>3 indicações grátis</b>'; return; }
   const w = ME.welcome || 0, c = CR(), parts = [];
-  if (w) parts.push(`<b>${w}</b> ${pl(w, 'giro grátis', 'giros grátis')}`);
-  else if (ME.monthly) parts.push('<b>1</b> giro grátis este mês');
-  if (c) parts.push(`<b>${c}</b> ${pl(c, 'giro comprado', 'giros comprados')}`);
+  if (w) parts.push(`<b>${w}</b> ${pl(w, 'indicação grátis', 'indicações grátis')}`);
+  else if (ME.monthly) parts.push('<b>1</b> indicação grátis este mês');
+  if (c) parts.push(`<b>${c}</b> ${pl(c, 'indicação comprada', 'indicações compradas')}`);
   quotaEl.innerHTML = parts.length ? 'Você tem ' + parts.join(' + ')
-    : 'Seu giro grátis do mês já foi usado. Ele volta no dia&nbsp;1º.<br><button type="button" class="buyb" data-buy><span aria-hidden="true">🎟️</span> Comprar giros <span class="pr">R$ 2,99 cada</span></button><span class="orsub">ou assine abaixo para girar à vontade</span>';
+    : 'Sua indicação grátis do mês já foi usada. Ela volta no dia&nbsp;1º.<br><button type="button" class="buyb" data-buy><span aria-hidden="true">🎟️</span> Comprar indicações <span class="pr">R$ 2,99 cada</span></button><span class="orsub">ou assine abaixo para sortear à vontade</span>';
 }
 quotaEl.addEventListener('click', (e) => { if (e.target.closest('[data-buy]')) openGiros(); if (e.target.closest('[data-login]')) askLogin('girar'); });
 async function roll() {
@@ -281,7 +281,7 @@ document.querySelectorAll('dialog [data-close]').forEach((b) => b.addEventListen
 
 let afterLogin = null;
 function askLogin(then) { afterLogin = then || null; $('lgMsg').textContent = '';
-  $('lgTx').innerHTML = then === 'girar' ? 'Entre com seu e-mail e ganhe <b>3 giros grátis</b>. Depois, você tem <b>1 giro grátis por mês</b>. Enviamos um link de acesso, sem senha.' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
+  $('lgTx').innerHTML = then === 'girar' ? 'Entre com seu e-mail e ganhe <b>3 indicações grátis</b>. Depois, você tem <b>1 indicação grátis por mês</b>. Enviamos um link de acesso, sem senha.' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
 $('lgForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = $('lgEmail').value.trim(), msg = $('lgMsg'), btn = $('lgBtn');
@@ -316,13 +316,13 @@ const dGiros = $('dGiros'), GP = 2.99, SUBP = 9.99, GMAX = 10;
 const brl = (v) => 'R$\u00a0' + v.toFixed(2).replace('.', ',');
 let gN = 1, gTimer = null;
 function gDraw() {
-  $('gQty').textContent = gN; $('gUn').textContent = pl(gN, 'giro', 'giros'); $('gTot').textContent = brl(gN * GP);
+  $('gQty').textContent = gN; $('gUn').textContent = pl(gN, 'indicação', 'indicações'); $('gTot').textContent = brl(gN * GP);
   $('gMinus').disabled = gN <= 1; $('gPlus').disabled = gN >= GMAX;
   const tot = gN * GP, w = $('gWarn');
   w.hidden = gN < 3;
   if (gN >= 3) $('gWarnTx').innerHTML = tot < SUBP
-    ? `Com ${gN} giros você paga <b>${brl(tot)}</b>. Por só <b>${brl(SUBP - tot)}</b> a mais, a assinatura dá <b>giros ilimitados</b> e o <b>acervo completo</b> por um mês. Vale muito mais a pena!`
-    : `Com ${gN} giros você paga <b>${brl(tot)}</b>, mais que a assinatura de <b>${brl(SUBP)}</b>, que dá <b>giros ilimitados</b> e o <b>acervo completo</b> por um mês. Vale muito mais a pena!`;
+    ? `Com ${gN} indicações você paga <b>${brl(tot)}</b>. Por só <b>${brl(SUBP - tot)}</b> a mais, a assinatura dá <b>indicações ilimitadas</b> e o <b>acervo completo</b> por um mês. Vale muito mais a pena!`
+    : `Com ${gN} indicações você paga <b>${brl(tot)}</b>, mais que a assinatura de <b>${brl(SUBP)}</b>, que dá <b>indicações ilimitadas</b> e o <b>acervo completo</b> por um mês. Vale muito mais a pena!`;
 }
 function openGiros() {
   clearInterval(gTimer); gN = 1; gDraw();
@@ -345,7 +345,7 @@ $('gPay').addEventListener('click', async () => {
     const r = await api('/api/giros', { method: 'POST', body: JSON.stringify({ qty: gN }) }); const j = await r.json();
     if (!r.ok || !j.qr) throw new Error('pix');
     $('gStep1').hidden = true; $('gStep2').hidden = false;
-    $('gInfo').innerHTML = `<b>${j.qty} ${pl(j.qty, 'giro', 'giros')} · ${brl(j.amount)}</b><br>Pague pelo app do seu banco. O código vale por 30 minutos.`;
+    $('gInfo').innerHTML = `<b>${j.qty} ${pl(j.qty, 'indicação', 'indicações')} · ${brl(j.amount)}</b><br>Pague pelo app do seu banco. O código vale por 30 minutos.`;
     $('gImg').src = 'data:image/png;base64,' + j.img; $('gImg').hidden = !j.img;
     $('gCode').value = j.qr; msg.textContent = '⏳ Aguardando o pagamento…';
     const t0 = Date.now();
@@ -355,7 +355,7 @@ $('gPay').addEventListener('click', async () => {
         const s = await api('/api/giros?id=' + j.id).then((x) => x.json());
         if (s.credited) {
           clearInterval(gTimer); ME.credits = s.credits; showQuota();
-          msg.innerHTML = `✅ Pagamento confirmado! <b>${j.qty} ${pl(j.qty, 'giro adicionado', 'giros adicionados')}</b>. Feche esta janela e toque em Sortear um filme.`;
+          msg.innerHTML = `✅ Pagamento confirmado! <b>${j.qty} ${pl(j.qty, 'indicação adicionada', 'indicações adicionadas')}</b>. Feche esta janela e toque em Sortear um filme.`;
         } else if (s.status === 'cancelled' || s.status === 'rejected') { clearInterval(gTimer); msg.textContent = 'Este Pix foi cancelado ou expirou. Feche e gere um novo.'; }
       } catch (e) {}
     }, 4000);

@@ -19,7 +19,7 @@ export const onRequestPost = async ({ request, env }) => {
       headers: { 'x-idempotency-key': crypto.randomUUID() },
       body: {
         transaction_amount: amount,
-        description: `${qty} ${qty === 1 ? 'giro' : 'giros'} · Filmes Fora da Caixa`,
+        description: `${qty} ${qty === 1 ? 'indicação' : 'indicações'} · Filmes Fora da Caixa`,
         payment_method_id: 'pix',
         payer: { email: user.email },
         external_reference: `giros:${qty}`,

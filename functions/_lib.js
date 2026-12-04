@@ -175,7 +175,7 @@ export async function sendWelcome(env, email) {
 <div style="font-size:28px;font-weight:bold;line-height:1.2;margin-top:8px">Bem-vindo ao acervo completo! 🍿</div></td></tr>
 <tr><td style="padding:26px 28px 8px;font-size:16px;line-height:1.55">
 <p style="margin:0 0 14px">Sua assinatura está ativa. A partir de agora você tem:</p>
-<p style="margin:0 0 6px">🎲 <b>Giros ilimitados</b> para sortear filmes</p>
+<p style="margin:0 0 6px">🎲 <b>Indicações ilimitadas</b> para sortear filmes</p>
 <p style="margin:0 0 6px">🎬 Mais de 500 filmes inusitados de mais de 40 países</p>
 <p style="margin:0 0 6px">🎞️ Curiosidades de bastidores de todo o acervo</p>
 <p style="margin:0 0 18px">🆕 Novos títulos e curiosidades toda semana</p>
