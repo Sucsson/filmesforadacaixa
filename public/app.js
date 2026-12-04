@@ -120,6 +120,7 @@ function initFilters() {
 
 function ok(d, t) {
   const v = selV.value, x = st(d);
+  if (v === 'fav') { if (!FAV.has(d[0])) return false; }
   if (tab === 'aval' && !x && !KEEP.has(d[0])) return false;
   if (tab === 'fav' && !FAV.has(d[0])) return false;
   if (tab === 'lista' && !SV.has(d[0]) && !KEEP.has(d[0])) return false;
@@ -148,13 +149,13 @@ const LBL = { bom: THUMB.replace('width="20" height="20"', 'width="14" height="1
 
 function item(d) {
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]), admin = ME.admin;
-  return `<li class="${x}"><div class="t">${esc(disp(d))}${fav ? `<span class="fv" title="Favorito do desenvolvedor">${STAR(15)}</span>` : ''}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${d[7] ? `<div class="sy">${esc(d[7])}</div>` : ''}<div class="m">${esc(meta(d))}</div><div class="acts" data-t="${k}"><button type="button" class="ico${admin && fav ? ' isfav' : ''}" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="${admin ? 'Bom (toque de novo para recomendar)' : 'Bom'}">${admin && fav ? STAR(20) : THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Ruim">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button><button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button><i class="brk"></i>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="watch" href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a></div>${BS[d[0]] ? bastHTML(d[0]) : ''}</li>`;
+  return `<li class="${x}"><div class="t">${esc(disp(d))}${fav ? `<span class="fvb" title="Favorito do FdC">${STAR(13)} Favoritos do FdC</span>` : ''}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${d[7] ? `<div class="sy">${esc(d[7])}</div>` : ''}<div class="m">${esc(meta(d))}</div><div class="acts" data-t="${k}"><button type="button" class="ico${admin && fav ? ' isfav' : ''}" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="${admin ? 'Bom (toque de novo para recomendar)' : 'Bom'}">${admin && fav ? STAR(20) : THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Ruim">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button><button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button><i class="brk"></i>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="watch" href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a></div>${BS[d[0]] ? bastHTML(d[0]) : ''}</li>`;
 }
 
 function stats() {
   if (!FULL()) { $('stats').innerHTML = ''; return; }
   const n = D.filter((d) => st(d)).length, fv = D.filter((d) => FAV.has(d[0])).length;
-  $('stats').innerHTML = `<button type="button" class="stat tab" data-tab="all" aria-pressed="${tab === 'all'}"><b>${ME.admin ? D.length : 'Todos'}</b><span>${ME.admin ? 'títulos' : 'os filmes'}</span></button><button type="button" class="stat tab" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b><span>avaliados</span></button><button type="button" class="stat tab" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${D.filter((d) => SV.has(d[0])).length}</b><span>minha lista</span></button>` + (!ME.admin && fv ? `<button type="button" class="stat tab" data-tab="fav" aria-pressed="${tab === 'fav'}"><b>${fv}</b><span>Favoritos do desenvolvedor</span></button>` : '');
+  $('stats').innerHTML = `<button type="button" class="stat tab" data-tab="all" aria-pressed="${tab === 'all'}"><b>${ME.admin ? D.length : 'Todos'}</b><span>${ME.admin ? 'títulos' : 'os filmes'}</span></button><button type="button" class="stat tab" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b><span>avaliados</span></button><button type="button" class="stat tab" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${D.filter((d) => SV.has(d[0])).length}</b><span>minha lista</span></button>`;
 }
 
 function render() {
@@ -252,7 +253,7 @@ async function roll() {
 function showPick() {
   LS.set('fdc:pick', PICK);
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
-  pickEl.innerHTML = `<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${d[7] ? `<p class="sy">${esc(d[7])}</p>` : ''}<p class="m">${esc(meta(d))}</p><div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${BS[d[0]] ? bastHTML(d[0]) : ''}`;
+  pickEl.innerHTML = `<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p>${FAV.has(d[0]) ? `<span class="fvb">${STAR(13)} Favoritos do FdC</span>` : ''}<h3>${esc(disp(d))}</h3>${d[7] ? `<p class="sy">${esc(d[7])}</p>` : ''}<p class="m">${esc(meta(d))}</p><div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${BS[d[0]] ? bastHTML(d[0]) : ''}`;
   pickEl.hidden = false;
 }
 showPick();
