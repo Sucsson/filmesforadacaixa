@@ -282,6 +282,11 @@ li:has(>.acts)>.acts{margin-top:auto;padding-top:8px}
 
 .teaser .seeben{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:0;background:none;border:0;color:#ffd76a;font:600 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .teaser .seeben span{text-decoration:none;font-size:18px}
+
+.benhint{margin:14px 0 6px;font:600 14px Inter,sans-serif;color:#ffe9b8;letter-spacing:.2px}
+.teaser:empty{display:none}
+.gx .benhint{flex-basis:100%;margin:6px 0 -2px}
+.gx2 .benhint{margin:8px 0 -4px}
 </style>
 </head>
 <body class="guest"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -307,8 +312,8 @@ li:has(>.acts)>.acts{margin-top:auto;padding-top:8px}
   <button type="button" class="roll" id="roll"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>Sortear um filme</button>
   <p class="quota" id="quota" hidden></p>
   <div class="pick" id="pick" hidden></div>
-  <div class="gx2"><button type="button" class="ap" id="apoiar">⭐ Assinar acervo completo · R$ 9,99/mês</button>
-  <div class="teaser" id="teaser"><button type="button" class="seeben" onclick="document.getElementById('apoiar').click()">✨ Clique e confira os benefícios de assinar <span aria-hidden="true">›</span></button></div></div>
+  <div class="gx2"><p class="benhint">Confira os benefícios de assinar</p><button type="button" class="ap" id="apoiar">⭐ Assinar acervo completo · R$ 9,99/mês</button>
+  <div class="teaser" id="teaser"></div></div>
   <div class="saved" id="saved" hidden></div>
   <a class="follow" href="https://www.instagram.com/filmesforadacaixa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>Siga @filmesforadacaixa</a>
 </header>
