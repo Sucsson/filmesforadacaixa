@@ -215,7 +215,7 @@ function showQuota() {
   else if (ME.monthly) parts.push('<b>1</b> giro grátis este mês');
   if (c) parts.push(`<b>${c}</b> ${pl(c, 'giro comprado', 'giros comprados')}`);
   quotaEl.innerHTML = parts.length ? 'Você tem ' + parts.join(' + ')
-    : 'Seu giro grátis do mês já foi usado. Ele volta no dia 1º. <button type="button" class="lnk" data-buy>Comprar giros</button> ou assine para girar à vontade.';
+    : 'Seu giro grátis do mês já foi usado. Ele volta no dia&nbsp;1º.<br><button type="button" class="buyb" data-buy><span aria-hidden="true">🎟️</span> Comprar giros <span class="pr">R$ 2,99 cada</span></button><span class="orsub">ou assine abaixo para girar à vontade</span>';
 }
 quotaEl.addEventListener('click', (e) => { if (e.target.closest('[data-buy]')) openGiros(); if (e.target.closest('[data-login]')) askLogin('girar'); });
 async function roll() {
