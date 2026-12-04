@@ -62,19 +62,39 @@ function drawPix(px, sel) {
   <p class="msg" style="margin-top:8px">Bruto é o valor pago pelo cliente; líquido é o que cai na sua conta, já sem a taxa do Mercado Pago.${ok.length && !hasNet ? ' *Algumas compras ainda sem o líquido informado.' : ''} Pix gerados e não pagos em 30 minutos aparecem como "Não pago".</p>`;
   document.getElementById('pm').onchange = (e) => drawPix(px, e.target.value);
 }
+function drawCharges(cx, sel) {
+  const el = document.getElementById('cardCard');
+  const paid = (o) => o.status === 'approved';
+  const months = [...new Set([mkey(new Date().toISOString()), ...cx.map((o) => mkey(o.date))])].sort().reverse();
+  const m = sel || months[0];
+  const inM = cx.filter((o) => mkey(o.date) === m);
+  const ok = inM.filter(paid);
+  const people = new Set(ok.map((o) => o.email)).size, val = ok.reduce((a, o) => a + Number(o.amount || 0), 0);
+  const hasNet = ok.length && ok.every((o) => o.net != null), net = ok.reduce((a, o) => a + Number(o.net != null ? o.net : o.amount || 0), 0);
+  const chip = (o) => paid(o) ? '<span class="chip ok">Pago</span>'
+    : ['rejected', 'cancelled', 'refunded', 'charged_back'].includes(o.status) ? '<span class="chip exp">' + ({ refunded: 'Devolvido', charged_back: 'Contestado' }[o.status] || 'Recusado') + '</span>' : '<span class="chip pend">Processando</span>';
+  el.innerHTML = `<h2>Cobranças das assinaturas (cartão)</h2>
+  <div class="mon"><label for="cm">Mês</label><select id="cm">${months.map((k) => `<option value="${k}"${k === m ? ' selected' : ''}>${mlabel(k)}</option>`).join('')}</select></div>
+  <div class="tot"><div><b>${ok.length}</b><span>cobranças pagas</span></div><div><b>${people}</b><span>${people === 1 ? 'assinante pagante' : 'assinantes pagantes'}</span></div><div><b>${brl(val)}</b><span>bruto</span></div><div><b>${brl(ok.length ? net : 0)}</b><span>líquido${ok.length && !hasNet ? '*' : ''}</span></div></div>
+  ${inM.length ? '<ul>' + inM.map((o) => { const t = new Date(o.date);
+    return `<li><div class="e">${esc(o.email)}<small>${brl(o.amount)}${o.net != null ? ' (líquido ' + brl(o.net) + ')' : ''} · ${t.toLocaleDateString('pt-BR')} ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>${chip(o)}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma cobrança neste mês.</p>'}
+  <p class="msg" style="margin-top:8px">Cada linha é uma cobrança mensal no cartão. Bruto é o valor cobrado; líquido é o que cai na sua conta, já sem a taxa do Mercado Pago.${ok.length && !hasNet ? ' *Algumas cobranças ainda sem o líquido informado.' : ''}</p>`;
+  document.getElementById('cm').onchange = (e) => drawCharges(cx, e.target.value);
+}
 async function load(openGift = false) {
   const r = await fetch('/api/admin/subs', { headers: H });
   if (r.status === 403) { app.innerHTML = '<p>Esta conta não é a do dono.</p>'; return; }
   const now = Date.now();
   // Tentativas de assinatura que nunca foram pagas (testes, checkout abandonado) não aparecem no Painel.
   const rows = (await r.json()).filter((x) => !(x.status === 'pending' && !(x.until && new Date(x.until) > now)));
-  const px = await fetch('/api/admin/pix', { headers: H }).then((x) => (x.ok ? x.json() : [])).catch(() => []);
+  const [px, cx] = await Promise.all(['pix', 'charges'].map((k) => fetch('/api/admin/' + k, { headers: H }).then((x) => (x.ok ? x.json() : [])).catch(() => [])));
   const act = rows.filter((x) => x.until && new Date(x.until) > now);
   const soon = act.filter((x) => new Date(x.until) - now <= 5 * 864e5);
   app.innerHTML = `<div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>no cartão</span></div></div>
   <div class="card"><h2>Assinaturas</h2>${rows.length ? '<ul>' + rows.map((x) => { const t = x.until ? new Date(x.until) : null; const on = t && t > now; const dl = t ? Math.ceil((t - now) / 864e5) : 0;
     const chip = !on ? '<span class="chip off">Sem acesso</span>' : dl <= 5 ? `<span class="chip soon">Vence em ${dl} ${dl === 1 ? 'dia' : 'dias'}</span>` : '<span class="chip ok">Ativa</span>';
     return `<li><div class="e">${esc(x.email)}<small>${esc(STATUS[x.status] || x.status || '')}${t ? ' · até ' + t.toLocaleDateString('pt-BR') : ''}${x.note ? ' · ' + esc(x.note) : ''}</small></div>${chip}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma assinatura ainda.</p>'}</div>
+  <div class="card" id="cardCard"></div>
   <div class="card" id="pixCard"></div>
   <details class="card gift"${openGift ? ' open' : ''}><summary>🎁 Dar cortesia</summary>
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
@@ -84,7 +104,7 @@ async function load(openGift = false) {
   <button id="go">Dar cortesia</button><p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>
   <div class="card"><h2>E-mail de boas-vindas</h2><p class="msg">Todo assinante novo recebe este e-mail com o botão de entrar. Mande um para você para ver como chega.</p>
   <button id="tm">Enviar e-mail de teste para mim</button><p class="msg" id="tmm"></p></div>`;
-  drawPix(px);
+  drawCharges(cx); drawPix(px);
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('tm').onclick = async () => {
     const m = document.getElementById('tmm'); m.textContent = 'Enviando…';
