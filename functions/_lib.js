@@ -35,7 +35,6 @@ export const isAdmin = (user, env) => !!user && lower(env.ADMIN_EMAIL) !== '' &&
 export async function db(env, path, { method = 'GET', body, prefer } = {}) {
   const headers = {
     apikey: env.SUPABASE_SERVICE_KEY,
-    authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
     'content-type': 'application/json',
   };
   if (prefer) headers.prefer = prefer;
