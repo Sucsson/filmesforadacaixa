@@ -95,22 +95,23 @@ const durTxt = (d) => { const m = d[11]; if (m == null) return 'Série'; const h
 const meta = (d) => [d[5] === 'Não identificado' ? '' : d[5], d[8] === 'Indefinido' ? '' : d[8], durTxt(d), d[9] != null ? 'IMDb ' + d[9].toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
 const watchUrl = (d) => 'https://www.google.com/search?hl=pt-BR&gl=br&q=' + encodeURIComponent(qname(d[0]) + (d[4] ? ' ' + d[4] : '') + ' filme onde assistir');
 
+const NC = (n) => (ME.admin ? ' (' + n + ')' : ''); // contagens só para o dono
 function initFilters() {
   { const cnt = {}; D.forEach((d) => conts(d).forEach((c) => (cnt[c] = (cnt[c] || 0) + 1)));
-    selC.innerHTML = '<option value="">Todos os continentes</option>' + ['América do Norte', 'América do Sul', 'Europa', 'Ásia', 'Oceania'].filter((k) => cnt[k]).map((k) => `<option value="${k}">${k} (${cnt[k]})</option>`).join(''); }
+    selC.innerHTML = '<option value="">Todos os continentes</option>' + ['América do Norte', 'América do Sul', 'Europa', 'Ásia', 'Oceania'].filter((k) => cnt[k]).map((k) => `<option value="${k}">${k}${NC(cnt[k])}</option>`).join(''); }
   { const cnt = {}; D.forEach((d) => ctry(d).forEach((c) => (cnt[c] = (cnt[c] || 0) + 1)));
     const ks = Object.keys(cnt).filter((k) => k !== 'Não identificado').sort((x, y) => x.localeCompare(y, 'pt'));
-    selP.innerHTML = '<option value="">Todos os países</option><option value="!EUA">Fora dos EUA</option>' + ks.map((k) => `<option value="${esc(k)}">${esc(k)} (${cnt[k]})</option>`).join(''); }
+    selP.innerHTML = '<option value="">Todos os países</option><option value="!EUA">Fora dos EUA</option>' + ks.map((k) => `<option value="${esc(k)}">${esc(k)}${NC(cnt[k])}</option>`).join(''); }
   { const ds = [...new Set(D.map((d) => dec(d[4])))].filter((x) => x !== null).sort((x, y) => x - y);
     const yrs = [...new Set(D.map((d) => d[4]).filter(Boolean))].sort((x, y) => y - x);
     selA.innerHTML = '<option value="">Todos os anos</option><optgroup label="Década">' + ds.map((x) => `<option value="d${x}">${x < 1950 ? 'Antes de 1950' : x + '–' + (x + 9)}</option>`).join('') + '</optgroup><optgroup label="Ano">' + yrs.map((y) => `<option value="y${y}">${y}</option>`).join('') + '</optgroup>'; }
   { const cnt = {}; D.forEach((d) => gens(d).forEach((g) => (cnt[g] = (cnt[g] || 0) + 1)));
-    selGe.innerHTML = '<option value="">Todos os gêneros</option>' + Object.keys(cnt).sort((x, y) => x.localeCompare(y, 'pt')).map((k) => `<option value="${esc(k)}">${esc(k)} (${cnt[k]})</option>`).join(''); }
+    selGe.innerHTML = '<option value="">Todos os gêneros</option>' + Object.keys(cnt).sort((x, y) => x.localeCompare(y, 'pt')).map((k) => `<option value="${esc(k)}">${esc(k)}${NC(cnt[k])}</option>`).join(''); }
   { const r = D.map((d) => d[9]); const c = (f) => r.filter(f).length;
-    const L = { '': 'Todas as notas IMDb (' + D.length + ')', '8': 'IMDb 8 ou mais (' + c((x) => x != null && x >= 8) + ')', '7': 'IMDb 7 ou mais (' + c((x) => x != null && x >= 7) + ')', '6': 'IMDb 6 ou mais (' + c((x) => x != null && x >= 6) + ')', '-6': 'IMDb abaixo de 6 (' + c((x) => x != null && x < 6) + ')', 'none': 'Sem nota (' + c((x) => x == null) + ')' };
+    const L = { '': 'Todas as notas IMDb' + NC(D.length), '8': 'IMDb 8 ou mais' + NC(c((x) => x != null && x >= 8)), '7': 'IMDb 7 ou mais' + NC(c((x) => x != null && x >= 7)), '6': 'IMDb 6 ou mais' + NC(c((x) => x != null && x >= 6)), '-6': 'IMDb abaixo de 6' + NC(c((x) => x != null && x < 6)), 'none': 'Sem nota' + NC(c((x) => x == null)) };
     for (const o of selN.options) o.textContent = L[o.value]; }
   { const L = { '': 'Todas as durações', c: 'Curtas (até 40 min)', '90': 'Até 1h30', '120': 'De 1h30 a 2h', '121': 'Mais de 2h', s: 'Séries' };
-    for (const o of selDu.options) o.textContent = L[o.value] + ' (' + D.filter((d) => durOk(d, o.value)).length + ')'; }
+    for (const o of selDu.options) o.textContent = L[o.value] + NC(D.filter((d) => durOk(d, o.value)).length); }
 }
 
 function ok(d, t) {
@@ -149,7 +150,7 @@ function item(d) {
 function stats() {
   if (!FULL()) { $('stats').innerHTML = ''; return; }
   const n = D.filter((d) => st(d)).length, fv = D.filter((d) => FAV.has(d[0])).length;
-  $('stats').innerHTML = `<button type="button" class="stat tab" data-tab="all" aria-pressed="${tab === 'all'}"><b>${D.length}</b><span>títulos</span></button><button type="button" class="stat tab" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b><span>avaliados</span></button><button type="button" class="stat tab" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${D.filter((d) => SV.has(d[0])).length}</b><span>minha lista</span></button>` + (!ME.admin && fv ? `<button type="button" class="stat tab" data-tab="fav" aria-pressed="${tab === 'fav'}"><b>${fv}</b><span>Favoritos do desenvolvedor</span></button>` : '');
+  $('stats').innerHTML = `<button type="button" class="stat tab" data-tab="all" aria-pressed="${tab === 'all'}"><b>${ME.admin ? D.length : 'Todos'}</b><span>${ME.admin ? 'títulos' : 'os filmes'}</span></button><button type="button" class="stat tab" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b><span>avaliados</span></button><button type="button" class="stat tab" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${D.filter((d) => SV.has(d[0])).length}</b><span>minha lista</span></button>` + (!ME.admin && fv ? `<button type="button" class="stat tab" data-tab="fav" aria-pressed="${tab === 'fav'}"><b>${fv}</b><span>Favoritos do desenvolvedor</span></button>` : '');
 }
 
 function render() {
@@ -166,8 +167,8 @@ function render() {
   else { const m = {}; rows.forEach((d) => { const k = d[4] ? (d[4] < 1950 ? 1900 : dec(d[4])) : '?'; (m[k] = m[k] || []).push(d); });
     groups = Object.keys(m).sort((x, y) => (x === '?' ? 1 : y === '?' ? -1 : y - x)).map((k) => [k === '?' ? 'Ano desconhecido' : k == 1900 ? 'Antes de 1950' : k + '–' + (+k + 9), m[k]]); }
   const nv = D.filter((d) => st(d)).length;
-  let html = `<p class="keep">${rows.length} ${rows.length === 1 ? 'título' : 'títulos'} · você avaliou ${nv}. Notas IMDb e durações aproximadas: podem diferir um pouco do site.</p>`;
-  for (const [name, rs] of groups) { if (!rs.length) continue; html += (name ? `<h2>${esc(name)} <span class="note">· ${rs.length}</span></h2>` : '') + `<ul style="margin-top:${name ? 0 : 14}px">` + rs.map(item).join('') + '</ul>'; }
+  let html = `<p class="keep">${ME.admin ? rows.length + (rows.length === 1 ? ' título · ' : ' títulos · ') : ''}${ME.admin ? 'você' : 'Você'} avaliou ${nv}. Notas IMDb e durações aproximadas: podem diferir um pouco do site.</p>`;
+  for (const [name, rs] of groups) { if (!rs.length) continue; html += (name ? `<h2>${esc(name)}${ME.admin ? ` <span class="note">· ${rs.length}</span>` : ''}</h2>` : '') + `<ul style="margin-top:${name ? 0 : 14}px">` + rs.map(item).join('') + '</ul>'; }
   list.innerHTML = rows.length ? html : tab === 'lista' && !SV.size ? '<p class="empty">Sua lista está vazia. Toque em Salvar num filme para guardá-lo aqui.</p>' : tab === 'aval' && !nv ? '<p class="empty">Você ainda não avaliou nenhum filme.</p>' : '<p class="empty">Nenhum título com esses filtros.</p>';
 }
 
