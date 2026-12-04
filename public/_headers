@@ -4,3 +4,11 @@
   X-Frame-Options: DENY
 /admin.html
   Cache-Control: no-store
+/app.js
+  Cache-Control: no-cache
+/bastidores.json
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
