@@ -197,38 +197,38 @@ q.addEventListener('input', render);
 // ---------- sorteio ----------
 const pickEl = $('pick'), rollB = $('roll'), quotaEl = $('quota');
 let PICK = null;
-const FREE = 2;
-const wkKey = () => { const d = new Date(); const day = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - day); return d.toISOString().slice(0, 10); };
-let QT = LS.get('filmes-giros', { wk: '', used: 0 });
-function qNorm() { const w = wkKey(); if (QT.wk !== w) { QT = { wk: w, used: 0 }; LS.set('filmes-giros', QT); } }
 const CR = () => (ME && ME.credits) || 0;
 const pl = (n, a, b) => (n === 1 ? a : b);
+const left = () => ((ME && ME.welcome) || 0) + (ME && ME.weekly ? 1 : 0) + CR();
 function showQuota() {
   if (FULL()) { quotaEl.hidden = !ME.active || ME.admin; rollB.disabled = false;
     if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`;
     return; }
-  qNorm(); const f = Math.max(0, FREE - QT.used), c = CR();
   quotaEl.hidden = false; rollB.disabled = false;
-  const comp = c ? ` · <b>${c}</b> ${pl(c, 'giro comprado', 'giros comprados')}` : '';
-  quotaEl.innerHTML = f > 0 ? `<b>${f}</b> ${pl(f, 'giro grátis', 'giros grátis')} esta semana${comp}`
-    : c > 0 ? `Você tem <b>${c}</b> ${pl(c, 'giro comprado', 'giros comprados')}`
-    : 'Seus giros grátis da semana acabaram. Eles voltam na segunda. <button type="button" class="lnk" data-buy>Comprar giros</button> ou assine para girar à vontade.';
+  if (!SESSION) { quotaEl.innerHTML = '<button type="button" class="lnk" data-login>Entre com seu e-mail</button> e ganhe <b>3 giros grátis</b>'; return; }
+  const w = ME.welcome || 0, c = CR(), parts = [];
+  if (w) parts.push(`<b>${w}</b> ${pl(w, 'giro grátis', 'giros grátis')}`);
+  else if (ME.weekly) parts.push('<b>1</b> giro grátis esta semana');
+  if (c) parts.push(`<b>${c}</b> ${pl(c, 'giro comprado', 'giros comprados')}`);
+  quotaEl.innerHTML = parts.length ? 'Você tem ' + parts.join(' + ')
+    : 'Seu giro grátis da semana já foi usado. Ele volta na segunda. <button type="button" class="lnk" data-buy>Comprar giros</button> ou assine para girar à vontade.';
 }
-quotaEl.addEventListener('click', (e) => { if (e.target.closest('[data-buy]')) openGiros(); });
+quotaEl.addEventListener('click', (e) => { if (e.target.closest('[data-buy]')) openGiros(); if (e.target.closest('[data-login]')) askLogin('girar'); });
 async function roll() {
-  let paid = false;
-  if (!FULL()) { qNorm(); if (QT.used >= FREE) { if (CR() > 0 && SESSION) paid = true; else { openGiros(); return; } } }
+  if (!FULL()) {
+    if (!SESSION) { askLogin('girar'); return; }
+    if (left() <= 0) { openGiros(); return; }
+  }
   rollB.disabled = true;
   try {
     let d;
     if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); d = pool[Math.floor(Math.random() * pool.length)]; }
-    else if (paid) {
+    else {
       const r = await api('/api/roll?skip=' + encodeURIComponent(PICK ? PICK[0] : ''), { method: 'POST' }); const j = await r.json();
-      if (!r.ok) { ME.credits = 0; rollB.disabled = false; showQuota(); openGiros(); return; }
-      d = j.film; ME.credits = j.credits;
+      ME.welcome = j.welcome; ME.weekly = j.weekly; ME.credits = j.credits;
+      if (!r.ok) { rollB.disabled = false; showQuota(); openGiros(); return; }
+      d = j.film;
     }
-    else { d = await fetch('/api/roll?skip=' + encodeURIComponent(PICK ? PICK[0] : '')).then((r) => r.json()); }
-    if (!FULL() && !paid) { QT.used++; LS.set('filmes-giros', QT); }
     PICK = d;
     rollB.classList.remove('spin'); void rollB.offsetWidth; rollB.classList.add('spin');
     showPick();
@@ -262,13 +262,14 @@ const openD = (d) => { try { d.showModal(); } catch (e) { d.setAttribute('open',
 document.querySelectorAll('dialog [data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 
 let afterLogin = null;
-function askLogin(then) { afterLogin = then || null; $('lgMsg').textContent = ''; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
+function askLogin(then) { afterLogin = then || null; $('lgMsg').textContent = '';
+  $('lgTx').innerHTML = then === 'girar' ? 'Entre com seu e-mail e ganhe <b>3 giros grátis</b>. Depois, você tem <b>1 giro grátis por semana</b>. Enviamos um link de acesso, sem senha.' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
 $('lgForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = $('lgEmail').value.trim(), msg = $('lgMsg'), btn = $('lgBtn');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = 'Digite um e-mail válido.'; return; }
   btn.disabled = true; msg.textContent = 'Enviando…';
-  LS.set('filmes-apos-login', afterLogin === 'assinar' || afterLogin === 'giros' ? afterLogin : '');
+  LS.set('filmes-apos-login', ['assinar', 'giros', 'girar'].includes(afterLogin) ? afterLogin : '');
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + '/' } });
   btn.disabled = false;
   msg.innerHTML = error ? 'Não consegui enviar agora. Tente de novo em alguns minutos.' : `Pronto! Enviamos um link de acesso para <b>${esc(email)}</b>. Abra o e-mail e toque no link (veja também o spam).`;

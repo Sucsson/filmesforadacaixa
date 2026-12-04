@@ -1,5 +1,5 @@
 import CATALOG from '../_catalog.js';
-import { json, getUser, rpc } from '../_lib.js';
+import { json, getUser, rpc, spinStatus, weekKey } from '../_lib.js';
 
 const pick = (request) => {
   const skip = new URL(request.url).searchParams.get('skip') || '';
@@ -7,14 +7,16 @@ const pick = (request) => {
   return pool[Math.floor(Math.random() * pool.length)];
 };
 
-// GET: giro grátis. O limite de 2 por semana fica no navegador.
-export const onRequestGet = ({ request }) => json(pick(request));
-
-// POST: giro comprado. Gasta 1 giro do saldo de quem está logado.
+// Sorteio para quem está logado e não é assinante.
+// Gasta, nesta ordem: giro de boas-vindas (3), giro da semana (1) ou giro comprado.
 export const onRequestPost = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!user) return json({ error: 'login' }, 401);
-  const left = await rpc(env, 'use_credit', { p_email: user.email });
-  if (typeof left !== 'number' || left < 0) return json({ error: 'sem giros', credits: 0 }, 402);
-  return json({ film: pick(request), credits: left });
+  const r = await rpc(env, 'use_spin', { p_email: user.email, p_week: weekKey() });
+  const status = await spinStatus(env, user.email);
+  if (!r || !r.ok) return json({ error: 'sem giros', ...status }, 402);
+  return json({ film: pick(request), source: r.source, ...status });
 };
+
+// Sem login não há giro grátis.
+export const onRequestGet = () => json({ error: 'login' }, 401);
