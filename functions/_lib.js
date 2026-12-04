@@ -184,14 +184,15 @@ export async function sendWelcome(env, email) {
 <a href="${link}" style="display:inline-block;background:#f2b41f;color:#3b1a05;text-decoration:none;font-weight:bold;font-size:17px;padding:15px 30px;border-radius:999px">Entrar no acervo</a></td></tr>
 <tr><td style="padding:8px 28px 26px;font-size:13px;line-height:1.5;color:#6b5a50">
 O botão já entra na sua conta e vale por 1 hora. Depois, é só abrir <a href="${site}" style="color:#b3142f">${site.replace(/^https?:\/\//, '')}</a> e entrar com este e-mail (${email}).<br><br>
-Você pode cancelar quando quiser pelo Mercado Pago.</td></tr>
+Você pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder este e-mail.</td></tr>
 </table></td></tr></table></body></html>`;
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
       body: JSON.stringify({
-        from: env.MAIL_FROM || 'Filmes fora da caixa <acesso@filmesforadacaixa.com.br>',
+        from: env.MAIL_FROM || 'Filmes fora da caixa <contato@filmesforadacaixa.com.br>',
+        reply_to: env.MAIL_REPLY_TO || 'contato@filmesforadacaixa.com.br',
         to: [email],
         subject: 'Sua assinatura está ativa 🍿 Filmes fora da caixa',
         html,
