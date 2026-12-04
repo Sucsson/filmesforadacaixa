@@ -199,7 +199,7 @@ const pickEl = $('pick'), rollB = $('roll'), quotaEl = $('quota');
 let PICK = null;
 const CR = () => (ME && ME.credits) || 0;
 const pl = (n, a, b) => (n === 1 ? a : b);
-const left = () => ((ME && ME.welcome) || 0) + (ME && ME.weekly ? 1 : 0) + CR();
+const left = () => ((ME && ME.welcome) || 0) + (ME && ME.monthly ? 1 : 0) + CR();
 function showQuota() {
   if (FULL()) { quotaEl.hidden = !ME.active || ME.admin; rollB.disabled = false;
     if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`;
@@ -208,10 +208,10 @@ function showQuota() {
   if (!SESSION) { quotaEl.innerHTML = '<button type="button" class="lnk" data-login>Entre com seu e-mail</button> e ganhe <b>3 giros grátis</b>'; return; }
   const w = ME.welcome || 0, c = CR(), parts = [];
   if (w) parts.push(`<b>${w}</b> ${pl(w, 'giro grátis', 'giros grátis')}`);
-  else if (ME.weekly) parts.push('<b>1</b> giro grátis esta semana');
+  else if (ME.monthly) parts.push('<b>1</b> giro grátis este mês');
   if (c) parts.push(`<b>${c}</b> ${pl(c, 'giro comprado', 'giros comprados')}`);
   quotaEl.innerHTML = parts.length ? 'Você tem ' + parts.join(' + ')
-    : 'Seu giro grátis da semana já foi usado. Ele volta na segunda. <button type="button" class="lnk" data-buy>Comprar giros</button> ou assine para girar à vontade.';
+    : 'Seu giro grátis do mês já foi usado. Ele volta no dia 1º. <button type="button" class="lnk" data-buy>Comprar giros</button> ou assine para girar à vontade.';
 }
 quotaEl.addEventListener('click', (e) => { if (e.target.closest('[data-buy]')) openGiros(); if (e.target.closest('[data-login]')) askLogin('girar'); });
 async function roll() {
@@ -225,7 +225,7 @@ async function roll() {
     if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); d = pool[Math.floor(Math.random() * pool.length)]; }
     else {
       const r = await api('/api/roll?skip=' + encodeURIComponent(PICK ? PICK[0] : ''), { method: 'POST' }); const j = await r.json();
-      ME.welcome = j.welcome; ME.weekly = j.weekly; ME.credits = j.credits;
+      ME.welcome = j.welcome; ME.monthly = j.monthly; ME.credits = j.credits;
       if (!r.ok) { rollB.disabled = false; showQuota(); openGiros(); return; }
       d = j.film;
     }
@@ -263,7 +263,7 @@ document.querySelectorAll('dialog [data-close]').forEach((b) => b.addEventListen
 
 let afterLogin = null;
 function askLogin(then) { afterLogin = then || null; $('lgMsg').textContent = '';
-  $('lgTx').innerHTML = then === 'girar' ? 'Entre com seu e-mail e ganhe <b>3 giros grátis</b>. Depois, você tem <b>1 giro grátis por semana</b>. Enviamos um link de acesso, sem senha.' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
+  $('lgTx').innerHTML = then === 'girar' ? 'Entre com seu e-mail e ganhe <b>3 giros grátis</b>. Depois, você tem <b>1 giro grátis por mês</b>. Enviamos um link de acesso, sem senha.' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
 $('lgForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = $('lgEmail').value.trim(), msg = $('lgMsg'), btn = $('lgBtn');

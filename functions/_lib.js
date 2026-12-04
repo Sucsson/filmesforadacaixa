@@ -131,11 +131,9 @@ export async function creditPixPayment(env, pay) {
   return true;
 }
 
-// Segunda-feira da semana atual, no horário de Brasília (AAAA-MM-DD).
-export function weekKey(now = Date.now()) {
-  const d = new Date(now - 3 * 3600e3);
-  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
+// Mês atual no horário de Brasília (AAAA-MM). Define o giro grátis do mês.
+export function monthKey(now = Date.now()) {
+  return new Date(now - 3 * 3600e3).toISOString().slice(0, 7);
 }
 
 // Saldo de giros de quem está logado.
@@ -146,6 +144,6 @@ export async function spinStatus(env, email) {
   ]);
   const r = rows && rows[0];
   const welcome = r ? r.welcome_left : 3;
-  const weekly = welcome === 0 && (!r || r.last_free_week !== weekKey());
-  return { welcome, weekly, credits };
+  const monthly = welcome === 0 && (!r || r.last_free_week !== monthKey());
+  return { welcome, monthly, credits };
 }
