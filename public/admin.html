@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#5c0716;color:#fff6e6;min-height:100vh;background:radial-gradient(circle at 50% 0,#c81a35,#7a0a1e 60%,#3d040e)}
 main{max-width:720px;margin:0 auto;padding:24px 16px 60px}
 h1{font:700 30px Oswald,sans-serif;margin:0 0 4px}a{color:#ffd76a}
-.bal{font-size:24px;margin:18px 0 0}.sum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:16px 0}@media(min-width:600px){.sum{grid-template-columns:repeat(4,1fr)}}.sum div{flex:1;background:rgba(255,255,255,.1);border-radius:14px;padding:10px;text-align:center}.sum b{display:block;font:700 28px Oswald,sans-serif;color:#ffd76a}.sum span{font-size:12px}
+.bal{font-size:24px;margin:18px 0 0}.sum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:16px 0}@media(min-width:600px){.sum{grid-template-columns:repeat(5,1fr)}}.sum .tt{grid-column:1/-1}@media(min-width:600px){.sum .tt{grid-column:auto}.sum .tt b{font-size:22px;line-height:34px}}.sum small{display:block;font-size:11px;opacity:.75;margin-top:2px}.sum div{flex:1;background:rgba(255,255,255,.1);border-radius:14px;padding:10px;text-align:center}.sum b{display:block;font:700 28px Oswald,sans-serif;color:#ffd76a}.sum span{font-size:12px}
 .card{background:rgba(0,0,0,.25);border-radius:16px;padding:14px 16px;margin:14px 0}
 h2{font:700 18px Oswald,sans-serif;color:#ffd76a;margin:0 0 8px}
 label{display:block;font-size:13px;margin:10px 0 4px}
@@ -95,7 +95,10 @@ async function load(openGift = false) {
   const soon = act.filter((x) => new Date(x.until) - now <= 5 * 864e5);
   const buyers = px.filter((o) => o.credited || o.status === 'approved').length;
   const gifts = act.filter((x) => x.status === 'manual');
-  app.innerHTML = `<h2 class="bal">Balanço</h2><div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>Compra de assinatura</span></div><div><b>${buyers}</b><span>Compra de Pix</span></div></div>
+  const okPix = px.filter((o) => o.credited || o.status === 'approved'), okCx = cx.filter((o) => o.status === 'approved');
+  const gross = [...okPix, ...okCx].reduce((a, o) => a + Number(o.amount || 0), 0);
+  const netAll = [...okPix, ...okCx].reduce((a, o) => a + Number(o.net != null ? o.net : o.amount || 0), 0);
+  app.innerHTML = `<h2 class="bal">Balanço</h2><div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>Compra de assinatura</span></div><div><b>${buyers}</b><span>Compra de Pix</span></div><div class="tt"><b>${brl(gross)}</b><span>Total em R$</span><small>líquido ${brl(netAll)}</small></div></div>
   <div class="card" id="cardCard"></div>
   <div class="card" id="pixCard"></div>
   <details class="card gift"${openGift ? ' open' : ''}><summary>🎁 Dar cortesia</summary>
