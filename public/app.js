@@ -68,6 +68,9 @@ async function loadUserState() {
     pushState();
   } catch (e) {}
 }
+let BS = {}; // bastidores: {titulo: texto}
+async function loadBast() { try { BS = await fetch('/bastidores.json').then((r) => r.json()); render(); showPick(); } catch (e) {} }
+const bastHTML = (t) => `<div class="bst" hidden><b>🎬 Bastidores</b>${esc(BS[t])}</div>`;
 async function loadFavs() {
   try { const L = await fetch('/api/favs').then((r) => r.json()); FAV = new Set(Array.isArray(L) ? L : []); } catch (e) {}
   render();
@@ -144,7 +147,7 @@ const LBL = { bom: THUMB.replace('width="20" height="20"', 'width="14" height="1
 
 function item(d) {
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]), admin = ME.admin;
-  return `<li class="${x}"><div class="t">${esc(disp(d))}${fav ? `<span class="fv" title="Favorito do desenvolvedor">${STAR(15)}</span>` : ''}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${d[7] ? `<div class="sy">${esc(d[7])}</div>` : ''}<div class="m">${esc(meta(d))}</div><div class="acts" data-t="${k}"><button type="button" class="ico${admin && fav ? ' isfav' : ''}" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="${admin ? 'Bom (toque de novo para recomendar)' : 'Bom'}">${admin && fav ? STAR(20) : THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Ruim">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button><button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button><a class="watch" href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a></div></li>`;
+  return `<li class="${x}"><div class="t">${esc(disp(d))}${fav ? `<span class="fv" title="Favorito do desenvolvedor">${STAR(15)}</span>` : ''}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${d[7] ? `<div class="sy">${esc(d[7])}</div>` : ''}<div class="m">${esc(meta(d))}</div><div class="acts" data-t="${k}"><button type="button" class="ico${admin && fav ? ' isfav' : ''}" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="${admin ? 'Bom (toque de novo para recomendar)' : 'Bom'}">${admin && fav ? STAR(20) : THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Ruim">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button><button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="watch" href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a></div>${BS[d[0]] ? bastHTML(d[0]) : ''}</li>`;
 }
 
 function stats() {
@@ -186,6 +189,7 @@ function toggleSave(t, row) {
 list.addEventListener('click', (e) => {
   const b = e.target.closest('.acts button'); if (!b) return;
   const t = b.parentElement.dataset.t, v = b.dataset.v;
+  if (v === 'bast') { const box = b.closest('li').querySelector('.bst'); const open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', open); return; }
   if (v === 'salvar') { KEEP.add(t); toggleSave(t); render(); return; }
   if (ME.admin && v === 'bom' && MK[t] === 'bom' && !FAV.has(t)) { FAV.add(t); pushFavs(); render(); return; }
   rate(t, v);
@@ -237,11 +241,12 @@ async function roll() {
 }
 function showPick() {
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
-  pickEl.innerHTML = `<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${d[7] ? `<p class="sy">${esc(d[7])}</p>` : ''}<p class="m">${esc(meta(d))}</p><div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a></div>`;
+  pickEl.innerHTML = `<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${d[7] ? `<p class="sy">${esc(d[7])}</p>` : ''}<p class="m">${esc(meta(d))}</p><div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${BS[d[0]] ? bastHTML(d[0]) : ''}`;
   pickEl.hidden = false;
 }
 pickEl.addEventListener('click', (e) => {
   if (e.target.closest('.x')) { PICK = null; showPick(); return; }
+  const bb = e.target.closest('.bs'); if (bb) { const box = pickEl.querySelector('.bst'); const open = box.hidden; box.hidden = !open; bb.setAttribute('aria-expanded', open); return; }
   if (e.target.closest('.sv') && PICK) { toggleSave(PICK[0], PICK); showPick(); showSaved(); render(); }
 });
 rollB.addEventListener('click', roll);
@@ -374,6 +379,7 @@ document.querySelectorAll('[data-cplink]').forEach((b) => b.addEventListener('cl
 (async () => {
   setMode();
   loadFavs();
+  loadBast();
   try { await initSupabase(); } catch (e) { return; }
   await refreshMe();
   const qs = new URLSearchParams(location.search);
