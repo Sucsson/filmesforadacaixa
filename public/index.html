@@ -265,6 +265,13 @@ li:has(>.acts)>.acts{margin-top:auto;padding-top:8px}
 .quota .buyb:active{transform:translateY(0)}
 .quota .buyb .pr{background:#ffd24a;color:#5a1300;font:700 12px Inter,sans-serif;padding:5px 10px;border-radius:999px}
 .quota .orsub{display:block;margin-top:6px;font-size:13px;opacity:.85}
+
+.bar .clr{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--red);background:transparent;color:var(--red);font:600 13px Inter,sans-serif;cursor:pointer}
+.bar .clr[hidden]{display:none}
+.empty .clr2{display:inline-flex;margin-left:6px;min-height:36px;align-items:center;padding:0 12px;border-radius:999px;border:1.5px solid var(--red);background:transparent;color:var(--red);font:600 13px Inter,sans-serif;cursor:pointer}
+.totop{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:5;width:48px;height:48px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:#b3142f;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s}
+.totop.on{opacity:1;transform:none}
+.totop[hidden]{display:none}
 </style>
 </head>
 <body class="guest"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -305,8 +312,10 @@ li:has(>.acts)>.acts{margin-top:auto;padding-top:8px}
   <select id="nota" aria-label="Nota IMDb"><option value="">Todas as notas IMDb</option><option value="8">IMDb 8 ou mais</option><option value="7">IMDb 7 ou mais</option><option value="6">IMDb 6 ou mais</option><option value="-6">IMDb abaixo de 6</option><option value="none">Sem nota</option></select>
   <select id="vis" aria-label="Avaliação"><option value="">Todas as avaliações</option><option value="bom">Bons</option><option value="ruim">Ruins</option><option value="nao">Ainda não avaliei</option></select>
   <select id="grp" aria-label="Agrupar por"><option value="fonte">Sem agrupar</option><option value="cont">Agrupar por continente</option><option value="pais">Agrupar por país</option><option value="decada">Agrupar por década</option></select>
+  <button type="button" id="clr" class="clr" hidden>✕ Limpar filtros</button>
 </div>
 <main id="list"></main>
+<button type="button" id="totop" class="totop" aria-label="Voltar ao topo" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <dialog class="md" id="dApoio"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Acervo completo</h3>
 <p class="price"><b>R$ 9,99</b> por mês</p>
@@ -331,5 +340,5 @@ li:has(>.acts)>.acts{margin-top:auto;padding-top:8px}
 <button type="submit" class="ok wide" id="lgBtn">Enviar link de acesso</button></form>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261204f"></script>
+<script type="module" src="/app.js?v=20261204g"></script>
 </body></html>

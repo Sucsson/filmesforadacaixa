@@ -158,7 +158,7 @@ function stats() {
 }
 
 function render() {
-  stats();
+  stats(); showClr();
   if (!FULL()) { list.innerHTML = ''; return; }
   const t = norm(q.value.trim());
   const rows = D.filter((d) => ok(d, t)).sort((x, y) => x[0].localeCompare(y[0], 'pt', { sensitivity: 'base', numeric: true }));
@@ -173,7 +173,7 @@ function render() {
   const nv = D.filter((d) => st(d)).length;
   let html = `<p class="keep">${ME.admin ? rows.length + (rows.length === 1 ? ' título · ' : ' títulos · ') : ''}${ME.admin ? 'você' : 'Você'} avaliou ${nv}. Notas IMDb e durações aproximadas: podem diferir um pouco do site.</p>`;
   for (const [name, rs] of groups) { if (!rs.length) continue; html += (name ? `<h2>${esc(name)}${ME.admin ? ` <span class="note">· ${rs.length}</span>` : ''}</h2>` : '') + `<ul style="margin-top:${name ? 0 : 14}px">` + rs.map(item).join('') + '</ul>'; }
-  list.innerHTML = rows.length ? html : tab === 'lista' && !SV.size ? '<p class="empty">Sua lista está vazia. Toque em Salvar num filme para guardá-lo aqui.</p>' : tab === 'aval' && !nv ? '<p class="empty">Você ainda não avaliou nenhum filme.</p>' : '<p class="empty">Nenhum título com esses filtros.</p>';
+  list.innerHTML = rows.length ? html : tab === 'lista' && !SV.size ? '<p class="empty">Sua lista está vazia. Toque em Salvar num filme para guardá-lo aqui.</p>' : tab === 'aval' && !nv ? '<p class="empty">Você ainda não avaliou nenhum filme.</p>' : '<p class="empty">Nenhum título com esses filtros. <button type="button" class="clr2" data-clear>Limpar filtros</button></p>';
 }
 
 function rate(t, v) {
@@ -196,8 +196,17 @@ list.addEventListener('click', (e) => {
   rate(t, v);
 });
 $('stats').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.tab; KEEP.clear(); render(); });
+const FILT = [selP, selA, selV, selGe, selN, selC, selDu];
+function showClr() { $('clr').hidden = !(q.value.trim() || FILT.some((x) => x.value)); }
+function clearFilters() { q.value = ''; FILT.forEach((x) => { x.value = ''; }); render(); }
 q.addEventListener('input', render);
 [selP, selA, selG, selV, selGe, selN, selC, selDu].forEach((x) => x.addEventListener('change', render));
+$('clr').addEventListener('click', clearFilters);
+list.addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) clearFilters(); });
+// botão de voltar ao topo
+const topB = $('totop');
+addEventListener('scroll', () => { const on = scrollY > 700; if (on && topB.hidden) { topB.hidden = false; requestAnimationFrame(() => topB.classList.add('on')); } else if (!on && !topB.hidden) { topB.classList.remove('on'); topB.hidden = true; } }, { passive: true });
+topB.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
 
 // ---------- sorteio ----------
 const pickEl = $('pick'), rollB = $('roll'), quotaEl = $('quota');
@@ -280,7 +289,7 @@ $('lgForm').addEventListener('submit', async (e) => {
   LS.set('filmes-apos-login', ['assinar', 'giros', 'girar'].includes(afterLogin) ? afterLogin : '');
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + '/' } });
   btn.disabled = false;
-  msg.innerHTML = error ? 'Não consegui enviar agora. Tente de novo em alguns minutos.' : `Pronto! Enviamos um link de acesso para <b>${esc(email)}</b>. Abra o e-mail e toque no link (veja também o spam).`;
+  msg.innerHTML = error ? (error.status === 429 || /rate|second|segund/i.test(error.message || '') ? 'Acabamos de enviar um link para este e-mail. Confira a caixa de entrada (e o spam). Se não chegou, aguarde 1 minuto e peça de novo.' : 'Não consegui enviar agora. Tente de novo em alguns minutos.') : `Pronto! Enviamos um link de acesso para <b>${esc(email)}</b>. Abra o e-mail e toque no link (veja também o spam).`;
 });
 
 async function subscribe() {

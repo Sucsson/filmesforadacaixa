@@ -1,4 +1,4 @@
-import { json, mp, db, getSub, upsertSub, untilFromPreapproval, hmacHex, lower, creditPixPayment } from '../_lib.js';
+import { json, mp, db, getSub, upsertSub, untilFromPreapproval, hmacHex, lower, creditPixPayment, sendWelcome } from '../_lib.js';
 // Recebe os avisos do Mercado Pago e atualiza a assinatura no banco.
 // Cadastre no Mercado Pago: https://filmesforadacaixa.com.br/api/mp-webhook
 // com os eventos "Planos e assinaturas". Os Pix de giros avulsos avisam
@@ -30,6 +30,8 @@ async function syncPreapproval(env, id) {
     status: p.status,
     until: untilFromPreapproval(p, prev ? prev.until : null),
   });
+  // Primeira vez que a assinatura fica ativa: manda o e-mail de boas-vindas com o link de acesso.
+  if (p.status === 'authorized' && (!prev || prev.status !== 'authorized')) await sendWelcome(env, email);
 }
 
 export const onRequestPost = async ({ request, env }) => {

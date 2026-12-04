@@ -147,3 +147,57 @@ export async function spinStatus(env, email) {
   const monthly = welcome === 0 && (!r || r.last_free_week !== monthKey());
   return { welcome, monthly, credits };
 }
+
+// ---------- e-mail de boas-vindas ao assinante ----------
+// Precisa do segredo RESEND_API_KEY no Cloudflare. MAIL_FROM é opcional.
+async function magicLink(env, email, site) {
+  try {
+    const r = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/generate_link`, {
+      method: 'POST',
+      headers: { apikey: env.SUPABASE_SERVICE_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'magiclink', email, redirect_to: site + '/' }),
+    });
+    if (!r.ok) { console.log('generate_link', r.status, (await r.text()).slice(0, 200)); return null; }
+    const j = await r.json();
+    return j.action_link || (j.properties && j.properties.action_link) || null;
+  } catch (e) { console.log('generate_link erro', String(e)); return null; }
+}
+
+export async function sendWelcome(env, email) {
+  if (!env.RESEND_API_KEY || !email || !email.includes('@')) return false;
+  const site = (env.SITE_URL || 'https://filmesforadacaixa.com.br').replace(/\/$/, '');
+  const link = (await magicLink(env, email, site)) || site + '/';
+  const html = `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#f6efe4;font-family:Arial,Helvetica,sans-serif;color:#2b1a12">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6efe4;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fffaf1;border-radius:18px;overflow:hidden">
+<tr><td style="background:#b3142f;padding:28px 28px 22px;color:#fff">
+<div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#ffd76a;font-weight:bold">Filmes fora da caixa</div>
+<div style="font-size:28px;font-weight:bold;line-height:1.2;margin-top:8px">Bem-vindo ao acervo completo! 🍿</div></td></tr>
+<tr><td style="padding:26px 28px 8px;font-size:16px;line-height:1.55">
+<p style="margin:0 0 14px">Sua assinatura está ativa. A partir de agora você tem:</p>
+<p style="margin:0 0 6px">🎲 <b>Giros ilimitados</b> para sortear filmes</p>
+<p style="margin:0 0 6px">🎬 Mais de 500 filmes inusitados de mais de 40 países</p>
+<p style="margin:0 0 6px">🎞️ Curiosidades de bastidores de todo o acervo</p>
+<p style="margin:0 0 18px">🆕 Novos filmes e curiosidades toda semana</p>
+</td></tr>
+<tr><td align="center" style="padding:4px 28px 10px">
+<a href="${link}" style="display:inline-block;background:#f2b41f;color:#3b1a05;text-decoration:none;font-weight:bold;font-size:17px;padding:15px 30px;border-radius:999px">Entrar no acervo</a></td></tr>
+<tr><td style="padding:8px 28px 26px;font-size:13px;line-height:1.5;color:#6b5a50">
+O botão já entra na sua conta e vale por 1 hora. Depois, é só abrir <a href="${site}" style="color:#b3142f">${site.replace(/^https?:\/\//, '')}</a> e entrar com este e-mail (${email}).<br><br>
+Você pode cancelar quando quiser pelo Mercado Pago.</td></tr>
+</table></td></tr></table></body></html>`;
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from: env.MAIL_FROM || 'Filmes fora da caixa <acesso@filmesforadacaixa.com.br>',
+        to: [email],
+        subject: 'Sua assinatura está ativa 🍿 Filmes fora da caixa',
+        html,
+      }),
+    });
+    if (!r.ok) console.log('resend', r.status, (await r.text()).slice(0, 200));
+    return r.ok;
+  } catch (e) { console.log('resend erro', String(e)); return false; }
+}
