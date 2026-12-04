@@ -302,8 +302,8 @@ function gDraw() {
   const tot = gN * GP, w = $('gWarn');
   w.hidden = gN < 3;
   if (gN >= 3) $('gWarnTx').innerHTML = tot < SUBP
-    ? `Com ${gN} giros, faltam só <b>${brl(SUBP - tot)}</b> para a assinatura: giros ilimitados e o acervo completo por um mês.`
-    : `Com ${gN} giros, o valor já passa da assinatura (<b>${brl(SUBP)}</b>), que dá giros ilimitados e o acervo completo por um mês.`;
+    ? `Com ${gN} giros você paga <b>${brl(tot)}</b>. Por só <b>${brl(SUBP - tot)}</b> a mais, a assinatura dá <b>giros ilimitados</b> e o <b>acervo completo</b> por um mês. Vale muito mais a pena!`
+    : `Com ${gN} giros você paga <b>${brl(tot)}</b>, mais que a assinatura de <b>${brl(SUBP)}</b>, que dá <b>giros ilimitados</b> e o <b>acervo completo</b> por um mês. Vale muito mais a pena!`;
 }
 function openGiros() {
   clearInterval(gTimer); gN = 1; gDraw();
