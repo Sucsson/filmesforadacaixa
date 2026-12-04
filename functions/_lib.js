@@ -5,6 +5,8 @@
 //   ADMIN_EMAIL, SITE_URL (ex.: https://filmesforadacaixa.com.br)
 
 export const PRICE = 9.99;
+export const GIRO_PRICE = 2.99; // giro avulso, pago no Pix
+export const GIRO_MAX = 10;     // máximo de giros por compra
 
 export function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
@@ -74,10 +76,10 @@ export async function canSeeCatalog(user, env) {
   return subActive(await getSub(env, user.email));
 }
 
-export async function mp(env, path, { method = 'GET', body } = {}) {
+export async function mp(env, path, { method = 'GET', body, headers = {} } = {}) {
   const r = await fetch(`https://api.mercadopago.com${path}`, {
     method,
-    headers: { authorization: `Bearer ${env.MP_ACCESS_TOKEN}`, 'content-type': 'application/json' },
+    headers: { authorization: `Bearer ${env.MP_ACCESS_TOKEN}`, 'content-type': 'application/json', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await r.text();
@@ -102,4 +104,29 @@ export async function hmacHex(secret, message) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message));
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// ---------- giros avulsos (Pix) ----------
+export async function rpc(env, fn, args) {
+  return db(env, `rpc/${fn}`, { method: 'POST', body: args });
+}
+
+export async function getCredits(env, email) {
+  const rows = await db(env, `credits?email=eq.${encodeURIComponent(email)}&select=balance`);
+  return rows && rows[0] ? rows[0].balance : 0;
+}
+
+// Credita os giros de um pagamento Pix aprovado. Seguro contra repetição:
+// só quem consegue marcar o pedido como "credited" soma os giros.
+export async function creditPixPayment(env, pay) {
+  if (!pay || pay.status !== 'approved') return false;
+  if (!String(pay.external_reference || '').startsWith('giros:')) return false;
+  const rows = await db(env, `pix_orders?id=eq.${encodeURIComponent(String(pay.id))}&credited=eq.false`, {
+    method: 'PATCH',
+    body: { credited: true, status: 'approved', paid_at: new Date().toISOString() },
+    prefer: 'return=representation',
+  });
+  if (!rows || !rows.length) return false;
+  await rpc(env, 'add_credits', { p_email: rows[0].email, p_qty: rows[0].qty });
+  return true;
 }

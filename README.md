@@ -4,7 +4,7 @@ Site: https://filmesforadacaixa.com.br
 
 ## Como funciona
 
-- Visitantes têm 3 giros grátis por semana.
+- Visitantes têm 2 giros grátis por semana. Depois disso, podem comprar giros avulsos (R$ 2,99 cada) no Pix, com liberação automática (rode também `supabase/giros.sql`).
 - Para assinar, a pessoa entra com o e-mail (link de acesso, sem senha) e paga com cartão no Mercado Pago.
 - O Mercado Pago avisa o site (`/api/mp-webhook`) e o acesso é liberado na hora, em qualquer aparelho.
 - Se a assinatura for cancelada, o acesso vale até o fim do período já pago.

@@ -103,6 +103,16 @@ footer a{color:inherit}
 body.guest .bar,body.guest #list,body.guest #stats{display:none}
 .quota{margin:10px 0 0;font-size:14px;color:#ffe9b8}
 .quota b{color:#fff}
+.quota .lnk{background:none;border:0;padding:0;color:#ffd24a;font:600 14px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.gq{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 4px}
+.gq button{width:48px;height:48px;border-radius:50%;border:2px solid #9c0f27;background:#fff;color:#9c0f27;font:700 24px Inter,sans-serif;cursor:pointer}
+.gq button:disabled{opacity:.35}
+.gq output{font:700 34px Oswald,sans-serif;min-width:48px;text-align:center}
+.gtot{text-align:center;font-size:15px;margin:0 0 12px}.gtot b{font-size:20px}
+.gwarn{background:#fff;border:2px solid #e0a526;border-radius:12px;padding:12px;margin:0 0 12px;font-size:14px;line-height:1.45}
+.gwarn .ok{margin-top:8px;width:100%}
+.gpix{text-align:center}.gpix img{width:220px;height:220px;max-width:100%;border-radius:8px;background:#fff;padding:6px;box-sizing:border-box}
+.gpix textarea{width:100%;box-sizing:border-box;height:64px;font:12px monospace;border-radius:8px;border:1.5px solid #c9b8b0;padding:6px;resize:none;color:#2a1216;background:#fff}
 .gx{display:none;flex-wrap:wrap;gap:8px;margin-top:12px}
 body.guest .gx{display:flex}
 .gx button{min-height:44px;padding:0 16px;border-radius:999px;font:600 14px Inter,sans-serif;cursor:pointer}
@@ -274,6 +284,15 @@ body.guest .gx2{display:flex}
 <p class="tip">Pagamento seguro pelo Mercado Pago. O acesso é liberado na hora e vale em qualquer aparelho em que você entrar com o seu e-mail. Cancele quando quiser.</p>
 <div class="bt"><button type="button" class="cl" data-close>Fechar</button></div><div class="mdsp" aria-hidden="true"></div></dialog>
 
+<dialog class="md" id="dGiros"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Mais giros</h3>
+<div id="gStep1"><p>Cada giro custa <b>R$ 2,99</b>, pago no Pix. Os giros entram na hora e valem em qualquer aparelho em que você entrar com seu e-mail.</p>
+<div class="gq"><button type="button" id="gMinus" aria-label="Menos um giro">−</button><output id="gQty">1</output><button type="button" id="gPlus" aria-label="Mais um giro">+</button></div>
+<p class="gtot">Total: <b id="gTot">R$ 2,99</b></p>
+<div class="gwarn" id="gWarn" hidden><span id="gWarnTx"></span><button type="button" class="ok wide" id="gSub">⭐ Quero assinar por R$ 9,99/mês</button></div>
+<button type="button" class="ok wide" id="gPay">Gerar Pix</button></div>
+<div id="gStep2" class="gpix" hidden><p id="gInfo"></p><img id="gImg" alt="QR Code do Pix"><p>Ou copie o código e cole no app do seu banco, em <b>Pix copia e cola</b>:</p><textarea id="gCode" readonly></textarea><button type="button" class="ok wide" id="gCopy">Copiar código Pix</button></div>
+<p class="msg" id="gMsg" role="status"></p>
+<div class="mdsp" aria-hidden="true"></div></dialog>
 <dialog class="md" id="dLogin"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Entrar</h3>
 <p>Digite seu e-mail. Enviamos um link de acesso, sem senha.</p>
 <form id="lgForm"><input id="lgEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" aria-label="E-mail" required>

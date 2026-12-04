@@ -1,7 +1,8 @@
-import { json, mp, getSub, upsertSub, untilFromPreapproval, hmacHex, lower } from '../_lib.js';
+import { json, mp, getSub, upsertSub, untilFromPreapproval, hmacHex, lower, creditPixPayment } from '../_lib.js';
 // Recebe os avisos do Mercado Pago e atualiza a assinatura no banco.
 // Cadastre no Mercado Pago: https://filmesforadacaixa.com.br/api/mp-webhook
-// com os eventos "Planos e assinaturas".
+// com os eventos "Planos e assinaturas". Os Pix de giros avulsos avisam
+// este mesmo endereço (notification_url de cada pagamento).
 
 async function validSignature(request, env, dataId) {
   if (!env.MP_WEBHOOK_SECRET) return true; // sem segredo configurado, aceita (só para testes)
@@ -34,9 +35,16 @@ export const onRequestPost = async ({ request, env }) => {
   const type = body.type || url.searchParams.get('type') || url.searchParams.get('topic') || '';
   const dataId = (body.data && body.data.id) || url.searchParams.get('data.id') || url.searchParams.get('id') || '';
   if (!dataId) return json({ ok: true, ignored: 'sem id' });
-  if (!(await validSignature(request, env, dataId))) return json({ error: 'assinatura inválida' }, 401);
+  const isPayment = type === 'payment' || type.startsWith('payment.');
+  const isSub = type.includes('preapproval') || type.includes('authorized_payment');
+  if (!isPayment && !isSub) return json({ ok: true, ignored: type || 'sem tipo' });
+  // Pagamentos avulsos são sempre conferidos direto na API do Mercado Pago,
+  // então o aviso em si não precisa ser confiável.
+  if (!isPayment && !(await validSignature(request, env, dataId))) return json({ error: 'assinatura inválida' }, 401);
   try {
-    if (type.includes('authorized_payment')) {
+    if (isPayment) {
+      if (/^\d+$/.test(String(dataId))) await creditPixPayment(env, await mp(env, `/v1/payments/${dataId}`));
+    } else if (type.includes('authorized_payment')) {
       const pay = await mp(env, `/authorized_payments/${dataId}`);
       if (pay.preapproval_id) await syncPreapproval(env, pay.preapproval_id);
     } else if (type.includes('preapproval')) {

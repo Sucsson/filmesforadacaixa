@@ -197,26 +197,38 @@ q.addEventListener('input', render);
 // ---------- sorteio ----------
 const pickEl = $('pick'), rollB = $('roll'), quotaEl = $('quota');
 let PICK = null;
-const FREE = 3;
+const FREE = 2;
 const wkKey = () => { const d = new Date(); const day = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - day); return d.toISOString().slice(0, 10); };
 let QT = LS.get('filmes-giros', { wk: '', used: 0 });
 function qNorm() { const w = wkKey(); if (QT.wk !== w) { QT = { wk: w, used: 0 }; LS.set('filmes-giros', QT); } }
+const CR = () => (ME && ME.credits) || 0;
+const pl = (n, a, b) => (n === 1 ? a : b);
 function showQuota() {
   if (FULL()) { quotaEl.hidden = !ME.active || ME.admin; rollB.disabled = false;
     if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`;
     return; }
-  qNorm(); const f = Math.max(0, FREE - QT.used);
-  quotaEl.hidden = false; rollB.disabled = f === 0;
-  quotaEl.innerHTML = f === 0 ? 'Seus giros grátis da semana acabaram. Eles voltam na segunda, ou assine o acervo completo para girar à vontade.' : `<b>${f}</b> ${f === 1 ? 'giro grátis' : 'giros grátis'} esta semana`;
+  qNorm(); const f = Math.max(0, FREE - QT.used), c = CR();
+  quotaEl.hidden = false; rollB.disabled = false;
+  const comp = c ? ` · <b>${c}</b> ${pl(c, 'giro comprado', 'giros comprados')}` : '';
+  quotaEl.innerHTML = f > 0 ? `<b>${f}</b> ${pl(f, 'giro grátis', 'giros grátis')} esta semana${comp}`
+    : c > 0 ? `Você tem <b>${c}</b> ${pl(c, 'giro comprado', 'giros comprados')}`
+    : 'Seus giros grátis da semana acabaram. Eles voltam na segunda. <button type="button" class="lnk" data-buy>Comprar giros</button> ou assine para girar à vontade.';
 }
+quotaEl.addEventListener('click', (e) => { if (e.target.closest('[data-buy]')) openGiros(); });
 async function roll() {
-  if (!FULL()) { qNorm(); if (QT.used >= FREE) { showQuota(); return; } }
+  let paid = false;
+  if (!FULL()) { qNorm(); if (QT.used >= FREE) { if (CR() > 0 && SESSION) paid = true; else { openGiros(); return; } } }
   rollB.disabled = true;
   try {
     let d;
     if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); d = pool[Math.floor(Math.random() * pool.length)]; }
+    else if (paid) {
+      const r = await api('/api/roll?skip=' + encodeURIComponent(PICK ? PICK[0] : ''), { method: 'POST' }); const j = await r.json();
+      if (!r.ok) { ME.credits = 0; rollB.disabled = false; showQuota(); openGiros(); return; }
+      d = j.film; ME.credits = j.credits;
+    }
     else { d = await fetch('/api/roll?skip=' + encodeURIComponent(PICK ? PICK[0] : '')).then((r) => r.json()); }
-    if (!FULL()) { QT.used++; LS.set('filmes-giros', QT); }
+    if (!FULL() && !paid) { QT.used++; LS.set('filmes-giros', QT); }
     PICK = d;
     rollB.classList.remove('spin'); void rollB.offsetWidth; rollB.classList.add('spin');
     showPick();
@@ -256,7 +268,7 @@ $('lgForm').addEventListener('submit', async (e) => {
   const email = $('lgEmail').value.trim(), msg = $('lgMsg'), btn = $('lgBtn');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = 'Digite um e-mail válido.'; return; }
   btn.disabled = true; msg.textContent = 'Enviando…';
-  LS.set('filmes-apos-login', afterLogin === 'assinar' ? 'assinar' : '');
+  LS.set('filmes-apos-login', afterLogin === 'assinar' || afterLogin === 'giros' ? afterLogin : '');
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + '/' } });
   btn.disabled = false;
   msg.innerHTML = error ? 'Não consegui enviar agora. Tente de novo em alguns minutos.' : `Pronto! Enviamos um link de acesso para <b>${esc(email)}</b>. Abra o e-mail e toque no link (veja também o spam).`;
@@ -278,6 +290,57 @@ $('apoiar').addEventListener('click', () => { $('subMsg').textContent = ''; open
 $('entrar').addEventListener('click', async () => {
   if (SESSION) { await sb.auth.signOut(); SESSION = null; D = []; ME = { loggedIn: false }; tab = 'all'; setMode(); return; }
   askLogin();
+});
+
+// ---------- compra de giros no Pix ----------
+const dGiros = $('dGiros'), GP = 2.99, SUBP = 9.99, GMAX = 10;
+const brl = (v) => 'R$\u00a0' + v.toFixed(2).replace('.', ',');
+let gN = 1, gTimer = null;
+function gDraw() {
+  $('gQty').textContent = gN; $('gTot').textContent = brl(gN * GP);
+  $('gMinus').disabled = gN <= 1; $('gPlus').disabled = gN >= GMAX;
+  const tot = gN * GP, w = $('gWarn');
+  w.hidden = gN < 3;
+  if (gN >= 3) $('gWarnTx').innerHTML = tot < SUBP
+    ? `Com ${gN} giros você paga <b>${brl(tot)}</b>. Por só <b>${brl(SUBP - tot)}</b> a mais, a assinatura dá <b>giros ilimitados</b> e o <b>acervo completo</b> por um mês. Vale muito mais a pena!`
+    : `Com ${gN} giros você paga <b>${brl(tot)}</b>, mais que a assinatura de <b>${brl(SUBP)}</b>, que dá <b>giros ilimitados</b> e o <b>acervo completo</b> por um mês. Vale muito mais a pena!`;
+}
+function openGiros() {
+  clearInterval(gTimer); gN = 1; gDraw();
+  $('gStep1').hidden = false; $('gStep2').hidden = true; $('gMsg').textContent = ''; $('gPay').disabled = false;
+  openD(dGiros);
+}
+$('gMinus').addEventListener('click', () => { if (gN > 1) { gN--; gDraw(); } });
+$('gPlus').addEventListener('click', () => { if (gN < GMAX) { gN++; gDraw(); } });
+$('gSub').addEventListener('click', () => { dGiros.close(); $('subMsg').textContent = ''; openD(dApoio); });
+$('gCopy').addEventListener('click', async () => {
+  const b = $('gCopy');
+  try { await navigator.clipboard.writeText($('gCode').value); } catch (e) { $('gCode').select(); }
+  b.textContent = 'Código copiado!'; setTimeout(() => (b.textContent = 'Copiar código Pix'), 2500);
+});
+dGiros.addEventListener('close', () => clearInterval(gTimer));
+$('gPay').addEventListener('click', async () => {
+  if (!SESSION) { LS.set('filmes-giros-qtd', gN); dGiros.close(); askLogin('giros'); return; }
+  const msg = $('gMsg'); $('gPay').disabled = true; msg.textContent = 'Gerando o Pix…';
+  try {
+    const r = await api('/api/giros', { method: 'POST', body: JSON.stringify({ qty: gN }) }); const j = await r.json();
+    if (!r.ok || !j.qr) throw new Error('pix');
+    $('gStep1').hidden = true; $('gStep2').hidden = false;
+    $('gInfo').innerHTML = `<b>${j.qty} ${pl(j.qty, 'giro', 'giros')} · ${brl(j.amount)}</b><br>Pague pelo app do seu banco. O código vale por 30 minutos.`;
+    $('gImg').src = 'data:image/png;base64,' + j.img; $('gImg').hidden = !j.img;
+    $('gCode').value = j.qr; msg.textContent = '⏳ Aguardando o pagamento…';
+    const t0 = Date.now();
+    gTimer = setInterval(async () => {
+      if (Date.now() - t0 > 31 * 60e3) { clearInterval(gTimer); msg.textContent = 'O código expirou. Feche e gere um novo Pix.'; return; }
+      try {
+        const s = await api('/api/giros?id=' + j.id).then((x) => x.json());
+        if (s.credited) {
+          clearInterval(gTimer); ME.credits = s.credits; showQuota();
+          msg.innerHTML = `✅ Pagamento confirmado! <b>${j.qty} ${pl(j.qty, 'giro adicionado', 'giros adicionados')}</b>. Feche esta janela e toque em Sortear um filme.`;
+        } else if (s.status === 'cancelled' || s.status === 'rejected') { clearInterval(gTimer); msg.textContent = 'Este Pix foi cancelado ou expirou. Feche e gere um novo.'; }
+      } catch (e) {}
+    }, 4000);
+  } catch (e) { $('gPay').disabled = false; msg.textContent = 'Não consegui gerar o Pix agora. Tente de novo em instantes.'; }
 });
 
 function setMode() {
@@ -320,5 +383,8 @@ document.querySelectorAll('[data-cplink]').forEach((b) => b.addEventListener('cl
     for (let i = 0; i < 6 && !FULL(); i++) { await new Promise((r) => setTimeout(r, 4000)); await refreshMe(); }
     $('okMsg').textContent = FULL() ? '🎉 Assinatura ativa! O acervo completo já está liberado.' : 'Pagamento recebido! A liberação pode levar alguns minutos. Atualize a página daqui a pouco.';
   }
-  if (SESSION && LS.get('filmes-apos-login', '') === 'assinar' && !FULL()) { LS.set('filmes-apos-login', ''); $('subMsg').textContent = ''; openD(dApoio); }
+  const after = SESSION ? LS.get('filmes-apos-login', '') : '';
+  if (after) LS.set('filmes-apos-login', '');
+  if (after === 'assinar' && !FULL()) { $('subMsg').textContent = ''; openD(dApoio); }
+  if (after === 'giros' && !FULL()) { openGiros(); gN = Math.min(GMAX, Math.max(1, +LS.get('filmes-giros-qtd', 1) || 1)); gDraw(); }
 })();
