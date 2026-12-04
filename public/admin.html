@@ -50,8 +50,15 @@ async function load(openGift = false) {
   <label for="em">E-mail</label><input id="em" type="email" placeholder="cliente@email.com">
   <label for="ut">Acesso até</label><input id="ut" type="date">
   <label for="nt">Observação (opcional)</label><input id="nt" placeholder="Ex.: sorteio do Instagram">
-  <button id="go">Dar cortesia</button><p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>`;
+  <button id="go">Dar cortesia</button><p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>
+  <div class="card"><h2>E-mail de boas-vindas</h2><p class="msg">Todo assinante novo recebe este e-mail com o botão de entrar. Mande um para você para ver como chega.</p>
+  <button id="tm">Enviar e-mail de teste para mim</button><p class="msg" id="tmm"></p></div>`;
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
+  document.getElementById('tm').onclick = async () => {
+    const m = document.getElementById('tmm'); m.textContent = 'Enviando…';
+    const r = await fetch('/api/admin/test-email', { method: 'POST', headers: H }); const j = await r.json().catch(() => ({}));
+    m.textContent = j.ok ? 'Enviado para ' + j.to + '. Confira a caixa de entrada (e Promoções/spam).' : 'Erro: ' + (j.error || r.status);
+  };
   document.getElementById('go').onclick = async () => {
     const gm = document.getElementById('gm');
     const body = { email: document.getElementById('em').value, until: document.getElementById('ut').value + 'T23:59:00-03:00', note: document.getElementById('nt').value || null };
