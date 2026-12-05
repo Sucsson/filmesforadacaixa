@@ -27,9 +27,12 @@ const handle = async ({ request, env }) => {
   try {
     // O Mercado Pago às vezes recusa o pedido com "invalid or disallowed content".
     // Tentamos variações seguras (endereço de retorno) até uma passar.
-    const base = (back) => ({
+    // Referência opaca (sem e-mail): o Mercado Pago costuma recusar e-mail nesse campo com
+    // "invalid or disallowed content". O webhook acha o e-mail pelo id da assinatura no banco.
+    const ref = user ? user.id : crypto.randomUUID();
+    const base = (back, ext = ref) => ({
       reason: 'Acervo completo - Filmes Fora da Caixa',
-      external_reference: email,
+      external_reference: ext,
       payer_email: email,
       back_url: back,
       status: 'pending',
