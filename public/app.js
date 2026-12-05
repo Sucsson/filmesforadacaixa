@@ -226,7 +226,7 @@ function showQuota() {
   if (m) parts.push('<b>1</b> indicação grátis do mês');
   if (c) parts.push(`<b>${c}</b> ${pl(c, 'indicação comprada', 'indicações compradas')}`);
   const tot = w + m + c;
-  const wu = w && ME.welcome_until ? ` <span class="wu">Boas-vindas válidas até ${new Date(ME.welcome_until).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>` : '';
+  const wu = w && ME.welcome_until ? ` <span class="wu">${parts.length > 1 ? 'Boas-vindas válidas' : 'Válidas'} até ${new Date(ME.welcome_until).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>` : '';
   const buy = '<button type="button" class="buyb" data-buy><span aria-hidden="true">🎟️</span> Comprar mais indicações <span class="pr">R$ 2,99 cada</span></button><span class="orsub">ou assine abaixo para indicações ilimitadas</span>';
   let head;
   if (!tot) head = 'Suas indicações acabaram. Uma nova indicação grátis chega no dia&nbsp;1º.';
