@@ -101,7 +101,10 @@ export const onRequestPost = async ({ request, env }) => {
       headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       body: JSON.stringify({
         model: env.CHAT_MODEL || 'claude-haiku-5-5',
-        max_tokens: 600,
+        max_tokens: 1200,
+        // Sem 'pensamento' antes de responder: as indicações são simples, e o pensamento gastava o limite de texto (resposta vazia).
+        thinking: { type: 'disabled' },
+        output_config: { effort: 'low' },
         system: [
           { type: 'text', text: INSTRUCTIONS },
           { type: 'text', text: 'CATÁLOGO:\n' + CATALOG_TEXT, cache_control: { type: 'ephemeral' } },
@@ -112,10 +115,12 @@ export const onRequestPost = async ({ request, env }) => {
     });
     j = await r.json();
   } catch (e) { r = null; }
-  if (!r || !r.ok) {
+  const textOk = r && r.ok && (j.content || []).some((c) => c.type === 'text' && c.text && c.text.trim());
+  if (!textOk) {
     // Falhou: devolve a pergunta para a pessoa não perder o crédito.
     if (!owner) await rpc(env, 'add_chat_credits', { p_email: user.email, p_qty: 1 }).catch(() => {});
     console.log('anthropic', r && r.status, JSON.stringify(j || {}).slice(0, 300));
+    if (r && r.ok) j = { error: { type: 'resposta_vazia', stop: j.stop_reason } };
     await notify(env, 'erro_chat', 'Erro no chat com IA', [`Status: ${r ? r.status : 'sem resposta'}`, JSON.stringify((j && j.error) || {}).slice(0, 300), 'A pergunta foi devolvida para a pessoa.'], 'erro');
     return json({ error: 'ia', chat: left + 1 }, 502);
   }

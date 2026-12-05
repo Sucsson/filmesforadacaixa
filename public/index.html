@@ -369,8 +369,8 @@ body.guest header>.gx2{margin-bottom:8px}
  body:not(.guest) header>.hd{display:contents}
  body:not(.guest) header>.hd>div{grid-column:1;grid-row:1}
  body:not(.guest) header>.acctbar{grid-column:3;grid-row:1;justify-self:end;align-self:start;margin-top:0}
- body:not(.guest) header>.hd>.pop{grid-column:3;grid-row:2/span 8;align-self:center;justify-self:center}
- body:not(.guest) header>.pick{grid-column:2;grid-row:2/span 8;justify-self:center;align-self:center;margin-top:0}
+ body:not(.guest) header>.hd>.pop{grid-column:3;grid-row:2/span 8;align-self:center;justify-self:center;margin-top:-28px}
+ body:not(.guest) header>.pick{grid-column:2;grid-row:2/span 8;justify-self:center;align-self:center;margin-top:-28px}
 }
 }
 .bar .sent{font-weight:600;border-color:#c9a227}
@@ -417,7 +417,7 @@ dialog.md.chatd{max-width:560px;width:calc(100% - 24px)}
 .onote{font-size:13.5px;margin:0 0 8px}
 .odt{font-size:12px;opacity:.65;margin:0 0 12px}
 .ogo{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;background:#9c0f27;color:#fff;font:600 14px Inter,sans-serif;text-decoration:none}
-.optin{display:flex;align-items:flex-start;gap:8px;margin:10px 0 2px;font-size:13.5px;line-height:1.35;cursor:pointer}.optin input{width:18px;height:18px;min-height:0;margin:1px 0 0;flex:none;accent-color:#9c0f27}
+.md .optin{display:flex;align-items:flex-start;gap:10px;margin:2px 0 14px;font-size:14px;line-height:1.35;cursor:pointer;color:#2a1216}.md form .optin input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;padding:0;flex:none;border-radius:4px;accent-color:#9c0f27}.md .optin span{flex:1;min-width:0}
 .md .legal{font-size:12px;line-height:1.4;color:#7a4a3a;margin:10px 0 0}.md .legal a{color:#9c0f27}
 footer.site{max-width:none;padding:18px max(5vw,16px) calc(28px + env(safe-area-inset-bottom));font-size:12.5px;color:#a88;text-align:center;background:#17070b}footer.site a{color:#e6c9a8}
 </style>
@@ -508,7 +508,7 @@ footer.site{max-width:none;padding:18px max(5vw,16px) calc(28px + env(safe-area-
 <dialog class="md" id="dLogin"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Entrar</h3>
 <p id="lgTx">Digite seu e-mail. Enviamos um link de acesso, sem senha.</p>
 <form id="lgForm"><input id="lgEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" aria-label="E-mail" required>
-<label class="optin"><input type="checkbox" id="lgNews"> Quero receber novidades e indicações por e-mail</label>
+<label class="optin"><input type="checkbox" id="lgNews"><span>Quero receber novidades e indicações por e-mail</span></label>
 <button type="submit" class="ok wide" id="lgBtn">Enviar link de acesso</button></form>
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
