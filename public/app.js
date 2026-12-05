@@ -231,7 +231,7 @@ function showQuota() {
   if (c) parts.push(`<b>${c}</b> ${pl(c, 'indicação comprada', 'indicações compradas')}`);
   const tot = w + m + c;
   const wu = wd && parts.length === 1 ? ` <span class="wu">Válidas até ${wd}</span>` : '';
-  const buy = '<button type="button" class="buyb" data-buy><span aria-hidden="true">🎟️</span> Comprar mais indicações <span class="pr">R$ 2,99 cada</span></button><span class="orsub">ou assine abaixo para sorteios ilimitados</span>';
+  const buy = '<button type="button" class="buyb" data-buy><span aria-hidden="true">🎟️</span> Comprar mais indicações <span class="pr">R$ 2,99 cada</span></button><span class="orsub">ou assine <span class="dirb">abaixo</span><span class="dirl">ao lado</span> para sorteios ilimitados</span>';
   let head;
   if (!tot) head = 'Suas indicações acabaram. Uma nova indicação grátis chega no dia&nbsp;1º.';
   else if (parts.length === 1 && w) head = `Você tem <b>${w} ${pl(w, 'indicação grátis', 'indicações grátis')} de boas-vindas!</b>`;
