@@ -42,16 +42,18 @@ export const onRequestGet = async ({ request, env }) => {
     if (list.length < 1000) break;
   }
   const safe = (p) => db(env, p).catch(() => []);
-  const [subs, spins, credits, chat, pix] = await Promise.all([
+  const [subs, spins, credits, chat, pix, abuse] = await Promise.all([
     safe('subscriptions?select=email,status,until,preapproval_id'),
     safe('free_spins?select=email,welcome_left,last_free_week'),
     safe('credits?select=email,balance'),
     safe('chat_credits?select=email,balance'),
     safe('pix_orders?select=email,amount,credited,status'),
+    safe('events?kind=eq.chat_abuso&select=detail'),
   ]);
   const by = (rows) => Object.fromEntries((rows || []).map((r) => [lower(r.email), r]));
   const S = by(subs), F = by(spins), C = by(credits), H = by(chat), P = {};
   for (const o of pix || []) if (o.credited || o.status === 'approved') { const e = lower(o.email); (P[e] = P[e] || { n: 0, total: 0 }); P[e].n++; P[e].total += Number(o.amount || 0); }
+  const AB = {}; for (const a of abuse || []) { const e = lower(a.detail); AB[e] = (AB[e] || 0) + 1; }
   const now = Date.now();
   // Para assinaturas que não estão ativas, busca o motivo no Mercado Pago (até 40 por vez).
   const inactive = (subs || []).filter((s) => s.preapproval_id && !(s.until && new Date(s.until) > now)).slice(0, 40);
@@ -70,6 +72,7 @@ export const onRequestGet = async ({ request, env }) => {
       credits: C[e] ? C[e].balance : 0,
       chat: H[e] ? H[e].balance : 0,
       pix: P[e] || { n: 0, total: 0 },
+      abuse: AB[e] || 0,
     };
   }).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   return json(out);

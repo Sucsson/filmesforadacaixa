@@ -429,12 +429,13 @@ $('chForm').addEventListener('submit', async (e) => {
     if ('chat' in j) CH.chat = j.chat;
     if (!r.ok) {
       CHM.pop();
-      $('chMsg').textContent = r.status === 402 ? '' : 'Não consegui responder agora. Sua pergunta não foi descontada; tente de novo.';
+      $('chMsg').textContent = r.status === 402 ? '' : r.status === 429 ? '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras. Volte amanhã para pedir suas indicações.' : 'Não consegui responder agora. Sua pergunta não foi descontada; tente de novo.';
       chDrawLog(); chIn.value = t;
     } else {
       CHM.push({ role: 'assistant', content: j.reply || '', films: j.films || [] });
       chSay('a', md(j.reply || '')); (j.films || []).forEach(chFilm);
       CHM = CHM.slice(-12); LS.set('fdc:chat', CHM);
+      if (j.warn) $('chMsg').textContent = j.warn >= 3 ? '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras.' : `⚠️ Aviso ${j.warn} de 3: mensagens ofensivas ou obscenas pausam o chat por 24 horas.`;
     }
   } catch (err) { wait.remove(); CHM.pop(); chIn.value = t; $('chMsg').textContent = 'Sem conexão. Tente de novo.'; }
   $('chSend').disabled = false; chDraw();
