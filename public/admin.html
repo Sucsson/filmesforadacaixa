@@ -174,6 +174,24 @@ function drawLeads(L, st = {}) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'leads-filmes-fora-da-caixa.csv'; a.click();
   };
 }
+function drawAI(ch) {
+  const el = document.getElementById('aiCard'); if (!el) return;
+  const rows = (ch && ch.rows) || [];
+  const usd = (u) => aiCost(u) / USD;
+  const m = mkey(new Date().toISOString());
+  const inM = rows.filter((u) => mkey(u.created_at) === m);
+  const tot = rows.reduce((a, u) => a + usd(u), 0), totM = inM.reduce((a, u) => a + usd(u), 0);
+  let put = 5; try { put = +localStorage.getItem('fdc:aiput') || 5; } catch (e) {}
+  const left = Math.max(0, put - tot), per = rows.length ? tot / rows.length : 0;
+  const $u = (v) => 'US$ ' + v.toFixed(v < 1 ? 3 : 2).replace('.', ',');
+  el.innerHTML = `<h2>Chat com IA: gastos</h2>
+  ${ch && ch.missing ? '<p class="msg">Rode o chat.sql no Supabase para registrar o uso.</p>' : ''}
+  <div class="tot"><div><b>${inM.length}</b><span>perguntas este mês</span></div><div><b>${$u(totM)}</b><span>gasto este mês (${brl(totM * USD)})</span></div><div><b>${$u(tot)}</b><span>gasto desde o início</span></div><div><b>${$u(left)}</b><span>sobra estimada do crédito</span></div></div>
+  <p class="msg">Média por pergunta: ${$u(per)} (${brl(per * USD)}). ${per ? 'Com o que sobra, dá para cerca de <b>' + Math.floor(left / per).toLocaleString('pt-BR') + ' perguntas</b>.' : ''}</p>
+  <label for="aiput">Crédito total que você já colocou na Anthropic (US$)</label><input id="aiput" type="number" min="0" step="1" value="${put}">
+  <p class="msg" style="margin-top:8px">Valores estimados pelo site a partir do uso registrado (inclui os seus testes). O valor exato fica em <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>, em Usage e Billing.</p>`;
+  document.getElementById('aiput').onchange = (e) => { try { localStorage.setItem('fdc:aiput', String(+e.target.value || 0)); } catch (x) {} drawAI(ch); };
+}
 async function load(openGift = false) {
   const r = await fetch('/api/admin/subs', { headers: H });
   if (r.status === 403) { app.innerHTML = '<p>Esta conta não é a do dono.</p>'; return; }
@@ -194,6 +212,7 @@ async function load(openGift = false) {
   <div class="card" id="cardCard"></div>
   <div class="card" id="pixCard"></div>
   <div class="card" id="leadsCard"></div>
+  <div class="card" id="aiCard"></div>
   <details class="card gift"${openGift ? ' open' : ''}><summary>🎁 Dar cortesia</summary>
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
   <label for="em">E-mail</label><input id="em" type="email" placeholder="cliente@email.com">
@@ -203,7 +222,7 @@ async function load(openGift = false) {
   ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>
   <div class="card"><h2>E-mail de boas-vindas</h2><p class="msg">Todo assinante novo recebe este e-mail com o botão de entrar. Mande um para você para ver como chega.</p>
   <button id="tm">Enviar e-mail de teste para mim</button><p class="msg" id="tmm"></p></div>`;
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawPix(px); drawLeads(ld);
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawPix(px); drawLeads(ld); drawAI(ch);
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('tm').onclick = async () => {
     const m = document.getElementById('tmm'); m.textContent = 'Enviando…';
