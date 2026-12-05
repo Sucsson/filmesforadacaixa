@@ -506,6 +506,23 @@ li:has(>.fa){overflow:hidden}
 .pick .prm{background:light-dark(#eef3ef,#1f2c2c)}
 .pick .k{color:light-dark(#a93424,#ff9a85)!important}
 .sub2{margin:6px 0 0;max-width:52ch;font:400 15px/1.45 Inter,sans-serif;color:#fbe9dc;opacity:.92}
+
+/* chat acompanha o modo escuro */
+dialog.md.chatd{background:light-dark(#fdf8ee,#1f1c19);color:light-dark(#25221f,#f3e7cf);box-shadow:inset 0 0 0 7px light-dark(#fdf8ee,#1f1c19),inset 0 0 0 8.5px light-dark(rgba(169,52,36,.4),rgba(255,154,133,.35)),0 24px 60px rgba(0,0,0,.45)}
+.chatd h3{color:light-dark(#a51d26,#ff9a85)}
+.chatd .chbal,.chatd .msg{color:light-dark(#9c0f27,#ff9a85)}
+.chatd .chrule{color:light-dark(#7a4a3a,#c9b3a0)}.chatd .chclr{color:light-dark(#8a6f5a,#b9ad9c)}
+.chatd .chm.a{background:light-dark(#f3e6d3,#2c2824);color:light-dark(#25221f,#f3e7cf)}
+.chatd .chf{--card:light-dark(#fffaf0,#2a2622);--ink:light-dark(#25221f,#f3e7cf);background:var(--card);color:var(--ink);border-color:light-dark(#ead9c1,#3b352f)}
+.chatd .chf b{color:var(--ink)}.chatd .chact{color:light-dark(#6b5546,#b9ad9c)}
+.chatd .chsv,.chatd .chv{background:light-dark(#fff,#2a2622);border-color:light-dark(#ead9c1,#4a4036)}.chatd .chsv{color:light-dark(#b3142f,#ff9a85);border-color:light-dark(#b3142f,#ff9a85)}
+.chatd .chsv.on,.chatd .chv.on{background:light-dark(#fbe9ec,#3d2019)}
+.chatd .chsug button:not(.surp){background:light-dark(#fff6e6,#2a2622);color:light-dark(#5a1a10,#f3e7cf);border-color:light-dark(#d9b98a,#4a4036)}
+.chatd .chq button{background:light-dark(#fff,#2a2622);color:light-dark(#9c0f27,#ff9a85);border-color:light-dark(#9c0f27,#ff9a85)}
+.chatd .chq button.on{background:light-dark(#9c0f27,#ff9a85);color:light-dark(#fff,#1f1c19)}
+.chatd .chform textarea{background:light-dark(#fff,#2a2622);color:light-dark(#25221f,#f3e7cf);border-color:light-dark(#d9b98a,#4a4036);color-scheme:light dark}
+.chatd .chbuy .pk{background:light-dark(#fff,#2a2622);color:light-dark(#25221f,#f3e7cf);border-color:light-dark(#d9b98a,#4a4036)}
+.chatd .chbuy .pk.best{background:light-dark(#fff6e0,#3a2f14);border-color:#e0a526}.chatd .chbuy .pk span,.chatd .chbuy .lnk{color:light-dark(#9c0f27,#ff9a85)}
 </style>
 </head>
 <body class="guest"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -568,7 +585,7 @@ li:has(>.fa){overflow:hidden}
 <p class="chsub">Conte o que você está a fim de sentir ou assistir, e a gente indica filmes do catálogo sob medida.</p>
 <div class="chtop"><p class="chbal" id="chBal"></p><button type="button" class="chclr" id="chClr" hidden>Apagar histórico</button></div>
 <div class="chlog" id="chLog" aria-live="polite"></div>
-<div class="chsug" id="chSug"><button type="button" class="surp" data-surp>🎲 Me surpreenda!</button><button type="button">Quero algo bizarro para ver com amigos</button><button type="button">Um suspense instigante com reviravolta</button><button type="button">Quero rir até a barriga doer</button><button type="button">Algo bonito para ver abraçado</button><button type="button">Quero sair com a cabeça dando nó</button></div>
+<div class="chsug" id="chSug"><button type="button" class="surp" data-surp>🎲 Não sei o que escolher</button><button type="button">Quero algo bizarro para ver com amigos</button><button type="button">Um suspense instigante com reviravolta</button><button type="button">Quero rir até a barriga doer</button><button type="button">Algo bonito para ver abraçado</button><button type="button">Quero sair com a cabeça dando nó</button></div>
 <form id="chForm" class="chform"><textarea id="chIn" rows="2" maxlength="500" placeholder="Ex.: quero algo estranho, curto e que me faça rir" aria-label="Sua mensagem"></textarea><button type="submit" class="ok" id="chSend">Enviar</button></form>
 <p class="chrule">⚠️ Mensagens ofensivas ou obscenas pausam o chat por 24 horas.</p>
 <div class="chbuy" id="chBuy" hidden><p id="chBuyTx">Cada mensagem ao chat usa 1 crédito. Escolha um pacote, pago no Pix:</p>
@@ -600,5 +617,5 @@ li:has(>.fa){overflow:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261205v"></script>
+<script type="module" src="/app.js?v=20261205w"></script>
 </body></html>

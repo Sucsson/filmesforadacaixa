@@ -530,7 +530,7 @@ $('chClr').addEventListener('click', async () => {
   CHM = []; CHQ = false; LS.set('fdc:chat', []); chDrawLog(); chDraw(); $('chMsg').textContent = 'Histórico apagado.';
 });
 $('chSug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-surp')) { surprise(); return; } chIn.value = b.textContent; chIn.focus(); });
-// "Me surpreenda!": perguntas rápidas de múltipla escolha (grátis) e, no fim, uma única pergunta à IA (1 crédito).
+// "Não sei o que escolher": perguntas rápidas de múltipla escolha (grátis) e, no fim, uma única pergunta à IA (1 crédito).
 const SURP = [
   ['Como você está se sentindo hoje?', ['Animado', 'Tranquilo', 'Meio pra baixo', 'Entediado', 'Curioso']],
   ['Vai assistir com quem?', ['Sozinho', 'A dois', 'Com amigos', 'Em família']],
@@ -540,9 +540,9 @@ const SURP = [
 ];
 function surprise(step = 0, ans = []) {
   if (!(CH.chat > 0)) { chDraw(); return; }
-  if (step === 0) { $('chSug').hidden = true; $('chMsg').textContent = ''; chSay('u', '🎲 Me surpreenda!'); }
+  if (step === 0) { $('chSug').hidden = true; $('chMsg').textContent = ''; chSay('u', '🎲 Não sei o que escolher'); }
   if (step === SURP.length) {
-    const txt = `Me surpreenda! Hoje estou ${ans[0].toLowerCase()}, vou assistir ${ans[1].toLowerCase()}, tenho ${ans[2].toLowerCase()}, quero ${ans[3].toLowerCase()} e, sobre ser pesado: ${ans[4].toLowerCase()}. Escolha o filme ideal para mim.`;
+    const txt = `Não sei o que escolher. Hoje estou ${ans[0].toLowerCase()}, vou assistir ${ans[1].toLowerCase()}, tenho ${ans[2].toLowerCase()}, quero ${ans[3].toLowerCase()} e, sobre ser pesado: ${ans[4].toLowerCase()}. Escolha o filme ideal para mim.`;
     chIn.value = txt; $('chForm').requestSubmit(); return;
   }
   const [q, opts] = SURP[step];
