@@ -24,7 +24,8 @@ export const onRequestGet = async ({ request, env }) => {
   const S = by(subs), F = by(spins), C = by(credits), H = by(chat), P = {};
   for (const o of pix || []) if (o.credited || o.status === 'approved') { const e = lower(o.email); (P[e] = P[e] || { n: 0, total: 0 }); P[e].n++; P[e].total += Number(o.amount || 0); }
   const now = Date.now();
-  const out = users.filter((u) => u.email).map((u) => {
+  const dev = lower(env.ADMIN_EMAIL); // a conta do dono/desenvolvedor não entra na lista
+  const out = users.filter((u) => u.email && lower(u.email) !== dev).map((u) => {
     const e = lower(u.email), s = S[e];
     return {
       email: e,
