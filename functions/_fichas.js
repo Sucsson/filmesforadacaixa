@@ -600,5 +600,671 @@ export default {
 "nq": "quem quer lógica",
 "pa": "Suspiria (2018)",
 "tr": "trilha assustadora da banda Goblin, uma das mais famosas do terror"
+},
+"Fim dos Tempos (2008)": {
+"cl": "suspense apocalíptico de Shyamalan, com tom estranho e às vezes involuntariamente cômico",
+"ri": "ágil",
+"av": "muitas mortes por suicídio mostradas de forma impactante",
+"su": "alguns sustos",
+"co": "com amigos que topam rir junto",
+"pq": "quem curte premissa bizarra e não liga para atuação canastrona",
+"nq": "quem está passando por momento delicado (tema de suicídio)",
+"pa": "Batem à Porta"
+},
+"Batem à Porta (2023)": {
+"cl": "suspense claustrofóbico sobre fé e sacrifício",
+"ri": "tenso, quase todo numa cabana",
+"av": "violência moderada com sangue",
+"su": "poucos sustos; tensão constante",
+"co": "a dois",
+"pq": "quem gosta de dilema moral",
+"nq": "quem odeia finais literais",
+"pa": "Fim dos Tempos"
+},
+"Serial Experiments Lain": {
+"cl": "anime cyberpunk denso e inquietante sobre internet e identidade",
+"ri": "lento, 13 episódios",
+"av": "imagens perturbadoras, tema de suicídio",
+"su": "alguns momentos assustadores",
+"co": "sozinho",
+"pq": "quem gosta de anime cult e filosófico",
+"nq": "quem quer história fácil",
+"pa": "O Fantasma do Futuro, Perfect Blue",
+"tr": "abertura 'Duvet', da banda Bôa, virou cult"
+},
+"Além da Imaginação (1985)": {
+"cl": "série antológica dos anos 80 com reviravoltas",
+"ri": "episódios curtos",
+"av": "leves",
+"su": "alguns episódios assustam",
+"co": "qualquer companhia",
+"pq": "quem gosta de histórias curtas com twist",
+"nq": "quem não curte produção antiga",
+"pa": "Black Mirror, The Outer Limits",
+"cf": "média"
+},
+"The Outer Limits": {
+"cl": "série clássica de ficção científica antológica",
+"ri": "episódios independentes",
+"av": "leves",
+"co": "qualquer companhia",
+"pq": "fãs de ficção científica clássica",
+"nq": "quem não gosta de efeitos antigos",
+"pa": "Além da Imaginação, Black Mirror",
+"cf": "média"
+},
+"Black Mirror": {
+"cl": "série antológica sombria sobre tecnologia",
+"ri": "episódios independentes, de qualidade variável",
+"av": "alguns episódios muito pesados (violência, sexo, crueldade)",
+"su": "poucos sustos; desconforto",
+"co": "a dois; cada episódio rende conversa",
+"pq": "quem gosta de distopia próxima da realidade",
+"nq": "quem quer leveza (exceto episódios como 'San Junipero')",
+"pa": "Além da Imaginação"
+},
+"Holy Motors (2012)": {
+"cl": "sonho em episódios, ora poético, ora grotesco, ora musical",
+"ri": "irregular de propósito; os primeiros minutos mostram se você vai embarcar",
+"av": "uma cena de nudez, momentos bizarros, pouca violência",
+"co": "sozinho ou com quem curte cinema de arte",
+"pq": "quem topa não entender tudo",
+"nq": "quem precisa de história linear",
+"pa": "Império dos Sonhos, Sinédoque, Nova York",
+"tr": "intervalo com acordeão no meio do filme e canção cantada por Kylie Minogue, que atua",
+"fi": "sem respostas"
+},
+"Swiss Army Man (2016)": {
+"cl": "comédia absurda e comovente sobre solidão e amizade",
+"ri": "moderado",
+"av": "humor escatológico (flatulência) constante",
+"co": "a dois ou com amigos de humor aberto",
+"pq": "quem gosta de filme único, entre o ridículo e o lindo",
+"nq": "quem não suporta piada de pum",
+"pa": "Mandíbulas",
+"tr": "trilha cantada a cappella pela banda Manchester Orchestra, marcante"
+},
+"Rubber (2010)": {
+"cl": "comédia absurda que tira sarro do próprio cinema",
+"ri": "lento e seco; se não rir nos primeiros 15 minutos, dificilmente rirá depois",
+"av": "cabeças explodindo de forma cartunesca",
+"su": "nenhum susto; mortes cômicas",
+"co": "em grupo, com amigos de humor nonsense",
+"pq": "quem gosta de metalinguagem e humor esquisito",
+"nq": "quem espera terror de verdade",
+"pa": "Wrong, Mandíbulas",
+"tr": "eletrônica de Mr. Oizo e Gaspard Augé (Justice)"
+},
+"Raw (2016)": {
+"cl": "terror de amadurecimento, visceral e inteligente",
+"ri": "moderado",
+"av": "canibalismo, sangue, nudez, cenas de veterinária",
+"su": "poucos sustos; cenas de choque e nojo",
+"co": "sozinho ou a dois com estômago forte",
+"pq": "fãs de body horror com drama",
+"nq": "vegetarianos sensíveis e estômago fraco",
+"pa": "Titane, Deixa Ela Entrar"
+},
+"As Vozes (2014)": {
+"cl": "comédia de humor negro colorida, que esconde algo bem sombrio",
+"ri": "ágil",
+"av": "violência sangrenta, saúde mental",
+"su": "poucos sustos",
+"co": "a dois",
+"pq": "quem gosta de humor negro e Ryan Reynolds fora do padrão",
+"nq": "quem quer comédia leve",
+"pa": "Mamãe é de Morte"
+},
+"Peles (2017)": {
+"cl": "drama colorido e provocador sobre corpos fora do padrão",
+"ri": "moderado, histórias cruzadas",
+"av": "temas sexuais e deformidades mostradas de forma direta",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de estética rosa e provocação",
+"nq": "quem se incomoda com desconforto",
+"cf": "média"
+},
+"Personal Shopper (2016)": {
+"cl": "suspense sobrenatural intimista e ambíguo",
+"ri": "lento",
+"av": "pouco gráfico",
+"su": "alguns sustos e longa sequência de mensagens tensas",
+"co": "sozinho",
+"pq": "quem gosta de luto e ambiguidade",
+"nq": "quem quer terror tradicional",
+"fi": "aberto"
+},
+"O Segredo da Cabana (2011)": {
+"cl": "terror metalinguístico e divertido que zoa os clichês do gênero",
+"ri": "ágil",
+"av": "muito sangue no clímax",
+"su": "vários sustos, em tom de brincadeira",
+"co": "ótimo com amigos",
+"pq": "fãs de terror que gostam de rir do gênero",
+"nq": "quem quer terror sério",
+"pa": "Todo Mundo Quase Morto, Tucker e Dale Contra o Mal"
+},
+"O Sacrifício do Cervo Sagrado (2017)": {
+"cl": "suspense frio e cruel, como tragédia grega",
+"ri": "lento e opressivo",
+"av": "violência, sexo seco, sofrimento de crianças",
+"su": "nenhum susto; tensão insuportável",
+"co": "sozinho ou a dois",
+"pq": "fãs de Lanthimos e de desconforto",
+"nq": "quem quer leveza",
+"pa": "Dente Canino, Violência Gratuita",
+"tr": "peças clássicas e dissonantes (inclui Bach), inquietantes"
+},
+"Midsommar (2019)": {
+"cl": "terror em plena luz do dia, sobre luto e relação tóxica",
+"ri": "lento e longo (quase 2h30)",
+"av": "violência gráfica, suicídio ritual, nudez, drogas",
+"su": "quase nenhum susto; choque visual",
+"co": "sozinho ou a dois (não é programa romântico)",
+"pq": "quem gosta de terror autoral e simbólico",
+"nq": "estômago fraco",
+"pa": "O Homem de Palha, Men"
+},
+"Expresso do Amanhã (2013)": {
+"cl": "ação de ficção científica distópica com crítica social",
+"ri": "ágil, de vagão em vagão",
+"av": "violência de ação com sangue",
+"co": "com amigos",
+"pq": "quem gosta de alegoria com ação",
+"nq": "quem quer realismo científico",
+"pa": "O Poço, Parasita"
+},
+"Crash – Estranhos Prazeres (1996)": {
+"cl": "drama erótico frio e desconcertante de Cronenberg",
+"ri": "lento",
+"av": "sexo explícito frequente, acidentes, feridas",
+"co": "sozinho",
+"pq": "fãs de Cronenberg",
+"nq": "quem se incomoda com sexo explícito",
+"pa": "Titane, Videodrome",
+"tr": "Howard Shore, com guitarras metálicas"
+},
+"Feitiço do Tempo (1993)": {
+"cl": "comédia clássica, engraçada e tocante, sobre mudar de vida",
+"ri": "ágil",
+"av": "nenhum pesado (tentativas de suicídio tratadas como comédia)",
+"co": "família, a dois, qualquer companhia",
+"pq": "quem quer sair de bem com a vida",
+"nq": "ninguém",
+"pa": "Palm Springs, Questão de Tempo",
+"mf": "'I Got You Babe', de Sonny & Cher, toca todo dia no despertador"
+},
+"O Chamado (2002)": {
+"cl": "terror sobrenatural clássico dos anos 2000",
+"ri": "crescente",
+"av": "imagens assustadoras",
+"su": "vários sustos, incluindo cenas icônicas",
+"co": "com amigos ou a dois, de luz apagada",
+"pq": "quem quer terror que assusta de verdade",
+"nq": "quem se assusta fácil",
+"pa": "Ringu (original japonês)"
+},
+"Celular – Um Grito de Socorro (2004)": {
+"cl": "suspense de ação ágil e divertido",
+"ri": "frenético",
+"av": "violência de ação",
+"su": "poucos sustos",
+"co": "qualquer companhia",
+"pq": "quem quer entretenimento leve com tensão",
+"nq": "quem busca estranheza"
+},
+"Uma Noite de Crime (2013)": {
+"cl": "terror de invasão domiciliar com premissa social",
+"ri": "tenso",
+"av": "violência com armas",
+"su": "vários sustos",
+"co": "com amigos",
+"pq": "quem gosta de premissa forte",
+"nq": "quem quer profundidade",
+"pa": "Violência Gratuita"
+},
+"O Amor é Cego (2001)": {
+"cl": "comédia romântica dos anos 2000",
+"ri": "leve",
+"av": "humor que envelheceu mal (piadas sobre peso)",
+"co": "a dois",
+"pq": "quem quer comédia sem compromisso",
+"nq": "quem se incomoda com piadas datadas"
+},
+"Serpentes a Bordo (2006)": {
+"cl": "filme B consciente e divertido",
+"ri": "ágil",
+"av": "mortes cômicas por cobras, sangue",
+"su": "alguns sustos com cobras",
+"co": "com amigos, para rir",
+"pq": "quem curte trash assumido",
+"nq": "quem tem fobia de cobras"
+},
+"5,000 Fingers of Dr. T (1953)": {
+"cl": "fantasia musical colorida e surreal, roteiro do Dr. Seuss",
+"ri": "moderado",
+"av": "nada",
+"co": "família e crianças",
+"pq": "quem gosta de cenários surreais e musicais antigos",
+"nq": "quem não gosta de musical",
+"cf": "média"
+},
+"Laranja Mecânica (1971)": {
+"cl": "distopia violenta e estilizada de Kubrick",
+"ri": "moderado",
+"av": "violência e estupro estilizados, nudez",
+"co": "sozinho ou a dois (não para família)",
+"pq": "quem quer um clássico provocador",
+"nq": "quem é sensível a violência sexual",
+"pa": "Brazil",
+"tr": "Wendy Carlos, com Beethoven em sintetizador",
+"mf": "'Singin' in the Rain' usada numa cena de violência; a Nona de Beethoven"
+},
+"A Cure for Wellness (2016)": {
+"cl": "suspense gótico e luxuoso num spa misterioso",
+"ri": "lento e longo",
+"av": "enguias, cenas médicas, abuso sexual, nojo",
+"su": "alguns sustos",
+"co": "sozinho",
+"pq": "quem gosta de visual elegante e mistério",
+"nq": "quem odeia filmes longos",
+"pa": "A Ilha do Medo"
+},
+"Depois de Horas (1985)": {
+"cl": "comédia de pesadelo noturno de Scorsese",
+"ri": "ágil e ansioso",
+"av": "leves",
+"co": "a dois ou sozinho",
+"pq": "quem gosta de comédia de azar absurdo",
+"nq": "quem quer história com propósito claro",
+"pa": "Wrong, Beau Tem Medo"
+},
+"Viagens Alucinantes (1980)": {
+"cl": "ficção científica psicodélica dos anos 80",
+"ri": "moderado",
+"av": "alucinações intensas, transformações corporais",
+"su": "alguns sustos visuais",
+"co": "sozinho",
+"pq": "fãs de viagem visual e body horror",
+"nq": "quem quer leveza",
+"pa": "Enter the Void, Scanners",
+"cf": "média"
+},
+"August in the Water (1995)": {
+"cl": "drama juvenil místico e contemplativo",
+"ri": "lento",
+"av": "leves",
+"co": "sozinho",
+"pq": "quem gosta de cinema japonês raro",
+"nq": "quem quer ritmo",
+"cf": "baixa"
+},
+"Attack of the Killer Tomatoes (1978)": {
+"cl": "paródia trash de filme B",
+"ri": "irregular",
+"av": "nada pesado",
+"co": "com amigos, para rir do ruim",
+"pq": "fãs de trash",
+"nq": "quem quer cinema bom",
+"mf": "tema musical cômico do filme ficou cult"
+},
+"Bad Boy Bubby (1993)": {
+"cl": "drama perturbador e às vezes engraçado sobre um homem que descobre o mundo",
+"ri": "moderado",
+"av": "abuso, incesto, crueldade com animais, sexo",
+"co": "sozinho",
+"pq": "quem aguenta cinema cru e cult",
+"nq": "quem é sensível a crueldade",
+"cf": "média"
+},
+"Bad Taste (1987)": {
+"cl": "trash splatter de estreia de Peter Jackson",
+"ri": "ágil",
+"av": "muito sangue e nojo cômico",
+"su": "nenhum susto",
+"co": "com amigos",
+"pq": "fãs de terror trash",
+"nq": "estômago fraco",
+"pa": "Fome Animal, Meet the Feebles"
+},
+"Beau Tem Medo (2023)": {
+"cl": "pesadelo cômico sobre ansiedade, longo e imprevisível",
+"ri": "longo (quase 3h), irregular",
+"av": "nudez, violência, sexo, imagens grotescas",
+"su": "alguns sustos",
+"co": "sozinho",
+"pq": "fãs de Ari Aster e de humor ansioso",
+"nq": "quem quer filme curto e coerente",
+"pa": "Depois de Horas, Sinédoque, Nova York"
+},
+"Berberian Sound Studio (2012)": {
+"cl": "suspense psicológico sobre som e cinema italiano de terror",
+"ri": "lento",
+"av": "sons de violência, sem imagens gráficas",
+"su": "poucos sustos; tensão sonora",
+"co": "sozinho, de fone de ouvido",
+"pq": "quem gosta de som e metalinguagem",
+"nq": "quem quer trama clara",
+"fi": "aberto"
+},
+"Beyond the Black Rainbow (2010)": {
+"cl": "ficção científica hipnótica e retrô, quase um videoclipe",
+"ri": "muito lento",
+"av": "imagens perturbadoras",
+"su": "poucos sustos",
+"co": "sozinho",
+"pq": "quem gosta de estética anos 80 e atmosfera",
+"nq": "quem precisa de história",
+"tr": "sintetizadores analógicos marcantes",
+"cf": "média"
+},
+"Veludo Azul (1986)": {
+"cl": "suspense noir perturbador numa cidadezinha americana",
+"ri": "moderado",
+"av": "violência, abuso sexual, sadismo",
+"su": "alguns sustos e cenas muito tensas",
+"co": "a dois ou sozinho",
+"pq": "fãs de Lynch e de mistério sombrio",
+"nq": "quem é sensível a violência sexual",
+"pa": "Twin Peaks, A Estrada Perdida",
+"mf": "'Blue Velvet' (Bobby Vinton) e 'In Dreams' (Roy Orbison), numa cena inesquecível"
+},
+"Brian and Charles (2022)": {
+"cl": "comédia gentil e fofa em estilo documentário",
+"ri": "tranquilo",
+"av": "nenhum",
+"co": "família ou a dois",
+"pq": "quem quer algo doce e engraçado",
+"nq": "quem quer ritmo",
+"pa": "Marcel the Shell"
+},
+"Céline e Julie Vão de Barco (1974)": {
+"cl": "comédia fantástica e lúdica da Nouvelle Vague",
+"ri": "longo e livre",
+"av": "nenhum",
+"co": "sozinho ou com quem curte cinema francês",
+"pq": "quem gosta de jogo e imaginação",
+"nq": "quem não tem paciência para 3h",
+"cf": "média"
+},
+"A Cor que Caiu do Espaço (2019)": {
+"cl": "terror cósmico colorido e enlouquecido, com Nicolas Cage",
+"ri": "crescente",
+"av": "body horror, animais mutantes, violência",
+"su": "alguns sustos",
+"co": "com amigos",
+"pq": "fãs de Lovecraft e de Nicolas Cage solto",
+"nq": "estômago fraco",
+"pa": "Aniquilação, A Coisa"
+},
+"As Pequenas Margaridas (1966)": {
+"cl": "comédia anárquica e experimental tcheca",
+"ri": "fragmentado",
+"av": "nenhum pesado",
+"co": "sozinho",
+"pq": "quem gosta de colagem visual e rebeldia",
+"nq": "quem precisa de enredo"
+},
+"Dave Made a Maze (2017)": {
+"cl": "aventura feita à mão, toda em papelão, absurda e criativa",
+"ri": "ágil e curto",
+"av": "mortes cartunescas com 'sangue' de papel",
+"co": "com amigos",
+"pq": "quem curte criatividade artesanal",
+"nq": "quem quer narrativa séria",
+"cf": "média"
+},
+"Gêmeos – Mórbida Semelhança (1988)": {
+"cl": "suspense psicológico frio de Cronenberg",
+"ri": "lento",
+"av": "instrumentos cirúrgicos perturbadores, drogas",
+"su": "nenhum susto; inquietação",
+"co": "sozinho",
+"pq": "fãs de Cronenberg",
+"nq": "quem quer ritmo",
+"pa": "Videodrome"
+},
+"A Jaqueta de Couro de Cervo (2019)": {
+"cl": "comédia absurda e seca de Quentin Dupieux",
+"ri": "curto",
+"av": "violência súbita",
+"co": "a dois ou com amigos",
+"pq": "fãs de humor francês absurdo",
+"nq": "quem quer explicação",
+"pa": "Rubber, Mandíbulas"
+},
+"Dr. Caligari (1989)": {
+"cl": "surrealismo kitsch e provocativo",
+"ri": "irregular",
+"av": "sexualidade bizarra",
+"co": "sozinho",
+"pq": "quem curte cult estranhíssimo",
+"nq": "quase todo mundo",
+"cf": "baixa"
+},
+"Earth Girls Are Easy (1988)": {
+"cl": "comédia musical colorida e boba dos anos 80",
+"ri": "leve",
+"av": "nada",
+"co": "com amigos",
+"pq": "quem gosta de besteirol anos 80 com Jim Carrey e Jeff Goldblum",
+"nq": "quem quer estranheza séria"
+},
+"Eating Raoul (1982)": {
+"cl": "comédia de humor negro cult",
+"ri": "moderado",
+"av": "violência cômica, temas sexuais",
+"co": "a dois",
+"pq": "fãs de humor negro antigo",
+"nq": "quem quer ritmo moderno",
+"cf": "média"
+},
+"O Planeta Selvagem (1973)": {
+"cl": "animação psicodélica francesa dos anos 70",
+"ri": "lento",
+"av": "nudez estilizada, violência",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de arte visual estranha",
+"nq": "crianças",
+"tr": "trilha jazz-psicodélica marcante e muito sampleada"
+},
+"Fingers (2019)": {
+"cl": "humor negro e muito estranho, no espírito do diretor de The Greasy Strangler",
+"ri": "começo arrastado; depois de uns 20 minutos a história engata",
+"av": "canibalismo, racismo casual, coprofagia, dedos em saquinhos plásticos",
+"su": "nenhum susto; impacto por nojo e violência",
+"co": "sozinho ou com fãs de trash extremo",
+"pq": "quem curtiu The Greasy Strangler",
+"nq": "estômago fraco",
+"cf": "média"
+},
+"Freaked (1993)": {
+"cl": "comédia de horror bizarra e cartunesca",
+"ri": "ágil",
+"av": "deformidades cômicas",
+"co": "com amigos",
+"pq": "fãs de trash criativo anos 90",
+"nq": "quem quer seriedade",
+"cf": "média"
+},
+"Monstros (Freaks, 1932)": {
+"cl": "clássico de 1932 sobre um circo, com elenco de pessoas reais com deformidades",
+"ri": "curto",
+"av": "desfecho chocante para a época",
+"su": "clímax assustador",
+"co": "sozinho ou a dois",
+"pq": "quem quer um clássico ousado",
+"nq": "quem não gosta de filme antigo",
+"pa": "O Homem Elefante"
+},
+"Gentlemen Broncos (2009)": {
+"cl": "comédia esquisita do diretor de Napoleon Dynamite",
+"ri": "leve",
+"av": "nada pesado",
+"co": "com amigos",
+"pq": "fãs de humor constrangedor",
+"nq": "quem não curte esse tipo de humor"
+},
+"Greener Grass (2019)": {
+"cl": "comédia surreal pastel sobre subúrbio",
+"ri": "curto",
+"av": "nenhum pesado",
+"co": "a dois",
+"pq": "quem gosta de humor absurdo muito seco",
+"nq": "quem precisa de lógica"
+},
+"Ensina-me a Viver (Harold and Maude, 1971)": {
+"cl": "comédia romântica cult, doce e mórbida",
+"ri": "tranquilo",
+"av": "falsos suicídios cômicos",
+"co": "a dois",
+"pq": "quem quer sair inspirado",
+"nq": "ninguém",
+"mf": "trilha de Cat Stevens, como 'If You Want to Sing Out, Sing Out'"
+},
+"Heavy Metal (1981)": {
+"cl": "antologia animada adulta dos anos 80",
+"ri": "episódica",
+"av": "nudez, violência",
+"co": "com amigos",
+"pq": "fãs de rock e ficção científica adulta",
+"nq": "crianças",
+"mf": "trilha de rock com Black Sabbath, Devo e Sammy Hagar"
+},
+"A Montanha Sagrada (1973)": {
+"cl": "viagem mística e chocante de Jodorowsky",
+"ri": "lento",
+"av": "nudez, violência simbólica com animais",
+"co": "sozinho",
+"pq": "quem quer o filme mais estranho que já viu",
+"nq": "quem quer narrativa",
+"pa": "El Topo, A Dança da Realidade",
+"fi": "quebra a quarta parede"
+},
+"House (Hausu, 1977)": {
+"cl": "terror psicodélico e cômico japonês dos anos 70",
+"ri": "ágil",
+"av": "mortes surreais",
+"su": "sustos mais engraçados que assustadores",
+"co": "com amigos",
+"pq": "quem quer algo totalmente diferente",
+"nq": "quem quer terror sério"
+},
+"Hundreds of Beavers (2022)": {
+"cl": "comédia muda tipo desenho animado em live-action",
+"ri": "ágil",
+"av": "violência cartunesca",
+"co": "família e amigos",
+"pq": "quem gosta de humor físico e criatividade",
+"nq": "quem não tem paciência com filme mudo",
+"pa": "Sasquatch Sunset"
+},
+"I Sell the Dead (2008)": {
+"cl": "comédia de horror charmosa de ladrões de túmulos",
+"ri": "moderado",
+"av": "sangue leve",
+"su": "poucos sustos",
+"co": "com amigos",
+"pq": "fãs de terror comédia de baixo orçamento",
+"nq": "quem quer terror sério",
+"cf": "média"
+},
+"Eu Sou um Cyborg, e Daí? (2006)": {
+"cl": "comédia romântica fantasiosa num hospital psiquiátrico, de Park Chan-wook",
+"ri": "moderado",
+"av": "temas de saúde mental",
+"co": "a dois",
+"pq": "quem gosta de romance diferente",
+"nq": "quem quer o Park Chan-wook violento"
+},
+"Estou Pensando em Acabar com Tudo (2020)": {
+"cl": "drama enigmático e melancólico de Charlie Kaufman",
+"ri": "lento",
+"av": "nada gráfico; tema de solidão",
+"su": "alguns momentos inquietantes",
+"co": "sozinho",
+"pq": "quem gosta de quebrar a cabeça",
+"nq": "quem quer explicação",
+"pa": "Sinédoque, Nova York, Anomalisa",
+"fi": "aberto, para discutir"
+},
+"Infinity Pool (2023)": {
+"cl": "pesadelo de luxo violento e sexual",
+"ri": "moderado",
+"av": "sexo explícito, violência extrema, drogas",
+"su": "poucos sustos",
+"co": "sozinho",
+"pq": "fãs de Brandon Cronenberg",
+"nq": "estômago fraco",
+"pa": "Possessor, Triângulo da Tristeza"
+},
+"John Dies at the End (2012)": {
+"cl": "comédia de horror caótica e engraçada",
+"ri": "frenético",
+"av": "sangue e criaturas nojentas",
+"su": "alguns sustos cômicos",
+"co": "com amigos",
+"pq": "quem curte nonsense sobrenatural",
+"nq": "quem quer coerência"
+},
+"Tipos de Gentileza (2024)": {
+"cl": "três histórias absurdas e cruéis de Lanthimos",
+"ri": "longo e lento",
+"av": "sexo, violência, canibalismo implícito",
+"co": "sozinho ou com fã de Lanthimos",
+"pq": "quem gosta do lado mais estranho do diretor",
+"nq": "quem quer começar por Lanthimos (vá de O Lagosta)"
+},
+"Kung-Fusão (2004)": {
+"cl": "comédia de ação cartunesca e genial",
+"ri": "frenético",
+"av": "violência cômica",
+"co": "família e amigos",
+"pq": "quem quer rir com lutas criativas",
+"nq": "ninguém"
+},
+"Kung Fury (2015)": {
+"cl": "curta oitentista explosivo e cômico",
+"ri": "30 minutos de pura loucura",
+"av": "violência cartunesca",
+"co": "com amigos",
+"pq": "fãs de anos 80",
+"nq": "quem quer seriedade",
+"mf": "'True Survivor', de David Hasselhoff, feita para o curta"
+},
+"Life After Beth (2014)": {
+"cl": "comédia romântica de zumbi",
+"ri": "leve",
+"av": "sangue leve",
+"co": "a dois",
+"pq": "quem gosta de comédia romântica estranha",
+"nq": "quem quer terror",
+"cf": "média"
+},
+"Little Otik (2000)": {
+"cl": "conto de fadas sombrio tcheco, em stop-motion e ação ao vivo",
+"ri": "moderado",
+"av": "devoração humana implícita",
+"co": "sozinho ou a dois",
+"pq": "fãs de Švankmajer",
+"nq": "crianças"
+},
+"A Pequena Loja dos Horrores (1986)": {
+"cl": "musical de terror comédia, divertidíssimo",
+"ri": "ágil",
+"av": "leves",
+"co": "família, amigos",
+"pq": "quem ama musical e humor",
+"nq": "quem não suporta musical",
+"mf": "'Suddenly Seymour' e 'Feed Me' são clássicos do musical"
+},
+"Liquid Sky (1982)": {
+"cl": "ficção científica punk e neon dos anos 80, muito estranha",
+"ri": "lento",
+"av": "drogas, sexo, estupro",
+"co": "sozinho",
+"pq": "quem quer cult underground",
+"nq": "quem é sensível a violência sexual",
+"cf": "média"
 }
 };
