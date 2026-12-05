@@ -307,7 +307,7 @@ function filmArt(t, prem, y, lab, big) {
 // Nos filmes com curadoria, a premissa ("E se…?") aparece no lugar da sinopse; a sinopse fica no botão "Veja a sinopse".
 const synOrPrem = (d, tag) => d[15] ? `<${tag} class="sy pq">${esc(d[15])}</${tag}>` : d[7] ? `<${tag} class="sy">${esc(d[7])}</${tag}>` : '';
 const premBtn = (d) => d[15] && d[7] ? '<button type="button" class="prb" data-v="prem" aria-expanded="false">📖 Veja a sinopse</button>' : '';
-const premHTML = (d) => d[15] && d[7] ? `<div class="prm" hidden><small>Sinopse</small><p>${esc(d[7])}</p></div>` : '';
+const premHTML = (d) => d[15] && d[7] ? `<div class="prm" hidden><p>${esc(d[7])}</p></div>` : '';
 function showPick() {
   LS.set('fdc:pick', PICK);
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
