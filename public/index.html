@@ -318,6 +318,15 @@ body.guest header>.follow{margin-top:auto}
 body.guest header>.gx2{margin-bottom:8px}
 /* Telas largas: o conteúdo ocupa toda a largura e cabem mais filmes por linha */
 @media(min-width:1500px){:root{--mw:none}.acctbar.on{margin-right:0}}
+/* Telas largas: o cartão do filme sorteado vai para a direita, ao lado dos números e botões */
+@media(min-width:1500px){
+ body:not(.guest) header{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);column-gap:56px;align-items:start;align-content:start}
+ body:not(.guest) header>*{grid-column:1}
+ body:not(.guest) header>.hd,body:not(.guest) header>.acctbar{grid-column:1/-1}
+ body:not(.guest) header>.roll,body:not(.guest) header>.follow{justify-self:start}
+ body:not(.guest) header>.pick{grid-column:2;grid-row:3/span 8;margin-top:22px;max-width:820px;width:100%}
+}
+}
 </style>
 </head>
 <body class="guest"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
