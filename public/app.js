@@ -298,7 +298,7 @@ function filmArt(t, prem, y, lab, big, fav) {
   const label = lab || PREM[ps[0]][1];
   const tilt = (h % 13) - 6;
   const html = `<div class="fa${fav ? ' fav' : ''}" style="--c1:${c1};--c2:${c2}" title="${esc(ps.map((c) => PREM[c][1]).join(' · '))}">`
-    + (y ? `<span class="fyr">${String(y).slice(2)}</span>` : '')
+    + (y ? `<span class="fyr" title="${y}">’${String(y).slice(2)}</span>` : '')
     + `<span class="fwhy">${big ? '<small>Por que está no FDC?</small>' : ''}${esc(label)}</span>`
     + `<svg class="fic" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c1);transform:rotate(${tilt}deg)">${ICON[ps[0]]}</svg>`
     + (ps[1] && ps[1] !== ps[0] ? `<svg class="fic2" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c2)">${ICON[ps[1]]}</svg>` : '')
