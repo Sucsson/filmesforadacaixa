@@ -136,7 +136,7 @@ export function monthKey(now = Date.now()) {
   return new Date(now - 3 * 3600e3).toISOString().slice(0, 7);
 }
 
-// Indicações grátis: 3 de boas-vindas (não expiram) e, a partir do mês seguinte ao cadastro,
+// Indicações grátis: 3 de boas-vindas (valem 1 mês) e, a partir do mês seguinte ao cadastro,
 // mais 1 grátis por mês (vale só no próprio mês). As duas podem existir juntas.
 const monthlyOk = (row, createdAt) => {
   const now = monthKey();
@@ -145,6 +145,13 @@ const monthlyOk = (row, createdAt) => {
   return row.last_free_week !== now;
 };
 
+// As 3 de boas-vindas valem por 1 mês a partir do cadastro.
+export const welcomeUntil = (createdAt) => {
+  if (!createdAt) return null;
+  const d = new Date(createdAt); d.setMonth(d.getMonth() + 1); return d.toISOString();
+};
+const welcomeExpired = (createdAt) => { const u = welcomeUntil(createdAt); return !!u && Date.now() > new Date(u).getTime(); };
+
 // Saldo de indicações de quem está logado.
 export async function spinStatus(env, email, createdAt = null) {
   const [rows, credits] = await Promise.all([
@@ -152,9 +159,10 @@ export async function spinStatus(env, email, createdAt = null) {
     getCredits(env, email),
   ]);
   const r = rows && rows[0];
-  const welcome = r ? r.welcome_left : 3;
+  const expired = welcomeExpired(createdAt);
+  const welcome = expired ? 0 : r ? r.welcome_left : 3;
   const monthly = monthlyOk(r, createdAt);
-  return { welcome, monthly, credits };
+  return { welcome, welcome_until: welcome ? welcomeUntil(createdAt) : null, monthly, credits };
 }
 
 // Gasta 1 indicação. Primeiro a do mês (porque expira), depois boas-vindas, depois comprada.
@@ -167,6 +175,11 @@ export async function useSpin(env, user) {
       method: 'PATCH', body: { last_free_week: now, updated_at: new Date().toISOString() }, prefer: 'return=representation',
     });
     if (got && got.length) return { ok: true, source: 'monthly' };
+  }
+  // Boas-vindas vencidas: zera antes de gastar, para cair na comprada.
+  if (welcomeExpired(user.created_at) && (!rows || !rows[0] || rows[0].welcome_left > 0)) {
+    if (!rows || !rows[0]) await db(env, 'free_spins?on_conflict=email', { method: 'POST', body: { email: e, welcome_left: 0 }, prefer: 'resolution=ignore-duplicates' });
+    else await db(env, `free_spins?email=eq.${encodeURIComponent(e)}`, { method: 'PATCH', body: { welcome_left: 0, updated_at: new Date().toISOString() } });
   }
   return rpc(env, 'use_spin', { p_email: e, p_week: now });
 }

@@ -226,12 +226,13 @@ function showQuota() {
   if (m) parts.push('<b>1</b> indicação grátis do mês');
   if (c) parts.push(`<b>${c}</b> ${pl(c, 'indicação comprada', 'indicações compradas')}`);
   const tot = w + m + c;
+  const wu = w && ME.welcome_until ? ` <span class="wu">Boas-vindas válidas até ${new Date(ME.welcome_until).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>` : '';
   const buy = '<button type="button" class="buyb" data-buy><span aria-hidden="true">🎟️</span> Comprar mais indicações <span class="pr">R$ 2,99 cada</span></button><span class="orsub">ou assine abaixo para sortear à vontade</span>';
   let head;
   if (!tot) head = 'Suas indicações acabaram. Uma nova indicação grátis chega no dia&nbsp;1º.';
   else if (parts.length === 1 && w) head = `Você tem <b>${w} ${pl(w, 'indicação grátis', 'indicações grátis')} de boas-vindas!</b>`;
   else head = 'Você tem ' + parts.join(' + ') + (parts.length > 1 ? ` = <b>${tot}</b> no total` : '');
-  quotaEl.innerHTML = head + '<br>' + buy;
+  quotaEl.innerHTML = head + wu + '<br>' + buy;
 }
 quotaEl.addEventListener('click', (e) => { if (e.target.closest('[data-buy]')) openGiros(); if (e.target.closest('[data-login]')) askLogin('girar'); });
 async function roll() {
@@ -245,7 +246,7 @@ async function roll() {
     if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); d = pool[Math.floor(Math.random() * pool.length)]; }
     else {
       const r = await api('/api/roll?skip=' + encodeURIComponent(PICK ? PICK[0] : ''), { method: 'POST' }); const j = await r.json();
-      ME.welcome = j.welcome; ME.monthly = j.monthly; ME.credits = j.credits;
+      ME.welcome = j.welcome; ME.welcome_until = j.welcome_until; ME.monthly = j.monthly; ME.credits = j.credits;
       if (!r.ok) { rollB.disabled = false; showQuota(); openGiros(); return; }
       d = j.film;
     }
