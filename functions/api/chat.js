@@ -1,5 +1,6 @@
 import CATALOG from '../_catalog.js';
 import MOODS from '../_moods.js';
+import FICHAS from '../_fichas.js';
 import { json, getUser, rpc, db, chatStatus, notify } from '../_lib.js';
 // Chat de indicação personalizada.
 // GET: saldo de perguntas (e dá o presente de assinante, se for a primeira vez).
@@ -20,6 +21,8 @@ const CATALOG_TEXT = CATALOG.map((d, i) => [
 const INSTRUCTIONS = `Você é o curador do Filmes Fora da Caixa, um catálogo brasileiro de filmes inusitados, estranhos e geniais.
 A pessoa conta o que está com vontade de sentir ou assistir, e você indica filmes DO CATÁLOGO abaixo, e só dele.
 
+Além de indicar, você responde dúvidas sobre filmes do catálogo, como um amigo cinéfilo: "vale a pena?", "tem cena de susto?", "dá pra ver com a família?", "qual a trilha?". Quando houver FICHAS DOS FILMES CITADOS, baseie-se nelas acima de tudo, adaptando à situação da pessoa. Se a ficha não cobrir o que foi perguntado e você não tiver certeza, diga com honestidade que não sabe esse detalhe.
+
 Como responder:
 - Sempre em português do Brasil, num tom informativo, direto e simpático. Sem exageros.
 - Indique de 1 a 3 filmes. Para cada um: o título e, em uma ou duas frases, por que combina com o que a pessoa pediu.
@@ -32,6 +35,25 @@ Como responder:
 - A ÚLTIMA linha da resposta deve ser exatamente: FILMES: seguido dos números dos filmes indicados, separados por vírgula (ex.: FILMES: 12, 87). Se não indicar nenhum, escreva FILMES: nenhum.
 
 Cada linha do catálogo: número | título | título original | país | gêneros | duração | nota IMDb | sentimentos | sinopse.`;
+
+// Acha os filmes citados na conversa, para mandar a ficha deles junto.
+const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const KEYS = CATALOG.map((d, i) => {
+  const base = d[0].replace(/\s*\([^)]*\)\s*$/, '');
+  const alts = [base, d[10] || ''].concat((d[0].match(/\(([^)]+?),?\s*\d{4}\)/) || [])[1] || []);
+  return { i, keys: [...new Set(alts.map(norm).filter((k) => k.length >= 4 || /\d/.test(k)))] };
+});
+function mentioned(text) {
+  const t = ' ' + norm(text) + ' ';
+  return KEYS.filter((k) => k.keys.some((key) => t.includes(' ' + key + ' '))).map((k) => k.i);
+}
+const LABEL = { cl: 'Clima', ri: 'Ritmo', av: 'Avisos de conteúdo', su: 'Sustos', co: 'Companhia', pq: 'Para quem é', nq: 'Para quem não é', pa: 'Parecido com', tr: 'Trilha sonora', mf: 'Músicas famosas', fi: 'Final', cf: 'Confiança da ficha' };
+function fichaText(i) {
+  const d = CATALOG[i], f = FICHAS[d[0]];
+  const head = `#${i} ${d[0]}${d[10] && d[10] !== d[0] ? ' (' + d[10] + ')' : ''} · ${d[5]} · ${d[8]}${d[11] ? ' · ' + d[11] + ' min' : ''}${d[9] != null ? ' · IMDb ' + d[9] : ''}\nSinopse: ${d[7]}`;
+  if (!f) return head + '\n(Sem ficha detalhada: se o filme for pouco conhecido, diga que conhece menos e não invente detalhes.)';
+  return head + '\n' + Object.entries(f).filter(([, v]) => v).map(([k, v]) => `${LABEL[k] || k}: ${v}`).join('\n');
+}
 
 const clean = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
@@ -55,6 +77,9 @@ export const onRequestPost = async ({ request, env }) => {
   while (msgs.length && msgs[0].role !== 'user') msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return json({ error: 'mensagem' }, 400);
 
+  // Fichas: filmes citados nas últimas mensagens (o mais recente primeiro), até 4.
+  const cited = [...new Set(msgs.slice(-3).reverse().flatMap((m) => mentioned(m.content)))].slice(0, 4);
+
   await chatStatus(env, user); // garante o presente de assinante antes de cobrar
   const left = await rpc(env, 'use_chat_credit', { p_email: user.email }).catch(() => -1);
   if (left < 0) return json({ error: 'sem créditos', chat: 0 }, 402);
@@ -70,6 +95,7 @@ export const onRequestPost = async ({ request, env }) => {
         system: [
           { type: 'text', text: INSTRUCTIONS },
           { type: 'text', text: 'CATÁLOGO:\n' + CATALOG_TEXT, cache_control: { type: 'ephemeral' } },
+          ...(cited.length ? [{ type: 'text', text: 'FICHAS DOS FILMES CITADOS:\n\n' + cited.map(fichaText).join('\n\n') }] : []),
         ],
         messages: msgs,
       }),
