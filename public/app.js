@@ -354,19 +354,50 @@ $('lgForm').addEventListener('submit', async (e) => {
   msg.innerHTML = error ? (error.status === 429 || /rate|second|segund/i.test(error.message || '') ? 'Acabamos de enviar um link para este e-mail. Confira a caixa de entrada (e o spam). Se não chegou, aguarde 1 minuto e peça de novo.' : 'Não consegui enviar agora. Tente de novo em alguns minutos.') : `Pronto! Enviamos um link de acesso para <b>${esc(email)}</b>. Abra o e-mail e toque no link (veja também o spam).`;
 });
 
+// Assinar não exige login: o visitante digita o e-mail e vai direto ao Mercado Pago.
+// A conta é criada/ligada depois do pagamento (veja claimPurchase e /api/claim).
 async function subscribe() {
-  if (!SESSION) { askLogin('assinar'); return; }
   const btn = $('subBtn'), msg = $('subMsg');
+  const body = {};
+  if (!SESSION) {
+    const email = $('subEmail').value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { msg.textContent = 'Digite o seu e-mail para continuar.'; $('subEmail').focus(); return; }
+    body.email = email; body.marketing = $('subNews').checked;
+  }
   btn.classList.add('busy'); msg.textContent = 'Abrindo o Mercado Pago…';
   try {
-    const r = await api('/api/subscribe', { method: 'POST' }); const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch (_) {}
-    if (j.url) { location.href = j.url; return; }
-    msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes. (código ' + r.status + (j.msg ? ': ' + j.msg : j.error ? ': ' + j.error : '') + ')';
+    const r = await api('/api/subscribe', { method: 'POST', body: JSON.stringify(body) }); const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch (_) {}
+    if (j.url) {
+      if (j.claim) LS.set('fdc:claim', { c: j.claim, e: body.email, at: Date.now() });
+      location.href = j.url; return;
+    }
+    msg.textContent = j.msg && ['email', 'ativa'].includes(j.error) ? j.msg : 'Não consegui abrir o pagamento agora. Tente de novo em instantes. (código ' + r.status + (j.msg ? ': ' + j.msg : j.error ? ': ' + j.error : '') + ')';
+    if (j.error === 'ativa') { msg.innerHTML = esc(j.msg) + ' <button type="button" class="lnk" id="subLogin">Entrar</button>'; $('subLogin').onclick = () => { dApoio.close(); askLogin(); $('lgEmail').value = body.email; }; }
   } catch (e) { msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes. (' + String(e && e.message || e).slice(0, 120) + ')'; }
   btn.classList.remove('busy');
 }
+function openApoio() { $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION; openD(dApoio); }
+// Volta do Mercado Pago de quem assinou sem login: entra na conta sem precisar abrir o e-mail.
+async function claimPurchase() {
+  const cl = LS.get('fdc:claim', null); if (!cl || !cl.c) return false;
+  const ok = $('okMsg'); ok.hidden = false; ok.textContent = '⏳ Confirmando sua assinatura…';
+  for (let i = 0; i < 10; i++) {
+    let j = {}; try { j = await fetch('/api/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ claim: cl.c }) }).then((r) => r.json()); } catch (e) {}
+    if (j.status === 'ok') {
+      const { error } = await sb.auth.verifyOtp({ token_hash: j.token_hash, type: j.type });
+      LS.set('fdc:claim', null);
+      if (!error) { const { data } = await sb.auth.getSession(); SESSION = data.session; await refreshMe(); ok.textContent = '🎉 Assinatura ativa! Você já está dentro do acervo completo.'; return true; }
+      ok.innerHTML = `🎉 Assinatura ativa! Enviamos o link de acesso para <b>${esc(j.email)}</b>.`; return true;
+    }
+    if (j.status === 'email' || j.status === 'usado') { LS.set('fdc:claim', null); ok.innerHTML = `🎉 Assinatura ativa! Como <b>${esc(j.email)}</b> já tinha conta, enviamos um link de acesso para esse e-mail.`; return true; }
+    if (j.status === 'expirado' || j.error) { LS.set('fdc:claim', null); ok.hidden = true; return false; }
+    await new Promise((r) => setTimeout(r, 4000)); // pagamento ainda sendo aprovado
+  }
+  ok.innerHTML = 'Pagamento recebido! A liberação pode levar alguns minutos. Assim que for aprovada, enviamos o link de acesso para o seu e-mail.';
+  return true;
+}
 $('subBtn').addEventListener('click', subscribe);
-$('apoiar').addEventListener('click', () => { $('subMsg').textContent = ''; openD(dApoio); });
+$('apoiar').addEventListener('click', openApoio);
 $('entrar').addEventListener('click', async () => {
   if (SESSION) { try { localStorage.removeItem('fdc:me'); localStorage.removeItem('fdc:cat'); localStorage.removeItem('fdc:chat'); } catch (e) {} CHM = []; CH = { chat: null, on: true }; await sb.auth.signOut(); SESSION = null; D = []; ME = { loggedIn: false }; tab = 'all'; setMode(); return; }
   askLogin();
@@ -392,7 +423,7 @@ function openGiros() {
 }
 $('gMinus').addEventListener('click', () => { if (gN > 1) { gN--; gDraw(); } });
 $('gPlus').addEventListener('click', () => { if (gN < GMAX) { gN++; gDraw(); } });
-$('gSub').addEventListener('click', () => { dGiros.close(); $('subMsg').textContent = ''; openD(dApoio); });
+$('gSub').addEventListener('click', () => { dGiros.close(); openApoio(); });
 $('gCopy').addEventListener('click', async () => {
   const b = $('gCopy');
   try { await navigator.clipboard.writeText($('gCode').value); } catch (e) { $('gCode').select(); }
@@ -594,7 +625,7 @@ $('chBuy').addEventListener('click', async (e) => {
     });
   } catch (err) { $('gMsg').textContent = 'Não consegui gerar o Pix agora. Tente de novo em instantes.'; }
 });
-$('chSubB').addEventListener('click', () => { dChat.close(); $('subMsg').textContent = ''; openD(dApoio); });
+$('chSubB').addEventListener('click', () => { dChat.close(); openApoio(); });
 
 function setMode() {
   const full = FULL();
@@ -644,7 +675,8 @@ let READY_OK; const READY = new Promise((r) => (READY_OK = r));
   try { await initSupabase(); } catch (e) { READY_OK(); return; }
   await refreshMe(); READY_OK(); chLoad();
   const qs = new URLSearchParams(location.search);
-  if (qs.get('assinatura') === 'ok') {
+  if (!SESSION && LS.get('fdc:claim', null)) { history.replaceState(null, '', '/'); await claimPurchase(); }
+  else if (qs.get('assinatura') === 'ok') {
     history.replaceState(null, '', '/');
     $('okMsg').hidden = false;
     // O aviso do Mercado Pago pode levar alguns segundos: confere de novo.
@@ -653,7 +685,7 @@ let READY_OK; const READY = new Promise((r) => (READY_OK = r));
   }
   const after = SESSION ? LS.get('filmes-apos-login', '') : '';
   if (after) LS.set('filmes-apos-login', '');
-  if (after === 'assinar' && !FULL()) { $('subMsg').textContent = ''; openD(dApoio); }
+  if (after === 'assinar' && !FULL()) openApoio();
   if (after === 'chat') openChat();
   if (after === 'giros' && !FULL()) { openGiros(); gN = Math.min(GMAX, Math.max(1, +LS.get('filmes-giros-qtd', 1) || 1)); gDraw(); }
 })();

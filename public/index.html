@@ -436,7 +436,7 @@ dialog.md.chatd{max-width:560px;width:calc(100% - 24px)}
 .onote{font-size:13.5px;margin:0 0 8px}
 .odt{font-size:12px;opacity:.65;margin:0 0 12px}
 .ogo{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;background:#9c0f27;color:#fff;font:600 14px Inter,sans-serif;text-decoration:none}
-.md .optin{display:flex;align-items:flex-start;gap:10px;margin:2px 0 14px;font-size:14px;line-height:1.35;cursor:pointer;color:#2a1216}.md form .optin input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;padding:0;flex:none;border-radius:4px;accent-color:#9c0f27}.md .optin span{flex:1;min-width:0}
+.md .optin{display:flex;align-items:flex-start;gap:10px;margin:2px 0 14px;font-size:14px;line-height:1.35;cursor:pointer;color:#2a1216}.md form .optin input[type=checkbox],.md .subwho .optin input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;padding:0;flex:none;border-radius:4px;accent-color:#9c0f27}.md .optin span{flex:1;min-width:0}
 .md .legal{font-size:12px;line-height:1.4;color:#7a4a3a;margin:10px 0 0}.md .legal a{color:#9c0f27}
 footer.site{max-width:none;padding:18px max(5vw,16px) calc(28px + env(safe-area-inset-bottom));font-size:12.5px;color:#a88;text-align:center;background:#17070b}footer.site a{color:#e6c9a8}
 
@@ -524,6 +524,8 @@ dialog.md.chatd{background:light-dark(#fdf8ee,#1f1c19);color:light-dark(#25221f,
 .chatd .chbuy .pk{background:light-dark(#fff,#2a2622);color:light-dark(#25221f,#f3e7cf);border-color:light-dark(#d9b98a,#4a4036)}
 .chatd .chbuy .pk.best{background:light-dark(#fff6e0,#3a2f14);border-color:#e0a526}.chatd .chbuy .pk span,.chatd .chbuy .lnk{color:light-dark(#9c0f27,#ff9a85)}
 .chlog>*{flex-shrink:0}
+.subwho{margin:0 0 12px}.subwho input[type=email]{width:100%;box-sizing:border-box;min-height:50px;padding:0 14px;border-radius:12px;border:1.5px solid #d9b98a;background:#fff;font:16px Inter,sans-serif;color:#25221f}
+.subwho .subhint{margin:6px 2px 8px;font-size:13px;color:#6b6157}
 </style>
 </head>
 <body class="guest"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -575,9 +577,10 @@ dialog.md.chatd{background:light-dark(#fdf8ee,#1f1c19);color:light-dark(#25221f,
 <dialog class="md" id="dApoio"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Acervo completo</h3>
 <p class="price"><b>R$ 9,99</b> por mês</p><p class="curnote">🎬 <b>Somos uma curadoria:</b> indicamos os filmes e ajudamos você a encontrá-los nas plataformas oficiais, como streaming, aluguel ou compra digital. Os filmes não são exibidos no site.</p>
 <ul class="ben"><li class="top"><b>🎲 Indicações ilimitadas</b>: sorteie quantos filmes quiser</li><li>Curadoria com mais de 500 títulos escolhidos a dedo, de mais de 40 países</li><li>▶️ Onde assistir cada filme, a um toque</li><li>🎬 Curiosidades de bastidores dos filmes</li><li>🆕 Atualizações semanais com novos títulos e curiosidades</li><li><b>Organize o catálogo à sua maneira:</b> avalie os filmes, monte sua lista e filtre por país, gênero, década e duração</li><li>Favoritos do FDC ⭐</li></ul>
+<div class="subwho" id="subWho" hidden><input id="subEmail" type="email" autocomplete="email" inputmode="email" placeholder="Seu e-mail" aria-label="Seu e-mail"><p class="subhint">É com este e-mail que você vai entrar no acervo. Sem senha.</p><label class="optin"><input type="checkbox" id="subNews"><span>Quero receber novidades e indicações por e-mail</span></label></div>
 <button type="button" class="card" id="subBtn"><span class="tk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg></span><span class="ct"><b>ASSINAR AGORA</b><small>R$ 9,99/mês no cartão</small></span><span class="ar">›</span></button>
 <p class="msg" id="subMsg" role="status"></p>
-<p class="legal">Renovação automática mensal, cancele quando quiser pelo Mercado Pago. Você pode desistir em até 7 dias e receber o valor de volta. <a href="/termos.html#arrependimento" target="_blank">Termos e direito de arrependimento</a>.</p>
+<p class="legal">Ao assinar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>. Renovação automática mensal, cancele quando quiser pelo Mercado Pago. Você pode desistir em até 7 dias e receber o valor de volta. <a href="/termos.html#arrependimento" target="_blank">Termos e direito de arrependimento</a>.</p>
 <p class="tip">Pagamento seguro pelo Mercado Pago. O acesso é liberado na hora e vale em qualquer aparelho em que você entrar com o seu e-mail. Cancele quando quiser.</p>
 <div class="bt"><button type="button" class="cl" data-close>Fechar</button></div><div class="mdsp" aria-hidden="true"></div></dialog>
 
@@ -618,5 +621,5 @@ dialog.md.chatd{background:light-dark(#fdf8ee,#1f1c19);color:light-dark(#25221f,
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261205z"></script>
+<script type="module" src="/app.js?v=20261206a"></script>
 </body></html>

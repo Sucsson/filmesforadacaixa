@@ -1,52 +1,60 @@
-import { json, getUser, mp, upsertSub, getSub, PRICE } from '../_lib.js';
-// Cria a assinatura no Mercado Pago ligada ao e-mail de quem está logado
-// e devolve o link do checkout.
+import { json, getUser, mp, db, upsertSub, getSub, subActive, lower, randomToken, sha256Hex, PRICE } from '../_lib.js';
+// Cria a assinatura no Mercado Pago e devolve o link do checkout.
+// Funciona com ou sem login:
+//  - logado: usa o e-mail da conta (como antes);
+//  - visitante: usa o e-mail digitado na janela de assinatura. A conta é criada depois que o
+//    pagamento é aprovado (/api/claim e webhook). Para ligar a compra a este navegador, devolvemos
+//    um código de uso único (claim) que fica só no navegador; no banco guardamos apenas o hash dele.
 export const onRequestPost = async (ctx) => {
   try { return await handle(ctx); }
   catch (e) { console.log('subscribe crash', String(e && e.stack || e)); return json({ error: 'crash', msg: 'falha interna: ' + String(e && e.message || e).slice(0, 160) }); }
 };
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 const handle = async ({ request, env }) => {
   const user = await getUser(request, env);
-  if (!user) return json({ error: 'login' }, 401);
+  const body = await request.json().catch(() => ({}));
+  const email = user ? user.email : lower(body.email);
+  if (!user && !EMAIL_RE.test(email)) return json({ error: 'email', msg: 'Digite um e-mail válido.' }, 400);
+  const prev = await getSub(env, email);
+  // Visitante digitando um e-mail que já tem assinatura ativa: não mexe na assinatura dessa pessoa.
+  if (!user && prev && subActive(prev)) return json({ error: 'ativa', msg: 'Este e-mail já tem uma assinatura ativa. Entre com ele para acessar o acervo.' }, 409);
   const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
   try {
     // O Mercado Pago às vezes recusa o pedido com "invalid or disallowed content".
-    // Tentamos variações seguras (endereço de retorno e referência) até uma passar.
-    const base = (back, ext) => ({
+    // Tentamos variações seguras (endereço de retorno) até uma passar.
+    const base = (back) => ({
       reason: 'Acervo completo - Filmes Fora da Caixa',
-      external_reference: ext,
-      payer_email: user.email,
+      external_reference: email,
+      payer_email: email,
       back_url: back,
       status: 'pending',
       auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: PRICE, currency_id: 'BRL' },
     });
     const alt = env.PAGES_URL || 'https://filmesforadacaixa.pages.dev';
-    const tries = [
-      base(`${site}/?assinatura=ok`, user.email),
-      base(`${site}/`, user.email),
-      base(`${site}/`, user.id),
-      base(`${alt}/?assinatura=ok`, user.id),
-    ];
+    const tries = [base(`${site}/?assinatura=ok`), base(`${site}/`), base(`${alt}/?assinatura=ok`)];
     let p = null, lastErr = null;
     for (let i = 0; i < tries.length && !p; i++) {
-      try { p = await mp(env, '/preapproval', { method: 'POST', body: tries[i] }); console.log('preapproval ok na tentativa', i + 1); }
+      try { p = await mp(env, '/preapproval', { method: 'POST', body: tries[i] }); }
       catch (e) { lastErr = e; console.log('preapproval tentativa', i + 1, String(e.message || e).slice(0, 300)); if (!/disallowed content/i.test(String(e.message))) break; }
     }
     if (!p) throw lastErr;
-    const prev = await getSub(env, user.email);
     await upsertSub(env, {
-      email: user.email,
-      user_id: user.id,
+      email,
+      user_id: user ? user.id : prev ? prev.user_id : null,
       preapproval_id: p.id,
       status: prev && prev.status === 'authorized' ? prev.status : 'pending',
       until: prev ? prev.until : null,
     });
-    return json({ url: p.init_point });
+    let claim = null;
+    if (!user) {
+      claim = randomToken();
+      await db(env, 'sub_claims', { method: 'POST', body: [{ token_hash: await sha256Hex(claim), email, preapproval_id: p.id, marketing: body.marketing === true }] });
+    }
+    return json({ url: p.init_point, ...(claim ? { claim } : {}) });
   } catch (e) {
     const detail = String(e.message || e);
     let msg = ''; try { const j = JSON.parse(detail.slice(detail.indexOf('{'))); msg = j.message || j.error || ''; } catch (_) {}
     if (!msg) msg = detail.slice(0, 160);
-    msg = (detail.indexOf('{') > 0 ? detail.slice(0, detail.indexOf('{')).trim() : detail.split(':')[0]) + ' | ' + msg;
     console.log('subscribe error', detail);
     return json({ error: 'mp', msg });
   }

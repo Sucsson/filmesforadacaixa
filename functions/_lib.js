@@ -285,3 +285,63 @@ ${lines.map((l) => `<p style="margin:0 0 6px">${esc(l)}</p>`).join('')}
     });
   } catch (e) { console.log('notify', String(e)); }
 }
+
+// ---------- assinatura (compartilhado entre o webhook e o /api/claim) ----------
+// Lê a assinatura no Mercado Pago e grava no banco. Devolve a assinatura do MP.
+export async function syncPreapproval(env, id) {
+  const p = await mp(env, `/preapproval/${id}`);
+  let email = lower(p.external_reference || '');
+  if (!email.includes('@')) { // referência pode ser o id do usuário: acha pelo id da assinatura
+    const rows = await db(env, `subscriptions?preapproval_id=eq.${encodeURIComponent(p.id)}&select=email`).catch(() => null);
+    email = rows && rows[0] ? rows[0].email : lower(p.payer_email || '');
+  }
+  if (!email) return p;
+  const prev = await getSub(env, email);
+  await upsertSub(env, {
+    email,
+    user_id: prev ? prev.user_id : null,
+    preapproval_id: p.id,
+    status: p.status,
+    until: untilFromPreapproval(p, prev ? prev.until : null),
+  });
+  // Primeira vez que a assinatura fica ativa: manda o e-mail de boas-vindas com o link de acesso.
+  if (p.status === 'authorized' && (!prev || prev.status !== 'authorized')) {
+    await sendWelcome(env, email);
+    await notify(env, 'assinatura_nova', `Nova assinatura: ${email}`, [`${email} assinou o acervo completo no cartão.`]);
+  } else if (prev && prev.status !== p.status && ['cancelled', 'paused'].includes(p.status)) {
+    await notify(env, 'assinatura_' + p.status, `Assinatura ${p.status === 'cancelled' ? 'cancelada' : 'pausada'}: ${email}`,
+      [`A assinatura de ${email} foi ${p.status === 'cancelled' ? 'cancelada' : 'pausada'}. O acesso continua até ${prev.until ? new Date(prev.until).toLocaleDateString('pt-BR') : 'o fim do período pago'}.`]);
+  }
+  return p;
+}
+
+// ---------- assinatura sem login ----------
+export async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+export function randomToken(bytes = 32) {
+  const a = crypto.getRandomValues(new Uint8Array(bytes));
+  return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+const authAdmin = (env, path, init = {}) => fetch(`${env.SUPABASE_URL}/auth/v1/admin/${path}`, {
+  ...init, headers: { apikey: env.SUPABASE_SERVICE_KEY, authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`, 'content-type': 'application/json', ...(init.headers || {}) },
+});
+// Garante que a conta existe (cria já confirmada, se preciso) e devolve um código de entrada de uso único.
+// fresh = a conta nunca foi usada para entrar; só nesse caso o navegador pode entrar sem abrir o e-mail.
+export async function loginCode(env, email, meta = {}) {
+  const gen = () => authAdmin(env, 'generate_link', { method: 'POST', body: JSON.stringify({ type: 'magiclink', email }) });
+  let r = await gen();
+  if (!r.ok) { // conta ainda não existe: cria e tenta de novo
+    await authAdmin(env, 'users', { method: 'POST', body: JSON.stringify({ email, email_confirm: true, user_metadata: meta }) });
+    r = await gen();
+  }
+  if (!r.ok) throw new Error('generate_link ' + r.status + ' ' + (await r.text()).slice(0, 160));
+  const j = await r.json();
+  const props = j.properties || j, user = j.user || j;
+  return {
+    token_hash: props.hashed_token,
+    type: (props.verification_type || 'magiclink') === 'signup' ? 'signup' : 'email',
+    fresh: !user.last_sign_in_at,
+  };
+}
