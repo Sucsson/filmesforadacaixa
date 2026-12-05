@@ -81,6 +81,9 @@ small{color:#6b4a46}
 <script>
 fetch('/api/config').then((r) => r.json()).then((c) => {
   const s = c.seller || {};
+  const dg = String(s.doc || '').replace(/\D/g, '');
+  if (dg.length === 11) s.doc = dg.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  else if (dg.length === 14) s.doc = dg.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
   for (const k of ['name', 'doc', 'address']) if (s[k]) document.querySelectorAll('[data-s="' + k + '"]').forEach((el) => (el.textContent = s[k]));
 }).catch(() => {});
 </script>
