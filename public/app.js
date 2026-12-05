@@ -155,7 +155,7 @@ const LBL = { bom: THUMB.replace('width="20" height="20"', 'width="14" height="1
 
 function item(d) {
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]), admin = ME.admin;
-  return `<li class="${x}"><div class="t">${esc(disp(d))}${fav ? `<span class="fvb" title="Favorito do FDC">${STAR(13)} Favorito do FDC</span>` : ''}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${d[7] ? `<div class="sy">${esc(d[7])}</div>` : ''}<div class="m">${esc(meta(d))}</div><div class="acts" data-t="${k}"><button type="button" class="ico${admin && fav ? ' isfav' : ''}" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="${admin ? 'Bom (toque de novo para recomendar)' : 'Bom'}">${admin && fav ? STAR(20) : THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Ruim">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button><button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button><i class="brk"></i>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a></div>${BS[d[0]] ? bastHTML(d[0]) : ''}</li>`;
+  return `<li class="${x}">${filmArt(d[0], d[12], d[4])}<div class="t">${esc(disp(d))}${fav ? `<span class="fvb" title="Favorito do FDC">${STAR(13)} Favorito do FDC</span>` : ''}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${d[7] ? `<div class="sy">${esc(d[7])}</div>` : ''}<div class="m">${esc(meta(d))}</div><div class="acts" data-t="${k}"><button type="button" class="ico${admin && fav ? ' isfav' : ''}" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="${admin ? 'Bom (toque de novo para recomendar)' : 'Bom'}">${admin && fav ? STAR(20) : THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Ruim">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button><button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button><i class="brk"></i>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a></div>${BS[d[0]] ? bastHTML(d[0]) : ''}</li>`;
 }
 
 function stats() {
@@ -264,25 +264,72 @@ async function roll() {
   } catch (e) {}
   rollB.disabled = false; showQuota();
 }
-// Fundo próprio de cada filme (sem imagem de terceiros): manchas suaves nas cores dos sentimentos + título grande e clarinho por trás.
-const MOODC = { R: '#e0434f', N: '#5b3b8c', C: '#1f8a8a', A: '#e889a6', I: '#e8b228', B: '#7db43c', E: '#4c6fd6', T: '#ef7d22' };
-const hsh = (t) => { let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
-function artBg(el, t, moods, y) {
-  const h = hsh(t || ''), cs = [...(moods || '')].map((c) => MOODC[c]).filter(Boolean);
-  if (!cs.length) cs.push(['#e0a526', '#b3142f', '#1f8a8a', '#5b3b8c'][h % 4]);
-  if (cs.length === 1) cs.push(cs[0]);
-  const spots = [[12 + (h % 20), 10 + ((h >> 3) % 25)], [80 - ((h >> 5) % 20), 85 - ((h >> 7) % 25)], [70 - ((h >> 9) % 30), 15 + ((h >> 11) % 20)]];
-  el.style.setProperty('--art', cs.slice(0, 3).map((c, i) => `radial-gradient(circle at ${spots[i][0]}% ${spots[i][1]}%, ${c}4d 0, ${c}1f 40%, transparent 66%)`).join(','));
-  const name = String(t || '').replace(/\s*\(\d{4}\)\s*$/, '');
-  const wm = document.createElement('span'); wm.className = 'wm'; wm.setAttribute('aria-hidden', 'true');
-  wm.textContent = name; wm.style.setProperty('--rot', ((h % 9) - 4) + 'deg');
-  el.classList.add('art'); el.prepend(wm);
+// ---------- arte própria de cada filme ----------
+// Uma faixa gerada a partir do que sabemos do filme (sem imagem de terceiros):
+// cada sentimento vira um desenho e uma cor; a época muda a textura; o ano vira um selo.
+const MOODS = {
+  R: ['#d8323f', 'Roer as unhas'], N: ['#6a46b8', 'Não dormir'], C: ['#14918c', 'Nó na cabeça'], A: ['#e0607e', 'Ver abraçado'],
+  I: ['#d99a12', 'Sair inspirado'], B: ['#5fa32a', 'Bizarro'], E: ['#3d68d8', 'Sem entender (e amar)'], T: ['#e46b12', 'Reviravoltas'],
+};
+const hsh = (t) => { let h = 2166136261; for (const ch of String(t)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const rng = (seed) => () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const f1 = (n) => Math.round(n * 10) / 10;
+const W = 320, H = 72;
+const MOTIF = {
+  R: (r, cx, cy, s, k) => { // batimento acelerado
+    const y = cy + 4; let p = `M-4 ${y}`, x = 0; const beats = [cx - s * 1.6, cx, cx + s * 1.3].map(f1);
+    for (const b of beats) { p += ` L${f1(b - 14)} ${y} L${f1(b - 8)} ${f1(y - 5)} L${f1(b - 4)} ${y} L${b} ${f1(y - 26 * k)} L${f1(b + 5)} ${f1(y + 14 * k)} L${f1(b + 10)} ${y}`; x = b; }
+    return `<path d="${p} L${W + 4} ${y}" class="ln" stroke-width="${f1(1.8 * k)}"/>`;
+  },
+  N: (r, cx, cy, s) => { // lua e estrelas
+    const R = s * .42; let o = `<path d="M${f1(cx)} ${f1(cy - R)} A${f1(R)} ${f1(R)} 0 1 0 ${f1(cx)} ${f1(cy + R)} A${f1(R * .74)} ${f1(R)} 0 1 1 ${f1(cx)} ${f1(cy - R)}Z" class="fl"/>`;
+    for (let i = 0; i < 9; i++) { const x = f1(r() * W), y = f1(6 + r() * (H - 12)), z = f1(1 + r() * 2.4);
+      o += `<path d="M${x} ${f1(y - z * 1.6)}L${f1(x + z * .4)} ${f1(y - z * .4)}L${f1(x + z * 1.6)} ${y}L${f1(x + z * .4)} ${f1(y + z * .4)}L${x} ${f1(y + z * 1.6)}L${f1(x - z * .4)} ${f1(y + z * .4)}L${f1(x - z * 1.6)} ${y}L${f1(x - z * .4)} ${f1(y - z * .4)}Z" class="fl" opacity="${f1(.35 + r() * .5)}"/>`; }
+    return o;
+  },
+  C: (r, cx, cy, s, k) => { // nó (curva de Lissajous)
+    const [a, b] = [[3, 2], [5, 4], [3, 4], [5, 2]][Math.floor(r() * 4)], d = r() * Math.PI; let p = '';
+    for (let i = 0; i <= 160; i++) { const t = i / 160 * Math.PI * 2; p += (i ? 'L' : 'M') + f1(cx + s * .62 * Math.sin(a * t + d)) + ' ' + f1(cy + s * .4 * Math.sin(b * t)); }
+    return `<path d="${p}Z" class="ln" stroke-width="${f1(1.4 * k)}"/>`;
+  },
+  A: (r, cx, cy, s) => { const R = s * .34, dx = R * .62; // dois círculos que se abraçam
+    return `<circle cx="${f1(cx - dx)}" cy="${f1(cy)}" r="${f1(R)}" class="fl" opacity=".35"/><circle cx="${f1(cx - dx)}" cy="${f1(cy)}" r="${f1(R)}" class="ln"/><circle cx="${f1(cx + dx)}" cy="${f1(cy)}" r="${f1(R)}" class="ln"/>`; },
+  I: (r, cx, cy, s, k) => { // sol nascendo
+    const by = H + 2, R = s * .3, n = 11; let o = `<circle cx="${f1(cx)}" cy="${by}" r="${f1(R)}" class="fl"/>`;
+    for (let i = 0; i < n; i++) { const a = Math.PI + (i + .5) / n * Math.PI, r1 = R + 6, r2 = R + s * (.5 + (i % 2) * .22) * k;
+      o += `<path d="M${f1(cx + r1 * Math.cos(a))} ${f1(by + r1 * Math.sin(a))}L${f1(cx + r2 * Math.cos(a))} ${f1(by + r2 * Math.sin(a))}" class="ln"/>`; }
+    return o;
+  },
+  B: (r, cx, cy, s) => { const w = s * .62, h = s * .36, R = h * .78; // olho
+    return `<path d="M${f1(cx - w)} ${f1(cy)}Q${f1(cx)} ${f1(cy - h * 2)} ${f1(cx + w)} ${f1(cy)}Q${f1(cx)} ${f1(cy + h * 2)} ${f1(cx - w)} ${f1(cy)}Z" class="ln"/><circle cx="${f1(cx + (r() - .5) * w * .5)}" cy="${f1(cy)}" r="${f1(R)}" class="fl"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(R * .38)}" class="bg"/>`; },
+  E: (r, cx, cy, s, k) => { let o = '', z = s * .78, a = r() * 20; // espiral de quadrados
+    for (let i = 0; i < 6; i++) { o += `<rect x="${f1(cx - z / 2)}" y="${f1(cy - z / 2)}" width="${f1(z)}" height="${f1(z)}" transform="rotate(${f1(a)} ${f1(cx)} ${f1(cy)})" class="ln" opacity="${f1(1 - i * .12)}"/>`; z *= .78; a += 15; }
+    return o;
+  },
+  T: (r, cx, cy, s, k) => { const x0 = cx - s * .9, x1 = cx + s * .9, y = cy + s * .18, L = s * .3; // seta que dá uma volta
+    return `<path d="M${f1(x0)} ${f1(y)}C${f1(cx - s * .1)} ${f1(y)} ${f1(cx + L)} ${f1(cy - L * 1.4)} ${f1(cx)} ${f1(cy - L * 1.4)}C${f1(cx - L)} ${f1(cy - L * 1.4)} ${f1(cx - L * .6)} ${f1(y + 4)} ${f1(cx + s * .2)} ${f1(y)}L${f1(x1)} ${f1(y - 10)}" class="ln" stroke-width="${f1(1.8 * k)}"/><path d="M${f1(x1 - 9)} ${f1(y - 13)}L${f1(x1)} ${f1(y - 10)}L${f1(x1 - 6)} ${f1(y - 3)}" class="ln" stroke-width="${f1(1.8 * k)}"/>`; },
+};
+const ART = new Map();
+function filmArt(t, moods, y) {
+  const key = t + '|' + moods; if (ART.has(key)) return ART.get(key);
+  const r = rng(hsh(t)); let ms = [...(moods || '')].filter((c) => MOODS[c]);
+  if (!ms.length) ms = ['CBETNRIA'[hsh(t) % 8]];
+  const c1 = MOODS[ms[0]][0], c2 = MOODS[ms[1] || ms[0]][0];
+  let g = '';
+  if (y && y < 1970) for (let i = 0; i < 70; i++) g += `<circle cx="${f1(r() * W)}" cy="${f1(r() * H)}" r="${f1(.4 + r() * .8)}" class="gr"/>`; // grão de película antiga
+  else if (y && y < 2000) for (let i = 4; i < H; i += 6) g += `<path d="M0 ${i}H${W}" class="sc"/>`; // linhas de VHS
+  // o primeiro sentimento é o desenho grande; os outros, menores, em volta
+  const spots = [[205 + r() * 50, 36, 64, 1], [88 + r() * 40, 34, 40, .8], [292 - r() * 14, 22, 30, .7]];
+  const body = ms.slice(0, 3).map((m, i) => `<g style="--c:var(--c${i + 1})" opacity="${i ? .8 : 1}">${MOTIF[m](r, spots[i][0], spots[i][1], spots[i][2], spots[i][3])}</g>`).join('');
+  const lab = ms.slice(0, 2).map((m) => MOODS[m][1]).join(' · ');
+  const yr = y ? '’' + String(y).slice(2) : '';
+  const html = `<div class="fa" style="--c1:${c1};--c2:${c2};--c3:${MOODS[ms[2] || ms[0]][0]}" title="${esc(ms.map((m) => MOODS[m][1]).join(', '))}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}${body}</svg><span class="fl8">${esc(lab)}</span>${yr ? `<span class="fyr">${yr}</span>` : ''}</div>`;
+  ART.set(key, html); return html;
 }
 function showPick() {
   LS.set('fdc:pick', PICK);
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
-  pickEl.innerHTML = `<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p>${FAV.has(d[0]) ? `<span class="fvb">${STAR(13)} Favorito do FDC</span>` : ''}<h3>${esc(disp(d))}</h3>${d[7] ? `<p class="sy">${esc(d[7])}</p>` : ''}<p class="m">${esc(meta(d))}</p><div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${BS[d[0]] ? bastHTML(d[0]) : ''}`;
-  artBg(pickEl, d[0], d[12], d[4]);
+  pickEl.innerHTML = `${filmArt(d[0], d[12], d[4])}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p>${FAV.has(d[0]) ? `<span class="fvb">${STAR(13)} Favorito do FDC</span>` : ''}<h3>${esc(disp(d))}</h3>${d[7] ? `<p class="sy">${esc(d[7])}</p>` : ''}<p class="m">${esc(meta(d))}</p><div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${BS[d[0]] ? bastHTML(d[0]) : ''}`;
   pickEl.hidden = false;
 }
 showPick();
@@ -464,7 +511,7 @@ const chFilm = (f) => { const el = document.createElement('div'); el.className =
     api('/api/chat-feedback', { method: 'POST', body: JSON.stringify({ title: f.t, vote: nv }) }).catch(() => {});
     if (nv) $('chMsg').textContent = nv === 'bom' ? 'Valeu! Vamos indicar mais filmes nessa linha.' : 'Anotado! Vamos acertar mais na próxima.';
   }));
-  artBg(el, f.t, f.e, f.y); el.dataset.t = f.t; chLog.append(el); };
+  el.insertAdjacentHTML('afterbegin', filmArt(f.t, f.e, f.y)); el.dataset.t = f.t; chLog.append(el); };
 function chDrawLog() { chLog.innerHTML = ''; $('chClr').hidden = !CHM.length; CHM.forEach((m) => { chSay(m.role === 'user' ? 'u' : 'a', m.role === 'user' ? esc(m.content) : md(m.content)); (m.films || []).forEach(chFilm); }); $('chSug').hidden = CHM.length > 0; }
 function chDraw() {
   const n = CH.chat;

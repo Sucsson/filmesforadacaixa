@@ -39,10 +39,24 @@ h1{font:700 clamp(32px,7vw,52px)/1.02 Oswald,sans-serif;margin:0 0 8px;text-wrap
 .roll.spin svg{animation:spin .5s ease-out}
 @keyframes spin{to{transform:rotate(360deg)}}
 .pick{margin-top:16px;max-width:640px;background:#fff6e6;color:#2a1216;border-radius:14px;padding:16px 16px 14px;box-shadow:0 10px 28px rgba(0,0,0,.3);position:relative}
-.art{position:relative;overflow:hidden;isolation:isolate;background-image:var(--art)}
-.art>.wm{position:absolute;z-index:-1;left:-4px;right:-4px;top:50%;transform:translateY(-50%) rotate(var(--rot,0deg));font:700 clamp(54px,15vw,104px)/.86 Oswald,sans-serif;text-transform:uppercase;letter-spacing:-1px;color:rgba(42,18,22,.06);text-align:center;overflow-wrap:normal;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;pointer-events:none;user-select:none}
-.chf.art>.wm{font-size:60px}
-.pick.art,.chf.art{background-image:var(--art)}
+.fa{position:relative;height:64px;margin:-10px -12px 10px;border-radius:9px 9px 0 0;overflow:hidden;background:linear-gradient(115deg,color-mix(in oklab,var(--c1) 16%,var(--card)) 10%,color-mix(in oklab,var(--c2) 30%,var(--card)));border-bottom:1px solid color-mix(in oklab,var(--c1) 30%,var(--card))}
+.fa svg{position:absolute;inset:0;width:100%;height:100%}.fa g{--k:color-mix(in oklab,var(--c) 80%,var(--ink))}
+.fa .ln{fill:none;stroke:var(--k);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fa .fl{fill:var(--k);opacity:.85}.fa .bg{fill:var(--card)}
+.fa .gr{fill:var(--ink);opacity:.16}.fa .sc{stroke:var(--ink);stroke-width:1;opacity:.06}
+.fa .fl8{position:absolute;left:12px;bottom:7px;max-width:62%;padding:2px 8px;border-radius:999px;background:color-mix(in oklab,var(--card) 82%,transparent);color:color-mix(in oklab,var(--c1) 55%,var(--ink));font:700 10.5px/1.5 Inter,sans-serif;letter-spacing:.9px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.fa .fyr{position:absolute;left:12px;top:4px;font:700 26px/1 Oswald,sans-serif;letter-spacing:-.5px;color:color-mix(in oklab,var(--c1) 40%,var(--ink));opacity:.28}
+.pick{--card:light-dark(#fff6e6,#1f1a1c);--ink:light-dark(#2a1216,#f3eeee);--soft:light-dark(#6b5d60,#b8aaad);background:var(--card)!important;color:var(--ink)!important}
+.pick .fa{height:96px;margin:-16px -16px 14px;border-radius:14px 14px 0 0}
+.pick .fa .fl8{font-size:11.5px;left:16px;bottom:10px}.pick .fa .fyr{left:16px;top:8px;font-size:36px}
+.pick .x{z-index:2;background:color-mix(in oklab,var(--card) 78%,transparent)!important;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.pick .m,.pick .x{color:var(--soft)!important}
+.pick .sv{background:var(--card)!important;color:light-dark(#2f62d0,#9db8ff)!important;border-color:light-dark(#2f62d0,#6f8fe0)!important}.pick .sv[aria-pressed=true]{background:light-dark(#e6efff,#16243d)!important}
+.pick .bs{background:light-dark(#fff3d6,#3a2a12)!important;color:light-dark(#7a4a00,#ffd76a)!important}
+.pick .k{color:light-dark(#9c0f27,#ff9aa9)!important}
+.pick .fvb{background:light-dark(#fff3d6,#3a2a12)!important;color:light-dark(#7a4a00,#ffd76a)!important}
+.chf{--card:#fff;--ink:#2a1216;overflow:hidden}.chf .fa{height:54px;margin:-10px -12px 10px;border-radius:11px 11px 0 0}
+li:has(>.fa){overflow:hidden}
 .pick .k{font-size:12px;font-weight:600;color:#9c0f27;margin:0 0 4px}
 .pick h3{font:700 24px/1.1 Oswald,sans-serif;margin:0 0 6px;padding-right:36px}
 .pick .sy{font-size:15px;margin:0 0 6px;line-height:1.45}
@@ -521,5 +535,5 @@ footer.site{max-width:none;padding:18px max(5vw,16px) calc(28px + env(safe-area-
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261205i"></script>
+<script type="module" src="/app.js?v=20261205j"></script>
 </body></html>
