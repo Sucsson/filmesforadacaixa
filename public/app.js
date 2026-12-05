@@ -378,7 +378,10 @@ function setMode() {
   document.body.classList.toggle('guest', !full);
   document.body.classList.toggle('admin', !!ME.admin);
   $('entrar').textContent = SESSION ? 'Sair' : 'Entrar';
-  $('acct').textContent = SESSION ? (ME.email || SESSION.user.email) : '';
+  const em = SESSION ? (ME.email || SESSION.user.email || '') : '';
+  const tag = ME.admin ? 'Desenvolvedor' : ME.active ? '⭐ Assinante' : 'Conta grátis';
+  $('acct').innerHTML = em ? `<span class="av" aria-hidden="true">${esc(em[0].toUpperCase())}</span><span class="who"><span class="em">${esc(em)}</span><span class="atag">${tag}</span></span>` : '';
+  $('acct').closest('.acctbar').classList.toggle('on', !!em);
   $('acct').hidden = !SESSION;
   $('apoiar').hidden = full;
   $('teaser').hidden = full;

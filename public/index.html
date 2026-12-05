@@ -232,7 +232,16 @@ body.inapp .md .mdsp{height:190px}
 .md input,.md .emi{background:#fff;color:#2a1216;color-scheme:light}
 
 .acctbar{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:-4px 0 6px;flex-wrap:wrap}
-.acct{font-size:13px;color:#ffe9b8;opacity:.9;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acctbar.on{margin-left:auto;width:max-content;max-width:100%;box-sizing:border-box;gap:6px;flex-wrap:nowrap;padding:5px 5px 5px 6px;border-radius:999px;background:rgba(23,7,11,.32);border:1px solid rgba(255,246,230,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.acct{display:flex;align-items:center;gap:9px;min-width:0;padding-right:6px}
+.acct .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ffd76a,#e0a526);color:#5a1300;font:700 16px Oswald,sans-serif;box-shadow:0 0 0 2px rgba(255,246,230,.35)}
+.acct .who{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.acct .em{font:600 13px Inter,sans-serif;color:#fff6e6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(46vw,260px)}
+.acct .atag{font:600 11px Inter,sans-serif;letter-spacing:.3px;color:#ffd76a;opacity:.95}
+.acctbar.on .ent,.acctbar.on .adm{min-height:34px;padding:0 13px;font-size:12.5px;flex:none}
+.acctbar.on .ent{border-color:rgba(255,246,230,.35);color:#ffe9d6}
+.acctbar.on .ent:hover{background:rgba(255,246,230,.1)}
+.acctbar.on .adm{border:0;box-shadow:0 2px 0 #9a6b0c}
 .ent,.adm{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,246,230,.7);background:transparent;color:#fff6e6;font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 [hidden]{display:none!important}
 .adm{background:#ffd76a;color:#3b1a05;border-color:#ffd76a}
@@ -373,5 +382,5 @@ body.guest header>.gx2{margin-bottom:8px}
 <button type="submit" class="ok wide" id="lgBtn">Enviar link de acesso</button></form>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261204s"></script>
+<script type="module" src="/app.js?v=20261204t"></script>
 </body></html>
