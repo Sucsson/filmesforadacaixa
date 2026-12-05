@@ -305,7 +305,7 @@ function filmArt(t, prem, y, lab, big) {
 }
 // "Conheça a premissa": o e se…? de cada filme (só nos que já passaram pela curadoria)
 const premBtn = (d) => d[15] ? '<button type="button" class="prb" data-v="prem" aria-expanded="false">💡 Conheça a premissa</button>' : '';
-const premHTML = (d) => d[15] ? `<div class="prm" hidden><small>Conheça a premissa</small><b>${esc(d[15])}</b>${d[16] ? `<p>${esc(d[16])}</p>` : ''}</div>` : '';
+const premHTML = (d) => d[15] ? `<div class="prm" hidden><small>Pense nisso</small><b>${esc(d[15])}</b>${d[16] ? `<p><em>A sacada:</em> ${esc(d[16])}</p>` : ''}</div>` : '';
 function showPick() {
   LS.set('fdc:pick', PICK);
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
