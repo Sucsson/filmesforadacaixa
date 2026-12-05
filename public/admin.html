@@ -28,6 +28,7 @@ details.gift[open] summary{margin-bottom:8px}
 .dt{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}.dt th,.dt td{padding:6px 4px;text-align:right;border-top:1px solid rgba(255,255,255,.12)}.dt th:first-child,.dt td:first-child{text-align:left}.dt th{font-weight:600;font-size:11.5px;opacity:.8}.dt tr.z td{opacity:.45}
 .mon{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}.mon select{min-height:36px;border-radius:8px;border:0;padding:0 8px;font:600 14px Inter,sans-serif}
 .pend{background:rgba(255,255,255,.2)}.exp{background:rgba(0,0,0,.3);color:#ffe9b8}
+.lf{flex-wrap:wrap;border-radius:16px}.lmore{width:100%;margin-top:8px}.lbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.lbtns button{flex:1;min-width:150px}#lq{width:100%;box-sizing:border-box}
 </style></head><body><main>
 <h1>Painel do dono</h1><p><a href="/">← Voltar ao site</a></p>
 <div id="app"><p>Carregando…</p></div>
@@ -141,13 +142,44 @@ function drawDash(px, cx, st = {}, ai = st.ai || []) {
   el.querySelectorAll('.sk button').forEach((b) => (b.onclick = () => drawDash(px, cx, { mode, y, k: b.dataset.k, ai })));
   const dy = document.getElementById('dy'); if (dy) dy.onchange = (e) => drawDash(px, cx, { mode, y: e.target.value, k: kind, ai });
 }
+function drawLeads(L, st = {}) {
+  const el = document.getElementById('leadsCard'); if (!el) return;
+  if (!Array.isArray(L)) { el.innerHTML = '<h2>Leads</h2><p class="msg">Não consegui carregar os cadastros agora.</p>'; return; }
+  const f = st.f || 'all', q = (st.q || '').toLowerCase(), lim = st.lim || 50, now = Date.now();
+  const kind = (x) => (x.sub && x.sub.active ? 'sub' : x.pix.n ? 'buy' : 'free');
+  const curM = mkey(new Date().toISOString());
+  const cnt = { all: L.length, sub: L.filter((x) => kind(x) === 'sub').length, buy: L.filter((x) => kind(x) === 'buy').length, free: L.filter((x) => kind(x) === 'free').length, unc: L.filter((x) => !x.confirmed).length };
+  const novos = L.filter((x) => mkey(x.created_at) === curM).length;
+  const R = L.filter((x) => (f === 'all' || (f === 'unc' ? !x.confirmed : kind(x) === f)) && (!q || x.email.includes(q)));
+  const d = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '—');
+  const chip = (x) => kind(x) === 'sub' ? '<span class="chip ok">Assinante</span>' : kind(x) === 'buy' ? '<span class="chip soon">Comprou</span>' : !x.confirmed ? '<span class="chip off">Não confirmou</span>' : '<span class="chip pend">Grátis</span>';
+  const segB = (k, t) => `<button data-f="${k}" class="${f === k ? 'on' : ''}">${t} (${cnt[k]})</button>`;
+  el.innerHTML = `<h2>Leads</h2>
+  <div class="tot"><div><b>${cnt.all}</b><span>cadastrados</span></div><div><b>${novos}</b><span>novos este mês</span></div><div><b>${cnt.sub}</b><span>assinantes ativos</span></div><div><b>${cnt.buy}</b><span>compraram no Pix</span></div></div>
+  <div class="seg sk lf">${segB('all', 'Todos')}${segB('sub', 'Assinantes')}${segB('buy', 'Compraram')}${segB('free', 'Grátis')}${segB('unc', 'Não confirmaram')}</div>
+  <input id="lq" type="search" placeholder="Buscar e-mail…" value="${esc(st.q || '')}" style="margin:0 0 8px">
+  ${R.length ? '<ul>' + R.slice(0, lim).map((x) => `<li><div class="e">${esc(x.email)}<small>cadastro ${d(x.created_at)} · último acesso ${d(x.last_sign_in_at)}${x.used ? ' · usou ' + x.used + ' de 3 grátis' : ''}${x.pix.n ? ' · gastou ' + brl(x.pix.total) + ' no Pix' : ''}${x.sub && !x.sub.active ? ' · assinatura ' + esc(STATUS[x.sub.status] || x.sub.status) : ''}${x.chat ? ' · ' + x.chat + ' perguntas do chat' : ''}</small></div>${chip(x)}</li>`).join('') + '</ul>' : '<p class="msg">Nenhum cadastro com esse filtro.</p>'}
+  ${R.length > lim ? '<button id="lmore" class="lmore">Ver mais (' + (R.length - lim) + ')</button>' : ''}
+  <div class="lbtns"><button id="lcopy">Copiar e-mails (${R.length})</button><button id="lcsv">Baixar planilha (CSV)</button></div>
+  <p class="msg" id="lmsg">"Grátis" são contas que só usaram as indicações grátis. "Não confirmou" é quem pediu o link de acesso e ainda não clicou.</p>`;
+  const again = (o) => drawLeads(L, { f, q: st.q || '', lim, ...o });
+  el.querySelectorAll('.lf button').forEach((b) => (b.onclick = () => again({ f: b.dataset.f, lim: 50 })));
+  const lq = document.getElementById('lq'); lq.oninput = () => { const v = lq.value; clearTimeout(drawLeads.t); drawLeads.t = setTimeout(() => { again({ q: v, lim: 50 }); const n = document.getElementById('lq'); n.focus(); n.setSelectionRange(v.length, v.length); }, 250); };
+  const lm = document.getElementById('lmore'); if (lm) lm.onclick = () => again({ lim: lim + 100 });
+  document.getElementById('lcopy').onclick = async () => { try { await navigator.clipboard.writeText(R.map((x) => x.email).join('\n')); document.getElementById('lmsg').textContent = R.length + ' e-mails copiados.'; } catch (e) {} };
+  document.getElementById('lcsv').onclick = () => {
+    const rows = [['email', 'situacao', 'cadastro', 'ultimo_acesso', 'confirmado', 'gasto_pix', 'indicacoes_gratis_usadas']].concat(R.map((x) => [x.email, { sub: 'assinante', buy: 'comprou', free: 'gratis' }[kind(x)], d(x.created_at), d(x.last_sign_in_at), x.confirmed ? 'sim' : 'nao', x.pix.total.toFixed(2).replace('.', ','), x.used]));
+    const csv = '﻿' + rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'leads-filmes-fora-da-caixa.csv'; a.click();
+  };
+}
 async function load(openGift = false) {
   const r = await fetch('/api/admin/subs', { headers: H });
   if (r.status === 403) { app.innerHTML = '<p>Esta conta não é a do dono.</p>'; return; }
   const now = Date.now();
   // Tentativas de assinatura que nunca foram pagas (testes, checkout abandonado) não aparecem no Painel.
   const rows = (await r.json()).filter((x) => !(x.status === 'pending' && !(x.until && new Date(x.until) > now)));
-  const [px, cr, ch] = await Promise.all(['pix', 'charges?debug=1', 'chat'].map((k) => fetch('/api/admin/' + k, { headers: H }).then((x) => (x.ok ? x.json() : [])).catch(() => [])));
+  const [px, cr, ch, ld] = await Promise.all(['pix', 'charges?debug=1', 'chat', 'leads'].map((k) => fetch('/api/admin/' + k, { headers: H }).then((x) => (x.ok ? x.json() : [])).catch(() => [])));
   const cx = Array.isArray(cr) ? cr : (cr.charges || []); window.__cerr = (cr && cr.errors) || [];
   const act = rows.filter((x) => x.until && new Date(x.until) > now);
   const soon = act.filter((x) => new Date(x.until) - now <= 5 * 864e5);
@@ -160,6 +192,7 @@ async function load(openGift = false) {
   <div class="card" id="dashCard"></div>
   <div class="card" id="cardCard"></div>
   <div class="card" id="pixCard"></div>
+  <div class="card" id="leadsCard"></div>
   <details class="card gift"${openGift ? ' open' : ''}><summary>🎁 Dar cortesia</summary>
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
   <label for="em">E-mail</label><input id="em" type="email" placeholder="cliente@email.com">
@@ -169,7 +202,7 @@ async function load(openGift = false) {
   ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>
   <div class="card"><h2>E-mail de boas-vindas</h2><p class="msg">Todo assinante novo recebe este e-mail com o botão de entrar. Mande um para você para ver como chega.</p>
   <button id="tm">Enviar e-mail de teste para mim</button><p class="msg" id="tmm"></p></div>`;
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawPix(px);
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawPix(px); drawLeads(ld);
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('tm').onclick = async () => {
     const m = document.getElementById('tmm'); m.textContent = 'Enviando…';
