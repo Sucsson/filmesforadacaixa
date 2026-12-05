@@ -18,6 +18,11 @@ const handle = async ({ request, env }) => {
   const prev = await getSub(env, email);
   // Visitante digitando um e-mail que já tem assinatura ativa: não mexe na assinatura dessa pessoa.
   if (!user && prev && subActive(prev)) return json({ error: 'ativa', msg: 'Este e-mail já tem uma assinatura ativa. Entre com ele para acessar o acervo.' }, 409);
+  if (!user) { // no máximo 5 checkouts por e-mail por hora, sem login
+    const since = new Date(Date.now() - 3600e3).toISOString();
+    const n = await db(env, `sub_claims?email=eq.${encodeURIComponent(email)}&created_at=gt.${since}&select=token_hash`).catch(() => []);
+    if (n && n.length >= 5) return json({ error: 'limite', msg: 'Muitas tentativas com este e-mail. Tente de novo daqui a pouco.' }, 429);
+  }
   const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
   try {
     // O Mercado Pago às vezes recusa o pedido com "invalid or disallowed content".

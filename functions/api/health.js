@@ -21,6 +21,9 @@ export const onRequestGet = async ({ env }) => {
       }
     }
   } catch (e) { out.dbError = mask(e.message || e); }
+  // Tabelas que o código precisa (só diz se existem).
+  out.tables = {};
+  for (const t of ['sub_claims', 'chat_messages', 'chat_feedback']) out.tables[t] = await db(env, `${t}?select=created_at&limit=0`).then(() => true, () => false);
   out.ok = out.db && !out.errors24h.length;
   return json(out);
 };

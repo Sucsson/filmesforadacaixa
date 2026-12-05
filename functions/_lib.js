@@ -219,10 +219,12 @@ async function magicLink(env, email, site) {
   } catch (e) { console.log('generate_link erro', String(e)); return null; }
 }
 
-export async function sendWelcome(env, email) {
+export async function sendWelcome(env, email, opts = {}) {
   if (!env.RESEND_API_KEY || !email || !email.includes('@')) return false;
   const site = (env.SITE_URL || 'https://filmesforadacaixa.com.br').replace(/\/$/, '');
-  const link = (await magicLink(env, email, site)) || site + '/';
+  // opts.verify: assinatura feita sem login. O botão confirma que o e-mail é seu (sem link mágico,
+  // para não invalidar a entrada automática que acabou de acontecer no navegador de quem pagou).
+  const link = opts.verify ? `${site}/?v=${encodeURIComponent(opts.verify)}` : (await magicLink(env, email, site)) || site + '/';
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only}</style></head><body style="margin:0;background:#17070b;font-family:Arial,Helvetica,sans-serif;color:#2a1216">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#17070b" style="background:#17070b;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#fff6e6" style="max-width:520px;background:#fff6e6;border-radius:18px;overflow:hidden">
@@ -238,7 +240,7 @@ export async function sendWelcome(env, email) {
 </td></tr>
 <tr><td align="center" style="padding:4px 28px 10px">
 <a href="${link}" style="display:inline-block;background:#f2b41f;background-image:linear-gradient(180deg,#ffd76a,#e0a526);color:#3b1a05;text-decoration:none;font-weight:bold;font-size:17px;padding:15px 30px;border-radius:999px">Entrar no acervo</a></td></tr>
-<tr><td style="padding:8px 28px 26px;font-size:13px;line-height:1.5;color:#6b4a46">O botão já entra na sua conta e vale por 1 hora. Depois, é só abrir <a href="${site}" style="color:#b3122e">${site.replace(/^https?:\/\//, '')}</a> e entrar com este e-mail (${email}).<br><br>
+<tr><td style="padding:8px 28px 26px;font-size:13px;line-height:1.5;color:#6b4a46">${opts.verify ? 'O botão confirma que este e-mail é seu e protege a sua conta.' : 'O botão já entra na sua conta e vale por 1 hora.'} Depois, é só abrir <a href="${site}" style="color:#b3122e">${site.replace(/^https?:\/\//, '')}</a> e entrar com este e-mail (${email}).<br><br>
 Você pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder este e-mail.</td></tr>
 </table></td></tr></table></body></html>`;
   try {
@@ -343,5 +345,16 @@ export async function loginCode(env, email, meta = {}) {
     token_hash: props.hashed_token,
     type: (props.verification_type || 'magiclink') === 'signup' ? 'signup' : 'email',
     fresh: !user.last_sign_in_at,
+    id: user.id,
   };
+}
+
+// Marca/limpa a conta criada pela assinatura sem login (app_metadata só pode ser mudado pelo servidor).
+export async function setAppMeta(env, id, meta) {
+  const r = await authAdmin(env, 'users/' + id, { method: 'PUT', body: JSON.stringify({ app_metadata: meta }) });
+  if (!r.ok) throw new Error('app_metadata ' + r.status);
+}
+export async function getAuthUser(env, id) {
+  const r = await authAdmin(env, 'users/' + id);
+  return r.ok ? r.json() : null;
 }

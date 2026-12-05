@@ -24,6 +24,9 @@ const FULL = () => ME.admin || ME.active;
 
 // ---------- Supabase ----------
 let sb = null;
+// Entrada pelo link do e-mail (o Supabase lê o token do endereço) e código de confirmação (?v=).
+const URL_LOGIN = /access_token=|[?&]code=|token_hash=/.test(location.hash + location.search);
+{ const v0 = new URLSearchParams(location.search).get('v'); if (v0) { try { localStorage.setItem('fdc:v', JSON.stringify(v0)); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); } }
 async function initSupabase() {
   const cfg = await fetch('/api/config').then((r) => r.json());
   CH.on = cfg.chat !== false; $('chatFab').hidden = !CH.on;
@@ -371,30 +374,42 @@ async function subscribe() {
       if (j.claim) LS.set('fdc:claim', { c: j.claim, e: body.email, at: Date.now() });
       location.href = j.url; return;
     }
-    msg.textContent = j.msg && ['email', 'ativa'].includes(j.error) ? j.msg : 'Não consegui abrir o pagamento agora. Tente de novo em instantes. (código ' + r.status + (j.msg ? ': ' + j.msg : j.error ? ': ' + j.error : '') + ')';
+    msg.textContent = j.msg && ['email', 'ativa', 'limite'].includes(j.error) ? j.msg : 'Não consegui abrir o pagamento agora. Tente de novo em instantes. (código ' + r.status + (j.msg ? ': ' + j.msg : j.error ? ': ' + j.error : '') + ')';
     if (j.error === 'ativa') { msg.innerHTML = esc(j.msg) + ' <button type="button" class="lnk" id="subLogin">Entrar</button>'; $('subLogin').onclick = () => { dApoio.close(); askLogin(); $('lgEmail').value = body.email; }; }
   } catch (e) { msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes. (' + String(e && e.message || e).slice(0, 120) + ')'; }
   btn.classList.remove('busy');
 }
 function openApoio() { $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION; openD(dApoio); }
 // Volta do Mercado Pago de quem assinou sem login: entra na conta sem precisar abrir o e-mail.
-async function claimPurchase() {
+// poll = voltou agora do Mercado Pago (mostra o aviso e tenta por ~40 s). Sem poll: uma conferência silenciosa.
+async function claimPurchase(poll) {
   const cl = LS.get('fdc:claim', null); if (!cl || !cl.c) return false;
-  const ok = $('okMsg'); ok.hidden = false; ok.textContent = '⏳ Confirmando sua assinatura…';
-  for (let i = 0; i < 10; i++) {
+  if (Date.now() - (cl.at || 0) > 7 * 864e5) { LS.set('fdc:claim', null); return false; }
+  const ok = $('okMsg'); if (poll) { ok.hidden = false; ok.textContent = '⏳ Confirmando sua assinatura…'; }
+  for (let i = 0; i < (poll ? 10 : 1); i++) {
     let j = {}; try { j = await fetch('/api/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ claim: cl.c }) }).then((r) => r.json()); } catch (e) {}
     if (j.status === 'ok') {
-      const { error } = await sb.auth.verifyOtp({ token_hash: j.token_hash, type: j.type });
       LS.set('fdc:claim', null);
-      if (!error) { const { data } = await sb.auth.getSession(); SESSION = data.session; await refreshMe(); ok.textContent = '🎉 Assinatura ativa! Você já está dentro do acervo completo.'; return true; }
+      const { error } = await sb.auth.verifyOtp({ token_hash: j.token_hash, type: j.type });
+      ok.hidden = false;
+      if (!error) { const { data } = await sb.auth.getSession(); SESSION = data.session; await refreshMe(); ok.innerHTML = '🎉 Assinatura ativa! Você já está dentro do acervo completo. Enviamos um e-mail para confirmar o seu endereço.'; return true; }
       ok.innerHTML = `🎉 Assinatura ativa! Enviamos o link de acesso para <b>${esc(j.email)}</b>.`; return true;
     }
-    if (j.status === 'email' || j.status === 'usado') { LS.set('fdc:claim', null); ok.innerHTML = `🎉 Assinatura ativa! Como <b>${esc(j.email)}</b> já tinha conta, enviamos um link de acesso para esse e-mail.`; return true; }
-    if (j.status === 'expirado' || j.error) { LS.set('fdc:claim', null); ok.hidden = true; return false; }
-    await new Promise((r) => setTimeout(r, 4000)); // pagamento ainda sendo aprovado
+    if (j.status === 'email') { LS.set('fdc:claim', null); ok.hidden = false; ok.innerHTML = `🎉 Assinatura ativa! Como <b>${esc(j.email || cl.e || 'este e-mail')}</b> já tinha conta, enviamos um link de acesso para esse e-mail.`; return true; }
+    if (j.status === 'usado' || j.status === 'expirado' || j.error) { LS.set('fdc:claim', null); if (poll) ok.hidden = true; return false; }
+    if (poll) await new Promise((r) => setTimeout(r, 4000)); // pagamento ainda sendo aprovado
   }
-  ok.innerHTML = 'Pagamento recebido! A liberação pode levar alguns minutos. Assim que for aprovada, enviamos o link de acesso para o seu e-mail.';
-  return true;
+  if (poll) ok.innerHTML = 'Ainda não recebemos a confirmação do Mercado Pago. Se você concluiu o pagamento, a liberação chega em alguns minutos: avisamos por e-mail.';
+  return false;
+}
+// Conta criada pela assinatura sem login: ao entrar pelo link do e-mail, derruba as outras sessões
+// (protege contra quem pagou digitando o e-mail de outra pessoa) e confirma o e-mail se houver código (?v=).
+async function claimGuard() {
+  if (!SESSION) return;
+  const am = (SESSION.user && SESSION.user.app_metadata) || {};
+  const v = LS.get('fdc:v', '');
+  if (am.claim_unverified && URL_LOGIN) await sb.auth.signOut({ scope: 'others' }).catch(() => {});
+  if (v) { try { await api('/api/claim-verify', { method: 'POST', body: JSON.stringify({ v }) }); } catch (e) {} LS.set('fdc:v', ''); }
 }
 $('subBtn').addEventListener('click', subscribe);
 $('apoiar').addEventListener('click', openApoio);
@@ -675,7 +690,8 @@ let READY_OK; const READY = new Promise((r) => (READY_OK = r));
   try { await initSupabase(); } catch (e) { READY_OK(); return; }
   await refreshMe(); READY_OK(); chLoad();
   const qs = new URLSearchParams(location.search);
-  if (!SESSION && LS.get('fdc:claim', null)) { history.replaceState(null, '', '/'); await claimPurchase(); }
+  await claimGuard();
+  if (!SESSION && LS.get('fdc:claim', null)) { const back = qs.get('assinatura') === 'ok'; if (back) history.replaceState(null, '', '/'); await claimPurchase(back); }
   else if (qs.get('assinatura') === 'ok') {
     history.replaceState(null, '', '/');
     $('okMsg').hidden = false;
