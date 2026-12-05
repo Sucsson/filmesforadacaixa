@@ -157,7 +157,7 @@ const LBL = { bom: THUMB.replace('width="20" height="20"', 'width="14" height="1
 
 function item(d) {
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]), admin = ME.admin;
-  return `<li class="${x}">${filmArt(d[0], d[13], d[4], d[14])}<div class="t">${esc(disp(d))}${fav ? `<span class="fvb" title="Favorito do FDC">${STAR(13)} Favorito do FDC</span>` : ''}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${esc(meta(d))}</div>${premBtn(d)}${premHTML(d)}${BS[d[0]] ? bastHTML(d[0]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico${admin && fav ? ' isfav' : ''}" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="${admin ? 'Bom (toque de novo para recomendar)' : 'Bom'}">${admin && fav ? STAR(20) : THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Ruim">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button><button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button><i class="brk"></i>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a></div></li>`;
+  return `<li class="${x}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${esc(meta(d))}</div>${premBtn(d)}${premHTML(d)}${BS[d[0]] ? bastHTML(d[0]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico${admin && fav ? ' isfav' : ''}" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="${admin ? 'Bom (toque de novo para recomendar)' : 'Bom'}">${admin && fav ? STAR(20) : THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Ruim">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button><button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button><i class="brk"></i>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a></div></li>`;
 }
 
 function stats() {
@@ -289,29 +289,30 @@ const ICON = {
 const hsh = (t) => { let h = 2166136261; for (const ch of String(t)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const ART = new Map();
 const premOf = (d) => [...(d[13] || 'E')].filter((c) => PREM[c]);
-function filmArt(t, prem, y, lab, big) {
-  const key = [t, prem, lab, big].join('|'); if (ART.has(key)) return ART.get(key);
+function filmArt(t, prem, y, lab, big, fav) {
+  const key = [t, prem, lab, big, fav].join('|'); if (ART.has(key)) return ART.get(key);
   const ps = [...(prem || 'E')].filter((c) => PREM[c]); if (!ps.length) ps.push('E');
   const c1 = PREM[ps[0]][0], c2 = PREM[ps[1] || ps[0]][0], h = hsh(t);
   const label = lab || PREM[ps[0]][1];
   const tilt = (h % 13) - 6;
-  const html = `<div class="fa" style="--c1:${c1};--c2:${c2}" title="${esc(ps.map((c) => PREM[c][1]).join(' · '))}">`
+  const html = `<div class="fa${fav ? ' fav' : ''}" style="--c1:${c1};--c2:${c2}" title="${esc(ps.map((c) => PREM[c][1]).join(' · '))}">`
     + (y ? `<span class="fyr">${String(y).slice(2)}</span>` : '')
     + `<span class="fwhy">${big ? '<small>Por que está no FDC?</small>' : ''}${esc(label)}</span>`
     + `<svg class="fic" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c1);transform:rotate(${tilt}deg)">${ICON[ps[0]]}</svg>`
     + (ps[1] && ps[1] !== ps[0] ? `<svg class="fic2" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c2)">${ICON[ps[1]]}</svg>` : '')
+    + (fav ? `<span class="fstar" title="Favorito do FDC" aria-label="Favorito do FDC">${STAR(18)}</span>` : '')
     + '</div>';
   ART.set(key, html); return html;
 }
 // "Conheça a premissa": o e se…? de cada filme (só nos que já passaram pela curadoria)
 // Nos filmes com curadoria, a premissa ("E se…?") aparece no lugar da sinopse; a sinopse fica no botão "Veja a sinopse".
 const synOrPrem = (d, tag) => d[15] ? `<${tag} class="sy pq" style="--pc:${PREM[premOf(d)[0] || 'E'][0]}">${esc(d[15])}</${tag}>` : d[7] ? `<${tag} class="sy">${esc(d[7])}</${tag}>` : '';
-const premBtn = (d) => d[15] && d[7] ? '<button type="button" class="prb" data-v="prem" aria-expanded="false">📖 Veja a sinopse</button>' : '';
+const premBtn = (d) => d[15] && d[7] ? '<button type="button" class="prb" data-v="prem" aria-expanded="false">Veja a sinopse</button>' : '';
 const premHTML = (d) => d[15] && d[7] ? `<div class="prm" hidden><p>${esc(d[7])}</p></div>` : '';
 function showPick() {
   LS.set('fdc:pick', PICK);
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
-  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true)}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p>${FAV.has(d[0]) ? `<span class="fvb">${STAR(13)} Favorito do FDC</span>` : ''}<h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${esc(meta(d))}</p>${premBtn(d)}${premHTML(d)}${BS[d[0]] ? bastHTML(d[0]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>`;
+  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${esc(meta(d))}</p>${premBtn(d)}${premHTML(d)}${BS[d[0]] ? bastHTML(d[0]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>`;
   pickEl.hidden = false;
 }
 showPick();
