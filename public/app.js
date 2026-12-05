@@ -550,7 +550,7 @@ function chDraw() {
   const buy = n === 0 && CH.on; $('chBuy').hidden = !buy; $('chSug').hidden = CHM.length > 0 || buy; document.querySelector('.chrule').hidden = buy || !CH.on; $('chForm').hidden = buy || !CH.on;
   $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Escolha um pacote, pago no Pix:' : 'Cada mensagem ao chat usa 1 crédito. Escolha um pacote, pago no Pix:';
   $('chSubB').parentElement.hidden = FULL();
-  $('chatFab').innerHTML = '<span aria-hidden="true">💬</span> Não sei o que assistir' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
+  $('chatFab').innerHTML = '<img src="/pipoca-chat.png" alt="" width="40" height="40" draggable="false"><span class="ft">Não sei o que assistir</span>' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
 }
 async function chLoad() {
   if (!SESSION || !SESSION.access_token) { chDraw(); return; }
@@ -567,7 +567,25 @@ async function openChat() {
   if (!CH.on) $('chMsg').textContent = 'O chat está em manutenção. Volte daqui a pouco.';
   else if (CH.chat > 0) setTimeout(() => chIn.focus(), 60);
 }
-$('chatFab').addEventListener('click', openChat);
+// No celular o botão do chat vira um widget redondo que dá para arrastar; a posição fica guardada.
+(function fabDrag() {
+  const fab = $('chatFab'), mob = matchMedia('(max-width:899px)');
+  let st = null, moved = false;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const place = (x, y) => { const w = fab.offsetWidth || 64, h = fab.offsetHeight || 64;
+    fab.style.left = clamp(x, 8, innerWidth - w - 8) + 'px'; fab.style.top = clamp(y, 8, innerHeight - h - 8) + 'px'; fab.style.right = 'auto'; fab.style.bottom = 'auto'; };
+  const restore = () => { if (!mob.matches) { fab.removeAttribute('style'); return; } const p = LS.get('fdc:fab', null); if (p) place(p.x * innerWidth, p.y * innerHeight); else fab.removeAttribute('style'); };
+  fab.addEventListener('pointerdown', (e) => { if (!mob.matches) return; const r = fab.getBoundingClientRect(); st = { dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY }; moved = false; fab.setPointerCapture(e.pointerId); });
+  fab.addEventListener('pointermove', (e) => { if (!st) return; if (!moved && Math.hypot(e.clientX - st.x0, e.clientY - st.y0) < 8) return; moved = true; fab.classList.add('drag'); place(e.clientX - st.dx, e.clientY - st.dy); });
+  const end = () => { if (!st) return; st = null; fab.classList.remove('drag'); if (!moved) return;
+    // gruda na lateral mais próxima, para não ficar em cima dos cards
+    const r = fab.getBoundingClientRect(); const x = r.left + r.width / 2 < innerWidth / 2 ? 8 : innerWidth - r.width - 8;
+    fab.classList.add('snap'); place(x, r.top); setTimeout(() => fab.classList.remove('snap'), 260);
+    LS.set('fdc:fab', { x: x / innerWidth, y: r.top / innerHeight }); };
+  fab.addEventListener('pointerup', end); fab.addEventListener('pointercancel', end);
+  fab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopImmediatePropagation(); moved = false; return; } openChat(); });
+  addEventListener('resize', restore); mob.addEventListener('change', restore); restore();
+})();
 $('chClr').addEventListener('click', async () => {
   if (!CHM.length) return;
   const b = $('chClr'); if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Toque de novo para apagar'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Apagar histórico'; }, 4000); return; }
