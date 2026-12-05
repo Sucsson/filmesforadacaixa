@@ -316,7 +316,8 @@ body.guest header>.hd,body.guest header>.acctbar,body.guest header>.pick,body.gu
 body.guest header>.roll{margin-top:max(16px,min(6vh,56px))}body.guest header>.gx2{margin-top:max(12px,min(5vh,48px))}
 body.guest header>.follow{margin-top:auto}
 body.guest header>.gx2{margin-bottom:8px}
-@media(min-width:1500px){:root{--mw:1640px}}
+/* Telas largas: o conteúdo ocupa toda a largura e cabem mais filmes por linha */
+@media(min-width:1500px){:root{--mw:none}.acctbar.on{margin-right:0}}
 </style>
 </head>
 <body class="guest"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
