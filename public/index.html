@@ -369,7 +369,7 @@ body.guest header>.gx2{margin-bottom:8px}
  body:not(.guest) header>.hd{display:contents}
  body:not(.guest) header>.hd>div{grid-column:1;grid-row:1}
  body:not(.guest) header>.acctbar{grid-column:3;grid-row:1;justify-self:end;align-self:start;margin-top:0}
- body:not(.guest) header>.hd>.pop{grid-column:3;grid-row:2/span 8;align-self:end;justify-self:center}
+ body:not(.guest) header>.hd>.pop{grid-column:3;grid-row:2/span 8;align-self:center;justify-self:center}
  body:not(.guest) header>.pick{grid-column:2;grid-row:2/span 8;justify-self:center;align-self:center;margin-top:0}
 }
 }
@@ -392,6 +392,8 @@ dialog.md.chatd{max-width:560px;width:calc(100% - 24px)}
 .chf a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#b3142f;color:#fff;font:600 13px Inter,sans-serif;text-decoration:none}
 .chrule{margin:8px 0 0;font-size:12.5px;color:#7a4a3a}
 .chsug{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chsug .surp{background:linear-gradient(180deg,#ffd76a,#e0a526)!important;border-color:#c99a1c!important;color:#3b1a05!important;font-weight:700!important}
+.chq{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:100%}.chq button{min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #9c0f27;background:#fff;color:#9c0f27;font:600 13px Inter,sans-serif;cursor:pointer}.chq button:disabled{opacity:.45;cursor:default}.chq button.on{background:#9c0f27;color:#fff;opacity:1}
 .chsug button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #d9b98a;background:#fff6e6;color:#5a1a10;font:500 13px Inter,sans-serif;cursor:pointer}
 .chform{display:flex;gap:8px;align-items:flex-end}
 .chform textarea{flex:1;min-height:48px;max-height:140px;resize:vertical;border-radius:12px;border:1.5px solid #d9b98a;padding:10px 12px;font:15px Inter,sans-serif;box-sizing:border-box}
@@ -479,7 +481,7 @@ footer.site{max-width:none;padding:18px max(5vw,16px) calc(28px + env(safe-area-
 <p class="chsub">Conte o que você está a fim de sentir ou assistir, e a gente indica filmes do catálogo sob medida.</p>
 <p class="chbal" id="chBal"></p>
 <div class="chlog" id="chLog" aria-live="polite"></div>
-<div class="chsug" id="chSug"><button type="button">Quero algo bizarro para ver com amigos</button><button type="button">Um suspense curto com reviravolta</button><button type="button">Algo bonito para ver abraçado</button><button type="button">Quero sair com a cabeça dando nó</button></div>
+<div class="chsug" id="chSug"><button type="button" class="surp" data-surp>🎲 Me surpreenda!</button><button type="button">Quero algo bizarro para ver com amigos</button><button type="button">Um suspense instigante com reviravolta</button><button type="button">Quero rir até a barriga doer</button><button type="button">Algo bonito para ver abraçado</button><button type="button">Quero sair com a cabeça dando nó</button></div>
 <form id="chForm" class="chform"><textarea id="chIn" rows="2" maxlength="500" placeholder="Ex.: quero algo estranho, curto e que me faça rir" aria-label="Sua mensagem"></textarea><button type="submit" class="ok" id="chSend">Enviar</button></form>
 <p class="chrule">⚠️ Mensagens ofensivas ou obscenas pausam o chat por 24 horas.</p>
 <div class="chbuy" id="chBuy" hidden><p id="chBuyTx">Cada pergunta ao chat usa 1 crédito. Escolha um pacote, pago no Pix:</p>
@@ -511,5 +513,5 @@ footer.site{max-width:none;padding:18px max(5vw,16px) calc(28px + env(safe-area-
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261205e"></script>
+<script type="module" src="/app.js?v=20261205f"></script>
 </body></html>

@@ -458,7 +458,32 @@ async function openChat() {
   else if (CH.chat > 0) setTimeout(() => chIn.focus(), 60);
 }
 $('chatFab').addEventListener('click', openChat);
-$('chSug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { chIn.value = b.textContent; chIn.focus(); } });
+$('chSug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-surp')) { surprise(); return; } chIn.value = b.textContent; chIn.focus(); });
+// "Me surpreenda!": perguntas rápidas de múltipla escolha (grátis) e, no fim, uma única pergunta à IA (1 crédito).
+const SURP = [
+  ['Como você está se sentindo hoje?', ['Animado', 'Tranquilo', 'Meio pra baixo', 'Entediado', 'Curioso']],
+  ['Vai assistir com quem?', ['Sozinho', 'A dois', 'Com amigos', 'Em família']],
+  ['Quanto tempo você tem?', ['Até 1h30', 'Até 2h', 'A noite toda']],
+  ['Que experiência você quer?', ['Rir muito', 'Me emocionar', 'Levar uns sustos', 'Ficar pensando depois', 'Algo bem estranho']],
+  ['Pode ser pesado?', ['Leve, por favor', 'Um pouco de tensão', 'Pode pegar pesado']],
+];
+function surprise(step = 0, ans = []) {
+  if (!(CH.chat > 0)) { chDraw(); return; }
+  if (step === 0) { $('chSug').hidden = true; $('chMsg').textContent = ''; chSay('u', '🎲 Me surpreenda!'); }
+  if (step === SURP.length) {
+    const txt = `Me surpreenda! Hoje estou ${ans[0].toLowerCase()}, vou assistir ${ans[1].toLowerCase()}, tenho ${ans[2].toLowerCase()}, quero ${ans[3].toLowerCase()} e, sobre ser pesado: ${ans[4].toLowerCase()}. Escolha o filme ideal para mim.`;
+    chIn.value = txt; $('chForm').requestSubmit(); return;
+  }
+  const [q, opts] = SURP[step];
+  chSay('a', `${esc(q)} <small style="opacity:.6">(${step + 1}/${SURP.length})</small>`);
+  const box = document.createElement('div'); box.className = 'chq';
+  box.innerHTML = opts.map((o) => `<button type="button">${esc(o)}</button>`).join('');
+  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
+    box.querySelectorAll('button').forEach((x) => (x.disabled = true)); b.classList.add('on');
+    surprise(step + 1, ans.concat(b.textContent)); });
+  chLog.append(box); chLog.scrollTop = chLog.scrollHeight;
+  if (step === 0) $('chMsg').textContent = 'Responda 5 perguntinhas. Só a indicação final usa 1 pergunta do seu saldo.';
+}
 chIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('chForm').requestSubmit(); } });
 $('chForm').addEventListener('submit', async (e) => {
   e.preventDefault();
