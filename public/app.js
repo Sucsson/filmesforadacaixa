@@ -430,13 +430,27 @@ document.addEventListener('click', (e) => {
 // ---------- chat de indicação personalizada ----------
 const dChat = $('dChat'), chLog = $('chLog'), chIn = $('chIn');
 const md = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*/g, '');
-let CH = { chat: null, on: true }, CHM = LS.get('fdc:chat', []) || [];
+let CH = { chat: null, on: true }, CHM = LS.get('fdc:chat', []) || [], CHF = {}, CHQ = false;
 const chSay = (role, html, cls = '') => { const el = document.createElement('div'); el.className = 'chm ' + role + (cls ? ' ' + cls : ''); el.innerHTML = html; chLog.append(el); chLog.scrollTop = chLog.scrollHeight; return el; };
 const chFilm = (f) => { const el = document.createElement('div'); el.className = 'chf';
   const d = [f.t, '', 0, '', f.y]; const m = [f.c, f.g, f.m ? (f.m >= 60 ? Math.floor(f.m / 60) + 'h' + (f.m % 60 ? String(f.m % 60).padStart(2, '0') + 'min' : '') : f.m + 'min') : '', f.r != null ? 'IMDb ' + String(f.r).replace('.', ',') : ''].filter(Boolean).join(' · ');
-  el.innerHTML = `<b>${esc(f.t)}</b><p>${esc(f.s || '')}</p><small>${esc(m)}</small><a href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">▶ Onde assistir</a>`;
-  chLog.append(el); };
-function chDrawLog() { chLog.innerHTML = ''; CHM.forEach((m) => { chSay(m.role === 'user' ? 'u' : 'a', m.role === 'user' ? esc(m.content) : md(m.content)); (m.films || []).forEach(chFilm); }); $('chSug').hidden = CHM.length > 0; }
+  const v = CHF[f.t] || '';
+  el.innerHTML = `<b>${esc(f.t)}</b><p>${esc(f.s || '')}</p><small>${esc(m)}</small><a href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">▶ Onde assistir</a>`
+    + `<div class="chact"><button type="button" class="chsv${SV.has(f.t) ? ' on' : ''}">${SV.has(f.t) ? '✓ Na sua lista' : '＋ Salvar na lista'}</button>`
+    + `<span>Gostou da indicação?</span><button type="button" class="chv${v === 'bom' ? ' on' : ''}" data-v="bom" aria-label="Boa indicação">👍</button><button type="button" class="chv${v === 'ruim' ? ' on' : ''}" data-v="ruim" aria-label="Indicação ruim">👎</button></div>`;
+  el.querySelector('.chsv').addEventListener('click', (e) => {
+    const row = [f.t, '', 0, '', f.y, f.c, '', f.s, f.g, f.r, f.o, f.m, ''];
+    toggleSave(f.t, row); const on = SV.has(f.t);
+    document.querySelectorAll('.chf').forEach((x) => { if (x.dataset.t === f.t) { const b = x.querySelector('.chsv'); b.classList.toggle('on', on); b.textContent = on ? '✓ Na sua lista' : '＋ Salvar na lista'; } });
+  });
+  el.querySelectorAll('.chv').forEach((b) => b.addEventListener('click', () => {
+    const nv = CHF[f.t] === b.dataset.v ? '' : b.dataset.v; if (nv) CHF[f.t] = nv; else delete CHF[f.t];
+    document.querySelectorAll('.chf').forEach((x) => { if (x.dataset.t === f.t) x.querySelectorAll('.chv').forEach((y) => y.classList.toggle('on', y.dataset.v === nv)); });
+    api('/api/chat-feedback', { method: 'POST', body: JSON.stringify({ title: f.t, vote: nv }) }).catch(() => {});
+    if (nv) $('chMsg').textContent = nv === 'bom' ? 'Valeu! Vamos indicar mais filmes nessa linha.' : 'Anotado! Vamos acertar mais na próxima.';
+  }));
+  el.dataset.t = f.t; chLog.append(el); };
+function chDrawLog() { chLog.innerHTML = ''; $('chClr').hidden = !CHM.length; CHM.forEach((m) => { chSay(m.role === 'user' ? 'u' : 'a', m.role === 'user' ? esc(m.content) : md(m.content)); (m.films || []).forEach(chFilm); }); $('chSug').hidden = CHM.length > 0; }
 function chDraw() {
   const n = CH.chat;
   $('chBal').textContent = n == null ? '' : n > 0 ? `💬 Você tem ${n} ${pl(n, 'pergunta', 'perguntas')}` : '🔒 Você não tem perguntas disponíveis';
@@ -447,7 +461,10 @@ function chDraw() {
 }
 async function chLoad() {
   if (!SESSION || !SESSION.access_token) { chDraw(); return; }
-  try { const j = await api('/api/chat').then((x) => x.json()); if (j && 'chat' in j) { CH = j; if (j.gift) $('chMsg').innerHTML = '🎁 Presente de assinante: <b>10 perguntas</b> liberadas para você!'; } } catch (e) {}
+  try { const j = await api('/api/chat').then((x) => x.json()); if (j && 'chat' in j) { CH = j;
+      if (j.feedback) CHF = j.feedback;
+      if (Array.isArray(j.history)) { CHM = j.history; LS.set('fdc:chat', CHM.slice(-30)); chDrawLog(); }
+      if (j.gift) $('chMsg').innerHTML = '🎁 Presente de assinante: <b>10 perguntas</b> liberadas para você!'; } } catch (e) {}
   chDraw();
 }
 async function openChat() {
@@ -458,6 +475,13 @@ async function openChat() {
   else if (CH.chat > 0) setTimeout(() => chIn.focus(), 60);
 }
 $('chatFab').addEventListener('click', openChat);
+$('chClr').addEventListener('click', async () => {
+  if (!CHM.length) return;
+  const b = $('chClr'); if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Toque de novo para apagar'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Apagar histórico'; }, 4000); return; }
+  delete b.dataset.sure; b.textContent = 'Apagar histórico';
+  await api('/api/chat', { method: 'DELETE' }).catch(() => {});
+  CHM = []; CHQ = false; LS.set('fdc:chat', []); chDrawLog(); chDraw(); $('chMsg').textContent = 'Histórico apagado.';
+});
 $('chSug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-surp')) { surprise(); return; } chIn.value = b.textContent; chIn.focus(); });
 // "Me surpreenda!": perguntas rápidas de múltipla escolha (grátis) e, no fim, uma única pergunta à IA (1 crédito).
 const SURP = [
@@ -492,7 +516,7 @@ $('chForm').addEventListener('submit', async (e) => {
   CHM.push({ role: 'user', content: t }); chIn.value = ''; $('chSug').hidden = true; chSay('u', esc(t));
   const wait = chSay('a', 'Procurando no catálogo…', 'w'); $('chSend').disabled = true; $('chMsg').textContent = '';
   try {
-    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: CHM.slice(-8).map(({ role, content }) => ({ role, content })) }) });
+    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: CHM.slice(-8).map(({ role, content }) => ({ role, content })), lastClarify: CHQ }) });
     const j = await r.json().catch(() => ({}));
     wait.remove();
     if ('chat' in j) CH.chat = j.chat;
@@ -503,7 +527,9 @@ $('chForm').addEventListener('submit', async (e) => {
     } else {
       CHM.push({ role: 'assistant', content: j.reply || '', films: j.films || [] });
       chSay('a', md(j.reply || '')); (j.films || []).forEach(chFilm);
-      CHM = CHM.slice(-12); LS.set('fdc:chat', CHM);
+      CHQ = !!j.clarify; $('chClr').hidden = false;
+      CHM = CHM.slice(-60); LS.set('fdc:chat', CHM.slice(-30));
+      if (j.clarify) $('chMsg').textContent = 'Essa pergunta para entender seu pedido não foi descontada.';
       if (j.warn) $('chMsg').textContent = j.warn >= 3 ? '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras.' : `⚠️ Aviso ${j.warn} de 3.`;
     }
   } catch (err) { wait.remove(); CHM.pop(); chIn.value = t; $('chMsg').textContent = 'Sem conexão. Tente de novo.'; }

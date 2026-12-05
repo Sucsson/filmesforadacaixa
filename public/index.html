@@ -389,6 +389,10 @@ dialog.md.chatd{max-width:560px;width:calc(100% - 24px)}
 .chm.w{opacity:.7;font-style:italic}
 .chf{align-self:stretch;background:#fff;border:1px solid #ead9c1;border-radius:12px;padding:10px 12px}
 .chf b{display:block;font:700 15px Oswald,sans-serif;color:#2a1216}.chf p{margin:4px 0 6px;font-size:13.5px;line-height:1.4}.chf small{display:block;font-size:12px;opacity:.7;margin-bottom:8px}
+.chtop{display:flex;align-items:center;justify-content:space-between;gap:8px}.chclr{background:none;border:0;color:#8a6f5a;font:500 12px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:4px 0;white-space:nowrap}
+.chact{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:#6b5546}.chact span{margin-left:auto}
+.chsv{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #b3142f;background:#fff;color:#b3142f;font:600 13px Inter,sans-serif;cursor:pointer}.chsv.on{background:#fbe9ec}
+.chv{width:36px;height:36px;border-radius:50%;border:1px solid #ead9c1;background:#fff;font-size:16px;cursor:pointer;filter:grayscale(1);opacity:.75}.chv.on{filter:none;opacity:1;border-color:#b3142f;background:#fbe9ec}
 .chf a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#b3142f;color:#fff;font:600 13px Inter,sans-serif;text-decoration:none}
 .chrule{margin:8px 0 0;font-size:12.5px;color:#7a4a3a}
 .chsug{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
@@ -479,7 +483,7 @@ footer.site{max-width:none;padding:18px max(5vw,16px) calc(28px + env(safe-area-
 <button type="button" id="chatFab" class="chatfab" hidden aria-label="Pergunte ao FDC: indicação personalizada"><span aria-hidden="true">💬</span> Pergunte ao FDC</button>
 <dialog class="md chatd" id="dChat"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Pergunte ao FDC</h3>
 <p class="chsub">Conte o que você está a fim de sentir ou assistir, e a gente indica filmes do catálogo sob medida.</p>
-<p class="chbal" id="chBal"></p>
+<div class="chtop"><p class="chbal" id="chBal"></p><button type="button" class="chclr" id="chClr" hidden>Apagar histórico</button></div>
 <div class="chlog" id="chLog" aria-live="polite"></div>
 <div class="chsug" id="chSug"><button type="button" class="surp" data-surp>🎲 Me surpreenda!</button><button type="button">Quero algo bizarro para ver com amigos</button><button type="button">Um suspense instigante com reviravolta</button><button type="button">Quero rir até a barriga doer</button><button type="button">Algo bonito para ver abraçado</button><button type="button">Quero sair com a cabeça dando nó</button></div>
 <form id="chForm" class="chform"><textarea id="chIn" rows="2" maxlength="500" placeholder="Ex.: quero algo estranho, curto e que me faça rir" aria-label="Sua mensagem"></textarea><button type="submit" class="ok" id="chSend">Enviar</button></form>
@@ -513,5 +517,5 @@ footer.site{max-width:none;padding:18px max(5vw,16px) calc(28px + env(safe-area-
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261205f"></script>
+<script type="module" src="/app.js?v=20261205g"></script>
 </body></html>
