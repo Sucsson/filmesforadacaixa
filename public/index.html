@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Filmes Fora da Caixa</title>
-<meta name="description" content="O cinema mais estranho (e genial) do mundo — para quem já viu tudo que o algoritmo recomenda: mais de 500 filmes inusitados de mais de 40 países.">
+<meta name="description" content="O cinema que foge do óbvio: mais de 500 filmes com ideias extraordinárias, histórias improváveis e premissas que despertam a curiosidade, de mais de 40 países.">
 <link rel="icon" href="/icone.png">
 <link rel="apple-touch-icon" href="/icone.png">
-<meta property="og:title" content="Filmes Fora da Caixa"><meta property="og:description" content="O cinema mais estranho (e genial) do mundo — para quem já viu tudo que o algoritmo recomenda. Sorteie um filme!"><meta property="og:image" content="/icone.png">
+<meta property="og:title" content="Filmes Fora da Caixa"><meta property="og:description" content="O cinema que foge do óbvio. Filmes com ideias extraordinárias e premissas que despertam a curiosidade. Sorteie um filme!"><meta property="og:image" content="/icone.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 /* VOICE: casual, útil, como um guia de cinema de bolso
@@ -38,19 +38,10 @@ h1{font:700 clamp(32px,7vw,52px)/1.02 'Barlow Condensed',sans-serif;margin:0 0 8
 .roll.spin svg{animation:spin .5s ease-out}
 @keyframes spin{to{transform:rotate(360deg)}}
 .pick{margin-top:16px;max-width:640px;background:#fff6e6;color:#2a1216;border-radius:14px;padding:16px 16px 14px;box-shadow:0 10px 28px rgba(0,0,0,.3);position:relative}
-.fa{position:relative;height:64px;margin:-10px -12px 10px;border-radius:9px 9px 0 0;overflow:hidden;background:linear-gradient(115deg,color-mix(in oklab,var(--c1) 16%,var(--card)) 10%,color-mix(in oklab,var(--c2) 30%,var(--card)));border-bottom:1px solid color-mix(in oklab,var(--c1) 30%,var(--card))}
-.fa svg{position:absolute;inset:0;width:100%;height:100%}.fa g{--k:color-mix(in oklab,var(--c) 80%,var(--ink))}
-.fa .ln{fill:none;stroke:var(--k);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.fa .fl{fill:var(--k);opacity:.85}.fa .bg{fill:var(--card)}
-.fa .gr{fill:var(--ink);opacity:.16}.fa .sc{stroke:var(--ink);stroke-width:1;opacity:.06}
-.fa .fl8{position:absolute;left:12px;bottom:7px;max-width:62%;padding:2px 8px;border-radius:999px;background:color-mix(in oklab,var(--card) 82%,transparent);color:color-mix(in oklab,var(--c1) 55%,var(--ink));font:700 10.5px/1.5 Inter,sans-serif;letter-spacing:.9px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.fa .fyr{position:absolute;left:12px;top:4px;font:700 26px/1 'Barlow Condensed',sans-serif;letter-spacing:-.5px;color:color-mix(in oklab,var(--c1) 40%,var(--ink));opacity:.28}
 .pick{--card:light-dark(#fff6e6,#1f1a1c);--ink:light-dark(#2a1216,#f3eeee);--soft:light-dark(#6b5d60,#b8aaad);background:var(--card)!important;color:var(--ink)!important}
-.pick .fa{height:96px;margin:-16px -16px 14px;border-radius:14px 14px 0 0}
-.pick .fa .fl8{font-size:11.5px;left:16px;bottom:10px}.pick .fa .fyr{left:16px;top:8px;font-size:36px}
 .pick .x{z-index:2;background:color-mix(in oklab,var(--card) 78%,transparent)!important;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .pick .m,.pick .x{color:var(--soft)!important}
-.pick .sv{background:var(--card)!important;color:light-dark(#2f62d0,#9db8ff)!important;border-color:light-dark(#2f62d0,#6f8fe0)!important}.pick .sv[aria-pressed=true]{background:light-dark(#e6efff,#16243d)!important}
+.pick .sv{background:var(--card)!important;color:light-dark(#284f55,#8fc7c9)!important;border-color:light-dark(#284f55,#5f9fa3)!important}.pick .sv[aria-pressed=true]{background:light-dark(#e3eeec,#1f2c2c)!important}.pick .sv[aria-pressed=true]{background:light-dark(#e6efff,#16243d)!important}
 .pick .bs{background:light-dark(#fff3d6,#3a2a12)!important;color:light-dark(#7a4a00,#ffd76a)!important}
 .pick .k{color:light-dark(#9c0f27,#ff9aa9)!important}
 .pick .fvb{background:light-dark(#fff3d6,#3a2a12)!important;color:light-dark(#7a4a00,#ffd76a)!important}
@@ -446,11 +437,11 @@ footer.site{max-width:none;padding:18px max(5vw,16px) calc(28px + env(safe-area-
    Papel envelhecido, vinho de cortina, mostarda de letreiro e o escuro da sala.
    Títulos: Barlow Condensed (cartaz, impacto) + Fraunces (serifa com personalidade, o lado "genial").
    Texturas: grão de papel, faixa de película, ingresso picotado, moldura dupla de lobby card. */
-:root{--wine:#7b1519;--wine2:#9c1b20;--wined:#4a0c0f;--paper:#f3e6cc;--gold:#f2b134;--goldd:#c98a12;--night:#17100d;
-  --bg:light-dark(#efe2c6,#15100d);--ink:light-dark(#2b1611,#f3e6cc);--soft:light-dark(#6e5a4c,#b9a68f);--card:light-dark(#fbf3e2,#221915);--line:light-dark(#dcc7a2,#3a2c24);--red:light-dark(#9c1b20,#ff8f86);--red2:light-dark(#f6dcd3,#3a1612);
+:root{--wine:#a93424;--wine2:#a93424;--wined:#7a2216;--paper:#f3e7cf;--gold:#f0c43c;--goldd:#c99a1c;--teal:#284f55;--rose:#d889a0;--night:#25221f;
+  --bg:light-dark(#f3e7cf,#1c1a17);--ink:light-dark(#25221f,#f3e7cf);--soft:light-dark(#6b6157,#b9ad9c);--card:light-dark(#fffaf0,#2a2622);--line:light-dark(#e2d3b4,#3b352f);--red:light-dark(#a93424,#ff9a85);--red2:light-dark(#f7ddd3,#3d2019);
   --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");--serif:Fraunces,Georgia,serif;font-optical-sizing:auto;--cond:'Barlow Condensed','Arial Narrow',sans-serif}
 body{background-color:var(--bg);background-image:var(--noise);background-size:180px;background-blend-mode:soft-light}
-header{background:var(--noise),radial-gradient(70% 60% at 85% -5%,rgba(255,214,150,.22),transparent 60%),radial-gradient(130% 100% at 30% 0%,#93191e 0%,#7b1519 45%,#4a0c0f 100%);background-size:180px,auto,auto;box-shadow:inset 0 -40px 60px -30px rgba(0,0,0,.35)}
+header{background:var(--noise),radial-gradient(90% 70% at 80% 0%,rgba(240,196,60,.22),transparent 60%),radial-gradient(130% 110% at 20% 0%,#c03f2c 0%,#a93424 50%,#7d2418 100%);background-size:180px,auto,auto;box-shadow:inset 0 -40px 60px -40px rgba(0,0,0,.25)}
 header::before,header::after{background-color:#140b09}
 .logo{position:relative;display:inline-block;margin:0 0 10px;font:italic 800 clamp(38px,8.4vw,64px)/.92 var(--cond);letter-spacing:.5px;text-transform:uppercase;color:var(--paper);text-shadow:0 3px 0 rgba(40,6,8,.55),0 10px 24px rgba(0,0,0,.25)}
 .logo em{font-style:inherit;color:var(--gold);white-space:nowrap}
@@ -458,35 +449,57 @@ header::before,header::after{background-color:#140b09}
 @keyframes reel{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.logo .reel{animation:none}}
 .logo .brush{display:block;width:min(100%,420px);height:12px;margin-top:6px;color:var(--gold);opacity:.9}
-.sub{font:500 clamp(16px,2.1vw,19px)/1.4 var(--serif);font-optical-sizing:auto;color:#f6e7cf;opacity:1}
+.sub{font:600 clamp(21px,2.7vw,28px)/1.2 var(--serif);margin-top:2px;font-optical-sizing:auto;color:#f6e7cf;opacity:1}
 .sub i{color:var(--gold);font-style:italic}
 .roll{font:800 18px var(--cond);letter-spacing:.6px;text-transform:uppercase}
 h2{font:italic 700 26px/1.15 var(--serif);color:var(--ink)}
 li{background:var(--card);border-color:var(--line);border-radius:6px;box-shadow:0 1px 0 var(--line),0 8px 18px -14px rgba(43,22,17,.5)}
 li .t{font:600 17px/1.28 var(--serif);font-variation-settings:'opsz' 18}
-.fa{border-radius:5px 5px 0 0;background-image:var(--noise),linear-gradient(115deg,color-mix(in oklab,var(--c1) 16%,var(--card)) 10%,color-mix(in oklab,var(--c2) 30%,var(--card)));background-size:180px,auto;border-bottom:1px dashed color-mix(in oklab,var(--c1) 40%,var(--card))}
-.fa .fyr{font-family:var(--serif);font-style:italic;font-weight:700;opacity:.32}
-.fa .fl8{font-family:var(--cond);font-size:12.5px;letter-spacing:1.4px}
-.acts .watch,.pick .row .go{background:var(--wine2)!important;border-color:var(--wine2)!important}
+.acts .watch,.pick .row .go{background:var(--wine)!important;border-color:var(--wine)!important;color:#fff!important}
 /* filme sorteado = ingresso */
 .pick{--card:light-dark(#fbf3e2,#221915);--ink:light-dark(#2b1611,#f3e6cc);--soft:light-dark(#6e5a4c,#b9a68f);border-radius:10px;box-shadow:0 18px 40px rgba(20,4,6,.45);
   -webkit-mask:radial-gradient(circle 11px at 0 96px,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 96px,#0000 97%,#000) right/51% 100% no-repeat;
   mask:radial-gradient(circle 11px at 0 96px,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 96px,#0000 97%,#000) right/51% 100% no-repeat}
-.pick .fa{border-radius:10px 10px 0 0;border-bottom:2px dashed color-mix(in oklab,var(--ink) 25%,transparent)}
 .pick .k{font:800 13px var(--cond);letter-spacing:1.6px;text-transform:uppercase}
 .pick h3{font:600 clamp(22px,2.6vw,28px)/1.15 var(--serif);font-variation-settings:'opsz' 40}
 /* janelas = lobby card com moldura dupla */
-dialog.md{background:var(--noise) #f3e6cc;background-size:180px;color:#2b1611;box-shadow:inset 0 0 0 7px #f3e6cc,inset 0 0 0 8.5px rgba(123,21,25,.45),0 24px 60px rgba(0,0,0,.45)}
+dialog.md{background:var(--noise) #f3e7cf;background-size:180px;color:#2b1611;box-shadow:inset 0 0 0 7px #f3e7cf,inset 0 0 0 8.5px rgba(169,52,36,.45),0 24px 60px rgba(0,0,0,.45)}
 .md h3{font:italic 700 26px/1.15 var(--serif);color:var(--wine)}
 .chf b{font:600 16px/1.25 var(--serif);font-variation-settings:'opsz' 18}
 .totop{background:var(--wine2)}
 .chf{border-radius:6px}
+
+/* faixa "por que está no FDC" */
+.fa{position:relative;height:74px;margin:-10px -12px 10px;border-radius:5px 5px 0 0;overflow:hidden;background:radial-gradient(90% 160% at 100% 0%,color-mix(in oklab,var(--c1) 30%,var(--card)) 0,color-mix(in oklab,var(--c1) 14%,var(--card)) 55%,color-mix(in oklab,var(--c2) 10%,var(--card)) 100%);border-bottom:1px dashed color-mix(in oklab,var(--c1) 45%,var(--card))}
+.fa .fyr{position:absolute;left:12px;top:4px;font:italic 700 34px/1 var(--serif);font-variation-settings:'opsz' 72;color:color-mix(in oklab,var(--c1) 55%,var(--ink));opacity:.9;letter-spacing:-1px}
+.fa .fwhy{position:absolute;left:12px;bottom:9px;max-width:66%;font:800 13px/1.15 var(--cond);letter-spacing:1.2px;text-transform:uppercase;color:color-mix(in oklab,var(--c1) 70%,var(--ink));text-wrap:balance}
+.fa .fwhy small{display:block;font:600 10.5px var(--cond);letter-spacing:1.6px;opacity:.75;margin-bottom:1px}
+.fa .fic{position:absolute;right:12px;top:50%;width:58px;height:58px;margin-top:-29px;--k:color-mix(in oklab,var(--c) 85%,var(--ink));filter:drop-shadow(0 2px 0 color-mix(in oklab,var(--c) 25%,transparent))}
+.fa .fic2{position:absolute;right:68px;top:8px;width:26px;height:26px;opacity:.75;--k:color-mix(in oklab,var(--c) 85%,var(--ink))}
+.fa .ln{fill:none;stroke:var(--k);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.fa .fl{fill:color-mix(in oklab,var(--c) 30%,var(--card))}.fa .ac{fill:var(--k)}
+.pick .fa{height:110px;margin:-16px -16px 14px;border-radius:10px 10px 0 0;border-bottom:2px dashed color-mix(in oklab,var(--ink) 22%,transparent)}
+.pick .fa .fyr{left:16px;top:8px;font-size:48px}.pick .fa .fwhy{left:16px;bottom:12px;font-size:17px;max-width:calc(100% - 170px)}
+@media(max-width:520px){.pick .fa .fwhy{font-size:15px}.pick .fa .fic{width:70px;height:70px;margin-top:-35px;right:58px}.pick .fa .fic2{right:132px}}.pick .fa .fwhy small{font-size:11.5px}
+.pick .fa .fic{width:84px;height:84px;margin-top:-42px;right:60px}.pick .fa .fic2{right:150px;top:14px;width:32px;height:32px}
+.chf{--card:#fffaf0;--ink:#25221f;overflow:hidden}.chf .fa{height:62px;margin:-10px -12px 10px;border-radius:5px 5px 0 0}.chf .fa .fyr{font-size:28px}.chf .fa .fic{width:46px;height:46px;margin-top:-23px}.chf .fa .fic2{display:none}
+li:has(>.fa){overflow:hidden}
+/* conheça a premissa */
+.prb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin:6px 0 0;min-height:32px;font:700 13.5px Inter,sans-serif;color:var(--teal);color:light-dark(#284f55,#8fc7c9);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.prb[aria-expanded=true]{text-decoration:none}
+.prm{margin:8px 0 2px;padding:12px 14px;border-radius:8px;background:light-dark(#eef3ef,#1f2c2c);border-left:3px solid #284f55;border-left-color:light-dark(#284f55,#8fc7c9)}
+.prm small{display:block;font:800 11px var(--cond);letter-spacing:1.6px;text-transform:uppercase;color:light-dark(#284f55,#8fc7c9)}
+.prm b{display:block;margin:3px 0 4px;font:italic 600 19px/1.25 var(--serif);font-variation-settings:'opsz' 36;color:var(--ink)}
+.prm p{margin:0;font-size:14px;line-height:1.45}
+.pick .prm{background:light-dark(#eef3ef,#1f2c2c)}
+.pick .k{color:light-dark(#a93424,#ff9a85)!important}
+.sub2{margin:6px 0 0;max-width:52ch;font:400 15px/1.45 Inter,sans-serif;color:#fbe9dc;opacity:.92}
 </style>
 </head>
 <body class="guest"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
 <header>
-  <div class="hd"><div><h1 class="logo" aria-label="Filmes Fora da Caixa"><span aria-hidden="true">Filmes <em>F<svg class="reel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="currentColor"/><circle cx="20" cy="20" r="3.4" fill="#5a1013"/><circle cx="20" cy="9.5" r="5" fill="#5a1013"/><circle cx="20" cy="30.5" r="5" fill="#5a1013"/><circle cx="9.5" cy="20" r="5" fill="#5a1013"/><circle cx="30.5" cy="20" r="5" fill="#5a1013"/></svg>ra da</em> Caixa</span><svg class="brush" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9C60 4 150 2 296 6C220 8 120 10 30 12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></h1>
-  <p class="sub">O cinema mais <i>estranho (e genial)</i> do mundo — para quem já viu tudo que o algoritmo recomenda</p></div><svg class="pop" viewBox="0 0 160 170" role="img" aria-label="Balde de pipoca">
+  <div class="hd"><div><h1 class="logo" aria-label="Filmes Fora da Caixa"><span aria-hidden="true">Filmes <em>F<svg class="reel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="currentColor"/><circle cx="20" cy="20" r="3.4" fill="#7d2418"/><circle cx="20" cy="9.5" r="5" fill="#7d2418"/><circle cx="20" cy="30.5" r="5" fill="#7d2418"/><circle cx="9.5" cy="20" r="5" fill="#7d2418"/><circle cx="30.5" cy="20" r="5" fill="#7d2418"/></svg>ra da</em> Caixa</span><svg class="brush" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9C60 4 150 2 296 6C220 8 120 10 30 12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></h1>
+  <p class="sub">O cinema que <i>foge do óbvio.</i></p><p class="sub2">Filmes com ideias extraordinárias, histórias improváveis e premissas que despertam a curiosidade.</p></div><svg class="pop" viewBox="0 0 160 170" role="img" aria-label="Balde de pipoca">
 <defs><clipPath id="bk"><path d="M28 70h104l-14 92a6 6 0 0 1-6 5H48a6 6 0 0 1-6-5z"/></clipPath></defs>
 <g fill="#fff3c9" stroke="#e9c46a" stroke-width="1.5">
 <circle cx="46" cy="64" r="15"/><circle cx="68" cy="52" r="17"/><circle cx="92" cy="50" r="17"/><circle cx="114" cy="62" r="15"/><circle cx="58" cy="40" r="13"/><circle cx="82" cy="30" r="14"/><circle cx="104" cy="38" r="13"/><circle cx="80" cy="62" r="14"/>
@@ -513,7 +526,8 @@ dialog.md{background:var(--noise) #f3e6cc;background-size:180px;color:#2b1611;bo
 </header>
 <div class="bar">
   <input id="q" type="search" placeholder="Buscar título ou sinopse…" aria-label="Buscar título ou sinopse">
-  <select id="sent" class="sent" aria-label="Sentimento"><option value="">🎭 Que sentimento você quer?</option><option value="R">😬 Para roer as unhas</option><option value="N">🌙 Para não dormir à noite</option><option value="T">🔀 Reviravoltas insanas</option><option value="C">🧠 Para dar um nó na cabeça</option><option value="A">🛋️ Para ver abraçado</option><option value="I">✨ Para sair inspirado</option><option value="B">👽 Para quem gosta do bizarro</option><option value="E">🌀 Para ver sem entender nada (e amar)</option></select>
+  <select id="prem" class="sent" aria-label="Por que é fora da caixa"><option value="">📦 Que premissa?</option><option value="E">📦 E se…?</option><option value="T">⏳ Tempo fora de ordem</option><option value="R">🚪 Realidades alternativas</option><option value="A">💗 Amores incomuns</option><option value="I">🎭 Jogos de identidade</option><option value="X">🎈 O impossível acontece</option><option value="S">🧪 Experimentos sociais</option><option value="D">🧭 Destinos improváveis</option><option value="M">⛵ Mundos imaginários</option></select>
+  <select id="sent" class="sent" aria-label="O que você quer sentir"><option value="">🎭 O que quer sentir?</option><option value="r">😂 Para dar boas risadas</option><option value="a">💘 Para se apaixonar</option><option value="i">✨ Para sair inspirado</option><option value="p">🧠 Para pensar na vida</option><option value="s">😮 Para se surpreender</option><option value="g">🔎 Para ficar intrigado</option><option value="e">🥹 Para se emocionar</option><option value="v">🎈 Para viajar sem sair do lugar</option><option value="b">🤯 Para ficar de boca aberta</option><option value="c">🍿 Para assistir acompanhado</option></select>
   <select id="cont" aria-label="Continente"></select>
   <select id="pais" aria-label="País"></select>
   <select id="ano" aria-label="Ano de lançamento"></select>
@@ -574,5 +588,5 @@ dialog.md{background:var(--noise) #f3e6cc;background-size:180px;color:#2b1611;bo
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261205k"></script>
+<script type="module" src="/app.js?v=20261205m"></script>
 </body></html>

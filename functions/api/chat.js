@@ -1,5 +1,5 @@
 import CATALOG from '../_catalog.js';
-import MOODS from '../_moods.js';
+import CUR from '../_curadoria.js';
 import FICHAS from '../_fichas.js';
 import { json, getUser, rpc, db, chatStatus, notify, isAdmin } from '../_lib.js';
 // Chat de indicação personalizada.
@@ -7,18 +7,18 @@ import { json, getUser, rpc, db, chatStatus, notify, isAdmin } from '../_lib.js'
 // POST { messages: [{ role: 'user'|'assistant', content }] }: gasta 1 pergunta e devolve a indicação.
 // Precisa do segredo ANTHROPIC_API_KEY no Cloudflare. CHAT_MODEL é opcional.
 
-const MOOD_NAMES = {
-  R: 'roer as unhas', N: 'não dormir à noite', C: 'nó na cabeça', A: 'ver abraçado',
-  I: 'sair inspirado', B: 'bizarro', E: 'sem entender nada (e amar)', T: 'reviravoltas insanas',
-};
+const EXP = { r: 'dar boas risadas', a: 'se apaixonar', i: 'sair inspirado', p: 'pensar na vida', s: 'se surpreender', g: 'ficar intrigado', e: 'se emocionar', v: 'viajar sem sair do lugar', b: 'ficar de boca aberta', c: 'assistir acompanhado' };
+const PREM = { E: 'e se…?', T: 'tempo fora de ordem', R: 'realidades alternativas', A: 'amores incomuns', I: 'jogos de identidade', X: 'o impossível acontece', S: 'experimentos sociais', D: 'destinos improváveis', M: 'mundos imaginários' };
+const cur = (t) => CUR[t] || ['', 'E', '', '', ''];
 
 // Catálogo em texto, uma linha por filme. É sempre igual, então fica no cache da IA.
 const CATALOG_TEXT = CATALOG.map((d, i) => [
   i, d[0], d[10] && d[10] !== d[0] ? d[10] : '', d[5], d[8], d[11] ? d[11] + ' min' : '',
-  d[9] != null ? 'IMDb ' + d[9] : '', [...(MOODS[d[0]] || '')].map((c) => MOOD_NAMES[c]).join(', '), d[7],
+  d[9] != null ? 'IMDb ' + d[9] : '', [...cur(d[0])[0]].map((c) => EXP[c]).join(', '), [cur(d[0])[2], ...[...cur(d[0])[1]].map((c) => PREM[c])].filter(Boolean).join(', '), d[7],
 ].join(' | ')).join('\n');
 
-const INSTRUCTIONS = `Você é o curador do Filmes Fora da Caixa, um catálogo brasileiro de filmes inusitados, estranhos e geniais.
+const INSTRUCTIONS = `Você é o curador do Filmes Fora da Caixa, um catálogo brasileiro de filmes com ideias extraordinárias: premissas improváveis que fazem a pessoa pensar "como assim existe um filme sobre isso?". Pode ser comédia, romance, animação, drama, suspense ou terror; o que une todos é a premissa fora do comum.
+Ao indicar, conte a premissa de um jeito que desperte curiosidade (o "e se…?" do filme), sem entregar reviravoltas.
 A pessoa conta o que está com vontade de sentir ou assistir, e você indica filmes DO CATÁLOGO abaixo, e só dele.
 
 Além de indicar, você responde dúvidas sobre filmes do catálogo, como um amigo cinéfilo: "vale a pena?", "tem cena de susto?", "dá pra ver com a família?", "qual a trilha?". Quando houver FICHAS DOS FILMES CITADOS, baseie-se nelas acima de tudo, adaptando à situação da pessoa. Se a ficha não cobrir o que foi perguntado e você não tiver certeza, diga com honestidade que não sabe esse detalhe.
@@ -36,7 +36,7 @@ Como responder:
 - Escreva texto simples, sem markdown: nada de asteriscos, títulos com # ou listas com traço. Separe os filmes por linha em branco.
 - A ÚLTIMA linha da resposta deve ser exatamente: FILMES: seguido dos números dos filmes indicados, separados por vírgula (ex.: FILMES: 12, 87). Se não indicar nenhum, escreva FILMES: nenhum.
 
-Cada linha do catálogo: número | título | título original | país | gêneros | duração | nota IMDb | sentimentos | sinopse.`;
+Cada linha do catálogo: número | título | título original | país | gêneros | duração | nota IMDb | bom para | o que tem de fora da caixa | sinopse.`;
 
 // Acha os filmes citados na conversa, para mandar a ficha deles junto.
 const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -59,7 +59,7 @@ function fichaText(i) {
 
 const clean = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
-const filmOf = (t) => { const d = CATALOG.find((x) => x[0] === t); return d ? { t: d[0], o: d[10] || '', y: d[4], c: d[5], g: d[8], m: d[11] || null, r: d[9], s: d[7], e: MOODS[d[0]] || '' } : null; };
+const filmOf = (t) => { const d = CATALOG.find((x) => x[0] === t); return d ? { t: d[0], o: d[10] || '', y: d[4], c: d[5], g: d[8], m: d[11] || null, r: d[9], s: d[7], p: cur(d[0])[1], l: cur(d[0])[2] } : null; };
 async function history(env, email) {
   try {
     const [rows, fb] = await Promise.all([
@@ -164,7 +164,7 @@ export const onRequestPost = async ({ request, env }) => {
     await db(env, 'events', { method: 'POST', body: [{ kind: 'chat_abuso', level: 'info', detail: user.email }] }).catch(() => {});
     if (flags.length + 1 >= 3) await notify(env, 'chat_bloqueio', `Chat pausado por 24h: ${user.email}`, [`${user.email} mandou 3 mensagens abusivas no chat em 24h. O chat dessa pessoa ficou pausado por 24 horas. O texto das mensagens não é guardado.`]);
   }
-  const films = ids.map((i) => { const d = CATALOG[i]; return { t: d[0], o: d[10] || '', y: d[4], c: d[5], g: d[8], m: d[11] || null, r: d[9], s: d[7], e: MOODS[d[0]] || '' }; });
+  const films = ids.map((i) => { const d = CATALOG[i]; return { t: d[0], o: d[10] || '', y: d[4], c: d[5], g: d[8], m: d[11] || null, r: d[9], s: d[7], p: cur(d[0])[1], l: cur(d[0])[2] }; });
 
   const u = j.usage || {};
   db(env, 'chat_usage', { method: 'POST', body: [{ email: user.email, in_tokens: u.input_tokens || 0, cache_read: u.cache_read_input_tokens || 0, cache_write: u.cache_creation_input_tokens || 0, out_tokens: u.output_tokens || 0 }] }).catch(() => {});
