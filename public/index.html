@@ -317,6 +317,11 @@ body.guest header>.follow{margin-top:auto}
 body.guest header>.gx2{margin-bottom:8px}
 /* Telas largas: o conteúdo ocupa toda a largura e cabem mais filmes por linha */
 @media(min-width:1500px){:root{--mw:none}.acctbar.on{margin-right:0}}
+/* Telas largas: margens laterais menores e no máximo 10 filmes por linha */
+@media(min-width:1500px){
+ header,.bar,main,footer{padding-left:clamp(24px,2.2vw,56px);padding-right:clamp(24px,2.2vw,56px)}
+ main ul{grid-template-columns:repeat(auto-fill,minmax(max(220px,calc((100% - 72px) / 10)),1fr))}
+}
 /* Telas largas, visitante e conta grátis: topo em duas colunas e conteúdo no meio da altura */
 @media(min-width:1500px){
  body.guest header{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);column-gap:72px;grid-template-rows:auto auto 1fr auto auto auto auto 1fr auto;align-items:start}
