@@ -182,12 +182,19 @@ function drawAI(ch) {
   const inM = rows.filter((u) => mkey(u.created_at) === m);
   const tot = rows.reduce((a, u) => a + usd(u), 0), totM = inM.reduce((a, u) => a + usd(u), 0);
   let put = 5; try { put = +localStorage.getItem('fdc:aiput') || 5; } catch (e) {}
+  const me = ((s && s.user && s.user.email) || '').toLowerCase();
+  const mine = (u) => (u.email || '').toLowerCase() === me;
+  const part = (list) => ({ n: list.length, v: list.reduce((a, u) => a + usd(u), 0) });
+  const meM = part(inM.filter(mine)), usM = part(inM.filter((u) => !mine(u))), meT = part(rows.filter(mine)), usT = part(rows.filter((u) => !mine(u)));
   const left = Math.max(0, put - tot), per = rows.length ? tot / rows.length : 0;
   const $u = (v) => 'US$ ' + v.toFixed(v < 1 ? 3 : 2).replace('.', ',');
   el.innerHTML = `<h2>Chat com IA: gastos</h2>
   ${ch && ch.missing ? '<p class="msg">Rode o chat.sql no Supabase para registrar o uso.</p>' : ''}
   <div class="tot"><div><b>${inM.length}</b><span>perguntas este mês</span></div><div><b>${$u(totM)}</b><span>gasto este mês (${brl(totM * USD)})</span></div><div><b>${$u(tot)}</b><span>gasto desde o início</span></div><div><b>${$u(left)}</b><span>sobra estimada do crédito</span></div></div>
-  <p class="msg">Média por pergunta: ${$u(per)} (${brl(per * USD)}). ${per ? 'Com o que sobra, dá para cerca de <b>' + Math.floor(left / per).toLocaleString('pt-BR') + ' perguntas</b>.' : ''}</p>
+  <table class="dt"><tr><th>Quem usou</th><th>Este mês</th><th>Desde o início</th></tr>
+  <tr><td>👤 Você (testes)</td><td>${meM.n} perg. · ${$u(meM.v)}</td><td>${meT.n} perg. · ${$u(meT.v)}</td></tr>
+  <tr><td>👥 Usuários</td><td>${usM.n} perg. · ${$u(usM.v)}</td><td>${usT.n} perg. · ${$u(usT.v)}</td></tr></table>
+  <p class="msg" style="margin-top:8px">Média por pergunta: ${$u(per)} (${brl(per * USD)}). ${per ? 'Com o que sobra, dá para cerca de <b>' + Math.floor(left / per).toLocaleString('pt-BR') + ' perguntas</b>.' : ''}</p>
   <label for="aiput">Crédito total que você já colocou na Anthropic (US$)</label><input id="aiput" type="number" min="0" step="1" value="${put}">
   <p class="msg" style="margin-top:8px">Valores estimados pelo site a partir do uso registrado (inclui os seus testes). O valor exato fica em <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>, em Usage e Billing.</p>`;
   document.getElementById('aiput').onchange = (e) => { try { localStorage.setItem('fdc:aiput', String(+e.target.value || 0)); } catch (x) {} drawAI(ch); };
