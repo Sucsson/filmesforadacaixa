@@ -67,6 +67,7 @@ export const onRequestGet = async ({ request, env }) => {
       created_at: u.created_at,
       last_sign_in_at: u.last_sign_in_at || null,
       confirmed: !!(u.email_confirmed_at || u.confirmed_at),
+      marketing: !!(u.user_metadata && u.user_metadata.marketing), // aceitou receber novidades por e-mail
       sub: s ? { status: s.status, active: !!(s.until && new Date(s.until) > now), until: s.until, why: WHY[e] || null } : null,
       used: F[e] ? 3 - F[e].welcome_left : 0,
       credits: C[e] ? C[e].balance : 0,

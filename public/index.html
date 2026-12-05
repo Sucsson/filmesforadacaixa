@@ -415,6 +415,9 @@ dialog.md.chatd{max-width:560px;width:calc(100% - 24px)}
 .onote{font-size:13.5px;margin:0 0 8px}
 .odt{font-size:12px;opacity:.65;margin:0 0 12px}
 .ogo{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;background:#9c0f27;color:#fff;font:600 14px Inter,sans-serif;text-decoration:none}
+.optin{display:flex;align-items:flex-start;gap:8px;margin:10px 0 2px;font-size:13.5px;line-height:1.35;cursor:pointer}.optin input{width:18px;height:18px;min-height:0;margin:1px 0 0;flex:none;accent-color:#9c0f27}
+.md .legal{font-size:12px;line-height:1.4;color:#7a4a3a;margin:10px 0 0}.md .legal a{color:#9c0f27}
+footer.site{max-width:none;padding:18px max(5vw,16px) calc(28px + env(safe-area-inset-bottom));font-size:12.5px;color:#a88;text-align:center;background:#17070b}footer.site a{color:#e6c9a8}
 </style>
 </head>
 <body class="guest"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -459,6 +462,7 @@ dialog.md.chatd{max-width:560px;width:calc(100% - 24px)}
   <button type="button" id="clr" class="clr" hidden>✕ Limpar filtros</button>
 </div>
 <main id="list"></main>
+<footer class="site"><a href="/termos.html">Termos de Uso e Privacidade</a> · <a href="mailto:contato@filmesforadacaixa.com.br">contato@filmesforadacaixa.com.br</a></footer>
 <button type="button" id="totop" class="totop" aria-label="Voltar ao topo" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <dialog class="md" id="dApoio"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Acervo completo</h3>
@@ -466,6 +470,7 @@ dialog.md.chatd{max-width:560px;width:calc(100% - 24px)}
 <ul class="ben"><li class="top"><b>🎲 Indicações ilimitadas</b>: sorteie quantos filmes quiser</li><li>Curadoria com mais de 500 títulos escolhidos a dedo, de mais de 40 países</li><li>▶️ Onde assistir cada filme, a um toque</li><li>🎬 Curiosidades de bastidores dos filmes</li><li>🆕 Atualizações semanais com novos títulos e curiosidades</li><li><b>Organize o catálogo à sua maneira:</b> avalie os filmes, monte sua lista e filtre por país, gênero, década e duração</li><li>Favoritos do FDC ⭐</li></ul>
 <button type="button" class="card" id="subBtn"><span class="tk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg></span><span class="ct"><b>ASSINAR AGORA</b><small>R$ 9,99/mês no cartão</small></span><span class="ar">›</span></button>
 <p class="msg" id="subMsg" role="status"></p>
+<p class="legal">Renovação automática mensal, cancele quando quiser pelo Mercado Pago. Você pode desistir em até 7 dias e receber o valor de volta. <a href="/termos.html#arrependimento" target="_blank">Termos e direito de arrependimento</a>.</p>
 <p class="tip">Pagamento seguro pelo Mercado Pago. O acesso é liberado na hora e vale em qualquer aparelho em que você entrar com o seu e-mail. Cancele quando quiser.</p>
 <div class="bt"><button type="button" class="cl" data-close>Fechar</button></div><div class="mdsp" aria-hidden="true"></div></dialog>
 
@@ -496,12 +501,15 @@ dialog.md.chatd{max-width:560px;width:calc(100% - 24px)}
 <button type="button" class="ok wide" id="gPay">Gerar Pix</button></div>
 <div id="gStep2" class="gpix" hidden><p id="gInfo"></p><img id="gImg" alt="QR Code do Pix"><p>Ou copie o código e cole no app do seu banco, em <b>Pix copia e cola</b>:</p><textarea id="gCode" readonly></textarea><button type="button" class="ok wide" id="gCopy">Copiar código Pix</button></div>
 <p class="msg" id="gMsg" role="status"></p>
+<p class="legal">Compra pelo Pix, sem renovação. Você pode desistir em até 7 dias. <a href="/termos.html#arrependimento" target="_blank">Termos</a>.</p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
 <dialog class="md" id="dLogin"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Entrar</h3>
 <p id="lgTx">Digite seu e-mail. Enviamos um link de acesso, sem senha.</p>
 <form id="lgForm"><input id="lgEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" aria-label="E-mail" required>
+<label class="optin"><input type="checkbox" id="lgNews"> Quero receber novidades e indicações por e-mail</label>
 <button type="submit" class="ok wide" id="lgBtn">Enviar link de acesso</button></form>
+<p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261205d"></script>
+<script type="module" src="/app.js?v=20261205e"></script>
 </body></html>
