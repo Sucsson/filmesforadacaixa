@@ -35,14 +35,17 @@ async function initSupabase() {
     if (changed) refreshMe();
   });
 }
-const authHeaders = () => (SESSION ? { authorization: `Bearer ${SESSION.access_token}` } : {});
+const authHeaders = () => (SESSION && SESSION.access_token ? { authorization: `Bearer ${SESSION.access_token}` } : {});
 const api = (path, opts = {}) => fetch(path, { ...opts, headers: { 'content-type': 'application/json', ...authHeaders(), ...(opts.headers || {}) } });
 
 async function refreshMe() {
-  try { ME = SESSION ? await api('/api/me').then((r) => r.json()) : { loggedIn: false }; } catch (e) { ME = { loggedIn: false }; }
-  if (FULL() && !D.length) {
-    try { const r = await api('/api/catalog'); if (r.ok) { D = await r.json(); initFilters(); } } catch (e) {}
+  let failed = false;
+  try { ME = SESSION ? await api('/api/me').then((r) => r.json()) : { loggedIn: false }; } catch (e) { failed = true; ME = LS.get('fdc:me', null) || { loggedIn: false }; }
+  if (!failed) { if (ME.loggedIn) LS.set('fdc:me', ME); else { try { localStorage.removeItem('fdc:me'); } catch (e) {} } }
+  if (FULL() && (!D.length || CACHED_CAT)) {
+    try { const r = await api('/api/catalog'); if (r.ok) { D = await r.json(); CACHED_CAT = false; initFilters(); LS.set('fdc:cat', D); } } catch (e) {}
   }
+  if (!FULL() && !failed && D.length) { D = []; try { localStorage.removeItem('fdc:cat'); } catch (e) {} }
   if (ME.loggedIn) await loadUserState();
   setMode();
 }
@@ -237,6 +240,7 @@ function showQuota() {
 }
 quotaEl.addEventListener('click', (e) => { if (e.target.closest('[data-buy]')) openGiros(); if (e.target.closest('[data-login]')) askLogin('girar'); });
 async function roll() {
+  if (SESSION && !SESSION.access_token) await READY; // ainda confirmando o login salvo
   if (!FULL()) {
     if (!SESSION) { askLogin('girar'); return; }
     if (left() <= 0) { openGiros(); return; }
@@ -314,7 +318,7 @@ async function subscribe() {
 $('subBtn').addEventListener('click', subscribe);
 $('apoiar').addEventListener('click', () => { $('subMsg').textContent = ''; openD(dApoio); });
 $('entrar').addEventListener('click', async () => {
-  if (SESSION) { await sb.auth.signOut(); SESSION = null; D = []; ME = { loggedIn: false }; tab = 'all'; setMode(); return; }
+  if (SESSION) { try { localStorage.removeItem('fdc:me'); localStorage.removeItem('fdc:cat'); } catch (e) {} await sb.auth.signOut(); SESSION = null; D = []; ME = { loggedIn: false }; tab = 'all'; setMode(); return; }
   askLogin();
 });
 
@@ -396,12 +400,23 @@ document.querySelectorAll('[data-cplink]').forEach((b) => b.addEventListener('cl
 }));
 
 // ---------- início ----------
+// Mostra na hora o último estado de login salvo neste aparelho, enquanto confere com o servidor.
+let CACHED_CAT = false;
+let READY_OK; const READY = new Promise((r) => (READY_OK = r));
+(() => {
+  let hasToken = false;
+  try { for (let i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i))) hasToken = true; } catch (e) {}
+  const me = hasToken ? LS.get('fdc:me', null) : null;
+  if (!me || !me.loggedIn) return;
+  ME = me; SESSION = { access_token: '', user: { id: null, email: me.email } };
+  if (FULL()) { const cat = LS.get('fdc:cat', null); if (Array.isArray(cat) && cat.length) { D = cat; CACHED_CAT = true; try { initFilters(); } catch (e) {} } }
+})();
 (async () => {
   setMode();
   loadFavs();
   loadBast();
-  try { await initSupabase(); } catch (e) { return; }
-  await refreshMe();
+  try { await initSupabase(); } catch (e) { READY_OK(); return; }
+  await refreshMe(); READY_OK();
   const qs = new URLSearchParams(location.search);
   if (qs.get('assinatura') === 'ok') {
     history.replaceState(null, '', '/');
