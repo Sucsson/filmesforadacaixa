@@ -295,7 +295,7 @@ function filmArt(t, prem, y, lab, big, fav) {
   const key = [t, prem, lab, big, fav].join('|'); if (ART.has(key)) return ART.get(key);
   const ps = [...(prem || 'E')].filter((c) => PREM[c]); if (!ps.length) ps.push('E');
   const c1 = PREM[ps[0]][0], c2 = PREM[ps[1] || ps[0]][0], h = hsh(t);
-  const label = lab || PREM[ps[0]][1];
+  const label = PREM[ps[0]][1]; // sempre o tipo de premissa, para não entregar nada do filme
   const tilt = (h % 13) - 6;
   const html = `<div class="fa${fav ? ' fav' : ''}" style="--c1:${c1};--c2:${c2}" title="${esc(ps.map((c) => PREM[c][1]).join(' · '))}">`
     + (y ? `<span class="fyr" title="${y}">’${String(y).slice(2)}</span>` : '')
