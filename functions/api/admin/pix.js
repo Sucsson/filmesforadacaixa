@@ -4,7 +4,7 @@ import { json, getUser, isAdmin, db, mp } from '../../_lib.js';
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!isAdmin(user, env)) return json({ error: 'proibido' }, 403);
-  const rows = (await db(env, 'pix_orders?select=id,email,qty,amount,status,credited,created_at,paid_at&order=created_at.desc&limit=500')) || [];
+  const rows = (await db(env, 'pix_orders?select=*&order=created_at.desc&limit=500')) || [];
   const paid = rows.filter((o) => o.credited || o.status === 'approved').slice(0, 150);
   await Promise.all(paid.map(async (o) => {
     try {

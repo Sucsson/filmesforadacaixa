@@ -7,6 +7,9 @@
 export const PRICE = 9.99;
 export const GIRO_PRICE = 2.99; // giro avulso, pago no Pix
 export const GIRO_MAX = 10;     // máximo de giros por compra
+// Chat de indicação: pacotes de perguntas vendidos no Pix e presente para assinantes.
+export const CHAT_PACKS = { 5: 1.99, 50: 12.90 };
+export const CHAT_GIFT = 10;
 
 export function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
@@ -120,15 +123,30 @@ export async function getCredits(env, email) {
 // só quem consegue marcar o pedido como "credited" soma os giros.
 export async function creditPixPayment(env, pay) {
   if (!pay || pay.status !== 'approved') return false;
-  if (!String(pay.external_reference || '').startsWith('giros:')) return false;
+  const ref = String(pay.external_reference || '');
+  const isChat = ref.startsWith('chat:');
+  if (!ref.startsWith('giros:') && !isChat) return false;
   const rows = await db(env, `pix_orders?id=eq.${encodeURIComponent(String(pay.id))}&credited=eq.false`, {
     method: 'PATCH',
     body: { credited: true, status: 'approved', paid_at: new Date().toISOString() },
     prefer: 'return=representation',
   });
   if (!rows || !rows.length) return false;
-  await rpc(env, 'add_credits', { p_email: rows[0].email, p_qty: rows[0].qty });
+  if (isChat) await rpc(env, 'add_chat_credits', { p_email: rows[0].email, p_qty: rows[0].qty });
+  else await rpc(env, 'add_credits', { p_email: rows[0].email, p_qty: rows[0].qty });
   return true;
+}
+
+// Saldo de perguntas ao chat. Assinante ativo ganha o presente de boas-vindas uma única vez.
+export async function chatStatus(env, user) {
+  let gift = false;
+  try {
+    if (await canSeeCatalog(user, env)) gift = !!(await rpc(env, 'give_chat_gift', { p_email: user.email, p_qty: CHAT_GIFT }));
+    const rows = await db(env, `chat_credits?email=eq.${encodeURIComponent(user.email)}&select=balance`);
+    return { chat: rows && rows[0] ? rows[0].balance : 0, gift, ready: true };
+  } catch (e) {
+    return { chat: 0, gift: false, ready: false }; // tabelas do chat ainda não criadas no Supabase
+  }
 }
 
 // Mês atual no horário de Brasília (AAAA-MM). Define o giro grátis do mês.

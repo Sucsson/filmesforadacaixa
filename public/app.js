@@ -26,6 +26,7 @@ const FULL = () => ME.admin || ME.active;
 let sb = null;
 async function initSupabase() {
   const cfg = await fetch('/api/config').then((r) => r.json());
+  CH.on = cfg.chat !== false; $('chatFab').hidden = !CH.on;
   sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const { data } = await sb.auth.getSession();
   SESSION = data.session;
@@ -86,7 +87,7 @@ function pushFavs() {
 }
 
 // ---------- catálogo: filtros ----------
-const list = $('list'), q = $('q'), selP = $('pais'), selA = $('ano'), selG = $('grp'), selV = $('vis'), selGe = $('gen'), selN = $('nota'), selC = $('cont'), selDu = $('dur');
+const list = $('list'), q = $('q'), selP = $('pais'), selA = $('ano'), selG = $('grp'), selV = $('vis'), selGe = $('gen'), selN = $('nota'), selC = $('cont'), selDu = $('dur'), selS = $('sent');
 const CONT = { 'EUA': 'América do Norte', 'Canadá': 'América do Norte', 'México': 'América do Norte', 'Brasil': 'América do Sul', 'Argentina': 'América do Sul', 'Chile': 'América do Sul', 'Uruguai': 'América do Sul', 'Paraguai': 'América do Sul', 'Colômbia': 'América do Sul', 'Peru': 'América do Sul', 'Japão': 'Ásia', 'Coreia do Sul': 'Ásia', 'Hong Kong': 'Ásia', 'China': 'Ásia', 'Índia': 'Ásia', 'Taiwan': 'Ásia', 'Tailândia': 'Ásia', 'Irã': 'Ásia', 'Austrália': 'Oceania', 'Israel': 'Ásia', 'Nova Zelândia': 'Oceania' };
 const ctry = (d) => d[5].split(', ');
 const conts = (d) => [...new Set(ctry(d).filter((c) => c !== 'Não identificado').map((c) => CONT[c] || 'Europa'))];
@@ -117,6 +118,7 @@ function initFilters() {
   { const r = D.map((d) => d[9]); const c = (f) => r.filter(f).length;
     const L = { '': 'Todas as notas IMDb' + NC(D.length), '8': 'IMDb 8 ou mais' + NC(c((x) => x != null && x >= 8)), '7': 'IMDb 7 ou mais' + NC(c((x) => x != null && x >= 7)), '6': 'IMDb 6 ou mais' + NC(c((x) => x != null && x >= 6)), '-6': 'IMDb abaixo de 6' + NC(c((x) => x != null && x < 6)), 'none': 'Sem nota' + NC(c((x) => x == null)) };
     for (const o of selN.options) o.textContent = L[o.value]; }
+  for (const o of selS.options) { if (!o.dataset.l) o.dataset.l = o.textContent; o.textContent = o.dataset.l + (o.value ? NC(D.filter((d) => (d[12] || '').includes(o.value)).length) : ''); }
   { const L = { '': 'Todas as durações', c: 'Curtas (até 40 min)', '90': 'Até 1h30', '120': 'De 1h30 a 2h', '121': 'Mais de 2h', s: 'Séries' };
     for (const o of selDu.options) o.textContent = L[o.value] + NC(D.filter((d) => durOk(d, o.value)).length); }
 }
@@ -129,6 +131,7 @@ function ok(d, t) {
   if (tab === 'lista' && !SV.has(d[0]) && !KEEP.has(d[0])) return false;
   if (selGe.value && !gens(d).includes(selGe.value)) return false;
   if (!durOk(d, selDu.value)) return false;
+  if (selS.value && !(d[12] || '').includes(selS.value)) return false;
   if (selC.value && !conts(d).includes(selC.value)) return false;
   const nv = selN.value, r = d[9];
   if (nv === 'none' && r != null) return false;
@@ -200,11 +203,11 @@ list.addEventListener('click', (e) => {
   rate(t, v);
 });
 $('stats').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.tab; KEEP.clear(); render(); });
-const FILT = [selP, selA, selV, selGe, selN, selC, selDu];
+const FILT = [selS, selP, selA, selV, selGe, selN, selC, selDu];
 function showClr() { $('clr').hidden = !(q.value.trim() || FILT.some((x) => x.value)); }
 function clearFilters() { q.value = ''; FILT.forEach((x) => { x.value = ''; }); render(); }
 q.addEventListener('input', render);
-[selP, selA, selG, selV, selGe, selN, selC, selDu].forEach((x) => x.addEventListener('change', render));
+[selS, selP, selA, selG, selV, selGe, selN, selC, selDu].forEach((x) => x.addEventListener('change', render));
 $('clr').addEventListener('click', clearFilters);
 list.addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) clearFilters(); });
 // botão de voltar ao topo
@@ -292,13 +295,13 @@ document.querySelectorAll('dialog [data-close]').forEach((b) => b.addEventListen
 
 let afterLogin = null;
 function askLogin(then) { afterLogin = then || null; $('lgMsg').textContent = '';
-  $('lgTx').innerHTML = then === 'girar' ? 'Entre com seu e-mail e ganhe <b>3 indicações de boas-vindas</b>. Depois, você tem <b>1 indicação grátis por mês</b>. Enviamos um link de acesso, sem senha.' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
+  $('lgTx').innerHTML = then === 'chat' ? 'Entre com seu e-mail para usar o chat de indicações personalizadas. Enviamos um link de acesso, sem senha.' : then === 'girar' ? 'Entre com seu e-mail e ganhe <b>3 indicações de boas-vindas</b>. Depois, você tem <b>1 indicação grátis por mês</b>. Enviamos um link de acesso, sem senha.' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
 $('lgForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = $('lgEmail').value.trim(), msg = $('lgMsg'), btn = $('lgBtn');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = 'Digite um e-mail válido.'; return; }
   btn.disabled = true; msg.textContent = 'Enviando…';
-  LS.set('filmes-apos-login', ['assinar', 'giros', 'girar'].includes(afterLogin) ? afterLogin : '');
+  LS.set('filmes-apos-login', ['assinar', 'giros', 'girar', 'chat'].includes(afterLogin) ? afterLogin : '');
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + '/' } });
   btn.disabled = false;
   msg.innerHTML = error ? (error.status === 429 || /rate|second|segund/i.test(error.message || '') ? 'Acabamos de enviar um link para este e-mail. Confira a caixa de entrada (e o spam). Se não chegou, aguarde 1 minuto e peça de novo.' : 'Não consegui enviar agora. Tente de novo em alguns minutos.') : `Pronto! Enviamos um link de acesso para <b>${esc(email)}</b>. Abra o e-mail e toque no link (veja também o spam).`;
@@ -318,7 +321,7 @@ async function subscribe() {
 $('subBtn').addEventListener('click', subscribe);
 $('apoiar').addEventListener('click', () => { $('subMsg').textContent = ''; openD(dApoio); });
 $('entrar').addEventListener('click', async () => {
-  if (SESSION) { try { localStorage.removeItem('fdc:me'); localStorage.removeItem('fdc:cat'); } catch (e) {} await sb.auth.signOut(); SESSION = null; D = []; ME = { loggedIn: false }; tab = 'all'; setMode(); return; }
+  if (SESSION) { try { localStorage.removeItem('fdc:me'); localStorage.removeItem('fdc:cat'); localStorage.removeItem('fdc:chat'); } catch (e) {} CHM = []; CH = { chat: null, on: true }; await sb.auth.signOut(); SESSION = null; D = []; ME = { loggedIn: false }; tab = 'all'; setMode(); return; }
   askLogin();
 });
 
@@ -349,29 +352,106 @@ $('gCopy').addEventListener('click', async () => {
   b.textContent = 'Código copiado!'; setTimeout(() => (b.textContent = 'Copiar código Pix'), 2500);
 });
 dGiros.addEventListener('close', () => clearInterval(gTimer));
+// Gera um Pix (indicações ou pacote do chat) e acompanha até ser pago.
+async function startPix(body, onPaid) {
+  const msg = $('gMsg'); msg.textContent = 'Gerando o Pix…';
+  const r = await api('/api/giros', { method: 'POST', body: JSON.stringify(body) }); const j = await r.json();
+  if (!r.ok || !j.qr) throw new Error('pix');
+  const what = j.kind === 'chat' ? `${j.qty} perguntas ao chat` : `${j.qty} ${pl(j.qty, 'indicação', 'indicações')}`;
+  $('gStep1').hidden = true; $('gStep2').hidden = false;
+  $('gInfo').innerHTML = `<b>${what} · ${brl(j.amount)}</b><br>Pague pelo app do seu banco. O código vale por 30 minutos.`;
+  $('gImg').src = 'data:image/png;base64,' + j.img; $('gImg').hidden = !j.img;
+  $('gCode').value = j.qr; msg.textContent = '⏳ Aguardando o pagamento…';
+  const t0 = Date.now(); clearInterval(gTimer);
+  gTimer = setInterval(async () => {
+    if (Date.now() - t0 > 31 * 60e3) { clearInterval(gTimer); msg.textContent = 'O código expirou. Feche e gere um novo Pix.'; return; }
+    try {
+      const st = await api('/api/giros?id=' + j.id).then((x) => x.json());
+      if (st.credited) { clearInterval(gTimer); onPaid(st, j); }
+      else if (st.status === 'cancelled' || st.status === 'rejected') { clearInterval(gTimer); msg.textContent = 'Este Pix foi cancelado ou expirou. Feche e gere um novo.'; }
+    } catch (e) {}
+  }, 4000);
+}
 $('gPay').addEventListener('click', async () => {
   if (!SESSION) { LS.set('filmes-giros-qtd', gN); dGiros.close(); askLogin('giros'); return; }
-  const msg = $('gMsg'); $('gPay').disabled = true; msg.textContent = 'Gerando o Pix…';
+  $('gPay').disabled = true;
   try {
-    const r = await api('/api/giros', { method: 'POST', body: JSON.stringify({ qty: gN }) }); const j = await r.json();
-    if (!r.ok || !j.qr) throw new Error('pix');
-    $('gStep1').hidden = true; $('gStep2').hidden = false;
-    $('gInfo').innerHTML = `<b>${j.qty} ${pl(j.qty, 'indicação', 'indicações')} · ${brl(j.amount)}</b><br>Pague pelo app do seu banco. O código vale por 30 minutos.`;
-    $('gImg').src = 'data:image/png;base64,' + j.img; $('gImg').hidden = !j.img;
-    $('gCode').value = j.qr; msg.textContent = '⏳ Aguardando o pagamento…';
-    const t0 = Date.now();
-    gTimer = setInterval(async () => {
-      if (Date.now() - t0 > 31 * 60e3) { clearInterval(gTimer); msg.textContent = 'O código expirou. Feche e gere um novo Pix.'; return; }
-      try {
-        const s = await api('/api/giros?id=' + j.id).then((x) => x.json());
-        if (s.credited) {
-          clearInterval(gTimer); ME.credits = s.credits; showQuota();
-          msg.innerHTML = `✅ Pagamento confirmado! <b>${j.qty} ${pl(j.qty, 'indicação adicionada', 'indicações adicionadas')}</b>. Feche esta janela e toque em Sortear um filme.`;
-        } else if (s.status === 'cancelled' || s.status === 'rejected') { clearInterval(gTimer); msg.textContent = 'Este Pix foi cancelado ou expirou. Feche e gere um novo.'; }
-      } catch (e) {}
-    }, 4000);
-  } catch (e) { $('gPay').disabled = false; msg.textContent = 'Não consegui gerar o Pix agora. Tente de novo em instantes.'; }
+    await startPix({ qty: gN }, (st, j) => {
+      ME.credits = st.credits; showQuota();
+      $('gMsg').innerHTML = `✅ Pagamento confirmado! <b>${j.qty} ${pl(j.qty, 'indicação adicionada', 'indicações adicionadas')}</b>. Feche esta janela e toque em Sortear um filme.`;
+    });
+  } catch (e) { $('gPay').disabled = false; $('gMsg').textContent = 'Não consegui gerar o Pix agora. Tente de novo em instantes.'; }
 });
+
+// ---------- chat de indicação personalizada ----------
+const dChat = $('dChat'), chLog = $('chLog'), chIn = $('chIn');
+const md = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*/g, '');
+let CH = { chat: null, on: true }, CHM = LS.get('fdc:chat', []) || [];
+const chSay = (role, html, cls = '') => { const el = document.createElement('div'); el.className = 'chm ' + role + (cls ? ' ' + cls : ''); el.innerHTML = html; chLog.append(el); chLog.scrollTop = chLog.scrollHeight; return el; };
+const chFilm = (f) => { const el = document.createElement('div'); el.className = 'chf';
+  const d = [f.t, '', 0, '', f.y]; const m = [f.c, f.g, f.m ? (f.m >= 60 ? Math.floor(f.m / 60) + 'h' + (f.m % 60 ? String(f.m % 60).padStart(2, '0') + 'min' : '') : f.m + 'min') : '', f.r != null ? 'IMDb ' + String(f.r).replace('.', ',') : ''].filter(Boolean).join(' · ');
+  el.innerHTML = `<b>${esc(f.t)}</b><p>${esc(f.s || '')}</p><small>${esc(m)}</small><a href="${watchUrl(d)}" target="_blank" rel="noopener">▶ Onde assistir</a>`;
+  chLog.append(el); };
+function chDrawLog() { chLog.innerHTML = ''; CHM.forEach((m) => { chSay(m.role === 'user' ? 'u' : 'a', m.role === 'user' ? esc(m.content) : md(m.content)); (m.films || []).forEach(chFilm); }); $('chSug').hidden = CHM.length > 0; }
+function chDraw() {
+  const n = CH.chat;
+  $('chBal').textContent = n == null ? '' : n > 0 ? `💬 Você tem ${n} ${pl(n, 'pergunta', 'perguntas')}` : '🔒 Você não tem perguntas disponíveis';
+  const buy = n === 0 && CH.on; $('chBuy').hidden = !buy; $('chSug').hidden = CHM.length > 0 || buy; $('chForm').hidden = buy || !CH.on;
+  $('chBuyTx').textContent = CHM.length ? 'Suas perguntas acabaram. Escolha um pacote, pago no Pix:' : 'Cada pergunta ao chat usa 1 crédito. Escolha um pacote, pago no Pix:';
+  $('chSubB').parentElement.hidden = FULL();
+  $('chatFab').innerHTML = '<span aria-hidden="true">💬</span> Pergunte ao FDC' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
+}
+async function chLoad() {
+  if (!SESSION || !SESSION.access_token) { chDraw(); return; }
+  try { const j = await api('/api/chat').then((x) => x.json()); if (j && 'chat' in j) { CH = j; if (j.gift) $('chMsg').innerHTML = '🎁 Presente de assinante: <b>10 perguntas</b> liberadas para você!'; } } catch (e) {}
+  chDraw();
+}
+async function openChat() {
+  if (!SESSION) { askLogin('chat'); return; }
+  if (SESSION && !SESSION.access_token) await READY;
+  $('chMsg').textContent = ''; chDrawLog(); chDraw(); openD(dChat); await chLoad();
+  if (!CH.on) $('chMsg').textContent = 'O chat está em manutenção. Volte daqui a pouco.';
+  else if (CH.chat > 0) setTimeout(() => chIn.focus(), 60);
+}
+$('chatFab').addEventListener('click', openChat);
+$('chSug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { chIn.value = b.textContent; chIn.focus(); } });
+chIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('chForm').requestSubmit(); } });
+$('chForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const t = chIn.value.trim(); if (!t) return;
+  if (!(CH.chat > 0)) { chDraw(); return; }
+  CHM.push({ role: 'user', content: t }); chIn.value = ''; $('chSug').hidden = true; chSay('u', esc(t));
+  const wait = chSay('a', 'Procurando no catálogo…', 'w'); $('chSend').disabled = true; $('chMsg').textContent = '';
+  try {
+    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: CHM.slice(-8).map(({ role, content }) => ({ role, content })) }) });
+    const j = await r.json().catch(() => ({}));
+    wait.remove();
+    if ('chat' in j) CH.chat = j.chat;
+    if (!r.ok) {
+      CHM.pop();
+      $('chMsg').textContent = r.status === 402 ? '' : 'Não consegui responder agora. Sua pergunta não foi descontada; tente de novo.';
+      chDrawLog(); chIn.value = t;
+    } else {
+      CHM.push({ role: 'assistant', content: j.reply || '', films: j.films || [] });
+      chSay('a', md(j.reply || '')); (j.films || []).forEach(chFilm);
+      CHM = CHM.slice(-12); LS.set('fdc:chat', CHM);
+    }
+  } catch (err) { wait.remove(); CHM.pop(); chIn.value = t; $('chMsg').textContent = 'Sem conexão. Tente de novo.'; }
+  $('chSend').disabled = false; chDraw();
+});
+$('chBuy').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-pack]'); if (!b) return;
+  const pack = +b.dataset.pack; dChat.close();
+  clearInterval(gTimer); $('gStep1').hidden = true; $('gStep2').hidden = true; $('gMsg').textContent = ''; openD(dGiros);
+  try {
+    await startPix({ kind: 'chat', qty: pack }, (st, j) => {
+      CH.chat = st.chat; chDraw();
+      $('gMsg').innerHTML = `✅ Pagamento confirmado! <b>${j.qty} perguntas</b> liberadas. <button type="button" class="ok wide" id="gToChat">Voltar ao chat</button>`;
+      $('gToChat').onclick = () => { dGiros.close(); openChat(); };
+    });
+  } catch (err) { $('gMsg').textContent = 'Não consegui gerar o Pix agora. Tente de novo em instantes.'; }
+});
+$('chSubB').addEventListener('click', () => { dChat.close(); $('subMsg').textContent = ''; openD(dApoio); });
 
 function setMode() {
   const full = FULL();
@@ -419,7 +499,7 @@ let READY_OK; const READY = new Promise((r) => (READY_OK = r));
   loadFavs();
   loadBast();
   try { await initSupabase(); } catch (e) { READY_OK(); return; }
-  await refreshMe(); READY_OK();
+  await refreshMe(); READY_OK(); chLoad();
   const qs = new URLSearchParams(location.search);
   if (qs.get('assinatura') === 'ok') {
     history.replaceState(null, '', '/');
@@ -431,5 +511,6 @@ let READY_OK; const READY = new Promise((r) => (READY_OK = r));
   const after = SESSION ? LS.get('filmes-apos-login', '') : '';
   if (after) LS.set('filmes-apos-login', '');
   if (after === 'assinar' && !FULL()) { $('subMsg').textContent = ''; openD(dApoio); }
+  if (after === 'chat') openChat();
   if (after === 'giros' && !FULL()) { openGiros(); gN = Math.min(GMAX, Math.max(1, +LS.get('filmes-giros-qtd', 1) || 1)); gDraw(); }
 })();

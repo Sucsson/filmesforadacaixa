@@ -373,6 +373,33 @@ body.guest header>.gx2{margin-bottom:8px}
  body:not(.guest) header>.pick{grid-column:2;grid-row:2/span 8;justify-self:center;align-self:center;margin-top:0}
 }
 }
+.bar .sent{font-weight:600;border-color:#c9a227}
+.chatfab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;font:700 15px Inter,sans-serif;color:#3b1a05;background:linear-gradient(180deg,#ffd76a,#e0a526);box-shadow:0 4px 0 #9a6b0c,0 10px 24px rgba(0,0,0,.35)}
+.chatfab[hidden]{display:none}
+@media(max-width:899px){body:has(#chatFab:not([hidden])) header{padding-bottom:96px}body:has(#chatFab:not([hidden])) footer{padding-bottom:96px}}.chatfab:hover{transform:translateY(-1px)}.chatfab .lk{font-size:13px;opacity:.8}
+.totop{bottom:calc(84px + env(safe-area-inset-bottom))}
+dialog.md.chatd{max-width:560px;width:calc(100% - 24px)}
+.chsub{margin:0 0 6px;font-size:14px;opacity:.85}
+.chbal{margin:0 0 10px;font:600 13px Inter,sans-serif;color:#9c0f27}
+.chlog{display:flex;flex-direction:column;gap:10px;margin:0 0 10px;max-height:min(46vh,420px);overflow-y:auto}
+.chlog:empty{display:none}
+.chm{padding:10px 12px;border-radius:14px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;max-width:92%}
+.chm.u{align-self:flex-end;background:#9c0f27;color:#fff;border-bottom-right-radius:4px}
+.chm.a{align-self:flex-start;background:#f3e6d3;color:#2a1216;border-bottom-left-radius:4px}
+.chm.w{opacity:.7;font-style:italic}
+.chf{align-self:stretch;background:#fff;border:1px solid #ead9c1;border-radius:12px;padding:10px 12px}
+.chf b{display:block;font:700 15px Oswald,sans-serif;color:#2a1216}.chf p{margin:4px 0 6px;font-size:13.5px;line-height:1.4}.chf small{display:block;font-size:12px;opacity:.7;margin-bottom:8px}
+.chf a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#b3142f;color:#fff;font:600 13px Inter,sans-serif;text-decoration:none}
+.chsug{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chsug button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #d9b98a;background:#fff6e6;color:#5a1a10;font:500 13px Inter,sans-serif;cursor:pointer}
+.chform{display:flex;gap:8px;align-items:flex-end}
+.chform textarea{flex:1;min-height:48px;max-height:140px;resize:vertical;border-radius:12px;border:1.5px solid #d9b98a;padding:10px 12px;font:15px Inter,sans-serif;box-sizing:border-box}
+.chform .ok{min-height:48px;padding:0 18px}
+.chbuy{display:flex;flex-direction:column;gap:8px;margin-top:4px}.chbuy p{margin:0;font-size:14px}
+.chbuy .pk{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;border-radius:14px;border:1.5px solid #d9b98a;background:#fff;cursor:pointer;font:15px Inter,sans-serif;color:#2a1216;text-align:left}
+.chbuy .pk b{flex:1}.chbuy .pk span{font-weight:700;color:#9c0f27}
+.chbuy .pk.best{border-color:#e0a526;background:#fff6e0}.chbuy .pk em{font-style:normal;font:700 11px Inter,sans-serif;background:#e0a526;color:#3b1a05;padding:4px 8px;border-radius:999px}
+.chbuy .chsubs{font-size:13px;opacity:.85;margin-top:2px}.chbuy .lnk{background:none;border:0;padding:0;min-height:0;color:#9c0f27;font:600 13px Inter,sans-serif;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body class="guest"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -405,6 +432,7 @@ body.guest header>.gx2{margin-bottom:8px}
 </header>
 <div class="bar">
   <input id="q" type="search" placeholder="Buscar título ou sinopse…" aria-label="Buscar título ou sinopse">
+  <select id="sent" class="sent" aria-label="Sentimento"><option value="">🎭 Que sentimento você quer?</option><option value="R">😬 Para roer as unhas</option><option value="N">🌙 Para não dormir à noite</option><option value="T">🔀 Reviravoltas insanas</option><option value="C">🧠 Para dar um nó na cabeça</option><option value="A">🛋️ Para ver abraçado</option><option value="I">✨ Para sair inspirado</option><option value="B">👽 Para quem gosta do bizarro</option><option value="E">🌀 Para ver sem entender nada (e amar)</option></select>
   <select id="cont" aria-label="Continente"></select>
   <select id="pais" aria-label="País"></select>
   <select id="ano" aria-label="Ano de lançamento"></select>
@@ -426,6 +454,19 @@ body.guest header>.gx2{margin-bottom:8px}
 <p class="tip">Pagamento seguro pelo Mercado Pago. O acesso é liberado na hora e vale em qualquer aparelho em que você entrar com o seu e-mail. Cancele quando quiser.</p>
 <div class="bt"><button type="button" class="cl" data-close>Fechar</button></div><div class="mdsp" aria-hidden="true"></div></dialog>
 
+<button type="button" id="chatFab" class="chatfab" hidden aria-label="Pergunte ao FDC: indicação personalizada"><span aria-hidden="true">💬</span> Pergunte ao FDC</button>
+<dialog class="md chatd" id="dChat"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Pergunte ao FDC</h3>
+<p class="chsub">Conte o que você está a fim de sentir ou assistir, e a gente indica filmes do catálogo sob medida.</p>
+<p class="chbal" id="chBal"></p>
+<div class="chlog" id="chLog" aria-live="polite"></div>
+<div class="chsug" id="chSug"><button type="button">Quero algo bizarro para ver com amigos</button><button type="button">Um suspense curto com reviravolta</button><button type="button">Algo bonito para ver abraçado</button><button type="button">Quero sair com a cabeça dando nó</button></div>
+<form id="chForm" class="chform"><textarea id="chIn" rows="2" maxlength="500" placeholder="Ex.: quero algo estranho, curto e que me faça rir" aria-label="Sua mensagem"></textarea><button type="submit" class="ok" id="chSend">Enviar</button></form>
+<div class="chbuy" id="chBuy" hidden><p id="chBuyTx">Cada pergunta ao chat usa 1 crédito. Escolha um pacote, pago no Pix:</p>
+<button type="button" class="pk" data-pack="5"><b>5 perguntas</b><span>R$ 1,99</span></button>
+<button type="button" class="pk best" data-pack="50"><b>50 perguntas</b><span>R$ 12,90</span><em>economize 35%</em></button>
+<p class="chsubs">Assinantes ganham <b>10 perguntas de presente</b>. <button type="button" class="lnk" id="chSubB">Conhecer a assinatura</button></p></div>
+<p class="msg" id="chMsg" role="status"></p>
+<div class="mdsp" aria-hidden="true"></div></dialog>
 <dialog class="md" id="dGiros"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Mais indicações</h3>
 <div id="gStep1"><p>Cada indicação custa <b>R$ 2,99</b>, paga no Pix. Elas são liberadas na hora e ficam na sua conta: valem em qualquer aparelho em que você entrar com seu e-mail.</p>
 <div class="gq"><button type="button" id="gMinus" aria-label="Menos uma indicação">−</button><span class="gn"><output id="gQty">1</output><small id="gUn">indicação</small></span><button type="button" id="gPlus" aria-label="Mais uma indicação">+</button></div>
@@ -441,5 +482,5 @@ body.guest header>.gx2{margin-bottom:8px}
 <button type="submit" class="ok wide" id="lgBtn">Enviar link de acesso</button></form>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261204u"></script>
+<script type="module" src="/app.js?v=20261205a"></script>
 </body></html>

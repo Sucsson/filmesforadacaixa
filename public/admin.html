@@ -55,15 +55,16 @@ function drawPix(px, sel) {
   const m = sel || months[0];
   const inM = px.filter((o) => mkey(o.paid_at || o.created_at) === m);
   const ok = inM.filter(paid);
-  const qty = ok.reduce((a, o) => a + (o.qty || 0), 0), val = ok.reduce((a, o) => a + Number(o.amount || 0), 0);
+  const isC = (o) => o.kind === 'chat';
+  const qty = ok.filter((o) => !isC(o)).reduce((a, o) => a + (o.qty || 0), 0), qtyC = ok.filter(isC).reduce((a, o) => a + (o.qty || 0), 0), val = ok.reduce((a, o) => a + Number(o.amount || 0), 0);
   const hasNet = ok.length && ok.every((o) => o.net != null), net = ok.reduce((a, o) => a + Number(o.net != null ? o.net : o.amount || 0), 0);
   const chip = (o) => paid(o) ? '<span class="chip ok">Pago</span>'
     : (now - new Date(o.created_at)) > 31 * 60e3 || ['cancelled', 'rejected', 'expired'].includes(o.status) ? '<span class="chip exp">Não pago</span>' : '<span class="chip pend">Aguardando</span>';
-  el.innerHTML = `<h2>Compras de indicações (Pix)</h2>
+  el.innerHTML = `<h2>Compras no Pix (indicações e chat)</h2>
   <div class="mon"><label for="pm">Mês</label><select id="pm">${months.map((k) => `<option value="${k}"${k === m ? ' selected' : ''}>${mlabel(k)}</option>`).join('')}</select></div>
-  <div class="tot"><div><b>${ok.length}</b><span>compras pagas</span></div><div><b>${qty}</b><span>indicações vendidas</span></div><div><b>${brl(val)}</b><span>bruto</span></div><div><b>${brl(ok.length ? net : 0)}</b><span>líquido${ok.length && !hasNet ? '*' : ''}</span></div></div>
+  <div class="tot"><div><b>${ok.length}</b><span>compras pagas</span></div><div><b>${qty}${qtyC ? ' · ' + qtyC : ''}</b><span>${qtyC ? 'indicações · perguntas do chat' : 'indicações vendidas'}</span></div><div><b>${brl(val)}</b><span>bruto</span></div><div><b>${brl(ok.length ? net : 0)}</b><span>líquido${ok.length && !hasNet ? '*' : ''}</span></div></div>
   ${inM.length ? '<ul>' + inM.map((o) => { const t = new Date(o.paid_at || o.created_at);
-    return `<li><div class="e">${esc(o.email)}<small>${o.qty} ${o.qty === 1 ? 'indicação' : 'indicações'} · ${brl(o.amount)}${o.net != null ? ' (líquido ' + brl(o.net) + ')' : ''} · ${t.toLocaleDateString('pt-BR')} ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>${chip(o)}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma compra neste mês.</p>'}
+    return `<li><div class="e">${esc(o.email)}<small>${isC(o) ? o.qty + ' perguntas ao chat 💬' : o.qty + ' ' + (o.qty === 1 ? 'indicação' : 'indicações')} · ${brl(o.amount)}${o.net != null ? ' (líquido ' + brl(o.net) + ')' : ''} · ${t.toLocaleDateString('pt-BR')} ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>${chip(o)}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma compra neste mês.</p>'}
   <p class="msg" style="margin-top:8px">Bruto é o valor pago pelo cliente; líquido é o que cai na sua conta, já sem a taxa do Mercado Pago.${ok.length && !hasNet ? ' *Algumas compras ainda sem o líquido informado.' : ''} Pix gerados e não pagos em 30 minutos aparecem como "Não pago".</p>`;
   document.getElementById('pm').onchange = (e) => drawPix(px, e.target.value);
 }
@@ -89,7 +90,9 @@ function drawCharges(cx, sel, liveEmails = new Set()) {
   document.getElementById('cm').onchange = (e) => drawCharges(cx, e.target.value, liveEmails);
 }
 const IN = '#ffd76a', OUT = '#ff8f7a';
-function flows(px, cx) {
+const USD = 5.30; // dólar com IOF, para estimar o custo da IA em reais
+const aiCost = (u) => ((u.in_tokens || 0) * 0.10 + (u.cache_read || 0) * 0.01 + (u.cache_write || 0) * 0.125 + (u.out_tokens || 0) * 0.50) / 1e6 * USD;
+function flows(px, cx, ai = []) {
   const f = [];
   const push = (o, date, kind) => {
     const amt = Number(o.amount || 0); if (!amt || !date) return;
@@ -97,12 +100,13 @@ function flows(px, cx) {
     const fee = o.net != null ? Math.max(0, amt - Number(o.net)) : 0;
     f.push({ date, inn: amt, out: fee, fee, back: 0, kind });
   };
-  px.filter((o) => o.credited || ['approved', 'refunded', 'charged_back'].includes(o.status)).forEach((o) => push(o, o.paid_at || o.created_at, 'pix'));
+  px.filter((o) => o.credited || ['approved', 'refunded', 'charged_back'].includes(o.status)).forEach((o) => push(o, o.paid_at || o.created_at, o.kind === 'chat' ? 'chat' : 'pix'));
+  ai.forEach((u) => { const c = aiCost(u); if (c > 0) f.push({ date: u.created_at, inn: 0, out: c, fee: 0, back: 0, ai: c, kind: 'chat' }); });
   cx.filter((o) => ['approved', 'refunded', 'charged_back'].includes(o.status)).forEach((o) => push(o, o.date, 'card'));
   return f;
 }
-function drawDash(px, cx, st = {}) {
-  const el = document.getElementById('dashCard'); const kind = st.k || 'all'; const f = flows(px, cx).filter((x) => kind === 'all' || x.kind === kind);
+function drawDash(px, cx, st = {}, ai = st.ai || []) {
+  const el = document.getElementById('dashCard'); const kind = st.k || 'all'; const f = flows(px, cx, ai).filter((x) => kind === 'all' || x.kind === kind);
   const yr = (d) => mkey(d).slice(0, 4);
   const years = [...new Set([String(new Date().getFullYear()), ...f.map((x) => yr(x.date))])].sort().reverse();
   const mode = st.mode || 'mes', y = st.y || years[0];
@@ -112,7 +116,7 @@ function drawDash(px, cx, st = {}) {
   const keyOf = (x) => (mode === 'mes' ? mkey(x.date) : yr(x.date));
   buckets.forEach((b) => { const r = f.filter((x) => keyOf(x) === b.k);
     b.inn = r.reduce((a, x) => a + x.inn, 0); b.out = r.reduce((a, x) => a + x.out, 0);
-    b.fee = r.reduce((a, x) => a + x.fee, 0); b.back = r.reduce((a, x) => a + x.back, 0);
+    b.fee = r.reduce((a, x) => a + x.fee, 0); b.back = r.reduce((a, x) => a + x.back, 0); b.ai = r.reduce((a, x) => a + (x.ai || 0), 0); b.chat = r.filter((x) => x.kind === 'chat').reduce((a, x) => a + x.inn, 0);
     b.card = r.filter((x) => x.kind === 'card').reduce((a, x) => a + x.inn, 0); b.pix = r.filter((x) => x.kind === 'pix').reduce((a, x) => a + x.inn, 0); });
   const T = (k) => buckets.reduce((a, b) => a + b[k], 0);
   const tin = T('inn'), tout = T('out'), max = Math.max(1, ...buckets.map((b) => Math.max(b.inn, b.out)));
@@ -125,17 +129,17 @@ function drawDash(px, cx, st = {}) {
       <text x="${x}" y="${Hh - 6}" text-anchor="middle">${b.label}</text></g>`; }).join('');
   const rows = buckets.filter((b) => b.inn || b.out).reverse().map((b) => `<tr class="${b.inn || b.out ? '' : 'z'}"><td>${b.label}</td><td>${brl(b.inn)}</td><td>${brl(b.out)}</td><td><b>${brl(b.inn - b.out)}</b></td></tr>`).join('');
   el.innerHTML = `<h2>Entradas e saídas</h2>
-  <div class="seg sk"><button data-k="all" class="${kind === 'all' ? 'on' : ''}">Tudo</button><button data-k="card" class="${kind === 'card' ? 'on' : ''}">Assinaturas</button><button data-k="pix" class="${kind === 'pix' ? 'on' : ''}">Indicações (Pix)</button></div>
+  <div class="seg sk"><button data-k="all" class="${kind === 'all' ? 'on' : ''}">Tudo</button><button data-k="card" class="${kind === 'card' ? 'on' : ''}">Assinaturas</button><button data-k="pix" class="${kind === 'pix' ? 'on' : ''}">Indicações (Pix)</button><button data-k="chat" class="${kind === 'chat' ? 'on' : ''}">Chat</button></div>
   <div class="seg sm"><button data-m="mes" class="${mode === 'mes' ? 'on' : ''}">Por mês</button><button data-m="ano" class="${mode === 'ano' ? 'on' : ''}">Por ano</button></div>
   ${mode === 'mes' ? `<div class="mon"><label for="dy">Ano</label><select id="dy">${years.map((k) => `<option${k === y ? ' selected' : ''}>${k}</option>`).join('')}</select></div>` : ''}
   <div class="dtot"><div><b style="color:${IN}">${brl(tin)}</b><span>entradas</span></div><div><b style="color:${OUT}">${brl(tout)}</b><span>saídas</span></div><div><b>${brl(tin - tout)}</b><span>saldo</span></div></div>
   <div class="lg"><span><i style="background:${IN}"></i>Entradas</span><span><i style="background:${OUT}"></i>Saídas</span></div>
   <svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Entradas e saídas"><line x1="0" x2="${W}" y1="${Hh - pb}" y2="${Hh - pb}" stroke="rgba(255,255,255,.25)"/>${bars}</svg>
   <table class="dt"><tr><th>${mode === 'mes' ? 'Mês' : 'Ano'}</th><th>Entradas</th><th>Saídas</th><th>Saldo</th></tr>${rows || '<tr><td colspan="4" style="text-align:center;opacity:.7">Sem movimento neste período.</td></tr>'}</table>
-  <p class="msg" style="margin-top:8px">Entradas: ${kind === 'all' ? brl(T('card')) + ' de assinaturas + ' + brl(T('pix')) + ' de Pix' : brl(tin) + (kind === 'card' ? ' de assinaturas' : ' de Pix')}. Saídas: ${brl(T('fee'))} de taxas do Mercado Pago${T('back') ? ' + ' + brl(T('back')) + ' devolvidos' : ''}. Saldo é o que fica para você.</p>`;
-  el.querySelectorAll('.sm button').forEach((b) => (b.onclick = () => drawDash(px, cx, { mode: b.dataset.m, y, k: kind })));
-  el.querySelectorAll('.sk button').forEach((b) => (b.onclick = () => drawDash(px, cx, { mode, y, k: b.dataset.k })));
-  const dy = document.getElementById('dy'); if (dy) dy.onchange = (e) => drawDash(px, cx, { mode, y: e.target.value, k: kind });
+  <p class="msg" style="margin-top:8px">Entradas: ${kind === 'all' ? brl(T('card')) + ' de assinaturas + ' + brl(T('pix')) + ' de indicações' + (T('chat') ? ' + ' + brl(T('chat')) + ' do chat' : '') : brl(tin) + ({ card: ' de assinaturas', pix: ' de indicações', chat: ' de pacotes do chat' }[kind])}. Saídas: ${brl(T('fee'))} de taxas do Mercado Pago${T('ai') ? ' + ' + brl(T('ai')) + ' de IA (estimado)' : ''}${T('back') ? ' + ' + brl(T('back')) + ' devolvidos' : ''}. Saldo é o que fica para você.</p>`;
+  el.querySelectorAll('.sm button').forEach((b) => (b.onclick = () => drawDash(px, cx, { mode: b.dataset.m, y, k: kind, ai })));
+  el.querySelectorAll('.sk button').forEach((b) => (b.onclick = () => drawDash(px, cx, { mode, y, k: b.dataset.k, ai })));
+  const dy = document.getElementById('dy'); if (dy) dy.onchange = (e) => drawDash(px, cx, { mode, y: e.target.value, k: kind, ai });
 }
 async function load(openGift = false) {
   const r = await fetch('/api/admin/subs', { headers: H });
@@ -143,7 +147,7 @@ async function load(openGift = false) {
   const now = Date.now();
   // Tentativas de assinatura que nunca foram pagas (testes, checkout abandonado) não aparecem no Painel.
   const rows = (await r.json()).filter((x) => !(x.status === 'pending' && !(x.until && new Date(x.until) > now)));
-  const [px, cr] = await Promise.all(['pix', 'charges?debug=1'].map((k) => fetch('/api/admin/' + k, { headers: H }).then((x) => (x.ok ? x.json() : [])).catch(() => [])));
+  const [px, cr, ch] = await Promise.all(['pix', 'charges?debug=1', 'chat'].map((k) => fetch('/api/admin/' + k, { headers: H }).then((x) => (x.ok ? x.json() : [])).catch(() => [])));
   const cx = Array.isArray(cr) ? cr : (cr.charges || []); window.__cerr = (cr && cr.errors) || [];
   const act = rows.filter((x) => x.until && new Date(x.until) > now);
   const soon = act.filter((x) => new Date(x.until) - now <= 5 * 864e5);
@@ -165,7 +169,7 @@ async function load(openGift = false) {
   ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>
   <div class="card"><h2>E-mail de boas-vindas</h2><p class="msg">Todo assinante novo recebe este e-mail com o botão de entrar. Mande um para você para ver como chega.</p>
   <button id="tm">Enviar e-mail de teste para mim</button><p class="msg" id="tmm"></p></div>`;
-  drawDash(px, cx); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawPix(px);
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawPix(px);
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('tm').onclick = async () => {
     const m = document.getElementById('tmm'); m.textContent = 'Enviando…';
