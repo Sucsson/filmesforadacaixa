@@ -1,6 +1,6 @@
 import CATALOG from '../_catalog.js';
 import MOODS from '../_moods.js';
-import { json, getUser, rpc, db, chatStatus } from '../_lib.js';
+import { json, getUser, rpc, db, chatStatus, notify } from '../_lib.js';
 // Chat de indicação personalizada.
 // GET: saldo de perguntas (e dá o presente de assinante, se for a primeira vez).
 // POST { messages: [{ role: 'user'|'assistant', content }] }: gasta 1 pergunta e devolve a indicação.
@@ -80,6 +80,7 @@ export const onRequestPost = async ({ request, env }) => {
     // Falhou: devolve a pergunta para a pessoa não perder o crédito.
     await rpc(env, 'add_chat_credits', { p_email: user.email, p_qty: 1 }).catch(() => {});
     console.log('anthropic', r && r.status, JSON.stringify(j || {}).slice(0, 300));
+    await notify(env, 'erro_chat', 'Erro no chat com IA', [`Status: ${r ? r.status : 'sem resposta'}`, JSON.stringify((j && j.error) || {}).slice(0, 300), 'A pergunta foi devolvida para a pessoa.'], 'erro');
     return json({ error: 'ia', chat: left + 1 }, 502);
   }
 

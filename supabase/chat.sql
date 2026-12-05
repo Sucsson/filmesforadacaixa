@@ -64,3 +64,16 @@ grant execute on function public.use_chat_credit(text) to service_role;
 grant execute on function public.give_chat_gift(text, integer) to service_role;
 grant all on public.chat_credits, public.chat_usage to service_role;
 grant usage, select on sequence public.chat_usage_id_seq to service_role;
+
+-- Registro de acontecimentos do site (vendas, assinaturas, erros), usado nos avisos por e-mail
+-- e na conferência diária de saúde do site.
+create table if not exists public.events (
+  id         bigserial primary key,
+  kind       text not null,        -- ex.: 'pix_pago', 'assinatura_nova', 'erro_webhook'
+  level      text not null default 'info',  -- 'info' ou 'erro'
+  detail     text,
+  created_at timestamptz default now()
+);
+alter table public.events enable row level security;
+grant all on public.events to service_role;
+grant usage, select on sequence public.events_id_seq to service_role;

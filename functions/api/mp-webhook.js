@@ -1,4 +1,4 @@
-import { json, mp, db, getSub, upsertSub, untilFromPreapproval, hmacHex, lower, creditPixPayment, sendWelcome } from '../_lib.js';
+import { json, mp, db, getSub, upsertSub, untilFromPreapproval, hmacHex, lower, creditPixPayment, sendWelcome, notify } from '../_lib.js';
 // Recebe os avisos do Mercado Pago e atualiza a assinatura no banco.
 // Cadastre no Mercado Pago: https://filmesforadacaixa.com.br/api/mp-webhook
 // com os eventos "Planos e assinaturas". Os Pix de giros avulsos avisam
@@ -31,7 +31,13 @@ async function syncPreapproval(env, id) {
     until: untilFromPreapproval(p, prev ? prev.until : null),
   });
   // Primeira vez que a assinatura fica ativa: manda o e-mail de boas-vindas com o link de acesso.
-  if (p.status === 'authorized' && (!prev || prev.status !== 'authorized')) await sendWelcome(env, email);
+  if (p.status === 'authorized' && (!prev || prev.status !== 'authorized')) {
+    await sendWelcome(env, email);
+    await notify(env, 'assinatura_nova', `Nova assinatura: ${email}`, [`${email} assinou o acervo completo no cartão.`]);
+  } else if (prev && prev.status !== p.status && ['cancelled', 'paused'].includes(p.status)) {
+    await notify(env, 'assinatura_' + p.status, `Assinatura ${p.status === 'cancelled' ? 'cancelada' : 'pausada'}: ${email}`,
+      [`A assinatura de ${email} foi ${p.status === 'cancelled' ? 'cancelada' : 'pausada'}. O acesso continua até ${prev.until ? new Date(prev.until).toLocaleDateString('pt-BR') : 'o fim do período pago'}.`]);
+  }
 }
 
 export const onRequestPost = async ({ request, env }) => {
@@ -53,12 +59,24 @@ export const onRequestPost = async ({ request, env }) => {
     } else if (type.includes('authorized_payment')) {
       const pay = await mp(env, `/authorized_payments/${dataId}`);
       if (pay.preapproval_id) await syncPreapproval(env, pay.preapproval_id);
+      const ps = pay.payment && pay.payment.status;
+      // O Mercado Pago pode repetir o mesmo aviso: só avisa uma vez por cobrança.
+      const seen = ps ? await db(env, `events?detail=like.*ref%20${encodeURIComponent(dataId)}*&select=id&limit=1`).catch(() => []) : [];
+      if (seen && seen.length) return json({ ok: true });
+      if (ps === 'rejected') {
+        const rows = await db(env, `subscriptions?preapproval_id=eq.${encodeURIComponent(pay.preapproval_id)}&select=email`).catch(() => null);
+        const who = rows && rows[0] ? rows[0].email : 'um assinante';
+        await notify(env, 'cobranca_recusada', `Cobrança recusada: ${who}`, [`O cartão de ${who} recusou a cobrança mensal (${pay.payment.status_detail || 'sem detalhe'}). O Mercado Pago costuma tentar de novo nos próximos dias.`, `ref ${dataId}`]);
+      } else if (ps === 'approved') {
+        await notify(env, 'cobranca_paga', 'Cobrança mensal paga', [`Uma renovação de assinatura foi paga: R$ ${Number(pay.transaction_amount || 0).toFixed(2).replace('.', ',')}.`, `ref ${dataId}`]);
+      }
     } else if (type.includes('preapproval')) {
       await syncPreapproval(env, dataId);
     }
     return json({ ok: true });
   } catch (e) {
     // 500 faz o Mercado Pago tentar de novo mais tarde.
+    await notify(env, 'erro_webhook', 'Erro ao processar aviso do Mercado Pago', [`Tipo: ${type}`, String(e.message || e).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e-mail]').slice(0, 300)], 'erro');
     return json({ error: String(e.message || e) }, 500);
   }
 };

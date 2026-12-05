@@ -134,6 +134,8 @@ export async function creditPixPayment(env, pay) {
   if (!rows || !rows.length) return false;
   if (isChat) await rpc(env, 'add_chat_credits', { p_email: rows[0].email, p_qty: rows[0].qty });
   else await rpc(env, 'add_credits', { p_email: rows[0].email, p_qty: rows[0].qty });
+  const o = rows[0], brl = 'R$ ' + Number(o.amount).toFixed(2).replace('.', ',');
+  await notify(env, 'pix_pago', `Compra no Pix: ${brl}`, [`${o.email} comprou ${o.qty} ${isChat ? 'perguntas ao chat' : o.qty === 1 ? 'indicação' : 'indicações'} por ${brl}.`]);
   return true;
 }
 
@@ -254,4 +256,30 @@ Você pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder 
     if (!r.ok) console.log('resend', r.status, (await r.text()).slice(0, 200));
     return r.ok;
   } catch (e) { console.log('resend erro', String(e)); return false; }
+}
+
+// ---------- avisos para o dono ----------
+// Registra um acontecimento e manda e-mail para ADMIN_EMAIL. Erros do mesmo tipo
+// só geram um e-mail por hora, para não lotar a caixa de entrada.
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export async function notify(env, kind, subject, lines = [], level = 'info') {
+  try {
+    let recent = [];
+    if (level === 'erro') {
+      const since = new Date(Date.now() - 3600e3).toISOString();
+      recent = (await db(env, `events?kind=eq.${encodeURIComponent(kind)}&created_at=gte.${since}&select=id&limit=1`).catch(() => [])) || [];
+    }
+    await db(env, 'events', { method: 'POST', body: [{ kind, level, detail: lines.join(' | ').slice(0, 1000) }] }).catch(() => {});
+    if (recent.length || !env.RESEND_API_KEY || !env.ADMIN_EMAIL) return;
+    const site = (env.SITE_URL || 'https://filmesforadacaixa.com.br').replace(/\/$/, '');
+    const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#2a1216;max-width:520px">
+<p style="font-size:18px;font-weight:bold;margin:0 0 10px">${esc(subject)}</p>
+${lines.map((l) => `<p style="margin:0 0 6px">${esc(l)}</p>`).join('')}
+<p style="margin:16px 0 0"><a href="${site}/admin.html" style="color:#b3122e">Abrir o Painel</a></p></div>`;
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: env.MAIL_FROM || 'Filmes Fora da Caixa <contato@filmesforadacaixa.com.br>', to: [env.ADMIN_EMAIL], subject: `${level === 'erro' ? '⚠️' : '🔔'} ${subject}`, html }),
+    });
+  } catch (e) { console.log('notify', String(e)); }
 }
