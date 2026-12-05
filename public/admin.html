@@ -64,9 +64,9 @@ function drawPix(px, sel) {
     : (now - new Date(o.created_at)) > 31 * 60e3 || ['cancelled', 'rejected', 'expired'].includes(o.status) ? '<span class="chip exp">Não pago</span>' : '<span class="chip pend">Aguardando</span>';
   el.innerHTML = `<h2>Compras no Pix (indicações e chat)</h2>
   <div class="mon"><label for="pm">Mês</label><select id="pm">${months.map((k) => `<option value="${k}"${k === m ? ' selected' : ''}>${mlabel(k)}</option>`).join('')}</select></div>
-  <div class="tot"><div><b>${ok.length}</b><span>compras pagas</span></div><div><b>${qty}${qtyC ? ' · ' + qtyC : ''}</b><span>${qtyC ? 'indicações · perguntas do chat' : 'indicações vendidas'}</span></div><div><b>${brl(val)}</b><span>bruto</span></div><div><b>${brl(ok.length ? net : 0)}</b><span>líquido${ok.length && !hasNet ? '*' : ''}</span></div></div>
+  <div class="tot"><div><b>${ok.length}</b><span>compras pagas</span></div><div><b>${qty}${qtyC ? ' · ' + qtyC : ''}</b><span>${qtyC ? 'indicações · créditos do chat' : 'indicações vendidas'}</span></div><div><b>${brl(val)}</b><span>bruto</span></div><div><b>${brl(ok.length ? net : 0)}</b><span>líquido${ok.length && !hasNet ? '*' : ''}</span></div></div>
   ${inM.length ? '<ul>' + inM.map((o) => { const t = new Date(o.paid_at || o.created_at);
-    return `<li><div class="e">${esc(o.email)}<small>${isC(o) ? o.qty + ' perguntas ao chat 💬' : o.qty + ' ' + (o.qty === 1 ? 'indicação' : 'indicações')} · ${brl(o.amount)}${o.net != null ? ' (líquido ' + brl(o.net) + ')' : ''} · ${t.toLocaleDateString('pt-BR')} ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>${chip(o)}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma compra neste mês.</p>'}
+    return `<li><div class="e">${esc(o.email)}<small>${isC(o) ? o.qty + ' créditos do chat 💬' : o.qty + ' ' + (o.qty === 1 ? 'indicação' : 'indicações')} · ${brl(o.amount)}${o.net != null ? ' (líquido ' + brl(o.net) + ')' : ''} · ${t.toLocaleDateString('pt-BR')} ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>${chip(o)}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma compra neste mês.</p>'}
   <p class="msg" style="margin-top:8px">Bruto é o valor pago pelo cliente; líquido é o que cai na sua conta, já sem a taxa do Mercado Pago.${ok.length && !hasNet ? ' *Algumas compras ainda sem o líquido informado.' : ''} Pix gerados e não pagos em 30 minutos aparecem como "Não pago".</p>`;
   document.getElementById('pm').onchange = (e) => drawPix(px, e.target.value);
 }
@@ -190,11 +190,11 @@ function drawAI(ch) {
   const $u = (v) => 'US$ ' + v.toFixed(v < 1 ? 3 : 2).replace('.', ',');
   el.innerHTML = `<h2>Chat com IA: gastos</h2>
   ${ch && ch.missing ? '<p class="msg">Rode o chat.sql no Supabase para registrar o uso.</p>' : ''}
-  <div class="tot"><div><b>${inM.length}</b><span>perguntas este mês</span></div><div><b>${$u(totM)}</b><span>gasto este mês (${brl(totM * USD)})</span></div><div><b>${$u(tot)}</b><span>gasto desde o início</span></div><div><b>${$u(left)}</b><span>sobra estimada do crédito</span></div></div>
+  <div class="tot"><div><b>${inM.length}</b><span>mensagens este mês</span></div><div><b>${$u(totM)}</b><span>gasto este mês (${brl(totM * USD)})</span></div><div><b>${$u(tot)}</b><span>gasto desde o início</span></div><div><b>${$u(left)}</b><span>sobra estimada do crédito</span></div></div>
   <table class="dt"><tr><th>Quem usou</th><th>Este mês</th><th>Desde o início</th></tr>
   <tr><td>👤 Você (testes)</td><td>${meM.n} perg. · ${$u(meM.v)}</td><td>${meT.n} perg. · ${$u(meT.v)}</td></tr>
   <tr><td>👥 Usuários</td><td>${usM.n} perg. · ${$u(usM.v)}</td><td>${usT.n} perg. · ${$u(usT.v)}</td></tr></table>
-  <p class="msg" style="margin-top:8px">Média por pergunta: ${$u(per)} (${brl(per * USD)}). ${per ? 'Com o que sobra, dá para cerca de <b>' + Math.floor(left / per).toLocaleString('pt-BR') + ' perguntas</b>.' : ''}</p>
+  <p class="msg" style="margin-top:8px">Média por mensagem: ${$u(per)} (${brl(per * USD)}). ${per ? 'Com o que sobra, dá para cerca de <b>' + Math.floor(left / per).toLocaleString('pt-BR') + ' perguntas</b>.' : ''}</p>
   <label for="aiput">Crédito total que você já colocou na Anthropic (US$)</label><input id="aiput" type="number" min="0" step="1" value="${put}">
   <p class="msg" style="margin-top:8px">Valores estimados pelo site a partir do uso registrado (inclui os seus testes). O valor exato fica em <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>, em Usage e Billing.</p>`;
   document.getElementById('aiput').onchange = (e) => { try { localStorage.setItem('fdc:aiput', String(+e.target.value || 0)); } catch (x) {} drawAI(ch); };
@@ -226,10 +226,10 @@ async function load(openGift = false) {
   <label for="ut">Acesso até</label><input id="ut" type="date">
   <label for="nt">Observação (opcional)</label><input id="nt" placeholder="Ex.: sorteio do Instagram">
   <button id="go">Dar cortesia</button>
-  <h2 style="margin-top:18px">💬 Dar perguntas do chat</h2><p class="msg">Para compensar uma falha ou presentear alguém.</p>
+  <h2 style="margin-top:18px">💬 Dar créditos do chat</h2><p class="msg">Para compensar uma falha ou presentear alguém.</p>
   <label for="cge">E-mail</label><input id="cge" type="email" placeholder="cliente@email.com">
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
-  <button id="cgo">Dar perguntas</button><p class="msg" id="cgm"></p>
+  <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p>
   ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>
   <div class="card"><h2>E-mail de boas-vindas</h2><p class="msg">Todo assinante novo recebe este e-mail com o botão de entrar. Mande um para você para ver como chega.</p>
   <button id="tm">Enviar e-mail de teste para mim</button><p class="msg" id="tmm"></p></div>`;
@@ -243,7 +243,7 @@ async function load(openGift = false) {
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';
     const r = await fetch('/api/admin/chatgift', { method: 'POST', headers: H, body: JSON.stringify({ email: document.getElementById('cge').value, qty: document.getElementById('cgq').value }) });
-    const j = await r.json().catch(() => ({})); m.textContent = j.ok ? 'Feito! Saldo de perguntas agora: ' + j.balance + '.' : 'Erro: ' + (j.error || r.status);
+    const j = await r.json().catch(() => ({})); m.textContent = j.ok ? 'Feito! Saldo de créditos agora: ' + j.balance + '.' : 'Erro: ' + (j.error || r.status);
   };
   document.getElementById('go').onclick = async () => {
     const gm = document.getElementById('gm');

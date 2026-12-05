@@ -135,7 +135,7 @@ export async function creditPixPayment(env, pay) {
   if (isChat) await rpc(env, 'add_chat_credits', { p_email: rows[0].email, p_qty: rows[0].qty });
   else await rpc(env, 'add_credits', { p_email: rows[0].email, p_qty: rows[0].qty });
   const o = rows[0], brl = 'R$ ' + Number(o.amount).toFixed(2).replace('.', ',');
-  await notify(env, 'pix_pago', `Compra no Pix: ${brl}`, [`${o.email} comprou ${o.qty} ${isChat ? 'perguntas ao chat' : o.qty === 1 ? 'indicação' : 'indicações'} por ${brl}.`]);
+  await notify(env, 'pix_pago', `Compra no Pix: ${brl}`, [`${o.email} comprou ${o.qty} ${isChat ? 'créditos do chat' : o.qty === 1 ? 'indicação' : 'indicações'} por ${brl}.`]);
   return true;
 }
 

@@ -357,7 +357,7 @@ async function startPix(body, onPaid) {
   const msg = $('gMsg'); msg.textContent = 'Gerando o Pix…';
   const r = await api('/api/giros', { method: 'POST', body: JSON.stringify(body) }); const j = await r.json();
   if (!r.ok || !j.qr) throw new Error('pix');
-  const what = j.kind === 'chat' ? `${j.qty} perguntas ao chat` : `${j.qty} ${pl(j.qty, 'indicação', 'indicações')}`;
+  const what = j.kind === 'chat' ? `${j.qty} créditos do chat` : `${j.qty} ${pl(j.qty, 'indicação', 'indicações')}`;
   $('gStep1').hidden = true; $('gStep2').hidden = false;
   $('gInfo').innerHTML = `<b>${what} · ${brl(j.amount)}</b><br>Pague pelo app do seu banco. O código vale por 30 minutos.`;
   $('gImg').src = 'data:image/png;base64,' + j.img; $('gImg').hidden = !j.img;
@@ -453,9 +453,9 @@ const chFilm = (f) => { const el = document.createElement('div'); el.className =
 function chDrawLog() { chLog.innerHTML = ''; $('chClr').hidden = !CHM.length; CHM.forEach((m) => { chSay(m.role === 'user' ? 'u' : 'a', m.role === 'user' ? esc(m.content) : md(m.content)); (m.films || []).forEach(chFilm); }); $('chSug').hidden = CHM.length > 0; }
 function chDraw() {
   const n = CH.chat;
-  $('chBal').textContent = n == null ? '' : n > 0 ? `💬 Você tem ${n} ${pl(n, 'pergunta', 'perguntas')}` : '🔒 Você não tem perguntas disponíveis';
+  $('chBal').textContent = n == null ? '' : n > 0 ? `💬 Você tem ${n} ${pl(n, 'crédito', 'créditos')}` : '🔒 Você não tem créditos disponíveis';
   const buy = n === 0 && CH.on; $('chBuy').hidden = !buy; $('chSug').hidden = CHM.length > 0 || buy; document.querySelector('.chrule').hidden = buy || !CH.on; $('chForm').hidden = buy || !CH.on;
-  $('chBuyTx').textContent = CHM.length ? 'Suas perguntas acabaram. Escolha um pacote, pago no Pix:' : 'Cada pergunta ao chat usa 1 crédito. Escolha um pacote, pago no Pix:';
+  $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Escolha um pacote, pago no Pix:' : 'Cada mensagem ao chat usa 1 crédito. Escolha um pacote, pago no Pix:';
   $('chSubB').parentElement.hidden = FULL();
   $('chatFab').innerHTML = '<span aria-hidden="true">💬</span> Pergunte ao FDC' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
 }
@@ -464,7 +464,7 @@ async function chLoad() {
   try { const j = await api('/api/chat').then((x) => x.json()); if (j && 'chat' in j) { CH = j;
       if (j.feedback) CHF = j.feedback;
       if (Array.isArray(j.history)) { CHM = j.history; LS.set('fdc:chat', CHM.slice(-30)); chDrawLog(); }
-      if (j.gift) $('chMsg').innerHTML = '🎁 Presente de assinante: <b>10 perguntas</b> liberadas para você!'; } } catch (e) {}
+      if (j.gift) $('chMsg').innerHTML = '🎁 Presente de assinante: <b>10 créditos</b> liberados para você!'; } } catch (e) {}
   chDraw();
 }
 async function openChat() {
@@ -506,7 +506,7 @@ function surprise(step = 0, ans = []) {
     box.querySelectorAll('button').forEach((x) => (x.disabled = true)); b.classList.add('on');
     surprise(step + 1, ans.concat(b.textContent)); });
   chLog.append(box); chLog.scrollTop = chLog.scrollHeight;
-  if (step === 0) $('chMsg').textContent = 'Responda 5 perguntinhas. Só a indicação final usa 1 pergunta do seu saldo.';
+  if (step === 0) $('chMsg').textContent = 'Responda 5 perguntinhas. Só a indicação final usa 1 crédito.';
 }
 chIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('chForm').requestSubmit(); } });
 $('chForm').addEventListener('submit', async (e) => {
@@ -522,14 +522,14 @@ $('chForm').addEventListener('submit', async (e) => {
     if ('chat' in j) CH.chat = j.chat;
     if (!r.ok) {
       CHM.pop();
-      $('chMsg').textContent = r.status === 402 ? '' : r.status === 429 ? '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras. Volte amanhã para pedir suas indicações.' : 'Não consegui responder agora. Sua pergunta não foi descontada; tente de novo.';
+      $('chMsg').textContent = r.status === 402 ? '' : r.status === 429 ? '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras. Volte amanhã para pedir suas indicações.' : 'Não consegui responder agora. Seu crédito não foi descontado; tente de novo.';
       chDrawLog(); chIn.value = t;
     } else {
       CHM.push({ role: 'assistant', content: j.reply || '', films: j.films || [] });
       chSay('a', md(j.reply || '')); (j.films || []).forEach(chFilm);
       CHQ = !!j.clarify; $('chClr').hidden = false;
       CHM = CHM.slice(-60); LS.set('fdc:chat', CHM.slice(-30));
-      if (j.clarify) $('chMsg').textContent = 'Essa pergunta para entender seu pedido não foi descontada.';
+      if (j.clarify) $('chMsg').textContent = 'Não descontamos crédito por essa pergunta para entender seu pedido.';
       if (j.warn) $('chMsg').textContent = j.warn >= 3 ? '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras.' : `⚠️ Aviso ${j.warn} de 3.`;
     }
   } catch (err) { wait.remove(); CHM.pop(); chIn.value = t; $('chMsg').textContent = 'Sem conexão. Tente de novo.'; }
@@ -542,7 +542,7 @@ $('chBuy').addEventListener('click', async (e) => {
   try {
     await startPix({ kind: 'chat', qty: pack }, (st, j) => {
       CH.chat = st.chat; chDraw();
-      $('gMsg').innerHTML = `✅ Pagamento confirmado! <b>${j.qty} perguntas</b> liberadas. <button type="button" class="ok wide" id="gToChat">Voltar ao chat</button>`;
+      $('gMsg').innerHTML = `✅ Pagamento confirmado! <b>${j.qty} créditos</b> liberados. <button type="button" class="ok wide" id="gToChat">Voltar ao chat</button>`;
       $('gToChat').onclick = () => { dGiros.close(); openChat(); };
     });
   } catch (err) { $('gMsg').textContent = 'Não consegui gerar o Pix agora. Tente de novo em instantes.'; }
