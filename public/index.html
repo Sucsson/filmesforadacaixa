@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script>/* Telas grandes: o layout de 1440px cresce junto com a tela, mantendo as proporções. */
+(function(){var B=1440;function f(){var w=document.documentElement.clientWidth||innerWidth,z=w>B?w/B:1;document.documentElement.style.zoom=z>1?z.toFixed(4):'';document.documentElement.style.setProperty('--z',z.toFixed(4));}f();addEventListener('resize',f);})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Filmes Fora da Caixa</title>
@@ -215,7 +217,7 @@ body:not(.guest) .own.ready{display:block}
 .own .sa .warnb{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;background:#fff6e6;color:#9c0f27;font:700 12.5px Inter,sans-serif;text-decoration:none}
 .md .idl{flex-wrap:wrap}.md .idl b{white-space:nowrap}.md .idl button{flex:1 1 100%}
 
-dialog.md{max-height:calc(100vh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;position:fixed}
+dialog.md{max-height:calc((100vh - 24px) / var(--z,1));overflow-y:auto;-webkit-overflow-scrolling:touch;position:fixed}
 .md .mdx{position:sticky;top:0;float:right;margin:-8px -8px 0 0;width:44px;height:44px;border-radius:50%;border:0;background:#9c0f27;color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:2}
 .md .mdsp{height:0}
 body.inapp .md .mdsp{height:190px}
@@ -299,8 +301,8 @@ li:has(>.acts)>.acts{margin-top:auto;padding-top:8px}
 
 @media (max-width:520px){.md{padding:24px 26px 20px}.md .ben li{padding-right:6px}.md .ben li.top{padding-right:14px}.curnote{padding:10px 14px}}
 
-dialog.md{max-height:calc(100dvh - 16px);margin:auto}
-@supports not (height:100dvh){dialog.md{max-height:calc(100vh - 60px)}}
+dialog.md{max-height:calc((100dvh - 16px) / var(--z,1));margin:auto}
+@supports not (height:100dvh){dialog.md{max-height:calc((100vh - 60px) / var(--z,1))}}
 .md .mdx{width:38px;height:38px;min-height:0;min-width:0;padding:0;display:flex;align-items:center;justify-content:center;margin:0 -6px 0 10px;font-size:20px;box-shadow:0 2px 8px rgba(156,15,39,.25)}
 .md .mdx:focus,.md .mdx:focus-visible{outline:none}
 .md h3{line-height:1.15;margin-bottom:4px}
@@ -309,7 +311,7 @@ dialog.md{max-height:calc(100dvh - 16px);margin:auto}
 
 @media (max-width:520px){.md .ben{font-size:13.5px;line-height:1.38;margin-bottom:10px}.md .ben li{padding-top:2px;padding-bottom:2px}.md .ben li::before{top:2px}.md .ben li.top{padding-top:6px;padding-bottom:6px}.md .ben li.top::before{top:6px}.md .curnote{font-size:12.5px;line-height:1.4}.md h3{font-size:21px}}
 /* Visitante e conta grátis: o topo vermelho com a moldura ocupa a tela toda, com o conteúdo distribuído por igual */
-body.guest header{min-height:100vh;min-height:100svh;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start}
+body.guest header{min-height:calc(100vh / var(--z,1));min-height:calc(100svh / var(--z,1));box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start}
 body.guest header>.hd,body.guest header>.acctbar,body.guest header>.pick,body.guest header>.saved{align-self:stretch}
 body.guest header>.roll{margin-top:max(16px,min(6vh,56px))}body.guest header>.gx2{margin-top:max(12px,min(5vh,48px))}
 body.guest header>.follow{margin-top:auto}
