@@ -155,7 +155,7 @@ const LBL = { bom: THUMB.replace('width="20" height="20"', 'width="14" height="1
 
 function item(d) {
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]), admin = ME.admin;
-  return `<li class="${x}"><div class="t">${esc(disp(d))}${fav ? `<span class="fvb" title="Favorito do FDC">${STAR(13)} Favorito do FDC</span>` : ''}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${d[7] ? `<div class="sy">${esc(d[7])}</div>` : ''}<div class="m">${esc(meta(d))}</div><div class="acts" data-t="${k}"><button type="button" class="ico${admin && fav ? ' isfav' : ''}" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="${admin ? 'Bom (toque de novo para recomendar)' : 'Bom'}">${admin && fav ? STAR(20) : THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Ruim">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button><button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button><i class="brk"></i>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="watch" href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a></div>${BS[d[0]] ? bastHTML(d[0]) : ''}</li>`;
+  return `<li class="${x}"><div class="t">${esc(disp(d))}${fav ? `<span class="fvb" title="Favorito do FDC">${STAR(13)} Favorito do FDC</span>` : ''}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${d[7] ? `<div class="sy">${esc(d[7])}</div>` : ''}<div class="m">${esc(meta(d))}</div><div class="acts" data-t="${k}"><button type="button" class="ico${admin && fav ? ' isfav' : ''}" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="${admin ? 'Bom (toque de novo para recomendar)' : 'Bom'}">${admin && fav ? STAR(20) : THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Ruim">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button><button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button><i class="brk"></i>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a></div>${BS[d[0]] ? bastHTML(d[0]) : ''}</li>`;
 }
 
 function stats() {
@@ -267,7 +267,7 @@ async function roll() {
 function showPick() {
   LS.set('fdc:pick', PICK);
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
-  pickEl.innerHTML = `<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p>${FAV.has(d[0]) ? `<span class="fvb">${STAR(13)} Favorito do FDC</span>` : ''}<h3>${esc(disp(d))}</h3>${d[7] ? `<p class="sy">${esc(d[7])}</p>` : ''}<p class="m">${esc(meta(d))}</p><div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${BS[d[0]] ? bastHTML(d[0]) : ''}`;
+  pickEl.innerHTML = `<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p>${FAV.has(d[0]) ? `<span class="fvb">${STAR(13)} Favorito do FDC</span>` : ''}<h3>${esc(disp(d))}</h3>${d[7] ? `<p class="sy">${esc(d[7])}</p>` : ''}<p class="m">${esc(meta(d))}</p><div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${BS[d[0]] ? bastHTML(d[0]) : ''}`;
   pickEl.hidden = false;
 }
 showPick();
@@ -284,7 +284,7 @@ function showSaved() {
   if (FULL()) { savedEl.hidden = true; return; }
   const L = [...SV].map((t) => SVD[t]).filter(Boolean);
   savedEl.hidden = !L.length; if (!L.length) return;
-  savedEl.innerHTML = '<h4>Seus filmes salvos</h4><ul>' + L.map((d) => `<li><span>${esc(disp(d))}</span><span><a href="${watchUrl(d)}" target="_blank" rel="noopener">Onde assistir</a><button type="button" data-rm="${esc(d[0])}" aria-label="Remover">×</button></span></li>`).join('') + '</ul>';
+  savedEl.innerHTML = '<h4>Seus filmes salvos</h4><ul>' + L.map((d) => `<li><span>${esc(disp(d))}</span><span><a href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a><button type="button" data-rm="${esc(d[0])}" aria-label="Remover">×</button></span></li>`).join('') + '</ul>';
 }
 savedEl.addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (!b) return; toggleSave(b.dataset.rm); showSaved(); showPick(); });
 
@@ -383,6 +383,50 @@ $('gPay').addEventListener('click', async () => {
   } catch (e) { $('gPay').disabled = false; $('gMsg').textContent = 'Não consegui gerar o Pix agora. Tente de novo em instantes.'; }
 });
 
+
+// ---------- card "Onde assistir" ----------
+const SVC = {
+  'Netflix': ['#e50914', (q) => 'https://www.netflix.com/search?q=' + q],
+  'Prime Video': ['#1399ff', (q) => 'https://www.primevideo.com/search/?phrase=' + q],
+  'Max': ['#002be7', (q) => 'https://play.max.com/search?q=' + q],
+  'Disney+': ['#113ccf', (q) => 'https://www.disneyplus.com/search?q=' + q],
+  'Apple TV': ['#111111', (q) => 'https://tv.apple.com/search?term=' + q],
+  'Globoplay': ['#fb0234', (q) => 'https://globoplay.globo.com/busca/?q=' + q],
+  'MUBI': ['#001489', (q) => 'https://mubi.com/pt/search/films?query=' + q],
+  'Paramount+': ['#0064ff', null], 'Telecine': ['#e4002b', null], 'Claro tv+': ['#da291c', null],
+  'YouTube': ['#ff0000', (q) => 'https://www.youtube.com/results?search_query=' + q],
+  'Google Play': ['#01875f', (q) => 'https://play.google.com/store/search?c=movies&q=' + q],
+  'Looke': ['#ff4b00', null], 'Pluto TV': ['#2d2d2d', null], 'Filmicca': ['#222', null],
+  'Belas Artes à La Carte': ['#7b1f2a', null], 'Reserva Imovision': ['#333', null], 'Itaú Cultural Play': ['#ec7000', null],
+};
+const TIPO = { assinatura: 'Incluído na assinatura', aluguel: 'Aluguel', compra: 'Compra', gratis: 'Grátis', anuncios: 'Grátis com anúncios' };
+const PAIS = { US: '🇺🇸 Estados Unidos', GB: '🇬🇧 Reino Unido', ES: '🇪🇸 Espanha', PT: '🇵🇹 Portugal', FR: '🇫🇷 França', DE: '🇩🇪 Alemanha', IT: '🇮🇹 Itália', JP: '🇯🇵 Japão', KR: '🇰🇷 Coreia do Sul', MX: '🇲🇽 México', AR: '🇦🇷 Argentina', CA: '🇨🇦 Canadá' };
+const dOnde = $('dOnde');
+function ondeRows(list, title) {
+  return list.map((o) => { const c = SVC[o.s] || ['#5a1a10', null]; const q = encodeURIComponent(qname(title));
+    const url = o.u || (c[1] ? c[1](q) : 'https://www.google.com/search?q=' + encodeURIComponent(qname(title) + ' ' + o.s));
+    return `<a class="osv" href="${esc(url)}" target="_blank" rel="noopener"><span class="olg" style="background:${c[0]}">${esc(o.s.slice(0, 1))}</span><span class="onm"><b>${esc(o.s)}</b><small>${esc(TIPO[o.t] || o.t || '')}</small></span><span class="oar">Abrir ›</span></a>`; }).join('');
+}
+async function openOnde(title, href) {
+  const d = (D || []).find((x) => x[0] === title) || (PICK && PICK[0] === title ? PICK : null);
+  $('oTit').textContent = d ? disp(d) : title;
+  $('oBody').innerHTML = '<p class="msg">Carregando…</p>'; $('oGoogle').href = href; openD(dOnde);
+  let j = null; try { j = await fetch('/api/onde?t=' + encodeURIComponent(title)).then((r) => r.json()); } catch (e) {}
+  const dt = j && j.at ? new Date(j.at + 'T12:00:00').toLocaleDateString('pt-BR') : '';
+  let h = '';
+  if (j && j.br && j.br.length) h += `<h4>🇧🇷 No Brasil</h4><div class="olist">${ondeRows(j.br, title)}</div>`;
+  else if (j && j.at) h += '<p class="onone">Não encontramos este filme em streaming no Brasil na última conferência. Ele pode estar disponível para compra digital ou em mídia física.</p>';
+  else h += '<p class="onone">Ainda estamos conferindo onde este filme está disponível. Enquanto isso, a busca abaixo mostra as opções.</p>';
+  const ex = j && j.ex ? Object.entries(j.ex).filter(([, v]) => v && v.length) : [];
+  if (ex.length) h += `<details class="oex"><summary>🌎 Disponível em outros países (${ex.length})</summary>${ex.map(([k, v]) => `<p class="opa">${esc(PAIS[k] || k)}</p><div class="olist">${ondeRows(v, title)}</div>`).join('')}</details>`;
+  if (j && j.nota) h += `<p class="onote">${esc(j.nota)}</p>`;
+  if (dt) h += `<p class="odt">Conferido em ${dt}. Os catálogos dos streamings mudam com frequência.</p>`;
+  $('oBody').innerHTML = h;
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-onde]'); if (!a) return;
+  e.preventDefault(); openOnde(a.dataset.onde, a.href);
+});
 // ---------- chat de indicação personalizada ----------
 const dChat = $('dChat'), chLog = $('chLog'), chIn = $('chIn');
 const md = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*/g, '');
@@ -390,7 +434,7 @@ let CH = { chat: null, on: true }, CHM = LS.get('fdc:chat', []) || [];
 const chSay = (role, html, cls = '') => { const el = document.createElement('div'); el.className = 'chm ' + role + (cls ? ' ' + cls : ''); el.innerHTML = html; chLog.append(el); chLog.scrollTop = chLog.scrollHeight; return el; };
 const chFilm = (f) => { const el = document.createElement('div'); el.className = 'chf';
   const d = [f.t, '', 0, '', f.y]; const m = [f.c, f.g, f.m ? (f.m >= 60 ? Math.floor(f.m / 60) + 'h' + (f.m % 60 ? String(f.m % 60).padStart(2, '0') + 'min' : '') : f.m + 'min') : '', f.r != null ? 'IMDb ' + String(f.r).replace('.', ',') : ''].filter(Boolean).join(' · ');
-  el.innerHTML = `<b>${esc(f.t)}</b><p>${esc(f.s || '')}</p><small>${esc(m)}</small><a href="${watchUrl(d)}" target="_blank" rel="noopener">▶ Onde assistir</a>`;
+  el.innerHTML = `<b>${esc(f.t)}</b><p>${esc(f.s || '')}</p><small>${esc(m)}</small><a href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">▶ Onde assistir</a>`;
   chLog.append(el); };
 function chDrawLog() { chLog.innerHTML = ''; CHM.forEach((m) => { chSay(m.role === 'user' ? 'u' : 'a', m.role === 'user' ? esc(m.content) : md(m.content)); (m.films || []).forEach(chFilm); }); $('chSug').hidden = CHM.length > 0; }
 function chDraw() {
