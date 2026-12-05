@@ -1,7 +1,7 @@
 import CATALOG from '../_catalog.js';
 import MOODS from '../_moods.js';
 import FICHAS from '../_fichas.js';
-import { json, getUser, rpc, db, chatStatus, notify } from '../_lib.js';
+import { json, getUser, rpc, db, chatStatus, notify, isAdmin } from '../_lib.js';
 // Chat de indicação personalizada.
 // GET: saldo de perguntas (e dá o presente de assinante, se for a primeira vez).
 // POST { messages: [{ role: 'user'|'assistant', content }] }: gasta 1 pergunta e devolve a indicação.
@@ -62,6 +62,8 @@ const clean = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!user) return json({ error: 'login' }, 401);
+  // O dono usa o chat à vontade, sem gastar créditos (para testar).
+  if (isAdmin(user, env)) return json({ chat: 999, gift: false, ready: true, on: !!env.ANTHROPIC_API_KEY });
   return json({ ...(await chatStatus(env, user)), on: !!env.ANTHROPIC_API_KEY });
 };
 
@@ -87,8 +89,9 @@ export const onRequestPost = async ({ request, env }) => {
   const flags = (await db(env, `events?kind=eq.chat_abuso&detail=eq.${encodeURIComponent(user.email)}&created_at=gte.${since}&select=created_at&order=created_at.asc`).catch(() => [])) || [];
   if (flags.length >= 3) return json({ error: 'bloqueado', until: new Date(new Date(flags[flags.length - 1].created_at).getTime() + 864e5).toISOString() }, 429);
 
-  await chatStatus(env, user); // garante o presente de assinante antes de cobrar
-  const left = await rpc(env, 'use_chat_credit', { p_email: user.email }).catch(() => -1);
+  const owner = isAdmin(user, env);
+  if (!owner) await chatStatus(env, user); // garante o presente de assinante antes de cobrar
+  const left = owner ? 999 : await rpc(env, 'use_chat_credit', { p_email: user.email }).catch(() => -1);
   if (left < 0) return json({ error: 'sem créditos', chat: 0 }, 402);
 
   let r, j;
@@ -111,7 +114,7 @@ export const onRequestPost = async ({ request, env }) => {
   } catch (e) { r = null; }
   if (!r || !r.ok) {
     // Falhou: devolve a pergunta para a pessoa não perder o crédito.
-    await rpc(env, 'add_chat_credits', { p_email: user.email, p_qty: 1 }).catch(() => {});
+    if (!owner) await rpc(env, 'add_chat_credits', { p_email: user.email, p_qty: 1 }).catch(() => {});
     console.log('anthropic', r && r.status, JSON.stringify(j || {}).slice(0, 300));
     await notify(env, 'erro_chat', 'Erro no chat com IA', [`Status: ${r ? r.status : 'sem resposta'}`, JSON.stringify((j && j.error) || {}).slice(0, 300), 'A pergunta foi devolvida para a pessoa.'], 'erro');
     return json({ error: 'ia', chat: left + 1 }, 502);
