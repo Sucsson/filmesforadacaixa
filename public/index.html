@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script>/* Telas grandes: o layout de 1440px cresce junto com a tela, mantendo as proporções. */
-(function(){var B=1440;function f(){var w=document.documentElement.clientWidth||innerWidth,z=w>B?w/B:1;document.documentElement.style.zoom=z>1?z.toFixed(4):'';document.documentElement.style.setProperty('--z',z.toFixed(4));}f();addEventListener('resize',f);})();</script>
+<script>/* Telas grandes: aumenta um pouco o tamanho (até 25%) e usa a largura extra para mais conteúdo. */
+(function(){function f(){var w=document.documentElement.clientWidth||innerWidth,z=Math.min(1.25,Math.max(1,w/1920));document.documentElement.style.zoom=z>1?z.toFixed(4):'';document.documentElement.style.setProperty('--z',z.toFixed(4));}f();addEventListener('resize',f);})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Filmes Fora da Caixa</title>
@@ -25,7 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 header{position:relative;overflow:hidden;color:#fff;padding:40px max(5vw,16px) 40px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 3px,rgba(0,0,0,0) 3px 30px,rgba(255,255,255,.06) 30px 33px,rgba(0,0,0,0) 33px 60px),radial-gradient(120% 90% at 50% -10%,#e0263f 0%,#b3122e 45%,#6e0716 100%)}
 header::before,header::after{content:"";position:absolute;left:0;right:0;height:22px;background:#17070b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='22'%3E%3Crect x='7' y='6' width='12' height='10' rx='2.5' fill='%23f6ead6'/%3E%3C/svg%3E") repeat-x 0 0/26px 22px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 header::before{top:0}header::after{bottom:0}
-.hd{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;max-width:1240px}
+.hd{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;max-width:var(--mw,1240px)}
 .pop{width:clamp(92px,24vw,170px);height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));animation:bob 5s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px) rotate(-1.5deg)}}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}}
@@ -72,7 +72,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-main{padding:8px max(5vw,16px) 48px;max-width:1240px}
+main{padding:8px max(5vw,16px) 48px;max-width:var(--mw,1240px)}
 h2{font:500 22px/1.2 Oswald,sans-serif;margin:26px 0 4px}
 .note{color:var(--soft);font-size:14px;margin:0 0 10px;max-width:70ch}
 ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
@@ -105,7 +105,7 @@ li.bom{border-color:#1f7a4d}li.ruim{opacity:.7}
 .st{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
 .st.visto{background:light-dark(#e9e4e5,#2e2729)}.st.bom{background:light-dark(#d9f2e4,#16382a);color:light-dark(#145c39,#8fe0b6)}.st.ruim{background:light-dark(#e9e4e5,#2e2729);color:var(--soft)}
 .keep{color:var(--soft);font-size:13px;margin:10px 0 0}
-footer{color:var(--soft);font-size:13px;padding:0 max(5vw,16px) 40px;max-width:1240px}
+footer{color:var(--soft);font-size:13px;padding:0 max(5vw,16px) 40px;max-width:var(--mw,1240px)}
 footer a{color:inherit}
 
 body.guest .bar,body.guest #list,body.guest #stats{display:none}
@@ -234,7 +234,7 @@ body.inapp .md .mdsp{height:190px}
 .md input,.md .emi{background:#fff;color:#2a1216;color-scheme:light}
 
 .acctbar{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:-4px 0 6px;flex-wrap:wrap}
-.acctbar.on{margin-left:auto;margin-top:14px;margin-right:max(0px,calc(100% - 1240px));width:max-content;max-width:100%;box-sizing:border-box;gap:6px;flex-wrap:nowrap;padding:5px 5px 5px 6px;border-radius:999px;background:rgba(23,7,11,.32);border:1px solid rgba(255,246,230,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.acctbar.on{margin-left:auto;margin-top:14px;margin-right:max(0px,calc(100% - var(--mw,1240px)));width:max-content;max-width:100%;box-sizing:border-box;gap:6px;flex-wrap:nowrap;padding:5px 5px 5px 6px;border-radius:999px;background:rgba(23,7,11,.32);border:1px solid rgba(255,246,230,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .acct{display:flex;align-items:center;gap:9px;min-width:0;padding-right:6px}
 .acct .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ffd76a,#e0a526);color:#5a1300;font:700 16px Oswald,sans-serif;box-shadow:0 0 0 2px rgba(255,246,230,.35)}
 .acct .who{display:flex;flex-direction:column;min-width:0;line-height:1.2}
@@ -316,6 +316,7 @@ body.guest header>.hd,body.guest header>.acctbar,body.guest header>.pick,body.gu
 body.guest header>.roll{margin-top:max(16px,min(6vh,56px))}body.guest header>.gx2{margin-top:max(12px,min(5vh,48px))}
 body.guest header>.follow{margin-top:auto}
 body.guest header>.gx2{margin-bottom:8px}
+@media(min-width:1500px){:root{--mw:1640px}}
 </style>
 </head>
 <body class="guest"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
