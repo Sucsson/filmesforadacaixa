@@ -1266,5 +1266,651 @@ export default {
 "pq": "quem quer cult underground",
 "nq": "quem é sensível a violência sexual",
 "cf": "média"
+},
+"A Estrada Perdida (1997)": {
+"cl": "pesadelo noir de Lynch, com identidade trocada no meio",
+"ri": "lento e hipnótico",
+"av": "violência, sexo, imagens perturbadoras",
+"su": "alguns sustos e uma figura muito assustadora (o Homem Misterioso)",
+"co": "sozinho ou a dois",
+"pq": "fãs de Lynch",
+"nq": "quem quer lógica",
+"pa": "Cidade dos Sonhos, Veludo Azul",
+"mf": "trilha com David Bowie ('I'm Deranged'), Rammstein e Marilyn Manson",
+"fi": "circular e sem resposta"
+},
+"Léolo (1992)": {
+"cl": "drama poético e grotesco sobre infância e imaginação",
+"ri": "moderado",
+"av": "sexualidade infantil sugerida, cenas escatológicas, crueldade",
+"co": "sozinho",
+"pq": "quem gosta de cinema autoral intenso",
+"nq": "quem é sensível a esses temas",
+"cf": "média"
+},
+"Man Bites Dog (1992)": {
+"cl": "falso documentário belga de humor negríssimo",
+"ri": "moderado",
+"av": "violência gráfica, estupro, assassinatos",
+"su": "nenhum susto; choques de brutalidade",
+"co": "sozinho",
+"pq": "quem aguenta sátira extrema",
+"nq": "quase todos",
+"pa": "Violência Gratuita"
+},
+"Os Homens que Encaravam Cabras (2009)": {
+"cl": "comédia leve e absurda baseada em fatos",
+"ri": "leve",
+"av": "nada pesado",
+"co": "qualquer companhia",
+"pq": "quem gosta de George Clooney e humor bobo",
+"nq": "quem quer estranheza séria"
+},
+"Meet the Feebles (1989)": {
+"cl": "musical de bonecos obsceno e grotesco de Peter Jackson",
+"ri": "ágil",
+"av": "sexo, drogas, violência e nojo com marionetes",
+"co": "com amigos adultos",
+"pq": "fãs de humor ofensivo e trash",
+"nq": "quem é sensível; não é para crianças, apesar dos bonecos"
+},
+"Meet the Hollowheads (1989)": {
+"cl": "sátira das séries de família dos anos 50 num futuro distópico, com tecnologia incompreensível, criaturas gosmentas e humor negro",
+"ri": "de sitcom, com um jantar como fio condutor",
+"av": "muito nojo cômico (comida viscosa, tentáculos)",
+"co": "em grupo, como sessão cult",
+"pq": "fãs de trash anos 80 e efeitos práticos; o diretor era maquiador de efeitos, e a graça está nas invenções visuais",
+"nq": "quem precisa de trama forte",
+"pa": "Brazil",
+"nota": "opinião dividida: há quem odeie e quem ache genial",
+"cf": "média"
+},
+"Michigan Lake Monster": {
+"cl": "comédia trash artesanal, de orçamento mínimo",
+"ri": "ágil",
+"av": "nada pesado",
+"co": "com amigos",
+"pq": "quem curte filmes feitos com criatividade e pouco dinheiro",
+"nq": "quem quer produção caprichada",
+"cf": "baixa"
+},
+"MirrorMask (2005)": {
+"cl": "fantasia visual criada por Neil Gaiman e Dave McKean",
+"ri": "moderado",
+"av": "leves",
+"co": "família com crianças maiores",
+"pq": "quem gosta de visuais oníricos",
+"nq": "quem quer ritmo de aventura comercial",
+"pa": "Coraline, Labirinto"
+},
+"Mumsy, Nanny, Sonny and Girly (1970)": {
+"cl": "terror cômico britânico sobre uma família perversa",
+"ri": "moderado",
+"av": "violência leve",
+"co": "a dois",
+"pq": "fãs de cult britânico setentista",
+"nq": "quem quer terror moderno",
+"cf": "baixa"
+},
+"Mistérios e Paixões (Naked Lunch, 1991)": {
+"cl": "alucinação literária de Cronenberg, baseada em Burroughs",
+"ri": "lento",
+"av": "drogas, sexo com criaturas, nojo",
+"co": "sozinho",
+"pq": "fãs de Cronenberg e de literatura beat",
+"nq": "quem quer narrativa clara",
+"tr": "Howard Shore com o saxofone de Ornette Coleman"
+},
+"Demônio de Neon (2016)": {
+"cl": "terror estilizado e neon sobre beleza e moda",
+"ri": "lento, hipnótico",
+"av": "necrofilia, canibalismo, violência",
+"su": "poucos sustos; choques no fim",
+"co": "sozinho",
+"pq": "quem curte estética acima de trama",
+"nq": "quem quer história profunda",
+"tr": "eletrônica de Cliff Martinez"
+},
+"Nothing But Trouble (1991)": {
+"cl": "comédia absurda e grotesca dos anos 90",
+"ri": "ágil",
+"av": "humor nojento leve",
+"co": "com amigos",
+"pq": "quem curte besteirol estranho com Chevy Chase e Dan Aykroyd",
+"nq": "quem quer comédia elogiada"
+},
+"November (2017)": {
+"cl": "fábula em preto e branco, sombria, poética e romântica",
+"ri": "lento",
+"av": "nudez, imagens estranhas",
+"co": "a dois",
+"pq": "quem quer algo visualmente único",
+"nq": "quem não curte preto e branco"
+},
+"Paradise Hills (2019)": {
+"cl": "ficção científica de visual pastel com mistério",
+"ri": "moderado",
+"av": "leves",
+"co": "a dois ou com amigas",
+"pq": "quem gosta de estética e distopia leve",
+"nq": "quem quer lógica rigorosa",
+"cf": "média"
+},
+"O Fantasma do Paraíso (1974)": {
+"cl": "ópera-rock satírica de Brian De Palma",
+"ri": "ágil",
+"av": "violência leve",
+"co": "com amigos que curtem musical",
+"pq": "fãs de rock e cult anos 70",
+"nq": "quem não suporta musical",
+"pa": "Rocky Horror Picture Show",
+"tr": "canções de Paul Williams"
+},
+"Possessão (1981)": {
+"cl": "drama de separação que vira horror histérico",
+"ri": "intenso",
+"av": "violência, sangue, sexo com criatura, automutilação",
+"su": "alguns sustos; muita angústia",
+"co": "sozinho",
+"pq": "quem quer atuação extrema (Isabelle Adjani)",
+"nq": "quem é sensível",
+"pa": "Anticristo, Mãe!"
+},
+"Repo Man (1984)": {
+"cl": "comédia punk e ficção científica anos 80",
+"ri": "ágil",
+"av": "violência leve, palavrões",
+"co": "com amigos",
+"pq": "fãs de cult punk",
+"nq": "quem quer história coerente",
+"mf": "trilha punk com Iggy Pop e Black Flag"
+},
+"The Rocky Horror Picture Show (1975)": {
+"cl": "musical cult, festivo e provocador",
+"ri": "ágil",
+"av": "sexualidade, humor ousado",
+"co": "em grupo, para cantar junto",
+"pq": "quem ama musicais e kitsch",
+"nq": "quem não suporta musical",
+"mf": "'Time Warp' virou dança de festa no mundo todo"
+},
+"Scanners (1981)": {
+"cl": "ficção científica de Cronenberg com telepatas",
+"ri": "moderado",
+"av": "a famosa cabeça explodindo, violência",
+"su": "alguns sustos",
+"co": "com amigos",
+"pq": "fãs de Cronenberg clássico",
+"nq": "quem acha efeitos antigos datados"
+},
+"Schizopolis (1996)": {
+"cl": "comédia experimental de Soderbergh, sem sentido de propósito",
+"ri": "fragmentado",
+"av": "nada pesado",
+"co": "sozinho",
+"pq": "quem curte metacomédia e esquisitice",
+"nq": "quem precisa de enredo",
+"cf": "média"
+},
+"Mamãe é de Morte (Serial Mom, 1994)": {
+"cl": "comédia de humor negro de John Waters",
+"ri": "ágil",
+"av": "violência cômica com sangue",
+"co": "com amigos",
+"pq": "quem gosta de sátira suburbana",
+"nq": "quem se ofende com humor sangrento"
+},
+"Sasquatch Sunset (2024)": {
+"cl": "um ano na vida de pés-grandes, sem nenhuma fala, como documentário de natureza",
+"ri": "contemplativo; o estranhamento dos primeiros minutos é o ponto",
+"av": "muito humor escatológico (fezes, sexo animal, cheiros) e momentos crus da natureza",
+"co": "com amigos de humor bem aberto",
+"pq": "quem quer algo que nunca viu",
+"nq": "pouca paciência ou estômago fraco",
+"pa": "Hundreds of Beavers",
+"tr": "da banda The Octopus Project, funciona como a 'voz' do filme"
+},
+"Matadouro 5 (1972)": {
+"cl": "drama de ficção científica sobre guerra e tempo, adaptado de Vonnegut",
+"ri": "moderado, saltando no tempo",
+"av": "cenas de guerra, nudez",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de narrativa não linear",
+"nq": "quem quer guerra realista",
+"cf": "média"
+},
+"Solaris (1972)": {
+"cl": "ficção científica filosófica e contemplativa de Tarkovsky",
+"ri": "muito lento (quase 3h)",
+"av": "nada gráfico",
+"co": "sozinho",
+"pq": "quem gosta de cinema meditativo",
+"nq": "quem precisa de ritmo",
+"pa": "2001, Lunar",
+"tr": "Bach em versão eletrônica"
+},
+"Southland Tales (2006)": {
+"cl": "sátira apocalíptica caótica e cheia de estrelas",
+"ri": "caótico e longo",
+"av": "violência, drogas",
+"co": "com amigos que curtem cult",
+"pq": "fãs de Donnie Darko que aguentam bagunça",
+"nq": "quem quer coerência",
+"mf": "Justin Timberlake dublando 'All These Things That I've Done', do The Killers, numa cena musical famosa"
+},
+"Spring (2014)": {
+"cl": "romance com terror lovecraftiano, ensolarado e bonito",
+"ri": "calmo",
+"av": "body horror pontual",
+"su": "poucos sustos",
+"co": "a dois",
+"pq": "quem quer romance diferente",
+"nq": "quem quer terror de verdade",
+"pa": "Antes do Amanhecer encontra Lovecraft"
+},
+"Splice (2009)": {
+"cl": "ficção científica de laboratório que vai ficando perturbadora",
+"ri": "moderado",
+"av": "sexo e violência perturbadores",
+"su": "alguns sustos",
+"co": "sozinho ou a dois (não primeiro encontro)",
+"pq": "fãs de body horror",
+"nq": "quem é sensível a cenas de sexo desconfortáveis"
+},
+"Suspiria (2018)": {
+"cl": "releitura sombria, política e dançada do clássico",
+"ri": "lento e longo (2h30)",
+"av": "violência gráfica, body horror",
+"su": "alguns sustos e um clímax intenso",
+"co": "sozinho",
+"pq": "quem curte terror autoral",
+"nq": "quem quer remake fiel",
+"pa": "Suspiria (1977), Midsommar",
+"tr": "Thom Yorke, do Radiohead"
+},
+"Taxidermia (2006)": {
+"cl": "drama grotesco e virtuoso húngaro",
+"ri": "moderado",
+"av": "nojo extremo, sexo, vômito, automutilação",
+"co": "sozinho, estômago de aço",
+"pq": "quem aguenta cinema extremo",
+"nq": "quase todos"
+},
+"Tetsuo: The Iron Man (1989)": {
+"cl": "ciberpunk industrial japonês, frenético e brutal",
+"ri": "frenético e curto",
+"av": "body horror explícito, violência sexual",
+"su": "alguns choques",
+"co": "sozinho",
+"pq": "fãs de cinema underground",
+"nq": "quem tem fotossensibilidade ou estômago fraco"
+},
+"O Abominável Dr. Phibes (1971)": {
+"cl": "terror cômico gótico com Vincent Price",
+"ri": "moderado",
+"av": "mortes criativas sem muito sangue",
+"su": "poucos sustos",
+"co": "a dois ou com amigos",
+"pq": "fãs de terror clássico com humor",
+"nq": "quem quer terror moderno"
+},
+"Meus Vizinhos São um Terror (The 'Burbs, 1989)": {
+"cl": "comédia de vizinhança paranoica dos anos 80",
+"ri": "leve",
+"av": "leves",
+"su": "alguns sustos cômicos",
+"co": "família, amigos",
+"pq": "quem quer diversão nostálgica com Tom Hanks",
+"nq": "quem quer estranheza radical",
+"pa": "The Vagrant"
+},
+"The Curse": {
+"cl": "série de comédia de constrangimento extremo",
+"ri": "lento, 10 episódios",
+"av": "temas desconfortáveis",
+"co": "a dois",
+"pq": "quem curte vergonha alheia e Nathan Fielder",
+"nq": "quem não aguenta desconforto"
+},
+"The Endless (2017)": {
+"cl": "ficção científica independente e misteriosa sobre uma seita",
+"ri": "lento",
+"av": "pouco gráfico",
+"su": "poucos sustos; inquietação",
+"co": "a dois",
+"pq": "quem gosta de mistério de baixo orçamento",
+"nq": "quem quer explicação total",
+"pa": "Sound of My Voice, Coherence"
+},
+"A Mosca (1986)": {
+"cl": "body horror trágico e romântico de Cronenberg",
+"ri": "moderado",
+"av": "transformação nojenta e explícita",
+"su": "alguns sustos",
+"co": "a dois de estômago forte",
+"pq": "fãs de efeitos práticos",
+"nq": "estômago fraco"
+},
+"The Forbidden Zone (1980)": {
+"cl": "musical surreal underground",
+"ri": "frenético",
+"av": "humor de mau gosto, nudez",
+"co": "com amigos",
+"pq": "fãs de cult maluco",
+"nq": "quem se ofende fácil",
+"mf": "canções da banda Oingo Boingo, de Danny Elfman"
+},
+"The Greasy Strangler (2016)": {
+"cl": "comédia trash grotesca e absurda",
+"ri": "repetitivo de propósito",
+"av": "nudez frequente, nojo, violência",
+"co": "com amigos de humor extremo",
+"pq": "fãs de trash bizarro",
+"nq": "quase todos"
+},
+"A Felicidade dos Katakuri (2001)": {
+"cl": "musical de terror comédia com massinha, de Takashi Miike",
+"ri": "ágil",
+"av": "mortes cômicas",
+"co": "com amigos",
+"pq": "quem quer algo inclassificável",
+"nq": "quem não curte musical",
+"pa": "The Quiet Family (do qual é remake)"
+},
+"O Mundo Imaginário do Dr. Parnassus (2009)": {
+"cl": "fantasia visual de Terry Gilliam",
+"ri": "moderado",
+"av": "leves",
+"co": "a dois ou família",
+"pq": "fãs de Gilliam e de imaginação visual",
+"nq": "quem quer história redonda",
+"nota": "último filme de Heath Ledger; o papel foi completado por Johnny Depp, Jude Law e Colin Farrell"
+},
+"O Farol (2019)": {
+"cl": "pesadelo claustrofóbico em preto e branco sobre isolamento e loucura",
+"ri": "lento e opressivo",
+"av": "nudez, violência, imagens perturbadoras",
+"su": "alguns sustos; muita tensão",
+"co": "sozinho ou a dois",
+"pq": "quem quer atuação intensa (Robert Pattinson e Willem Dafoe)",
+"nq": "quem quer história clara",
+"pa": "A Bruxa",
+"fi": "aberto"
+},
+"Sonhando Acordado (Science of Sleep, 2006)": {
+"cl": "comédia romântica onírica feita à mão",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "a dois",
+"pq": "quem gosta de Michel Gondry",
+"nq": "quem quer romance tradicional",
+"pa": "Brilho Eterno de uma Mente sem Lembranças"
+},
+"A Forma da Água (2017)": {
+"cl": "romance de fantasia sombria e poética de Del Toro",
+"ri": "moderado",
+"av": "violência, nudez, sexo",
+"co": "a dois",
+"pq": "quem quer um conto de fadas adulto",
+"nq": "quem acha estranho romance entre espécies",
+"pa": "O Labirinto do Fauno",
+"tr": "Alexandre Desplat, premiada com o Oscar"
+},
+"A Substância (2024)": {
+"cl": "body horror satírico, exagerado e sangrento",
+"ri": "ágil e crescente",
+"av": "nudez, nojo extremo, sangue em excesso",
+"su": "poucos sustos; muito choque",
+"co": "sozinho ou com amigos de estômago forte",
+"pq": "quem gosta de sátira escancarada",
+"nq": "estômago fraco",
+"pa": "A Mosca, Titane"
+},
+"O Inquilino (1976)": {
+"cl": "suspense paranoico de Polanski",
+"ri": "lento",
+"av": "tema de suicídio",
+"su": "alguns sustos e muita paranoia",
+"co": "sozinho",
+"pq": "fãs de terror psicológico de apartamento",
+"nq": "quem quer ritmo",
+"pa": "O Bebê de Rosemary"
+},
+"O Vingador Tóxico (1984)": {
+"cl": "trash clássico da Troma",
+"ri": "ágil",
+"av": "violência gráfica cômica, nudez",
+"co": "com amigos",
+"pq": "fãs de trash",
+"nq": "quem quer cinema sério"
+},
+"The Tune (1992)": {
+"cl": "animação musical surreal e independente",
+"ri": "moderado",
+"av": "nenhum",
+"co": "qualquer companhia",
+"pq": "fãs de animação autoral",
+"nq": "quem quer animação comercial",
+"cf": "baixa"
+},
+"Clonaram Tyrone! (2023)": {
+"cl": "mistério de conspiração com humor e estilo anos 70",
+"ri": "ágil",
+"av": "violência, palavrões",
+"co": "com amigos",
+"pq": "quem gosta de crítica social divertida",
+"nq": "quem quer terror",
+"pa": "Corra!, Desculpe Te Incomodar"
+},
+"Contraponto (Tideland, 2005)": {
+"cl": "fantasia perturbadora de Terry Gilliam pelos olhos de uma criança",
+"ri": "lento",
+"av": "drogas, morte, cadáver, temas sexuais desconfortáveis",
+"co": "sozinho",
+"pq": "fãs de Gilliam em modo radical",
+"nq": "quem é sensível"
+},
+"Turbo Kid (2015)": {
+"cl": "aventura retrô oitentista cheia de sangue cômico",
+"ri": "ágil",
+"av": "violência gráfica cartunesca",
+"co": "com amigos",
+"pq": "fãs de anos 80",
+"nq": "estômago fraco"
+},
+"Under the Silver Lake (2018)": {
+"cl": "neo-noir paranoico sobre códigos e cultura pop",
+"ri": "lento e longo",
+"av": "nudez, violência",
+"co": "sozinho",
+"pq": "quem curte conspiração e mistério sem fim",
+"nq": "quem quer respostas",
+"fi": "aberto"
+},
+"Upstream Color (2013)": {
+"cl": "ficção científica enigmática e sensorial de Shane Carruth",
+"ri": "lento e fragmentado",
+"av": "pouco gráfico",
+"co": "sozinho",
+"pq": "quem curtiu Primer e quer mais enigma",
+"nq": "quem quer entender de primeira"
+},
+"Vegas in Space (1991)": {
+"cl": "comédia drag de ficção científica, trash e colorida",
+"ri": "ágil",
+"av": "leves",
+"co": "com amigos",
+"pq": "fãs de camp",
+"nq": "quem quer produção caprichada",
+"cf": "baixa"
+},
+"Videodrome (1983)": {
+"cl": "ficção científica de Cronenberg sobre mídia e corpo",
+"ri": "moderado",
+"av": "violência, sexo, body horror",
+"su": "alguns sustos",
+"co": "sozinho",
+"pq": "fãs de Cronenberg",
+"nq": "estômago fraco",
+"pa": "eXistenZ"
+},
+"Visitor Q (2001)": {
+"cl": "drama provocador e chocante de Takashi Miike",
+"ri": "moderado",
+"av": "incesto, necrofilia, violência extrema",
+"co": "sozinho",
+"pq": "quem quer o extremo do extremo",
+"nq": "quase todos"
+},
+"Wax, or the Discovery of Television Among the Bees (1991)": {
+"cl": "filme experimental com imagens digitais primitivas",
+"ri": "lento e hipnótico",
+"av": "nenhum",
+"co": "sozinho",
+"pq": "quem gosta de arte experimental",
+"nq": "quem quer história",
+"cf": "baixa"
+},
+"The Vagrant (1992)": {
+"cl": "comédia de terror com tom bagunçado sobre paranoia de dono de casa nova",
+"ri": "ágil, com virada no meio",
+"av": "violência, sangue e palavrões",
+"su": "alguns sustos (o mendigo aparece de repente), em tom de comédia",
+"co": "com amigos, sessão nostálgica anos 90",
+"pq": "fãs de Bill Paxton",
+"nq": "quem quer coerência",
+"pa": "Meus Vizinhos São um Terror",
+"tr": "Christopher Young",
+"cf": "média"
+},
+"Zardoz (1974)": {
+"cl": "ficção científica kitsch e filosófica com Sean Connery de sunga vermelha",
+"ri": "lento",
+"av": "nudez, violência",
+"co": "com amigos, para rir e pensar",
+"pq": "fãs de cult setentista",
+"nq": "quem quer seriedade"
+},
+"Delicatessen (1991)": {
+"cl": "comédia de humor negro francesa num prédio pós-apocalíptico",
+"ri": "ágil",
+"av": "canibalismo implícito",
+"co": "a dois",
+"pq": "fãs de Jeunet e de visual caprichado",
+"nq": "quem quer realismo",
+"pa": "Ladrão de Sonhos, Brazil"
+},
+"Salve o Planeta Verde! (2003)": {
+"cl": "mistura sul-coreana de comédia, sequestro e ficção científica",
+"ri": "ágil",
+"av": "tortura, violência",
+"su": "alguns choques",
+"co": "com amigos",
+"pq": "quem quer surpresa total de gênero",
+"nq": "quem é sensível a tortura",
+"pa": "Bugonia (remake)"
+},
+"Tudo em Todo o Lugar ao Mesmo Tempo (2022)": {
+"cl": "multiverso caótico, engraçado e emocionante",
+"ri": "frenético",
+"av": "violência cartunesca, humor escatológico",
+"co": "a dois ou com família adulta",
+"pq": "quem quer rir, se emocionar e se espantar",
+"nq": "quem odeia caos",
+"pa": "Mind Game"
+},
+"Brazil (1985)": {
+"cl": "distopia burocrática e sonhadora de Terry Gilliam",
+"ri": "moderado",
+"av": "tortura no fim",
+"co": "a dois",
+"pq": "fãs de sátira e imaginação visual",
+"nq": "quem quer final feliz",
+"pa": "1984, Meet the Hollowheads",
+"mf": "a canção 'Aquarela do Brasil', de Ary Barroso, é o tema do filme"
+},
+"Eraserhead (1977)": {
+"cl": "pesadelo industrial em preto e branco de David Lynch",
+"ri": "lento",
+"av": "o bebê deformado é perturbador",
+"su": "poucos sustos; mal-estar constante",
+"co": "sozinho",
+"pq": "quem quer o primeiro Lynch",
+"nq": "quem quer história",
+"tr": "som industrial marcante"
+},
+"Brilho Eterno de uma Mente sem Lembranças (2004)": {
+"cl": "romance de ficção científica sobre memória, triste e bonito",
+"ri": "moderado, não linear",
+"av": "nada pesado",
+"co": "a dois",
+"pq": "quem quer chorar e pensar",
+"nq": "quem quer romance leve",
+"pa": "Questão de Tempo, Sonhando Acordado",
+"mf": "'Everybody's Gotta Learn Sometime', na versão de Beck"
+},
+"eXistenZ (1999)": {
+"cl": "ficção científica sobre videogame que confunde realidade, de Cronenberg",
+"ri": "moderado",
+"av": "body horror, violência",
+"su": "poucos sustos",
+"co": "a dois",
+"pq": "fãs de Matrix que querem algo estranho",
+"nq": "estômago fraco",
+"pa": "Videodrome, A Origem"
+},
+"The Fall (2006)": {
+"cl": "aventura visual deslumbrante e comovente",
+"ri": "moderado",
+"av": "temas de suicídio",
+"co": "a dois",
+"pq": "quem quer imagens inesquecíveis",
+"nq": "quem acha visual mais importante que história"
+},
+"Gozu (2003)": {
+"cl": "pesadelo surreal de Takashi Miike",
+"ri": "lento",
+"av": "sexo bizarro, violência",
+"co": "sozinho",
+"pq": "fãs de Miike e de surrealismo",
+"nq": "quase todos"
+},
+"Alucinações do Passado (Jacob's Ladder, 1990)": {
+"cl": "terror psicológico perturbador sobre trauma de guerra",
+"ri": "tenso",
+"av": "violência, imagens demoníacas",
+"su": "vários sustos",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de terror psicológico com virada",
+"nq": "quem se assusta fácil",
+"pa": "O Sexto Sentido"
+},
+"O Labirinto do Fauno (2006)": {
+"cl": "conto de fadas sombrio na guerra civil espanhola",
+"ri": "moderado",
+"av": "violência gráfica, tortura",
+"su": "alguns sustos (o Homem Pálido)",
+"co": "a dois (não é para crianças)",
+"pq": "quem quer fantasia adulta e emocionante",
+"nq": "quem acha que é filme infantil",
+"pa": "A Forma da Água"
+},
+"Ladrão de Sonhos (City of Lost Children, 1995)": {
+"cl": "fantasia sombria e visual de Jeunet e Caro",
+"ri": "moderado",
+"av": "leves",
+"co": "a dois",
+"pq": "fãs de visual estranho",
+"nq": "quem quer ritmo comercial",
+"pa": "Delicatessen"
+},
+"1408 (2007)": {
+"cl": "terror num quarto de hotel, crescente",
+"ri": "tenso",
+"av": "pouco gráfico",
+"su": "vários sustos",
+"co": "a dois, à noite",
+"pq": "quem gosta de terror de casa mal-assombrada",
+"nq": "quem se assusta fácil"
 }
 };
