@@ -30,6 +30,8 @@ details.gift[open] summary{margin-bottom:8px}
 .pend{background:rgba(255,255,255,.2)}.exp{background:rgba(0,0,0,.3);color:#ffe9b8}
 .lf{flex-wrap:wrap;border-radius:16px}.lmore{width:100%;margin-top:8px}.lbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.lbtns button{flex:1;min-width:150px}#lq{width:100%;box-sizing:border-box}
 .why{display:inline-block;margin-top:3px;color:#ffd76a;opacity:.95}
+.rfb{margin:0;min-height:34px;padding:0 12px;font-size:12.5px;background:transparent;color:#ffd0c4;border:1px solid rgba(255,208,196,.6)}
+.rfc{flex:1 1 100%;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;font-size:13.5px}.rfc p{margin:0 0 6px}.rfc button{margin-top:4px}.rfc .rfy{background:#ff8f7a;color:#3b0a05}.rfc .rfn{background:rgba(255,255,255,.15);color:#fff}
 </style></head><body><main>
 <h1>Painel do dono</h1><p><a href="/">← Voltar ao site</a></p>
 <div id="app"><p>Carregando…</p></div>
@@ -87,9 +89,21 @@ function drawCharges(cx, sel, liveEmails = new Set()) {
   <div class="mon"><label for="cm">Mês</label><select id="cm">${months.map((k) => `<option value="${k}"${k === m ? ' selected' : ''}>${mlabel(k)}</option>`).join('')}</select></div>
   <div class="tot"><div><b>${ok.length}</b><span>cobranças pagas</span></div><div><b>${people}</b><span>${people === 1 ? 'assinante pagante' : 'assinantes pagantes'}</span></div><div><b>${brl(val)}</b><span>bruto</span></div><div><b>${brl(ok.length ? net : 0)}</b><span>líquido${ok.length && !hasNet ? '*' : ''}</span></div></div>
   ${inM.length ? '<ul>' + inM.map((o) => { const t = new Date(o.date);
-    return `<li><div class="e">${esc(o.email)}<small>${brl(o.amount)}${o.net != null ? ' (líquido ' + brl(o.net) + ')' : ''} · ${t.toLocaleDateString('pt-BR')} ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>${chip(o)}</li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma cobrança neste mês.</p>'}
+    return `<li><div class="e">${esc(o.email)}<small>${brl(o.amount)}${o.net != null ? ' (líquido ' + brl(o.net) + ')' : ''} · ${t.toLocaleDateString('pt-BR')} ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>${chip(o)}${paid(o) ? `<button type="button" class="rfb" data-id="${esc(o.id)}" data-email="${esc(o.email)}" data-amt="${esc(brl(o.amount))}">Cancelar e reembolsar</button>` : ''}<div class="rfc" hidden></div></li>`; }).join('') + '</ul>' : '<p class="msg">Nenhuma cobrança neste mês.</p>'}
   <p class="msg" style="margin-top:8px">Cada linha é uma cobrança mensal no cartão. Bruto é o valor cobrado; líquido é o que cai na sua conta, já sem a taxa do Mercado Pago.${ok.length && !hasNet ? ' *Algumas cobranças ainda sem o líquido informado.' : ''}</p>${!cx.length && window.__cerr.length ? '<p class="msg" style="font-size:12px;opacity:.7;word-break:break-all">Detalhe técnico: ' + esc(window.__cerr.join(' | ').slice(0, 400)) + '</p>' : ''}`;
   document.getElementById('cm').onchange = (e) => drawCharges(cx, e.target.value, liveEmails);
+  // Cancelar e reembolsar: sempre pede confirmação antes de mexer no dinheiro.
+  el.querySelectorAll('.rfb').forEach((btn) => btn.onclick = () => {
+    const box = btn.parentElement.querySelector('.rfc'); box.hidden = false; btn.hidden = true;
+    box.innerHTML = `<p>Devolver <b>${btn.dataset.amt}</b> para <b>${esc(btn.dataset.email)}</b>, cancelar a assinatura e cortar o acesso agora? <b>Não dá para desfazer.</b></p><button type="button" class="rfy">Sim, devolver e cancelar</button> <button type="button" class="rfn">Voltar</button><p class="msg rfm"></p>`;
+    box.querySelector('.rfn').onclick = () => { box.hidden = true; btn.hidden = false; };
+    box.querySelector('.rfy').onclick = async (e) => {
+      e.target.disabled = true; const m = box.querySelector('.rfm'); m.textContent = 'Falando com o Mercado Pago…';
+      const r = await fetch('/api/admin/refund', { method: 'POST', headers: H, body: JSON.stringify({ payment_id: btn.dataset.id, email: btn.dataset.email }) }); const j = await r.json().catch(() => ({}));
+      m.textContent = j.msg || (j.ok ? 'Feito.' : 'Não deu certo (' + r.status + ').');
+      if (j.ok) { box.querySelectorAll('button').forEach((b) => b.remove()); setTimeout(() => load(), 2500); } else e.target.disabled = false;
+    };
+  });
 }
 const IN = '#ffd76a', OUT = '#ff8f7a';
 const USD = 5.30; // dólar com IOF, para estimar o custo da IA em reais
