@@ -222,11 +222,12 @@ function showQuota() {
   quotaEl.hidden = false; rollB.disabled = false;
   if (!SESSION) { quotaEl.innerHTML = '<button type="button" class="lnk" data-login>Entre com seu e-mail</button> e ganhe <b>3 indicações de boas-vindas!</b>'; return; }
   const w = ME.welcome || 0, m = ME.monthly ? 1 : 0, c = CR(), parts = [];
-  if (w) parts.push(`<b>${w}</b> ${pl(w, 'indicação grátis', 'indicações grátis')} de boas-vindas`);
+  const wd = w && ME.welcome_until ? new Date(ME.welcome_until).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '';
+  if (w) parts.push(`<b>${w}</b> ${pl(w, 'indicação grátis', 'indicações grátis')} de boas-vindas${wd ? ' (até ' + wd + ')' : ''}`);
   if (m) parts.push('<b>1</b> indicação grátis do mês');
   if (c) parts.push(`<b>${c}</b> ${pl(c, 'indicação comprada', 'indicações compradas')}`);
   const tot = w + m + c;
-  const wu = w && ME.welcome_until ? ` <span class="wu">${parts.length > 1 ? 'Boas-vindas válidas' : 'Válidas'} até ${new Date(ME.welcome_until).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>` : '';
+  const wu = wd && parts.length === 1 ? ` <span class="wu">Válidas até ${wd}</span>` : '';
   const buy = '<button type="button" class="buyb" data-buy><span aria-hidden="true">🎟️</span> Comprar mais indicações <span class="pr">R$ 2,99 cada</span></button><span class="orsub">ou assine abaixo para indicações ilimitadas</span>';
   let head;
   if (!tot) head = 'Suas indicações acabaram. Uma nova indicação grátis chega no dia&nbsp;1º.';
