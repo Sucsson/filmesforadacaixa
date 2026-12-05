@@ -59,7 +59,7 @@ function fichaText(i) {
 
 const clean = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
-const filmOf = (t) => { const d = CATALOG.find((x) => x[0] === t); return d ? { t: d[0], o: d[10] || '', y: d[4], c: d[5], g: d[8], m: d[11] || null, r: d[9], s: d[7] } : null; };
+const filmOf = (t) => { const d = CATALOG.find((x) => x[0] === t); return d ? { t: d[0], o: d[10] || '', y: d[4], c: d[5], g: d[8], m: d[11] || null, r: d[9], s: d[7], e: MOODS[d[0]] || '' } : null; };
 async function history(env, email) {
   try {
     const [rows, fb] = await Promise.all([
@@ -164,7 +164,7 @@ export const onRequestPost = async ({ request, env }) => {
     await db(env, 'events', { method: 'POST', body: [{ kind: 'chat_abuso', level: 'info', detail: user.email }] }).catch(() => {});
     if (flags.length + 1 >= 3) await notify(env, 'chat_bloqueio', `Chat pausado por 24h: ${user.email}`, [`${user.email} mandou 3 mensagens abusivas no chat em 24h. O chat dessa pessoa ficou pausado por 24 horas. O texto das mensagens não é guardado.`]);
   }
-  const films = ids.map((i) => { const d = CATALOG[i]; return { t: d[0], o: d[10] || '', y: d[4], c: d[5], g: d[8], m: d[11] || null, r: d[9], s: d[7] }; });
+  const films = ids.map((i) => { const d = CATALOG[i]; return { t: d[0], o: d[10] || '', y: d[4], c: d[5], g: d[8], m: d[11] || null, r: d[9], s: d[7], e: MOODS[d[0]] || '' }; });
 
   const u = j.usage || {};
   db(env, 'chat_usage', { method: 'POST', body: [{ email: user.email, in_tokens: u.input_tokens || 0, cache_read: u.cache_read_input_tokens || 0, cache_write: u.cache_creation_input_tokens || 0, out_tokens: u.output_tokens || 0 }] }).catch(() => {});

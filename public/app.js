@@ -264,10 +264,25 @@ async function roll() {
   } catch (e) {}
   rollB.disabled = false; showQuota();
 }
+// Fundo próprio de cada filme (sem imagem de terceiros): manchas suaves nas cores dos sentimentos + título grande e clarinho por trás.
+const MOODC = { R: '#e0434f', N: '#5b3b8c', C: '#1f8a8a', A: '#e889a6', I: '#e8b228', B: '#7db43c', E: '#4c6fd6', T: '#ef7d22' };
+const hsh = (t) => { let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+function artBg(el, t, moods, y) {
+  const h = hsh(t || ''), cs = [...(moods || '')].map((c) => MOODC[c]).filter(Boolean);
+  if (!cs.length) cs.push(['#e0a526', '#b3142f', '#1f8a8a', '#5b3b8c'][h % 4]);
+  if (cs.length === 1) cs.push(cs[0]);
+  const spots = [[12 + (h % 20), 10 + ((h >> 3) % 25)], [80 - ((h >> 5) % 20), 85 - ((h >> 7) % 25)], [70 - ((h >> 9) % 30), 15 + ((h >> 11) % 20)]];
+  el.style.setProperty('--art', cs.slice(0, 3).map((c, i) => `radial-gradient(circle at ${spots[i][0]}% ${spots[i][1]}%, ${c}4d 0, ${c}1f 40%, transparent 66%)`).join(','));
+  const name = String(t || '').replace(/\s*\(\d{4}\)\s*$/, '');
+  const wm = document.createElement('span'); wm.className = 'wm'; wm.setAttribute('aria-hidden', 'true');
+  wm.textContent = name; wm.style.setProperty('--rot', ((h % 9) - 4) + 'deg');
+  el.classList.add('art'); el.prepend(wm);
+}
 function showPick() {
   LS.set('fdc:pick', PICK);
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
   pickEl.innerHTML = `<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p>${FAV.has(d[0]) ? `<span class="fvb">${STAR(13)} Favorito do FDC</span>` : ''}<h3>${esc(disp(d))}</h3>${d[7] ? `<p class="sy">${esc(d[7])}</p>` : ''}<p class="m">${esc(meta(d))}</p><div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${BS[d[0]] ? bastHTML(d[0]) : ''}`;
+  artBg(pickEl, d[0], d[12], d[4]);
   pickEl.hidden = false;
 }
 showPick();
@@ -449,7 +464,7 @@ const chFilm = (f) => { const el = document.createElement('div'); el.className =
     api('/api/chat-feedback', { method: 'POST', body: JSON.stringify({ title: f.t, vote: nv }) }).catch(() => {});
     if (nv) $('chMsg').textContent = nv === 'bom' ? 'Valeu! Vamos indicar mais filmes nessa linha.' : 'Anotado! Vamos acertar mais na próxima.';
   }));
-  el.dataset.t = f.t; chLog.append(el); };
+  artBg(el, f.t, f.e, f.y); el.dataset.t = f.t; chLog.append(el); };
 function chDrawLog() { chLog.innerHTML = ''; $('chClr').hidden = !CHM.length; CHM.forEach((m) => { chSay(m.role === 'user' ? 'u' : 'a', m.role === 'user' ? esc(m.content) : md(m.content)); (m.films || []).forEach(chFilm); }); $('chSug').hidden = CHM.length > 0; }
 function chDraw() {
   const n = CH.chat;
