@@ -28,7 +28,7 @@ export async function getUser(request, env) {
   if (!r.ok) return null;
   const u = await r.json();
   if (!u || !u.id || !u.email) return null;
-  return { id: u.id, email: lower(u.email) };
+  return { id: u.id, email: lower(u.email), created_at: u.created_at || null };
 }
 
 export const isAdmin = (user, env) => !!user && lower(env.ADMIN_EMAIL) !== '' && user.email === lower(env.ADMIN_EMAIL);
@@ -136,16 +136,39 @@ export function monthKey(now = Date.now()) {
   return new Date(now - 3 * 3600e3).toISOString().slice(0, 7);
 }
 
-// Saldo de giros de quem está logado.
-export async function spinStatus(env, email) {
+// Indicações grátis: 3 de boas-vindas (não expiram) e, a partir do mês seguinte ao cadastro,
+// mais 1 grátis por mês (vale só no próprio mês). As duas podem existir juntas.
+const monthlyOk = (row, createdAt) => {
+  const now = monthKey();
+  if (createdAt && monthKey(new Date(createdAt).getTime()) === now) return false; // mês do cadastro: só as de boas-vindas
+  if (!row) return !!createdAt; // ainda não usou nada: ganha a do mês se o cadastro foi em mês anterior
+  return row.last_free_week !== now;
+};
+
+// Saldo de indicações de quem está logado.
+export async function spinStatus(env, email, createdAt = null) {
   const [rows, credits] = await Promise.all([
     db(env, `free_spins?email=eq.${encodeURIComponent(email)}&select=welcome_left,last_free_week`),
     getCredits(env, email),
   ]);
   const r = rows && rows[0];
   const welcome = r ? r.welcome_left : 3;
-  const monthly = welcome === 0 && (!r || r.last_free_week !== monthKey());
+  const monthly = monthlyOk(r, createdAt);
   return { welcome, monthly, credits };
+}
+
+// Gasta 1 indicação. Primeiro a do mês (porque expira), depois boas-vindas, depois comprada.
+export async function useSpin(env, user) {
+  const e = user.email, now = monthKey();
+  const rows = await db(env, `free_spins?email=eq.${encodeURIComponent(e)}&select=welcome_left,last_free_week`);
+  if (monthlyOk(rows && rows[0], user.created_at)) {
+    if (!rows || !rows[0]) await db(env, 'free_spins?on_conflict=email', { method: 'POST', body: { email: e }, prefer: 'resolution=ignore-duplicates' });
+    const got = await db(env, `free_spins?email=eq.${encodeURIComponent(e)}&or=(last_free_week.is.null,last_free_week.neq.${now})`, {
+      method: 'PATCH', body: { last_free_week: now, updated_at: new Date().toISOString() }, prefer: 'return=representation',
+    });
+    if (got && got.length) return { ok: true, source: 'monthly' };
+  }
+  return rpc(env, 'use_spin', { p_email: e, p_week: now });
 }
 
 // ---------- e-mail de boas-vindas ao assinante ----------

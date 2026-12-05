@@ -1,5 +1,5 @@
 import CATALOG from '../_catalog.js';
-import { json, getUser, rpc, spinStatus, monthKey } from '../_lib.js';
+import { json, getUser, spinStatus, useSpin } from '../_lib.js';
 
 const pick = (request) => {
   const skip = new URL(request.url).searchParams.get('skip') || '';
@@ -8,12 +8,12 @@ const pick = (request) => {
 };
 
 // Sorteio para quem está logado e não é assinante.
-// Gasta, nesta ordem: giro de boas-vindas (3), giro do mês (1) ou giro comprado.
+// Gasta, nesta ordem: indicação do mês (expira), boas-vindas e, por fim, comprada.
 export const onRequestPost = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!user) return json({ error: 'login' }, 401);
-  const r = await rpc(env, 'use_spin', { p_email: user.email, p_week: monthKey() });
-  const status = await spinStatus(env, user.email);
+  const r = await useSpin(env, user);
+  const status = await spinStatus(env, user.email, user.created_at);
   if (!r || !r.ok) return json({ error: 'sem giros', ...status }, 402);
   return json({ film: pick(request), source: r.source, ...status });
 };

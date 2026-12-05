@@ -10,6 +10,6 @@ export const onRequestGet = async ({ request, env }) => {
     active: isAdmin(user, env) || subActive(sub),
     until: sub ? sub.until : null,
     status: sub ? sub.status : null,
-    ...(await spinStatus(env, user.email).catch(() => ({ welcome: 0, monthly: false, credits: 0 }))),
+    ...(await spinStatus(env, user.email, user.created_at).catch(() => ({ welcome: 0, monthly: false, credits: 0 }))),
   });
 };

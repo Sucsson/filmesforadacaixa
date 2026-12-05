@@ -221,12 +221,17 @@ function showQuota() {
     return; }
   quotaEl.hidden = false; rollB.disabled = false;
   if (!SESSION) { quotaEl.innerHTML = '<button type="button" class="lnk" data-login>Entre com seu e-mail</button> e ganhe <b>3 indicações de boas-vindas!</b>'; return; }
-  const w = ME.welcome || 0, c = CR(), parts = [];
-  if (w) parts.push(`<b>${w}</b> ${pl(w, 'indicação grátis', 'indicações grátis')}`);
-  else if (ME.monthly) parts.push('<b>1</b> indicação grátis este mês');
+  const w = ME.welcome || 0, m = ME.monthly ? 1 : 0, c = CR(), parts = [];
+  if (w) parts.push(`<b>${w}</b> ${pl(w, 'indicação grátis', 'indicações grátis')} de boas-vindas`);
+  if (m) parts.push('<b>1</b> indicação grátis do mês');
   if (c) parts.push(`<b>${c}</b> ${pl(c, 'indicação comprada', 'indicações compradas')}`);
-  quotaEl.innerHTML = parts.length ? 'Você tem ' + parts.join(' + ')
-    : 'Sua indicação grátis do mês já foi usada. Ela volta no dia&nbsp;1º.<br><button type="button" class="buyb" data-buy><span aria-hidden="true">🎟️</span> Comprar indicações <span class="pr">R$ 2,99 cada</span></button><span class="orsub">ou assine abaixo para sortear à vontade</span>';
+  const tot = w + m + c;
+  const buy = '<button type="button" class="buyb" data-buy><span aria-hidden="true">🎟️</span> Comprar mais indicações <span class="pr">R$ 2,99 cada</span></button><span class="orsub">ou assine abaixo para sortear à vontade</span>';
+  let head;
+  if (!tot) head = 'Suas indicações acabaram. Uma nova indicação grátis chega no dia&nbsp;1º.';
+  else if (parts.length === 1 && w) head = `Você tem <b>${w} ${pl(w, 'indicação grátis', 'indicações grátis')} de boas-vindas!</b>`;
+  else head = 'Você tem ' + parts.join(' + ') + (parts.length > 1 ? ` = <b>${tot}</b> no total` : '');
+  quotaEl.innerHTML = head + '<br>' + buy;
 }
 quotaEl.addEventListener('click', (e) => { if (e.target.closest('[data-buy]')) openGiros(); if (e.target.closest('[data-login]')) askLogin('girar'); });
 async function roll() {
