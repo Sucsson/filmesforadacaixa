@@ -396,7 +396,7 @@ function chDrawLog() { chLog.innerHTML = ''; CHM.forEach((m) => { chSay(m.role =
 function chDraw() {
   const n = CH.chat;
   $('chBal').textContent = n == null ? '' : n > 0 ? `💬 Você tem ${n} ${pl(n, 'pergunta', 'perguntas')}` : '🔒 Você não tem perguntas disponíveis';
-  const buy = n === 0 && CH.on; $('chBuy').hidden = !buy; $('chSug').hidden = CHM.length > 0 || buy; $('chForm').hidden = buy || !CH.on;
+  const buy = n === 0 && CH.on; $('chBuy').hidden = !buy; $('chSug').hidden = CHM.length > 0 || buy; document.querySelector('.chrule').hidden = buy || !CH.on; $('chForm').hidden = buy || !CH.on;
   $('chBuyTx').textContent = CHM.length ? 'Suas perguntas acabaram. Escolha um pacote, pago no Pix:' : 'Cada pergunta ao chat usa 1 crédito. Escolha um pacote, pago no Pix:';
   $('chSubB').parentElement.hidden = FULL();
   $('chatFab').innerHTML = '<span aria-hidden="true">💬</span> Pergunte ao FDC' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
@@ -435,7 +435,7 @@ $('chForm').addEventListener('submit', async (e) => {
       CHM.push({ role: 'assistant', content: j.reply || '', films: j.films || [] });
       chSay('a', md(j.reply || '')); (j.films || []).forEach(chFilm);
       CHM = CHM.slice(-12); LS.set('fdc:chat', CHM);
-      if (j.warn) $('chMsg').textContent = j.warn >= 3 ? '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras.' : `⚠️ Aviso ${j.warn} de 3: mensagens ofensivas ou obscenas pausam o chat por 24 horas.`;
+      if (j.warn) $('chMsg').textContent = j.warn >= 3 ? '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras.' : `⚠️ Aviso ${j.warn} de 3.`;
     }
   } catch (err) { wait.remove(); CHM.pop(); chIn.value = t; $('chMsg').textContent = 'Sem conexão. Tente de novo.'; }
   $('chSend').disabled = false; chDraw();
