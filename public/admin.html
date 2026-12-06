@@ -162,17 +162,17 @@ function drawLeads(L, st = {}) {
   const el = document.getElementById('leadsCard'); if (!el) return;
   if (!Array.isArray(L)) { el.innerHTML = '<h2>Leads</h2><p class="msg">Não consegui carregar os cadastros agora.</p>'; return; }
   const f = st.f || 'all', q = (st.q || '').toLowerCase(), lim = st.lim || 50, now = Date.now();
-  const kind = (x) => (x.sub && x.sub.active ? 'sub' : 'free');
+  const kind = (x) => (x.sub && x.sub.active ? (x.sub.status === 'manual' ? 'gift' : 'sub') : 'free'); // cortesia = acesso liberado sem pagamento
   const curM = mkey(new Date().toISOString());
-  const cnt = { all: L.length, sub: L.filter((x) => kind(x) === 'sub').length, buy: L.filter((x) => kind(x) === 'buy').length, free: L.filter((x) => kind(x) === 'free').length, unc: L.filter((x) => !x.confirmed).length, mkt: L.filter((x) => x.marketing).length };
+  const cnt = { all: L.length, sub: L.filter((x) => kind(x) === 'sub').length, gift: L.filter((x) => kind(x) === 'gift').length, buy: L.filter((x) => kind(x) === 'buy').length, free: L.filter((x) => kind(x) === 'free').length, unc: L.filter((x) => !x.confirmed).length, mkt: L.filter((x) => x.marketing).length };
   const novos = L.filter((x) => mkey(x.created_at) === curM).length;
   const R = L.filter((x) => (f === 'all' || (f === 'unc' ? !x.confirmed : f === 'mkt' ? x.marketing : kind(x) === f)) && (!q || x.email.includes(q)));
   const d = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '—');
-  const chip = (x) => kind(x) === 'sub' ? '<span class="chip ok">Assinante</span>' : kind(x) === 'buy' ? '<span class="chip soon">Comprou</span>' : !x.confirmed ? '<span class="chip off">Não confirmou</span>' : '<span class="chip pend">Grátis</span>';
+  const chip = (x) => kind(x) === 'sub' ? '<span class="chip ok">Assinante</span>' : kind(x) === 'gift' ? '<span class="chip soon">Cortesia</span>' : kind(x) === 'buy' ? '<span class="chip soon">Comprou</span>' : !x.confirmed ? '<span class="chip off">Não confirmou</span>' : '<span class="chip pend">Grátis</span>';
   const segB = (k, t) => `<button data-f="${k}" class="${f === k ? 'on' : ''}">${t} (${cnt[k]})</button>`;
   el.innerHTML = `<h2>Leads</h2>
   <div class="tot"><div><b>${cnt.all}</b><span>cadastrados</span></div><div><b>${novos}</b><span>novos este mês</span></div><div><b>${cnt.sub}</b><span>assinantes ativos</span></div><div><b>${cnt.free}</b><span>contas grátis</span></div></div>
-  <div class="seg sk lf">${segB('all', 'Todos')}${segB('sub', 'Assinantes')}${segB('free', 'Grátis')}${segB('unc', 'Não confirmaram')}${segB('mkt', '📩 Aceitam e-mails')}</div>
+  <div class="seg sk lf">${segB('all', 'Todos')}${segB('sub', 'Assinantes')}${segB('gift', 'Cortesias')}${segB('free', 'Grátis')}${segB('unc', 'Não confirmaram')}${segB('mkt', '📩 Aceitam e-mails')}</div>
   <input id="lq" type="search" placeholder="Buscar e-mail…" value="${esc(st.q || '')}" style="margin:0 0 8px">
   ${R.length ? '<ul>' + R.slice(0, lim).map((x) => `<li><div class="e">${esc(x.email)}${x.marketing ? ' <span title="Aceita receber novidades por e-mail">📩</span>' : ''}<small>cadastro ${d(x.created_at)} · último acesso ${d(x.last_sign_in_at)}${x.used ? ' · usou ' + x.used + ' de 3 grátis' : ''}${x.sub && !x.sub.active ? (x.sub.why ? '<br><span class="why">💳 Assinatura: ' + esc(x.sub.why) + '</span>' : ' · assinatura ' + esc(STATUS[x.sub.status] || x.sub.status)) : ''}${x.chat ? ' · ' + x.chat + ' perguntas do chat' : ''}${x.abuse ? '<br><span class="why">⚠️ ' + x.abuse + (x.abuse === 1 ? ' alerta' : ' alertas') + ' de mensagem abusiva no chat</span>' : ''}</small></div>${chip(x)}</li>`).join('') + '</ul>' : '<p class="msg">Nenhum cadastro com esse filtro.</p>'}
   ${R.length > lim ? '<button id="lmore" class="lmore">Ver mais (' + (R.length - lim) + ')</button>' : ''}
@@ -184,7 +184,7 @@ function drawLeads(L, st = {}) {
   const lm = document.getElementById('lmore'); if (lm) lm.onclick = () => again({ lim: lim + 100 });
   document.getElementById('lcopy').onclick = async () => { try { await navigator.clipboard.writeText(R.map((x) => x.email).join('\n')); document.getElementById('lmsg').textContent = R.length + ' e-mails copiados.'; } catch (e) {} };
   document.getElementById('lcsv').onclick = () => {
-    const rows = [['email', 'situacao', 'cadastro', 'ultimo_acesso', 'confirmado', 'aceita_novidades', 'indicacoes_gratis_usadas']].concat(R.map((x) => [x.email, { sub: 'assinante', free: 'gratis' }[kind(x)], d(x.created_at), d(x.last_sign_in_at), x.confirmed ? 'sim' : 'nao', x.marketing ? 'sim' : 'nao', x.used]));
+    const rows = [['email', 'situacao', 'cadastro', 'ultimo_acesso', 'confirmado', 'aceita_novidades', 'indicacoes_gratis_usadas']].concat(R.map((x) => [x.email, { sub: 'assinante', gift: 'cortesia', free: 'gratis' }[kind(x)], d(x.created_at), d(x.last_sign_in_at), x.confirmed ? 'sim' : 'nao', x.marketing ? 'sim' : 'nao', x.used]));
     const csv = '﻿' + rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'leads-filmes-fora-da-caixa.csv'; a.click();
   };
