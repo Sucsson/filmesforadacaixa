@@ -1,4 +1,4 @@
-import { json, db, lower, syncPreapproval, getSub, subActive, loginCode, sha256Hex, randomToken, sendWelcome, setAppMeta } from '../_lib.js';
+import { json, db, lower, syncPreapproval, getSub, subActive, loginCode, sha256Hex, randomToken, sendWelcome, setAppMeta, isAdminEmail } from '../_lib.js';
 // Volta do Mercado Pago para um visitante que assinou sem login.
 // Recebe o código guardado no navegador (claim), confere no Mercado Pago se a assinatura foi aprovada e:
 //  - conta nova (nunca usada para entrar): devolve um código de entrada de uso único; o navegador entra na hora.
@@ -29,7 +29,7 @@ export const onRequestPost = async ({ request, env }) => {
   const won = await db(env, `sub_claims?token_hash=eq.${hash}&used_at=is.null`, { method: 'PATCH', body: { used_at: new Date().toISOString() }, prefer: 'return=representation' });
   if (!won || !won.length) return json({ status: 'usado' });
   // O e-mail do dono do site nunca entra por este caminho.
-  if (lower(c.email) === lower(env.ADMIN_EMAIL)) { await sendWelcome(env, c.email).catch(() => {}); return json({ status: 'email' }); }
+  if (isAdminEmail(c.email, env)) { await sendWelcome(env, c.email).catch(() => {}); return json({ status: 'email' }); }
   const meta = c.marketing ? { marketing: true, marketing_at: c.created_at } : { marketing: false };
   const code = await loginCode(env, c.email, meta);
   // Conta antiga: o código gerado acima invalidou links anteriores, então mandamos um link novo por e-mail.

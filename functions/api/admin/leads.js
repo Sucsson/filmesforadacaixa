@@ -1,4 +1,4 @@
-import { json, getUser, isAdmin, db, lower, mp } from '../../_lib.js';
+import { json, getUser, isAdmin, isAdminEmail, db, lower, mp } from '../../_lib.js';
 
 const DETAIL = {
   cc_rejected_insufficient_amount: 'saldo ou limite insuficiente', cc_rejected_bad_filled_security_code: 'código de segurança errado',
@@ -61,8 +61,8 @@ export const onRequestGet = async ({ request, env }) => {
   const inactive = (subs || []).filter((s) => s.preapproval_id && !(s.until && new Date(s.until) > now)).slice(0, 40);
   const WHY = {};
   await Promise.all(inactive.map(async (s) => { WHY[lower(s.email)] = await why(env, s.preapproval_id, s.status); }));
-  const dev = lower(env.ADMIN_EMAIL); // a conta do dono/desenvolvedor não entra na lista
-  const out = users.filter((u) => u.email && lower(u.email) !== dev).map((u) => {
+  // as contas do dono/desenvolvedor não entram na lista
+  const out = users.filter((u) => u.email && !isAdminEmail(u.email, env)).map((u) => {
     const e = lower(u.email), s = S[e];
     return {
       email: e,

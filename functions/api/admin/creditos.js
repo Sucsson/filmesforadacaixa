@@ -1,4 +1,4 @@
-import { json, getUser, isAdmin, db, rpc, lower } from '../../_lib.js';
+import { json, getUser, isAdmin, isAdminEmail, db, rpc, lower } from '../../_lib.js';
 import { REWARDS, LABELS, maskEmail } from '../../_creditos.js';
 // Painel do dono: métricas da carteira de créditos e controle das indicações de amigos.
 // GET: créditos concedidos por origem, consumidos, saldo somado, pessoas com saldo, custo da IA por crédito, indicações.
@@ -12,13 +12,12 @@ export const onRequestGet = async ({ request, env }) => {
       db(env, 'chat_credits?select=email,balance&balance=gt.0'),
       db(env, 'referrals?select=friend_email,referrer_email,status,reason,created_at,done_at&order=created_at.desc&limit=300'),
     ]);
-    const owner = lower(env.ADMIN_EMAIL);
-    const L = (led || []).filter((r) => r.email !== owner);
+    const L = (led || []).filter((r) => !isAdminEmail(r.email, env));
     const month = new Date(Date.now() - 30 * 864e5).toISOString();
     const by = {}, byM = {};
     for (const r of L) { if (r.delta > 0 && r.kind !== 'estorno') { by[r.kind] = (by[r.kind] || 0) + r.delta; if (r.created_at >= month) byM[r.kind] = (byM[r.kind] || 0) + r.delta; } }
     const spent = (rows) => -rows.filter((r) => r.delta < 0).reduce((a, r) => a + r.delta, 0) - rows.filter((r) => r.kind === 'estorno').reduce((a, r) => a + r.delta, 0);
-    const B = (bal || []).filter((r) => r.email !== owner);
+    const B = (bal || []).filter((r) => !isAdminEmail(r.email, env));
     return json({
       rewards: REWARDS, labels: LABELS,
       granted: by, grantedMonth: byM,

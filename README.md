@@ -37,7 +37,7 @@ supabase/schema.sql     tabelas do banco
 | `SUPABASE_SERVICE_KEY` | Supabase > Project Settings > API > service_role (secreta!) |
 | `MP_ACCESS_TOKEN` | Mercado Pago > Suas integrações > sua aplicação > Credenciais de produção > Access Token (secreta!) |
 | `MP_WEBHOOK_SECRET` | Mercado Pago > sua aplicação > Webhooks > Assinatura secreta (secreta!) |
-| `ADMIN_EMAIL` | seu e-mail de dono |
+| `ADMIN_EMAIL` | seu e-mail de dono (pode ter mais de um, separados por vírgula: ex. o do link por e-mail e o da conta Google; o primeiro recebe os avisos) |
 | `SITE_URL` | `https://filmesforadacaixa.com.br` |
 
 ## Configuração do Cloudflare Pages

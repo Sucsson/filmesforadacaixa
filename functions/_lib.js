@@ -35,7 +35,11 @@ export async function getUser(request, env) {
   return { id: u.id, email: lower(u.email), created_at: u.created_at || null };
 }
 
-export const isAdmin = (user, env) => !!user && lower(env.ADMIN_EMAIL) !== '' && user.email === lower(env.ADMIN_EMAIL);
+// ADMIN_EMAIL aceita mais de um e-mail, separados por vírgula (ex.: o do link por e-mail e o da conta Google).
+// O primeiro é o que recebe os avisos.
+export const adminEmails = (env) => String(env.ADMIN_EMAIL || '').split(/[,;\s]+/).map(lower).filter(Boolean);
+export const isAdminEmail = (email, env) => adminEmails(env).includes(lower(email));
+export const isAdmin = (user, env) => !!user && isAdminEmail(user.email, env);
 
 // Acesso ao banco com a chave de serviço (só no servidor).
 export async function db(env, path, { method = 'GET', body, prefer } = {}) {
@@ -259,7 +263,7 @@ ${lines.map((l) => `<p style="margin:0 0 6px">${esc(l)}</p>`).join('')}
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: env.MAIL_FROM || 'Filmes Fora da Caixa <contato@filmesforadacaixa.com.br>', to: [env.ADMIN_EMAIL], reply_to: env.MAIL_REPLY_TO || 'contato@filmesforadacaixa.com.br', subject: `${level === 'erro' ? '[Alerta]' : '[Painel de Controle]'} ${subject}`, html, text: [subject, '', ...lines, '', `Abrir o Painel de Controle: ${site}/admin.html`].join('\n') }),
+      body: JSON.stringify({ from: env.MAIL_FROM || 'Filmes Fora da Caixa <contato@filmesforadacaixa.com.br>', to: [adminEmails(env)[0]], reply_to: env.MAIL_REPLY_TO || 'contato@filmesforadacaixa.com.br', subject: `${level === 'erro' ? '[Alerta]' : '[Painel de Controle]'} ${subject}`, html, text: [subject, '', ...lines, '', `Abrir o Painel de Controle: ${site}/admin.html`].join('\n') }),
     });
   } catch (e) { console.log('notify', String(e)); }
 }
