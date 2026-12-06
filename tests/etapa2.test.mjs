@@ -90,20 +90,40 @@ ok(T.posts.find((p) => p.id === rA).hypes === 2 && T.hypes.length === 2, 'contag
 // 6. Respostas e discussão
 r = await go(api, { action: 'post', kind: 'comment', film: F1, parent: rA, body: 'Concordo, a cena final é forte.' }, 'tB'); ok(r.s === 200, 'resposta a uma resenha');
 wait();
-r = await go(api, { action: 'post', kind: 'comment', film: F2, parent: rA, body: 'Resposta no filme errado' }, 'tB'); ok(r.s === 400, 'resposta precisa ser no mesmo filme');
-r = await go(api, { action: 'post', kind: 'comment', film: F1, body: 'Alguém achou que o porão é simbólico?' }, 'tC'); ok(r.s === 200, 'discussão do filme');
+r = await go(api, { action: 'post', kind: 'comment', film: F2, parent: rA, body: 'Resposta enviada com outro filme' }, 'tB'); ok(r.s === 200 && T.posts.find((p) => p.id === r.j.id).film === F1, 'resposta sempre fica no filme do que está respondendo');
+wait();
+r = await go(api, { action: 'post', kind: 'comment', parent: 99999, body: 'resposta a nada' }, 'tB'); ok(r.s === 400, 'resposta a algo que não existe é recusada');
+r = await go(api, { action: 'post', kind: 'comment', film: F1, body: 'Comentário solto sem responder nada' }, 'tC'); ok(r.s === 400, 'comentário solto (sem responder a nada) é recusado');
+wait();
+r = await go(api, { action: 'post', kind: 'topic', film: F1, title: 'O porão é simbólico?', body: 'Alguém achou que o porão representa a culpa do personagem?' }, 'tC'); const tC = r.j.id; ok(r.s === 200 && tC, 'discussão aberta sobre o filme');
 r = await go(api, null, 'tD', '?film=' + encodeURIComponent(F1));
-ok(r.j.reviews[0].answers.length === 1 && r.j.discussion.length === 1, 'respostas ficam na resenha e a discussão separada');
+ok(r.j.reviews[0].answers.length === 2 && r.j.topics.length === 1 && r.j.topics[0].title === 'O porão é simbólico?', 'respostas ficam na resenha e a discussão aparece na página do filme');
 
 // 7. Editar e excluir
 r = await go(api, { action: 'edit', id: rA, body: REV(9) }, 'tB'); ok(r.s === 404, 'não edita resenha de outra pessoa');
 r = await go(api, { action: 'edit', id: rA, body: REV(9), spoiler: false }, 'tA'); ok(r.s === 200 && T.posts.find((p) => p.id === rA).edited_at, 'autora edita a própria resenha');
 wait();
-const cB = T.posts.find((p) => p.email === 'bia@ex.com').id;
+const cB = T.posts.find((p) => p.email === 'bia@ex.com' && p.kind === 'comment').id;
 r = await go(api, { action: 'delete', id: cB }, 'tB'); ok(r.s === 200 && T.posts.find((p) => p.id === cB).body === '' && T.posts.find((p) => p.id === cB).status === 'deleted', 'excluir apaga o texto');
 
+// 7b. Fórum: Discussões e pontos de vista
+wait();
+r = await go(api, { action: 'post', kind: 'topic', title: 'Oi', body: 'texto qualquer aqui' }, 'tD'); ok(r.s === 400 && r.j.error === 'titulo', 'discussão precisa de título');
+r = await go(api, { action: 'post', kind: 'topic', title: 'Filmes que mudaram sua cabeça', body: 'Quais filmes do catálogo mudaram o jeito como vocês veem as coisas?' }, 'tD'); const tG = r.j.id;
+ok(r.s === 200 && T.posts.find((p) => p.id === tG).film === null, 'discussão sem filme (cinema em geral)');
+wait();
+r = await go(api, { action: 'post', kind: 'topic', film: 'Inventado', title: 'Título válido aqui', body: 'texto com conteúdo suficiente' }, 'tD'); ok(r.s === 400, 'discussão com filme fora do catálogo recusada');
+r = await go(api, { action: 'post', kind: 'comment', parent: tG, body: 'Para mim foi Relatos Selvagens, sem dúvida.' }, 'tA'); ok(r.s === 200, 'resposta no fórum');
+r = await go(api, null, 'tB', '?forum=1');
+ok(r.s === 200 && r.j.topics[0].id === tG && r.j.topics[0].replies === 1 && r.j.topics.length === 2, 'fórum lista os tópicos, o mais movimentado primeiro, com nº de respostas');
+r = await go(api, null, 'tB', '?forum=1&film=' + encodeURIComponent(F1)); ok(r.j.topics.length === 1 && r.j.topics[0].id === tC, 'fórum filtrado por filme');
+r = await go(api, null, 'tB', '?topic=' + tG); ok(r.j.topic.title === 'Filmes que mudaram sua cabeça' && r.j.answers.length === 1 && !JSON.stringify(r.j).includes('@ex.com'), 'página do tópico com respostas, sem e-mails');
+r = await go(api, { action: 'hype', id: tG }, 'tA'); ok(r.s === 404 || r.s === 400, 'HYPAR é só para resenhas');
+r = await go(api, { action: 'edit', id: tG, title: 'Filmes que mudaram a sua cabeça', body: 'Quais filmes do catálogo mudaram o jeito como vocês veem o mundo?' }, 'tD'); ok(r.s === 200 && T.posts.find((p) => p.id === tG).title === 'Filmes que mudaram a sua cabeça', 'autor edita título e texto da discussão');
+r = await go(api, null, 'tF', '?forum=1'); ok(r.s === 403, 'conta grátis não lê o fórum');
+
 // 8. Rankings só com dados reais
-r = await go(api, null, 'tA'); ok(r.j.top === null && r.j.writers === null && r.j.commented === null, 'com pouca participação os rankings não aparecem');
+r = await go(api, null, 'tA'); ok(r.j.top === null && r.j.writers === null && r.j.commented === null && r.j.topics.length === 2, 'com pouca participação os rankings não aparecem; discussões em destaque aparecem');
 ok(r.j.recent.length === 1 && r.j.relevant.length === 1 && r.j.me.hypes === 2, 'recentes, destaques e HYPAR recebido aparecem');
 const now = Date.now(), mk = (id, email, film, kind, hypes, d = 1) => ({ id, email, film, kind, hypes, created_at: new Date(now - d * 864e5).toISOString() });
 const P = [mk(1, 'a', 'X', 'review', 3), mk(2, 'b', 'X', 'comment', 0), mk(3, 'b', 'Y', 'review', 1), mk(4, 'c', 'Y', 'comment', 0), mk(5, 'c', 'Z', 'review', 2), mk(6, 'a', 'Z', 'comment', 0), mk(7, 'd', 'W', 'review', 0)];
@@ -127,7 +147,7 @@ r = await go(adm, { action: 'ban', nick: 'caio' }, 'tO'); ok(T.profiles.find((p)
 wait();
 r = await go(api, { action: 'post', kind: 'comment', film: F3, body: 'oi pessoal' }, 'tC'); ok(r.s === 403, 'suspenso não publica');
 r = await go(api, { action: 'hype', id: rA }, 'tC'); ok(r.s === 403, 'suspenso não dá HYPAR');
-r = await go(api, null, 'tB', '?film=' + encodeURIComponent(F1)); ok(r.j.discussion.length === 0, 'publicações de suspenso somem');
+r = await go(api, null, 'tB', '?film=' + encodeURIComponent(F1)); ok(r.j.topics.length === 0, 'publicações de suspenso somem');
 r = await go(adm, { action: 'remove', id: rA }, 'tO'); r = await go(api, null, 'tB', '?film=' + encodeURIComponent(F1)); ok(r.j.reviews.length === 0, 'removida pelo dono sai do site');
 
 // 10. Limite por hora

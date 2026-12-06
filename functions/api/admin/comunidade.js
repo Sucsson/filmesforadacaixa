@@ -16,12 +16,12 @@ export const onRequestGet = async ({ request, env }) => {
     ]);
     const nick = Object.fromEntries((profs || []).map((p) => [p.email, p.nick]));
     const why = {}; for (const r of reps || []) (why[r.post_id] = why[r.post_id] || []).push(r.reason);
-    const map = (p) => ({ id: p.id, email: p.email, nick: nick[p.email] || '?', film: p.film, kind: p.kind, body: p.body, spoiler: p.spoiler, status: p.status, reports: p.reports, reasons: why[p.id] || [], at: p.created_at });
+    const map = (p) => ({ id: p.id, email: p.email, nick: nick[p.email] || '?', film: p.film || '', title: p.title || '', kind: p.kind, body: p.body, spoiler: p.spoiler, status: p.status, reports: p.reports, reasons: why[p.id] || [], at: p.created_at });
     const ok = (all || []).filter((p) => p.status === 'ok');
     return json({
       queue: [...(hidden || []), ...(flag || [])].map(map),
       banned: (profs || []).filter((p) => p.banned).map((p) => ({ nick: p.nick, email: p.email })),
-      totals: { members: (profs || []).length, reviews: ok.filter((p) => p.kind === 'review').length, comments: ok.filter((p) => p.kind === 'comment').length, authors: new Set(ok.map((p) => p.email)).size, hypes: ok.reduce((a, p) => a + (p.hypes || 0), 0) },
+      totals: { members: (profs || []).length, reviews: ok.filter((p) => p.kind === 'review').length, comments: ok.filter((p) => p.kind === 'comment').length, topics: ok.filter((p) => p.kind === 'topic').length, authors: new Set(ok.map((p) => p.email)).size, hypes: ok.reduce((a, p) => a + (p.hypes || 0), 0) },
     });
   } catch (e) { return json({ missing: true, error: String(e.message || e).slice(0, 200) }, 200); }
 };

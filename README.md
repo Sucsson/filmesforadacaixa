@@ -8,7 +8,7 @@ Site: https://filmesforadacaixa.com.br
 - Cada conta tem **3 indicações grátis**: 1 pela trilha + 2 pelo chat (uma por conversa que entrega um filme). A contagem é central, no banco (`supabase/etapa1.sql`: `free_picks`, `free_pick_status`, `use_free_pick`). Depois da 3ª vem o paywall.
 - A conta grátis sorteia **prévias bloqueadas** à vontade (`/api/roll` só manda a categoria temática). A vitrine da comunidade aparece bloqueada.
 - A compra de indicações no Pix foi encerrada; saldos comprados antes continuam valendo no chat.
-- **Comunidade** (só assinantes, `/api/comunidade`, regras em `functions/_comunidade.js`): apelido público e regras, resenhas (uma por filme), respostas, discussão por filme, HYPAR (um por pessoa, nunca na própria), denúncias (3 ocultam) e moderação no Painel. Rankings só aparecem com dados reais. Rode `supabase/etapa2.sql`.
+- **Comunidade** (só assinantes, `/api/comunidade`, regras em `functions/_comunidade.js`): apelido público e regras, resenhas (uma por filme), respostas, fórum "Discussões e pontos de vista" (tópicos com título, filme opcional e respostas), HYPAR (um por pessoa, nunca na própria), denúncias (3 ocultam) e moderação no Painel. Rankings só aparecem com dados reais. Rode `supabase/etapa2.sql` e `supabase/etapa2b.sql`.
 - Para assinar, a pessoa entra com o e-mail (link de acesso, sem senha) e paga com cartão no Mercado Pago.
 - O Mercado Pago avisa o site (`/api/mp-webhook`) e o acesso é liberado na hora, em qualquer aparelho.
 - Se a assinatura for cancelada, o acesso vale até o fim do período já pago.
@@ -44,7 +44,7 @@ supabase/schema.sql     tabelas do banco
 
 ## Supabase
 
-1. SQL Editor > New query > cole `supabase/schema.sql` > Run. Depois rode, nesta ordem, `giros.sql`, `chat.sql`, `chat2.sql`, `claims.sql`, `etapa1.sql` e `etapa2.sql`.
+1. SQL Editor > New query > cole `supabase/schema.sql` > Run. Depois rode, nesta ordem, `giros.sql`, `chat.sql`, `chat2.sql`, `claims.sql`, `etapa1.sql`, `etapa2.sql` e `etapa2b.sql`.
 2. Authentication > URL Configuration:
    - Site URL: `https://filmesforadacaixa.com.br`
    - Redirect URLs: `https://filmesforadacaixa.com.br/**`

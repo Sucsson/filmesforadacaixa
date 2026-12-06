@@ -695,40 +695,61 @@ $('chBuy').addEventListener('click', async (e) => {
 $('chSubB').addEventListener('click', () => { dChat.close(); openApoio(); });
 
 // ---------- Comunidade FDC (assinantes) ----------
-// Rotas: #comunidade · #comunidade/filme/<título> · #comunidade/autor/<apelido>. A conta grátis só vê a vitrine bloqueada.
+// Duas áreas: "Resenhas" (textos sobre um filme do catálogo) e "Discussões e pontos de vista" (fórum).
+// Rotas: #comunidade · #comunidade/discussoes[/<filme>] · #comunidade/topico/<id> · #comunidade/filme/<título> · #comunidade/autor/<apelido>
+// A conta grátis só vê a vitrine bloqueada.
 const cview = $('cview');
 const CREASONS = ['Spoiler sem aviso', 'Ofensa ou preconceito', 'Spam ou propaganda', 'Conteúdo impróprio', 'Outro motivo'];
 let CM = null, CROUTE = null;
 const when = (iso) => { const t = new Date(iso), m = (Date.now() - t) / 60e3; return m < 1 ? 'agora' : m < 60 ? `há ${Math.floor(m)} min` : m < 1440 ? `há ${Math.floor(m / 60)} h` : t.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: t.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); };
 const fhash = (t) => '#comunidade/filme/' + encodeURIComponent(t);
 const ahash = (n) => '#comunidade/autor/' + encodeURIComponent(n);
+const thash = (id) => '#comunidade/topico/' + id;
+const dhash = (t) => '#comunidade/discussoes' + (t ? '/' + encodeURIComponent(t) : '');
 const ctitle = (t) => { const d = (D || []).find((x) => x[0] === t); return d ? disp(d) : base(t); };
+const filmFromInput = (v) => { v = String(v || '').trim(); if (!v) return null; return (D.find((x) => disp(x) === v || x[0] === v) || D.find((x) => v.length > 2 && norm(disp(x)).startsWith(norm(v))) || [null])[0]; };
+const SPOILER_NOTE = '<p class="cspn" role="note">⚠️ <b>Atenção:</b> as resenhas são escritas pelos membros e podem conter spoilers. Os autores devem marcar quando contam segredos da trama, mas leia com cuidado se ainda não viu o filme.</p>';
+const FORUM_NOTE = '<p class="cspn" role="note">⚠️ As conversas podem conter spoilers. Quem escreve deve marcar, mas fique atento se ainda não viu o filme.</p>';
+const filmList = () => `<datalist id="cFilms">${D.map((d) => `<option value="${esc(disp(d))}">`).join('')}</datalist>`;
+function bodyHTML(p, cut) {
+  const long = cut && p.body.length > 420;
+  const txt = esc(long ? p.body.slice(0, 400).replace(/\s+\S*$/, '') + '…' : p.body);
+  return p.spoiler && !p.mine ? `<details class="cspo"><summary>⚠️ Contém spoiler · toque para ler</summary><p class="cb">${txt}</p></details>` : `<p class="cb">${p.spoiler ? '<span class="ctag">spoiler</span> ' : ''}${txt}</p>`;
+}
 function postHTML(p, o = {}) {
   const long = o.cut && p.body.length > 420;
-  const txt = esc(long ? p.body.slice(0, 400).replace(/\s+\S*$/, '') + '…' : p.body);
-  const body = p.spoiler && !p.mine ? `<details class="cspo"><summary>⚠️ Contém spoiler · toque para ler</summary><p class="cb">${txt}</p></details>` : `<p class="cb">${p.spoiler ? '<span class="ctag">spoiler</span> ' : ''}${txt}</p>`;
-  const film = o.film ? `<a class="cfl" href="${fhash(p.film)}">${esc(ctitle(p.film))}</a>` : '';
+  const film = o.film && p.film ? `<a class="cfl" href="${fhash(p.film)}">${esc(ctitle(p.film))}</a>` : '';
   const hy = p.kind === 'review' ? `<button type="button" class="chy${p.hyped ? ' on' : ''}" data-hype="${p.id}" ${p.mine ? 'disabled title="Sua resenha"' : ''} aria-pressed="${p.hyped}">🔥 HYPAR <b>${p.hypes}</b></button>` : '';
   const acts = [hy,
     p.kind === 'review' && o.film ? `<a class="cbt" href="${fhash(p.film)}">💬 ${p.replies ? p.replies + ' ' + pl(p.replies, 'resposta', 'respostas') : 'Responder'}</a>` : '',
     long ? `<a class="cbt" href="${fhash(p.film)}">Ler completa</a>` : '',
-    p.kind === 'review' && o.reply ? `<button type="button" class="cbt" data-reply="${p.id}">💬 Responder</button>` : '',
+    o.reply ? `<button type="button" class="cbt" data-reply="${p.id}">💬 Responder</button>` : '',
     p.mine ? `<button type="button" class="cbt" data-edit="${p.id}">Editar</button><button type="button" class="cbt" data-del="${p.id}">Excluir</button>` : `<button type="button" class="cbt cdn" data-rep="${p.id}">Denunciar</button>`,
   ].join('');
-  return `<article class="cpost ${p.kind}" data-id="${p.id}">${film}<p class="cby"><a href="${ahash(p.nick)}">@${esc(p.nick)}</a> · ${when(p.at)}${p.edited ? ' · editado' : ''}</p>${body}<div class="cacts">${acts}</div>`
+  return `<article class="cpost ${p.kind}" data-id="${p.id}">${film}<p class="cby"><a href="${ahash(p.nick)}">@${esc(p.nick)}</a> · ${when(p.at)}${p.edited ? ' · editado' : ''}</p>${bodyHTML(p, o.cut)}<div class="cacts">${acts}</div>`
     + (o.answers && o.answers.length ? `<div class="cans">${o.answers.map((a) => postHTML(a)).join('')}</div>` : '') + '</article>';
 }
-const editorHTML = (kind, o = {}) => `<form class="ced" data-kind="${kind}"${o.parent ? ` data-parent="${o.parent}"` : ''}${o.id ? ` data-id="${o.id}"` : ''}><textarea maxlength="${kind === 'review' ? 4000 : 1500}" rows="${kind === 'review' ? 6 : 3}" placeholder="${esc(o.ph || '')}" aria-label="${esc(o.ph || 'Texto')}">${esc(o.body || '')}</textarea><div class="cedb"><label><input type="checkbox" name="sp"${o.spoiler ? ' checked' : ''}> Contém spoiler</label><button type="submit" class="ok">${o.id ? 'Salvar' : kind === 'review' ? 'Publicar resenha' : 'Comentar'}</button>${o.id ? '<button type="button" class="cbt" data-cancel>Cancelar</button>' : ''}</div><p class="cmsg" role="status"></p></form>`;
-const SPOILER_NOTE = '<p class="cspn" role="note">⚠️ <b>Atenção:</b> as resenhas são escritas pelos membros e podem conter spoilers. Os autores devem marcar quando contam segredos da trama, mas leia com cuidado se ainda não viu o filme.</p>';
+const topicRow = (t, showFilm = true) => `<li class="ctop"><a class="ctt" href="${thash(t.id)}">${esc(t.title || 'Discussão')}</a><p class="ctm"><a href="${ahash(t.nick)}">@${esc(t.nick)}</a>${showFilm && t.film ? ` · <a class="cftag" href="${fhash(t.film)}">🎬 ${esc(ctitle(t.film))}</a>` : ''} · 💬 ${t.replies} ${pl(t.replies, 'resposta', 'respostas')} · ${when(t.last || t.at)}</p>${t.spoiler ? '<p class="ctx"><span class="ctag">spoiler</span> conteúdo escondido</p>' : `<p class="ctx">${esc(t.body)}${t.body.length >= 220 ? '…' : ''}</p>`}</li>`;
+// Formulário de escrita. kind: review | topic | comment. o.pick = escolher o filme no próprio formulário.
+function editorHTML(kind, o = {}) {
+  const big = kind === 'review' || kind === 'topic';
+  return `<form class="ced${big ? ' big' : ''}" data-kind="${kind}"${o.parent ? ` data-parent="${o.parent}"` : ''}${o.id ? ` data-id="${o.id}"` : ''}${o.film ? ` data-film="${esc(o.film)}"` : ''}>`
+    + (o.pick ? `<label class="clb">${kind === 'review' ? 'Filme do catálogo' : 'Filme (opcional)'}<input name="film" list="cFilms" placeholder="${kind === 'review' ? 'Busque o filme que você quer resenhar…' : 'Deixe em branco para falar de cinema em geral'}" autocomplete="off"></label>` : '')
+    + (kind === 'topic' ? `<label class="clb">Título<input name="title" maxlength="100" placeholder="Ex.: Qual final te deixou mais tempo pensando?" value="${esc(o.title || '')}" autocomplete="off"></label>` : '')
+    + `${big ? `<label class="clb">${kind === 'review' ? 'Sua resenha' : 'Seu ponto de vista'}</label>` : ''}<textarea maxlength="${kind === 'review' ? 4000 : kind === 'topic' ? 3000 : 1500}" rows="${kind === 'review' ? 9 : kind === 'topic' ? 6 : 3}" placeholder="${esc(o.ph || '')}" aria-label="${esc(o.ph || 'Texto')}">${esc(o.body || '')}</textarea>`
+    + `<div class="cedb"><label><input type="checkbox" name="sp"${o.spoiler ? ' checked' : ''}> Contém spoiler</label>${kind === 'review' && !o.id ? '<span class="ccount" aria-live="polite"></span>' : ''}<button type="submit" class="ok">${o.id ? 'Salvar' : kind === 'review' ? 'Publicar resenha' : kind === 'topic' ? 'Abrir discussão' : 'Responder'}</button>${o.id || o.cancel ? '<button type="button" class="cbt" data-cancel>Cancelar</button>' : ''}</div><p class="cmsg" role="status"></p></form>`;
+}
 const rulesHTML = (r) => `<details class="crules"><summary>Regras de convivência</summary><ul>${r.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
+const canWrite = (j) => j.me.nick && !j.me.banned;
 function onboardHTML(j) {
   if (j.me.banned) return '<div class="cme ban">Sua participação na comunidade está suspensa. Você ainda pode ler. Dúvidas: contato@filmesforadacaixa.com.br.</div>';
   if (j.me.nick) return '';
-  return `<form class="cme onb" id="cNick"><h3>Escolha seu apelido público</h3><p>É assim que você vai aparecer nas resenhas. Seu e-mail nunca é mostrado.</p><input name="nick" maxlength="24" placeholder="Ex.: cinefilo_curioso" aria-label="Apelido público" autocomplete="off"><ul>${j.rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><label class="optin"><input type="checkbox" name="rules"> <span>Li e aceito as regras de convivência</span></label><button type="submit" class="ok">Entrar na comunidade</button><p class="cmsg" role="status"></p></form>`;
+  return `<form class="cme onb" id="cNick"><h3>Escolha seu apelido público</h3><p>É assim que você vai aparecer nas resenhas e discussões. Seu e-mail nunca é mostrado.</p><input name="nick" maxlength="24" placeholder="Ex.: cinefilo_curioso" aria-label="Apelido público" autocomplete="off"><ul>${j.rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><label class="optin"><input type="checkbox" name="rules"> <span>Li e aceito as regras de convivência</span></label><button type="submit" class="ok">Entrar na comunidade</button><p class="cmsg" role="status"></p></form>`;
 }
 function rankBox(title, list, empty, row, note = '') {
   return `<section class="cbox"><h3>${title}</h3>${list ? `<ol class="crank">${list.map(row).join('')}</ol>${note}` : `<p class="cwait">⏳ ${empty}</p>`}</section>`;
 }
+const tabsHTML = (on) => `<nav class="ctabs" aria-label="Áreas da comunidade"><a href="#comunidade" class="${on === 'res' ? 'on' : ''}"${on === 'res' ? ' aria-current="page"' : ''}>✍️ Resenhas</a><a href="${dhash()}" class="${on === 'dis' ? 'on' : ''}"${on === 'dis' ? ' aria-current="page"' : ''}>💬 Discussões e pontos de vista</a></nav>`;
 async function cLoad(q) {
   const r = await api('/api/comunidade' + q); const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error('c'), { s: r.status, j });
@@ -745,9 +766,8 @@ async function cRoute() {
   const [, kind, arg] = h.slice(1).split('/'); CROUTE = { kind: kind || 'home', arg: arg ? decodeURIComponent(arg) : '' };
   cview.innerHTML = '<p class="cwait">Carregando a comunidade…</p>';
   try {
-    if (CROUTE.kind === 'filme') CM = await cLoad('?film=' + encodeURIComponent(CROUTE.arg));
-    else if (CROUTE.kind === 'autor') CM = await cLoad('?autor=' + encodeURIComponent(CROUTE.arg));
-    else CM = await cLoad('');
+    const q = { filme: '?film=' + encodeURIComponent(CROUTE.arg), autor: '?autor=' + encodeURIComponent(CROUTE.arg), discussoes: '?forum=1' + (CROUTE.arg ? '&film=' + encodeURIComponent(CROUTE.arg) : ''), topico: '?topic=' + encodeURIComponent(CROUTE.arg) }[CROUTE.kind] || '';
+    CM = await cLoad(q);
     cDraw();
   } catch (e) {
     cview.innerHTML = `<div class="chead"><a href="#comunidade" class="cbk">← Comunidade</a></div><p class="cwait">${e.s === 404 ? 'Não encontramos esta página.' : e.s === 403 ? 'A comunidade é exclusiva para assinantes.' : 'A comunidade não carregou agora. Tente de novo em instantes.'}</p>`;
@@ -755,45 +775,67 @@ async function cRoute() {
   if (cview.getBoundingClientRect().top < 0 || cview.getBoundingClientRect().top > innerHeight) cview.scrollIntoView();
 }
 function cDraw() {
-  const j = CM, k = CROUTE.kind, top = '<div class="chead"><a href="#" class="cbk" data-out>← Catálogo</a>' + (k !== 'home' ? '<a href="#comunidade" class="cbk">Comunidade</a>' : '') + '</div>';
+  const j = CM, k = CROUTE.kind, out = '<a href="#" class="cbk" data-out>← Catálogo</a>';
   if (k === 'filme') {
     const f = j.film, d = [f.t, '', 0, '', f.y], m = [f.c, f.g, f.r != null ? 'IMDb ' + Number(f.r).toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
     const mine = j.reviews.find((r) => r.mine);
-    cview.innerHTML = top + `<div class="cfilm">${filmArt(f.t, f.p, f.y, f.l, false, FAV.has(f.t))}<h2>${esc(ctitle(f.t))}</h2><p class="m">${esc(m)}</p><p class="sy">${esc(f.s || '')}</p><a class="watch" href="${watchUrl(d)}" data-onde="${esc(f.t)}" target="_blank" rel="noopener">▶ Onde assistir</a></div>`
+    cview.innerHTML = `<div class="chead">${out}<a href="#comunidade" class="cbk">Comunidade</a></div>`
+      + `<div class="cfilm">${filmArt(f.t, f.p, f.y, f.l, false, FAV.has(f.t))}<h2>${esc(ctitle(f.t))}</h2><p class="m">${esc(m)}</p><p class="sy">${esc(f.s || '')}</p><a class="watch" href="${watchUrl(d)}" data-onde="${esc(f.t)}" target="_blank" rel="noopener">▶ Onde assistir</a></div>`
       + onboardHTML(j)
-      + `<section class="cbox"><h3>Resenhas <span class="cn">${j.reviews.length}</span></h3>${SPOILER_NOTE}`
-      + (j.me.nick && !j.me.banned && !mine ? editorHTML('review', { ph: 'Sua resenha: o que o filme despertou em você? Interpretações, sensações, cenas marcantes. Marque spoiler se contar segredos da trama.' }) : '')
-      + (j.reviews.length ? j.reviews.map((r) => postHTML(r, { reply: j.me.nick && !j.me.banned, answers: r.answers })).join('') : '<p class="cwait">Ninguém resenhou este filme ainda. A primeira resenha pode ser a sua.</p>') + '</section>'
-      + `<section class="cbox"><h3>Discussão <span class="cn">${j.discussion.length}</span></h3><p class="cnote">Teorias, perguntas e interpretações sobre o filme.</p>`
-      + (j.me.nick && !j.me.banned ? editorHTML('comment', { ph: 'Comente, pergunte ou proponha uma interpretação…' }) : '')
-      + (j.discussion.length ? j.discussion.map((c) => postHTML(c)).join('') : '<p class="cwait">Nenhuma conversa ainda.</p>') + `</section>${rulesHTML(j.rules)}`;
+      + `<section class="cbox"><h3>✍️ Resenhas <span class="cn">${j.reviews.length}</span></h3>${SPOILER_NOTE}`
+      + (canWrite(j) && !mine ? editorHTML('review', { film: f.t, ph: 'O que o filme despertou em você? Interpretações, sensações, cenas marcantes. Marque spoiler se contar segredos da trama.' }) : '')
+      + (j.reviews.length ? j.reviews.map((r) => postHTML(r, { reply: canWrite(j), answers: r.answers })).join('') : '<p class="cwait">Ninguém resenhou este filme ainda. A primeira resenha pode ser a sua.</p>') + '</section>'
+      + `<section class="cbox"><h3>💬 Discussões sobre este filme <span class="cn">${j.topics.length}</span></h3>`
+      + (canWrite(j) ? `<button type="button" class="cbt cnewt" data-newtopic>＋ Abrir discussão sobre este filme</button><div class="cnewbox" hidden>${editorHTML('topic', { film: f.t, cancel: true, ph: 'Uma teoria, uma pergunta, um ponto de vista…' })}</div>` : '')
+      + (j.topics.length ? `<ul class="ctops">${j.topics.map((t) => topicRow(t, false)).join('')}</ul>` : '<p class="cwait">Nenhuma discussão sobre este filme ainda.</p>') + `</section>${rulesHTML(j.rules)}`;
     return;
   }
   if (k === 'autor') {
-    cview.innerHTML = top + `<div class="chero"><h2>@${esc(j.nick)}</h2><p>${j.stats.reviews} ${pl(j.stats.reviews, 'resenha', 'resenhas')} · 🔥 ${j.stats.hypes} HYPAR ${pl(j.stats.hypes, 'recebido', 'recebidos')} · ${j.stats.films} ${pl(j.stats.films, 'filme', 'filmes')}</p></div>`
-      + `<section class="cbox">${j.reviews.length ? SPOILER_NOTE : ''}${j.reviews.length ? j.reviews.map((r) => postHTML(r, { film: true, cut: true })).join('') : '<p class="cwait">Sem resenhas publicadas.</p>'}</section>`;
+    cview.innerHTML = `<div class="chead">${out}<a href="#comunidade" class="cbk">Comunidade</a></div><div class="chero"><h2>@${esc(j.nick)}</h2><p>${j.stats.reviews} ${pl(j.stats.reviews, 'resenha', 'resenhas')} · 🔥 ${j.stats.hypes} HYPAR ${pl(j.stats.hypes, 'recebido', 'recebidos')} · ${j.stats.films} ${pl(j.stats.films, 'filme', 'filmes')}</p></div>`
+      + `<section class="cbox">${j.reviews.length ? SPOILER_NOTE + j.reviews.map((r) => postHTML(r, { film: true, cut: true })).join('') : '<p class="cwait">Sem resenhas publicadas.</p>'}</section>`;
     return;
   }
+  if (k === 'topico') {
+    const t = j.topic;
+    const head = `<article class="cpost topic big" data-id="${t.id}"><h2 class="cth">${esc(t.title || 'Discussão')}</h2><p class="cby"><a href="${ahash(t.nick)}">@${esc(t.nick)}</a> · ${when(t.at)}${t.edited ? ' · editado' : ''}${t.film ? ` · <a class="cftag" href="${fhash(t.film)}">🎬 ${esc(ctitle(t.film))}</a>` : ''}</p>${bodyHTML(t)}<div class="cacts">${t.mine ? `<button type="button" class="cbt" data-edit="${t.id}">Editar</button><button type="button" class="cbt" data-del="${t.id}">Excluir</button>` : `<button type="button" class="cbt cdn" data-rep="${t.id}">Denunciar</button>`}</div></article>`;
+    cview.innerHTML = `<div class="chead">${out}<a href="${dhash()}" class="cbk">💬 Discussões</a></div>${head}`
+      + `<section class="cbox"><h3>Respostas <span class="cn">${j.answers.length}</span></h3>${j.answers.length ? j.answers.map((a) => postHTML(a)).join('') : '<p class="cwait">Ninguém respondeu ainda. Comece a conversa.</p>'}`
+      + (canWrite(j) ? editorHTML('comment', { parent: t.id, ph: 'Responda com o seu ponto de vista…' }) : onboardHTML(j)) + `</section>${rulesHTML(j.rules)}`;
+    return;
+  }
+  if (k === 'discussoes') {
+    cview.innerHTML = `<div class="chead">${out}</div><div class="chero"><h2>Comunidade FDC</h2></div>${tabsHTML('dis')}`
+      + '<p class="cintro">O fórum da comunidade: teorias, perguntas, listas, interpretações e opiniões. Pode ser sobre um filme do catálogo ou sobre cinema em geral. Responda, concorde, discorde com respeito.</p>'
+      + onboardHTML(j)
+      + (j.film ? `<p class="cfilter">Mostrando discussões sobre <a href="${fhash(j.film)}">${esc(ctitle(j.film))}</a> · <a href="${dhash()}">ver todas</a></p>` : '')
+      + (canWrite(j) ? `<button type="button" class="ok cnewt" data-newtopic>＋ Abrir uma discussão</button><div class="cnewbox" hidden>${editorHTML('topic', { pick: !j.film, film: j.film || '', cancel: true, ph: 'Conte o que você quer discutir…' })}${filmList()}</div>` : '')
+      + FORUM_NOTE
+      + (j.topics.length ? `<ul class="ctops">${j.topics.map((t) => topicRow(t, !j.film)).join('')}</ul>` : '<p class="cwait">Nenhuma discussão ainda. Que tal abrir a primeira?</p>') + rulesHTML(j.rules);
+    return;
+  }
+  // Área de Resenhas (página inicial da comunidade)
   const filmRow = (x, extra) => `<li><a href="${fhash(x.film)}">${esc(ctitle(x.film))}</a><small>${extra(x)}</small></li>`;
-  cview.innerHTML = top + `<div class="chero"><h2>Comunidade FDC</h2><p>A experiência continua depois dos créditos: interpretações, resenhas e conversas sobre filmes fora da caixa.</p>`
+  cview.innerHTML = `<div class="chead">${out}</div><div class="chero"><h2>Comunidade FDC</h2><p>A experiência continua depois dos créditos.</p>`
     + (j.me.nick ? `<p class="cmeL">Você participa como <a href="${ahash(j.me.nick)}">@${esc(j.me.nick)}</a> · ${j.me.reviews} ${pl(j.me.reviews, 'resenha', 'resenhas')} · 🔥 ${j.me.hypes} HYPAR ${pl(j.me.hypes, 'recebido', 'recebidos')}</p>` : '') + '</div>'
-    + onboardHTML(j)
-    + (j.me.nick && !j.me.banned ? `<form class="cwrite" id="cPick"><label for="cFilm">✍️ Escrever uma resenha</label><div><input id="cFilm" list="cFilms" placeholder="Busque o filme do catálogo…" autocomplete="off"><button type="submit" class="ok">Escrever</button></div><datalist id="cFilms">${D.map((d) => `<option value="${esc(disp(d))}">`).join('')}</datalist><p class="cmsg" role="status"></p></form>` : '')
+    + tabsHTML('res') + onboardHTML(j)
+    + (canWrite(j) ? `<section class="cbox cwrite"><h3>✍️ Escreva sua resenha</h3><p class="cnote">Escolha um filme do catálogo e conte o que ele despertou em você: interpretações, sensações, cenas marcantes. Mínimo de ${j.cfg.REVIEW_MIN || 80} caracteres.</p>${editorHTML('review', { pick: true, ph: 'Comece sua resenha aqui…' })}${filmList()}</section>` : '')
     + (j.relevant.length ? `<section class="cbox"><h3>🔥 Resenhas em destaque</h3>${SPOILER_NOTE}${j.relevant.map((p) => postHTML(p, { film: true, cut: true })).join('')}</section>` : '')
-    + `<section class="cbox"><h3>Resenhas recentes</h3>${j.recent.length ? SPOILER_NOTE : ''}${j.recent.length ? j.recent.map((p) => postHTML(p, { film: true, cut: true })).join('') : '<p class="cwait">Ainda não há resenhas. A primeira pode ser a sua!</p>'}</section>`
+    + `<section class="cbox"><h3>Resenhas recentes</h3>${j.recent.length ? SPOILER_NOTE + j.recent.map((p) => postHTML(p, { film: true, cut: true })).join('') : '<p class="cwait">Ainda não há resenhas. A primeira pode ser a sua!</p>'}</section>`
     + '<div class="cgrid">'
     + rankBox('🏆 Top 10 filmes da comunidade', j.top, 'O Top 10 aparece quando houver conversa de verdade em pelo menos 3 filmes.', (x) => filmRow(x, (y) => `${y.people} ${pl(y.people, 'pessoa', 'pessoas')} · ${y.reviews} ${pl(y.reviews, 'resenha', 'resenhas')}`), '<p class="cnote">Mede a participação da comunidade, não é uma lista dos melhores filmes.</p>')
     + rankBox('💬 Filmes mais comentados', j.commented, 'Aparece quando 3 filmes tiverem conversa entre duas ou mais pessoas no último mês.', (x) => filmRow(x, (y) => `${y.posts} ${pl(y.posts, 'publicação', 'publicações')} · ${y.people} pessoas`))
-    + rankBox('🖋️ Ranking de escritores', j.writers, 'O ranking começa quando 3 pessoas tiverem resenhas reconhecidas com HYPAR de outros membros.', (x, i) => `<li><a href="${ahash(x.nick)}">@${esc(x.nick)}</a><small>${x.reviews} ${pl(x.reviews, 'resenha', 'resenhas')} · 🔥 ${x.hypes} · ${x.films} ${pl(x.films, 'filme', 'filmes')}</small></li>`, '<p class="cnote">Considera o HYPAR recebido (com mais peso para filmes pouco resenhados), a constância, a variedade de filmes e a recência. Não é uma nota de qualidade literária.</p>')
+    + rankBox('🖋️ Ranking de escritores', j.writers, 'O ranking começa quando 3 pessoas tiverem resenhas reconhecidas com HYPAR de outros membros.', (x) => `<li><a href="${ahash(x.nick)}">@${esc(x.nick)}</a><small>${x.reviews} ${pl(x.reviews, 'resenha', 'resenhas')} · 🔥 ${x.hypes} · ${x.films} ${pl(x.films, 'filme', 'filmes')}</small></li>`, '<p class="cnote">Considera o HYPAR recebido (com mais peso para filmes pouco resenhados), a constância, a variedade de filmes e a recência. Não é uma nota de qualidade literária.</p>')
     + '</div>'
-    + (j.discussions.length ? `<section class="cbox"><h3>🧩 Discussões recentes</h3>${j.discussions.map((p) => postHTML(p, { film: true, cut: true })).join('')}</section>` : '')
+    + (j.topics && j.topics.length ? `<section class="cbox"><h3>💬 Em discussão agora</h3><ul class="ctops">${j.topics.slice(0, 3).map((t) => topicRow(t)).join('')}</ul><a class="cbt" href="${dhash()}">Ver todas as discussões ›</a></section>` : '')
     + rulesHTML(j.rules);
 }
 async function cSend(body) { const r = await api('/api/comunidade', { method: 'POST', body: JSON.stringify(body) }); return { r, j: await r.json().catch(() => ({})) }; }
+const findPost = (id) => { const j = CM || {}; const all = [j.topic, ...(j.answers || []), ...(j.reviews || []), ...(j.reviews || []).flatMap((r) => r.answers || []), ...(j.recent || []), ...(j.relevant || [])].filter(Boolean); return all.find((p) => p.id === id); };
 cview.addEventListener('click', async (e) => {
   if (e.target.closest('[data-out]')) { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); cRoute(); return; }
   const b = e.target.closest('button'); if (!b) return;
   const art = b.closest('.cpost');
+  if (b.hasAttribute('data-newtopic')) { const box = b.nextElementSibling; box.hidden = false; b.hidden = true; const f = box.querySelector('input[name=title]'); if (f) f.focus(); return; }
   if (b.dataset.hype) {
     b.disabled = true; const { r, j } = await cSend({ action: 'hype', id: +b.dataset.hype }); b.disabled = false;
     if (r.ok) { b.classList.toggle('on', j.hyped); b.setAttribute('aria-pressed', j.hyped); b.querySelector('b').textContent = j.hypes; }
@@ -801,11 +843,13 @@ cview.addEventListener('click', async (e) => {
     return;
   }
   if (b.dataset.reply) { if (art.querySelector(':scope > .ced')) return; art.querySelector('.cacts').insertAdjacentHTML('afterend', editorHTML('comment', { parent: b.dataset.reply, ph: 'Responda a esta resenha…' })); art.querySelector('.ced textarea').focus(); return; }
-  if (b.dataset.edit) { const p = findPost(+b.dataset.edit); if (!p) return; art.querySelector('.cb, .cspo').outerHTML = editorHTML(p.kind, { id: p.id, body: p.body, spoiler: p.spoiler }); art.querySelector('.cacts').hidden = true; return; }
+  if (b.dataset.edit) { const p = findPost(+b.dataset.edit); if (!p) return; art.querySelector('.cb, .cspo').outerHTML = editorHTML(p.kind, { id: p.id, body: p.body, spoiler: p.spoiler, title: p.title }); art.querySelector('.cacts').hidden = true; const h = art.querySelector('.cth'); if (h) h.hidden = true; return; }
   if (b.hasAttribute('data-cancel')) { cDraw(); return; }
   if (b.dataset.del) {
     if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Toque de novo para excluir'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Excluir'; } }, 4000); return; }
-    const { r } = await cSend({ action: 'delete', id: +b.dataset.del }); if (r.ok) cRoute(); return;
+    const { r } = await cSend({ action: 'delete', id: +b.dataset.del });
+    if (r.ok) { if (CROUTE.kind === 'topico' && +b.dataset.del === CM.topic.id) location.hash = dhash(); else cRoute(); }
+    return;
   }
   if (b.dataset.rep) {
     if (art.querySelector('.crep')) return;
@@ -814,7 +858,11 @@ cview.addEventListener('click', async (e) => {
   if (b.hasAttribute('data-cancel-rep')) { b.closest('.crep').remove(); return; }
   if (b.dataset.why) { const box = b.closest('.crep'); const { r } = await cSend({ action: 'report', id: +art.dataset.id, reason: b.dataset.why }); box.innerHTML = `<p>${r.ok ? '✅ Denúncia registrada. Obrigado por ajudar a cuidar da comunidade.' : 'Não consegui registrar agora.'}</p>`; return; }
 });
-const findPost = (id) => { const j = CM || {}; const all = [...(j.reviews || []), ...(j.reviews || []).flatMap((r) => r.answers || []), ...(j.discussion || []), ...(j.recent || []), ...(j.relevant || []), ...(j.discussions || [])]; return all.find((p) => p.id === id); };
+cview.addEventListener('input', (e) => { // contador da resenha
+  const f = e.target.closest('.ced[data-kind=review]'); if (!f || e.target.tagName !== 'TEXTAREA') return;
+  const c = f.querySelector('.ccount'); if (!c) return; const n = e.target.value.trim().length, min = (CM && CM.cfg && CM.cfg.REVIEW_MIN) || 80;
+  c.textContent = n < min ? `faltam ${min - n} caracteres` : `${n} caracteres`;
+});
 cview.addEventListener('submit', async (e) => {
   const f = e.target; e.preventDefault();
   const msg = f.querySelector('.cmsg'), btn = f.querySelector('button[type=submit]');
@@ -822,17 +870,24 @@ cview.addEventListener('submit', async (e) => {
     btn.disabled = true; const { r, j } = await cSend({ action: 'nick', nick: f.nick.value, rules: f.rules.checked }); btn.disabled = false;
     if (r.ok) cRoute(); else msg.textContent = j.msg || 'Não consegui salvar agora.'; return;
   }
-  if (f.id === 'cPick') {
-    const v = $('cFilm').value.trim(); const d = D.find((x) => disp(x) === v || x[0] === v) || D.find((x) => norm(disp(x)).startsWith(norm(v)) && v.length > 2);
-    if (!d) { msg.textContent = 'Escolha um filme da lista do catálogo.'; return; }
-    location.hash = fhash(d[0]); return;
+  if (!f.classList.contains('ced')) return;
+  const kind = f.dataset.kind, body = { body: f.querySelector('textarea').value, spoiler: f.sp.checked };
+  const tf = f.elements.namedItem('title'); if (tf) body.title = tf.value; // (form.title é o atributo do form, não o campo)
+  if (f.dataset.id) Object.assign(body, { action: 'edit', id: +f.dataset.id });
+  else {
+    let film = f.dataset.film || null;
+    const ff = f.elements.namedItem('film');
+    if (ff) { film = filmFromInput(ff.value); if (ff.value.trim() && !film) { msg.textContent = 'Escolha um filme da lista do catálogo.'; return; } if (kind === 'review' && !film) { msg.textContent = 'Escolha o filme da sua resenha.'; return; } }
+    Object.assign(body, { action: 'post', kind, film, parent: f.dataset.parent ? +f.dataset.parent : null });
   }
-  if (f.classList.contains('ced')) {
-    const body = { body: f.querySelector('textarea').value, spoiler: f.sp.checked };
-    Object.assign(body, f.dataset.id ? { action: 'edit', id: +f.dataset.id } : { action: 'post', kind: f.dataset.kind, film: CROUTE.arg, parent: f.dataset.parent ? +f.dataset.parent : null });
-    btn.disabled = true; msg.textContent = 'Publicando…'; const { r, j } = await cSend(body); btn.disabled = false;
-    if (r.ok) cRoute(); else msg.textContent = j.msg || 'Não consegui publicar agora. Tente de novo.';
+  btn.disabled = true; msg.textContent = 'Publicando…'; const { r, j } = await cSend(body); btn.disabled = false;
+  if (r.ok) {
+    if (!f.dataset.id && kind === 'review' && CROUTE.kind !== 'filme') { location.hash = fhash(body.film); return; }
+    if (!f.dataset.id && kind === 'topic' && j.id) { location.hash = thash(j.id); return; }
+    cRoute(); return;
   }
+  if (j.error === 'ja_resenhou') { msg.innerHTML = `Você já tem uma resenha deste filme. <a href="${fhash(body.film)}">Abrir para editar</a>`; return; }
+  msg.textContent = j.msg || 'Não consegui publicar agora. Tente de novo.';
 });
 addEventListener('hashchange', cRoute);
 
@@ -846,7 +901,7 @@ const TQ = [
   { k: 'Intensidade', q: 'Quanta tensão você topa hoje?', o: [['l', '🌤️', 'Leve, por favor'], ['m', '🌗', 'Um pouco de tensão'], ['f', '🌑', 'Pode pegar pesado']],
     br: () => 'Cada um tem seu limite, e a gente respeita.', b: { k: 'Atendimento cinematográfico', h: 'Ficou na dúvida? Pergunte.', p: 'Quer saber se um filme tem jump scares, se é perturbador ou se combina com seu estado de espírito? Converse com nosso assistente cinematográfico.', v: '<span class="bub me">Dá para ver sozinho sem medo?</span><span class="bub">Dá sim: é mais tensão do que susto, e nada de cenas pesadas.</span>' } },
   { k: 'Companhia', q: 'Com quem você vai assistir?', o: [['s', '🙋', 'Sozinho'], ['d', '💑', 'A dois'], ['a', '🍕', 'Com amigos'], ['f', '👨‍👩‍👧', 'Em família']],
-    br: () => 'Filme bom rende conversa depois.', b: { k: 'Comunidade e resenhas', h: 'A experiência continua depois dos créditos.', p: 'Terminou um filme e ficou pensando no significado daquela cena? Na comunidade do FDC, você encontra pessoas interessadas em interpretar, discutir e compartilhar diferentes perspectivas.', v: '<span>✍️ Resenhas</span> · <span>🧩 Discussões por filme</span> · <span>🏆 Top 10 da comunidade</span>' } },
+    br: () => 'Filme bom rende conversa depois.', b: { k: 'Comunidade e resenhas', h: 'A experiência continua depois dos créditos.', p: 'Terminou um filme e ficou pensando no significado daquela cena? Na comunidade do FDC, você encontra pessoas interessadas em interpretar, discutir e compartilhar diferentes perspectivas.', v: '<span>✍️ Resenhas</span> · <span>💬 Discussões e pontos de vista</span> · <span>🏆 Top 10 da comunidade</span>' } },
   { k: 'Época', q: 'Clássicos ou novidades?', o: [['c', '🎞️', 'Clássicos', 'antes de 2000'], ['m', '📀', 'Dos anos 2000 a 2015'], ['n', '✨', 'Recentes', 'de 2016 para cá'], ['x', '🎬', 'Tanto faz']],
     br: () => 'Toda época tem suas histórias.', b: { k: 'Bastidores e curiosidades', h: 'E por trás de cada filme também.', p: 'Curiosidades de produção, elenco e direção para você conhecer o filme por outro ângulo. Sempre sem spoilers.', v: '🎬 <b>Bastidores</b> · uma curiosidade por filme, direto ao ponto' } },
   { k: 'Origem', q: 'De onde vem seu próximo filme?', o: [['b', '🌎', 'Brasil e América Latina'], ['u', '🇺🇸', 'Estados Unidos'], ['o', '🌍', 'Outros países'], ['x', '🗺️', 'Tanto faz']],

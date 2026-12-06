@@ -4,7 +4,9 @@
 
 export const CFG = {
   REVIEW_MIN: 80, REVIEW_MAX: 4000,     // caracteres de uma resenha
-  COMMENT_MIN: 2, COMMENT_MAX: 1500,    // caracteres de um comentário
+  COMMENT_MIN: 2, COMMENT_MAX: 1500,    // caracteres de um comentário ou resposta
+  TOPIC_MIN: 10, TOPIC_MAX: 3000,       // caracteres do texto que abre uma discussão
+  TITLE_MIN: 5, TITLE_MAX: 100,         // título de uma discussão
   PER_HOUR: 8,                           // publicações por pessoa por hora
   GAP_SECONDS: 20,                       // intervalo mínimo entre duas publicações
   REPORT_LIMIT: 3,                       // denúncias de pessoas diferentes que ocultam uma publicação até o dono revisar
@@ -32,12 +34,21 @@ export function validNick(n) {
 }
 
 const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|br|io|ly|me|app|site|xyz)(\/|\b))/i;
+export function validTitle(raw) {
+  const t = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (t.length < CFG.TITLE_MIN) return { error: 'Dê um título para a discussão.' };
+  if (t.length > CFG.TITLE_MAX) return { error: `O título passou do limite de ${CFG.TITLE_MAX} caracteres.` };
+  if (LINK.test(t)) return { error: 'Links não são permitidos na comunidade.' };
+  return { title: t };
+}
+
 export const normText = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 // Limpa e valida o texto de uma publicação. Devolve { body } ou { error }.
 export function validBody(kind, raw) {
   const body = String(raw || '').replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-  const min = kind === 'review' ? CFG.REVIEW_MIN : CFG.COMMENT_MIN, max = kind === 'review' ? CFG.REVIEW_MAX : CFG.COMMENT_MAX;
-  if (body.length < min) return { error: kind === 'review' ? `Uma resenha precisa de pelo menos ${min} caracteres. Conte o que o filme despertou em você.` : 'Escreva um comentário.' };
+  const min = kind === 'review' ? CFG.REVIEW_MIN : kind === 'topic' ? CFG.TOPIC_MIN : CFG.COMMENT_MIN;
+  const max = kind === 'review' ? CFG.REVIEW_MAX : kind === 'topic' ? CFG.TOPIC_MAX : CFG.COMMENT_MAX;
+  if (body.length < min) return { error: kind === 'review' ? `Uma resenha precisa de pelo menos ${min} caracteres. Conte o que o filme despertou em você.` : kind === 'topic' ? 'Conte um pouco mais para abrir a discussão.' : 'Escreva uma resposta.' };
   if (body.length > max) return { error: `O texto passou do limite de ${max} caracteres.` };
   if (LINK.test(body)) return { error: 'Links não são permitidos na comunidade.' };
   const n = normText(body);
@@ -51,6 +62,7 @@ const decay = (t, now, half) => Math.pow(0.5, Math.max(0, now - new Date(t).getT
 // Top 10 filmes da comunidade: engajamento de pessoas diferentes, com peso maior para resenhas e para o que é recente.
 // Representa participação da comunidade, não "os melhores filmes".
 export function topFilms(posts, hypes, now = Date.now()) {
+  posts = posts.filter((p) => p.film);
   const byPost = new Map(posts.map((p) => [p.id, p]));
   const F = new Map();
   const touch = (film, email, w, t) => {
@@ -87,8 +99,9 @@ export function writers(posts, nicks, now = Date.now()) {
   return ok.length >= CFG.WRITERS_MIN ? ok.slice(0, 10) : null;
 }
 
-// Filmes mais comentados nos últimos 30 dias (resenhas + comentários de 2+ pessoas).
+// Filmes mais comentados nos últimos 30 dias (resenhas, respostas e discussões ligadas ao filme, de 2+ pessoas).
 export function commented(posts, now = Date.now()) {
+  posts = posts.filter((p) => p.film);
   const F = new Map();
   for (const p of posts) {
     if (now - new Date(p.created_at).getTime() > 30 * DAY) continue;

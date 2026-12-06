@@ -1,21 +1,34 @@
 import CATALOG from '../_catalog.js';
 import CUR from '../_curadoria.js';
 import { json, getUser, db, rpc, canSeeCatalog, isAdmin, filmCard, notify } from '../_lib.js';
-import { CFG, RULES, validNick, validBody, normText, topFilms, writers, commented, relevant } from '../_comunidade.js';
+import { CFG, RULES, validNick, validBody, validTitle, normText, topFilms, writers, commented, relevant } from '../_comunidade.js';
 
 // Comunidade FDC: só para assinantes (e o dono). A conta grátis vê apenas a vitrine bloqueada do site;
 // aqui o servidor recusa qualquer leitura ou escrita de quem não assina.
 // GET                -> página inicial da comunidade (resenhas recentes, destaques e rankings com dados reais)
 // GET ?film=título   -> página do filme (resenhas, respostas e discussão)
 // GET ?autor=apelido -> resenhas de uma pessoa
+// GET ?forum=1[&film=título] -> "Discussões e pontos de vista": tópicos do fórum, os mais movimentados primeiro
+// GET ?topic=id      -> um tópico com as respostas
 // POST { action: 'nick' | 'post' | 'edit' | 'delete' | 'hype' | 'report', ... }
+//   post: kind 'review' (resenha de um filme), 'topic' (abre discussão: título, texto, filme opcional)
+//         ou 'comment' (resposta a uma resenha ou a um tópico, com parent)
 // O e-mail de ninguém sai daqui: os outros só veem o apelido.
 
 const TITLES = new Set(CATALOG.map((d) => d[0]));
 const cur = (t) => CUR[t] || ['', 'E', '', '', ''];
 const filmOf = (t) => { const d = CATALOG.find((x) => x[0] === t); return d ? filmCard(d, cur(t)) : null; };
 const enc = encodeURIComponent;
-const COLS = 'id,email,film,kind,parent_id,body,spoiler,status,hypes,created_at,edited_at';
+const COLS = 'id,email,film,kind,parent_id,title,body,spoiler,status,hypes,created_at,edited_at';
+
+// Tópicos do fórum com o número de respostas e a última movimentação (os mais movimentados primeiro).
+function topicList(topics, all, me, hyped, nicks) {
+  const last = {}, count = {};
+  for (const p of all) if (p.parent_id) { count[p.parent_id] = (count[p.parent_id] || 0) + 1; if (!last[p.parent_id] || p.created_at > last[p.parent_id]) last[p.parent_id] = p.created_at; }
+  return topics.filter((t) => t.kind === 'topic')
+    .map((t) => ({ ...pub(t, me, hyped, nicks, count[t.id] || 0), body: t.body.slice(0, 220), last: last[t.id] || t.created_at }))
+    .sort((a, b) => (b.last > a.last ? 1 : b.last < a.last ? -1 : 0));
+}
 
 async function guard(request, env) {
   const user = await getUser(request, env);
@@ -29,7 +42,7 @@ async function profiles(env) {
 }
 // Publicação no formato público (sem e-mail).
 const pub = (p, me, hyped, nicks, replies = 0) => ({
-  id: p.id, nick: nicks[p.email] || 'Membro FDC', film: p.film, kind: p.kind, parent: p.parent_id || null,
+  id: p.id, nick: nicks[p.email] || 'Membro FDC', film: p.film || null, title: p.title || null, kind: p.kind, parent: p.parent_id || null,
   body: p.body, spoiler: !!p.spoiler, hypes: p.hypes || 0, at: p.created_at, edited: !!p.edited_at,
   mine: p.email === me, hyped: hyped.has(p.id), replies,
 });
@@ -51,9 +64,25 @@ export const onRequestGet = async ({ request, env }) => {
       return json({
         me: meInfo, rules: RULES, cfg: CFG, film: filmOf(film),
         reviews: reviews.map((r) => ({ ...pub(r, me, hyped, nicks, kids(r.id).length), answers: kids(r.id).map((c) => pub(c, me, hyped, nicks)) })),
-        discussion: rows.filter((p) => p.kind === 'comment' && !p.parent_id).map((c) => pub(c, me, hyped, nicks)),
+        topics: topicList(rows, rows, me, hyped, nicks),
         myReview: (reviews.find((r) => r.email === me) || {}).id || null,
       });
+    }
+
+    if (q.get('forum')) {
+      const f = q.get('film');
+      if (f && !TITLES.has(f)) return json({ error: 'filme' }, 404);
+      const all = ((await db(env, `posts?status=eq.ok&select=${COLS}&order=created_at.desc&limit=3000`)) || []).filter((p) => !banned.has(p.email));
+      const topics = all.filter((p) => p.kind === 'topic' && (!f || p.film === f));
+      return json({ me: meInfo, rules: RULES, cfg: CFG, film: f || null, topics: topicList(topics, all, me, hyped, nicks).slice(0, 100) });
+    }
+
+    const topic = Number(q.get('topic'));
+    if (topic) {
+      const t = ((await db(env, `posts?id=eq.${topic}&kind=eq.topic&status=eq.ok&select=${COLS}`)) || [])[0];
+      if (!t || banned.has(t.email)) return json({ error: 'topico' }, 404);
+      const reps = ((await db(env, `posts?parent_id=eq.${topic}&status=eq.ok&select=${COLS}&order=created_at.asc&limit=1000`)) || []).filter((p) => !banned.has(p.email));
+      return json({ me: meInfo, rules: RULES, cfg: CFG, topic: pub(t, me, hyped, nicks, reps.length), answers: reps.map((c) => pub(c, me, hyped, nicks)) });
     }
 
     const autor = q.get('autor');
@@ -80,7 +109,7 @@ export const onRequestGet = async ({ request, env }) => {
       me: { ...meInfo, reviews: mine.length, hypes: mine.reduce((a, p) => a + (p.hypes || 0), 0) },
       rules: RULES, cfg: CFG,
       recent: posts.filter((p) => p.kind === 'review').slice(0, 12).map(P),
-      discussions: posts.filter((p) => p.kind === 'comment').slice(0, 8).map(P),
+      topics: topicList(posts.filter((p) => p.kind === 'topic'), posts, me, hyped, nicks).slice(0, 6),
       relevant: (relevant(posts) || []).map(P),
       top: withFilm(topFilms(posts, (hy || []).filter((h) => ids.has(h.post_id)))),
       commented: withFilm(commented(posts)),
@@ -136,33 +165,39 @@ export const onRequestPost = async ({ request, env }) => {
     }
 
     // Publicar e editar: limites contra spam.
-    const kind = b.action === 'edit' ? null : b.kind === 'review' ? 'review' : 'comment';
+    const kind = b.action === 'edit' ? null : ['review', 'topic'].includes(b.kind) ? b.kind : 'comment';
     const recent = (await db(env, `posts?email=eq.${enc(me)}&created_at=gte.${new Date(Date.now() - 30 * 864e5).toISOString()}&select=id,body,created_at&order=created_at.desc&limit=500`)) || [];
 
     if (b.action === 'edit') {
       const p = await getPost(); if (!p || p.email !== me || p.status !== 'ok') return json({ error: 'post' }, 404);
       const v = validBody(p.kind, b.body); if (v.error) return json({ error: 'texto', msg: v.error }, 400);
-      await db(env, `posts?id=eq.${id}`, { method: 'PATCH', body: { body: v.body, spoiler: !!b.spoiler, edited_at: now } });
+      let title = {};
+      if (p.kind === 'topic') { const tv = validTitle(b.title); if (tv.error) return json({ error: 'titulo', msg: tv.error }, 400); title = { title: tv.title }; }
+      await db(env, `posts?id=eq.${id}`, { method: 'PATCH', body: { body: v.body, spoiler: !!b.spoiler, edited_at: now, ...title } });
       return json({ ok: true });
     }
     if (b.action !== 'post') return json({ error: 'acao' }, 400);
-    if (!TITLES.has(b.film)) return json({ error: 'filme' }, 400);
+    // Resenha: sempre de um filme do catálogo. Discussão: filme opcional. Resposta: herda do que está respondendo.
+    if (kind === 'review' && !TITLES.has(b.film)) return json({ error: 'filme', msg: 'Escolha um filme do catálogo.' }, 400);
+    if (kind === 'topic' && b.film && !TITLES.has(b.film)) return json({ error: 'filme', msg: 'Escolha um filme do catálogo (ou deixe em branco).' }, 400);
     const v = validBody(kind, b.body); if (v.error) return json({ error: 'texto', msg: v.error }, 400);
+    let title = null;
+    if (kind === 'topic') { const tv = validTitle(b.title); if (tv.error) return json({ error: 'titulo', msg: tv.error }, 400); title = tv.title; }
     const lastHour = recent.filter((p) => Date.now() - new Date(p.created_at).getTime() < 3600e3);
     if (lastHour.length >= CFG.PER_HOUR) return json({ error: 'limite', msg: 'Você publicou bastante na última hora. Volte daqui a pouco.' }, 429);
     if (recent[0] && Date.now() - new Date(recent[0].created_at).getTime() < CFG.GAP_SECONDS * 1000) return json({ error: 'limite', msg: 'Espere alguns segundos antes de publicar de novo.' }, 429);
     if (recent.some((p) => p.body && normText(p.body) === normText(v.body))) return json({ error: 'repetido', msg: 'Você já publicou este mesmo texto.' }, 409);
-    let parent = null;
-    if (kind === 'comment' && b.parent) {
-      const pp = ((await db(env, `posts?id=eq.${Number(b.parent)}&select=${COLS}`)) || [])[0];
-      if (!pp || pp.kind !== 'review' || pp.status !== 'ok' || pp.film !== b.film) return json({ error: 'resposta' }, 400);
-      parent = pp.id;
+    let parent = null, film = kind === 'comment' ? null : b.film || null;
+    if (kind === 'comment') { // toda resposta é a uma resenha ou a um tópico do fórum
+      const pp = b.parent ? ((await db(env, `posts?id=eq.${Number(b.parent)}&select=${COLS}`)) || [])[0] : null;
+      if (!pp || !['review', 'topic'].includes(pp.kind) || pp.status !== 'ok') return json({ error: 'resposta' }, 400);
+      parent = pp.id; film = pp.film || null;
     }
     if (kind === 'review') {
       const ex = ((await db(env, `posts?email=eq.${enc(me)}&film=eq.${enc(b.film)}&kind=eq.review&select=id,status`)) || []).find((p) => p.status === 'ok' || p.status === 'hidden');
       if (ex) return json({ error: 'ja_resenhou', id: ex.id, msg: 'Você já tem uma resenha deste filme. Edite a sua.' }, 409);
     }
-    const row = ((await db(env, 'posts', { method: 'POST', body: [{ email: me, film: b.film, kind, parent_id: parent, body: v.body, spoiler: !!b.spoiler }], prefer: 'return=representation' })) || [])[0];
+    const row = ((await db(env, 'posts', { method: 'POST', body: [{ email: me, film, kind, parent_id: parent, ...(title ? { title } : {}), body: v.body, spoiler: !!b.spoiler }], prefer: 'return=representation' })) || [])[0];
     return json({ ok: true, id: row && row.id });
   } catch (e) {
     console.log('comunidade post', String(e).slice(0, 300));
