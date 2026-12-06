@@ -13,7 +13,7 @@ const countries = new Set(CATALOG.flatMap((d) => String(d[5] || '').split(',').m
 
 export const FDC_TEXT = `O QUE É
 - Filmes Fora da Caixa (FDC) é uma plataforma brasileira de curadoria e descoberta de filmes com premissas fora do comum ("como assim existe um filme sobre isso?"). Pode ser comédia, romance, animação, drama, suspense ou terror.
-- NÃO é streaming: não dá para assistir aos filmes pelo site. O FDC ajuda a escolher o filme e mostra em quais plataformas ele está no Brasil (botão "Onde assistir", com as plataformas marcadas com ✅).
+- NÃO é streaming: não dá para assistir aos filmes pelo site. O FDC ajuda a escolher o filme e mostra em quais plataformas ele está no Brasil (botão "Onde assistir": só o nome das plataformas confirmadas, marcadas com ✅; sem links, preços ou tipo de acesso). A conferência é manual e periódica; quando um filme ainda não tem plataforma confirmada, isso não quer dizer que ele esteja indisponível. Não dê links nem preços de plataformas.
 - O acervo tem cerca de ${Math.round(films / 10) * 10} filmes (e algumas séries) escolhidos a dedo, de ${countries} países. Novos títulos e curiosidades entram toda semana.
 - O que torna a curadoria diferente: cada filme é escolhido pela premissa improvável, não pela fama; o catálogo é organizado por premissa (e se…?, tempo fora de ordem, realidades alternativas, amores incomuns, jogos de identidade, o impossível acontece, experimentos sociais, destinos improváveis, mundos imaginários) e pelo sentimento que o filme desperta.
 - Site: filmesforadacaixa.com.br · Instagram: @filmesforadacaixa · Contato: contato@filmesforadacaixa.com.br

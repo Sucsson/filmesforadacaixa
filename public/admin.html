@@ -100,23 +100,25 @@ main{max-width:none}
 .board{display:grid;grid-template-columns:minmax(0,1fr);gap:0 18px;align-items:start}
 .board>.sec{min-width:0}
 @media(min-width:1000px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.s-fin{grid-area:fin}.s-sub{grid-area:sub}.s-lead{grid-area:lead}.s-com{grid-area:com}.s-ai{grid-area:ai}.s-tools{grid-area:tools}
-@media(min-width:1000px){.board{grid-template-areas:"fin fin" "sub lead" "com ai" "tools tools"}}
-@media(min-width:1700px){.board{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"fin fin sub" "lead com ai" "tools tools tools"}.s-tools .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* celular: uma seção embaixo da outra (sem as áreas nomeadas, que sobrepunham as seções) */
+@media(max-width:999px){.board>.sec{grid-area:auto}}
+.s-vod{grid-area:vod}.s-cred{grid-area:cred}.s-fin{grid-area:fin}.s-sub{grid-area:sub}.s-lead{grid-area:lead}.s-com{grid-area:com}.s-ai{grid-area:ai}.s-tools{grid-area:tools}
+@media(min-width:1000px){.board{grid-template-areas:"fin fin" "sub lead" "com ai" "cred cred" "vod vod" "tools tools"}}
+@media(min-width:1700px){.board{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"fin fin sub" "lead com ai" "cred vod vod" "tools tools tools"}.s-tools .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* monitor grande: quase tudo cabe numa tela só */
 @media(min-width:2200px){
- .board{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"fin fin sub lead" "com ai tools lead"}
+ .board{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"fin fin sub lead" "com ai tools lead" "cred vod vod vod"}
  .s-tools .grid2{grid-template-columns:minmax(0,1fr)}
  #leadsCard ul{max-height:max(480px,calc(100vh - 430px))!important}
 }
-#leadsCard ul,#cardCard ul,#modCard ul{max-height:480px}
+#leadsCard ul,#cardCard ul,#modCard ul,#vodCard ul{max-height:480px;overflow:auto}#vodCard .e{word-break:normal}
 /* seção que acabou de ser escolhida no menu */
 .sec.flash>.card,.sec.flash .card{animation:flash 1.4s ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 3px var(--gold),0 10px 30px rgba(0,0,0,.25)}100%{box-shadow:0 0 0 0 transparent,0 10px 30px rgba(0,0,0,.25)}}
 </style></head><body><div class="shell">
 <aside class="side"><div class="brand"><b><span class="b1">Filmes</span><em>Fora da Caixa</em></b><span>Painel de Controle</span></div>
 <a class="back" href="/">← Voltar ao site</a>
-<nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#creditos"><i>🪙</i>Créditos</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
+<nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#creditos"><i>🪙</i>Créditos</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
 </aside>
 <main>
 <div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
@@ -348,6 +350,33 @@ async function drawMod() {
     drawMod();
   };
 }
+// Mapa "Onde assistir" (VOD): cobertura, plataformas e fila de conferência (functions/_vod.js).
+async function drawVod() {
+  const el = document.getElementById('vodCard'); if (!el) return;
+  const j = await fetch('/api/admin/vod', { headers: H }).then((x) => x.json()).catch(() => null);
+  if (!j || !j.counts) { el.innerHTML = '<h2>Onde assistir</h2><p class="msg">Não consegui carregar o relatório agora.</p>'; return; }
+  const c = j.counts, n = (v) => (v || 0).toLocaleString('pt-BR'), pc = (v) => String(v).replace('.', ',') + '%';
+  const ST = { confirmado: ['Confirmado', 'ok'], nao_confirmado: ['Sem confirmação', 'off'], pendente: ['Pendente', 'pend'], vencido: ['Vencido', 'soon'], divergente: ['Divergente', 'exp'] };
+  const dt = (a) => a ? new Date(a + 'T12:00:00').toLocaleDateString('pt-BR') : 'nunca';
+  const dem = (x) => [x.rec ? x.rec + ' ' + (x.rec === 1 ? 'indicação' : 'indicações') : '', x.sav ? x.sav + ' ' + (x.sav === 1 ? 'lista' : 'listas') : ''].filter(Boolean).join(' · ');
+  const row = (x) => `<li><div class="e">${esc(x.t)}<small>conferido: ${dt(x.at)}${x.p && x.p.length ? ' · ' + esc(x.p.join(', ')) : ''}${dem(x) ? ' · <b>' + dem(x) + '</b>' : ''}${x.div ? ' · ' + esc(x.div) : ''}</small></div><span class="chip ${ST[x.st][1]}">${ST[x.st][0]}</span></li>`;
+  el.innerHTML = `<h2>Mapa de disponibilidade (VOD)</h2>
+  <div class="tot"><div><b>${n(j.total)}</b><span>filmes no catálogo</span></div><div><b>${n(c.confirmado)}</b><span>com plataforma confirmada</span></div><div><b>${pc(j.coverage)}</b><span>cobertura</span></div><div><b>${n(c.nao_confirmado)}</b><span>conferidos, sem confirmação</span></div><div><b>${n(c.pendente)}</b><span>pendentes (nunca conferidos)</span></div><div><b>${n(c.vencido + c.divergente)}</b><span>desatualizados (vencidos ${n(c.vencido)} · divergentes ${n(c.divergente)})</span></div></div>
+  <p class="msg">Conferência em dia (até ${j.validity} dias) em ${pc(j.checked)} do catálogo. "Sem confirmação" não é indisponibilidade comprovada: só que nenhuma plataforma foi confirmada na última conferência. No site aparece só o nome das plataformas confirmadas, com ✅, sem links, preços ou tipo de acesso.</p>
+  ${j.platforms.length ? '<table class="dt"><tr><th>Plataforma</th><th>Filmes confirmados</th></tr>' + j.platforms.map((p) => `<tr><td>✅ ${esc(p.s)}</td><td>${n(p.n)}</td></tr>`).join('') + '</table>' : ''}
+  <h2 style="font-size:15px;margin-top:14px">Próximos a conferir (${n(j.queue.length)})</h2>
+  <p class="msg">Na frente, os filmes que o FDC mais indicou (trilha e chat) e que mais gente salvou; depois divergentes, vencidos e pendentes.${j.partial ? ' (Não consegui ler indicações/listas agora; a ordem ignora a procura.)' : ''}</p>
+  ${j.queue.length ? '<ul>' + j.queue.slice(0, 40).map(row).join('') + '</ul>' : '<p class="msg">Nada na fila. 🎉</p>'}
+  <div class="lbtns"><button type="button" id="vodCsv">⬇️ Baixar fila completa (CSV)</button></div>
+  <p class="msg" style="margin-top:10px">Referência de mercado: levantamento da ANCINE (${esc(j.ancine.data)}) com ${j.ancine.plataformas} plataformas e mais de ${esc(j.ancine.obras)} obras. É um inventário, não disponibilidade em tempo real: cada filme continua sendo conferido na página da plataforma. Dados em functions/_onde.js (data e página de origem de cada confirmação).</p>`;
+  document.getElementById('vodCsv').onclick = () => {
+    const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const lines = [['Filme', 'Estado', 'Última conferência', 'Plataformas', 'Indicações', 'Listas', 'Observação'].map(q).join(';')]
+      .concat(j.queue.map((x) => [x.t, ST[x.st][0], x.at || '', (x.p || []).join(', '), x.rec, x.sav, x.div || ''].map(q).join(';')));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' }));
+    a.download = 'fila-onde-assistir.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+}
 async function load(openGift = false) {
   const r = await fetch('/api/admin/subs', { headers: H });
   if (r.status === 403) {
@@ -390,7 +419,8 @@ async function load(openGift = false) {
   <section class="sec s-lead" id="leads"><div class="sech"><h2>Leads</h2><span>quem se cadastrou</span></div><div class="card" id="leadsCard"></div></section>
   <section class="sec s-com" id="comunidade"><div class="sech"><h2>Comunidade</h2><span>moderação e participação</span></div><div class="card" id="modCard"></div></section>
   <section class="sec s-ai" id="chat"><div class="sech"><h2>Chat com IA</h2><span>uso e custo</span></div><div class="card" id="aiCard"></div></section>
-  <section class="sec s-ai" id="creditos"><div class="sech"><h2>Créditos</h2><span>carteira, recompensas e indicações</span></div><div class="card" id="credCard"></div></section>
+  <section class="sec s-cred" id="creditos"><div class="sech"><h2>Créditos</h2><span>carteira, recompensas e indicações</span></div><div class="card" id="credCard"></div></section>
+  <section class="sec s-vod" id="vod"><div class="sech"><h2>Onde assistir</h2><span>cobertura do mapa VOD no Brasil</span></div><div class="card" id="vodCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec s-tools" id="ferramentas"><div class="sech"><h2>Cortesias e créditos</h2><span>ações rápidas</span></div><div class="grid2">
   <div class="card"><h2>🎁 Dar cortesia</h2>
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
@@ -404,7 +434,7 @@ async function load(openGift = false) {
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod(); drawVod(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';

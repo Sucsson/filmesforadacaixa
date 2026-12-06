@@ -34,3 +34,13 @@ Gerar: `python3 curadoria/adaptacoes_build.py` (confere se o título de cada ín
 ## Data de inclusão (functions/_inclusao.js) — Etapa 4
 Mural "Recém-adicionados na semana". Ao incluir um filme novo no catálogo, registre `"Título": "AAAA-MM-DD"` em `functions/_inclusao.js`.
 Os 506 títulos do acervo inicial (`curadoria/acervo-inicial.json`) não têm data e nunca aparecem como novidade. O teste `tests/etapa4a.test.mjs` falha se um filme novo ficar sem data.
+
+## Onde assistir no Brasil (functions/_onde.js) — Etapa 5A
+Conferência manual, um filme por vez, na página da própria plataforma (sem TMDB, sem JustWatch, sem scraping).
+`"Título do catálogo": {"at": "AAAA-MM-DD", "br": [{"s": "Netflix", "t": "assinatura", "u": "página conferida"}]}`
+- Aluguel e compra também contam (`t`: assinatura · aluguel · compra · gratis · anuncios). O tipo e o link ficam só como registro: o site mostra apenas o nome da plataforma com ✅.
+- `br: []` = conferido e nenhuma plataforma confirmada (não é "indisponível").
+- A confirmação vale 30 dias (`VOD.VALIDADE_DIAS` em `functions/_vod.js`); depois vira "vencido" e sai do site até reconferir.
+- Fontes discordando: acrescente `"div": "motivo"` (estado "divergente", sai do site até resolver).
+- Ordem de trabalho: a fila "Próximos a conferir" do Painel de Controle (Onde assistir), que põe na frente os filmes mais indicados e salvos.
+- Use sempre o nome da plataforma escrito igual (ex.: "Claro tv+", "Prime Video"). O teste `tests/etapa5a.test.mjs` confere títulos, datas e nomes.

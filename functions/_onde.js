@@ -1,8 +1,10 @@
-// Onde assistir cada filme, conferido à mão (pesquisa periódica).
+// Onde assistir cada filme, conferido à mão (pesquisa periódica). Formato e estados: functions/_vod.js.
 // título do catálogo -> { at: 'AAAA-MM-DD' (data da conferência),
-//   br: [{ s: 'Netflix', t: 'assinatura'|'aluguel'|'compra'|'gratis'|'anuncios', u: 'link da página, se houver' }],
-//   ex: { US: [...], GB: [...] } (outros países, opcional), nota: 'observação curta, opcional' }
-// br vazio com 'at' preenchido = conferido e não encontrado em streaming no Brasil.
+//   br: [{ s: 'Netflix', t: 'assinatura'|'aluguel'|'compra'|'gratis'|'anuncios', u: 'página conferida (origem)', src: 'fonte, se não houver u' }],
+//   ex: { US: [...] } (outros países, só registro interno), nota: 'observação interna, opcional',
+//   div: 'motivo' (opcional: fontes discordam -> estado "divergente", sai do site até reconferir) }
+// br vazio com 'at' preenchido = conferido e nenhuma plataforma confirmada (NÃO é indisponibilidade comprovada).
+// O site mostra só o nome das plataformas (s) com ✅, e só se 'at' tiver até 30 dias. Tipo, links, ex e nota não aparecem.
 export default {
   "Quero Ser John Malkovich (1999)": {"at":"2026-12-05","br":[{"s":"Claro tv+","t":"assinatura","u":"https://www.clarotvmais.com.br/filme/quero-ser-john-malkovich/3483687"}],"ex":{"US":[{"s":"Prime Video","t":"aluguel","u":"https://www.primevideo.com/-/pt/detail/0U8DDF6R8GRR9YMPK57JGAPMUH"},{"s":"Prime Video","t":"compra","u":"https://www.primevideo.com/-/pt/detail/0U8DDF6R8GRR9YMPK57JGAPMUH"}]}},
   "O Lagosta (2015)": {"at":"2026-12-05","br":[{"s":"Claro tv+","t":"assinatura","u":"https://www.clarotvmais.com.br/filme/o-lagosta/842358"}]},

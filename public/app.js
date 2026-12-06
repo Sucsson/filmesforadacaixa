@@ -142,7 +142,6 @@ const st = (d) => MK[d[0]] || '';
 const base = (t) => t.replace(/\s*\([^()]*\)\s*$/, '').trim();
 const sameT = (a, b) => norm(a).replace(/[^a-z0-9]/g, '') === norm(b).replace(/[^a-z0-9]/g, '');
 const disp = (d) => { const b = base(d[0]), o = d[10] || ''; const parts = [d[4] || '', o && !sameT(b, o) ? o : ''].filter(Boolean); return b + (parts.length ? ' (' + parts.join(' · ') + ')' : ''); };
-const qname = (t) => { const m = t.match(/\(([^)]*?),\s*\d{4}\)$/); return (m && !/^\d/.test(m[1]) ? m[1] : t.replace(/\s*\(.*\)\s*$/, '')).trim(); };
 const durTxt = (d) => { const m = d[11]; if (m == null) return 'Série'; const h = Math.floor(m / 60), mm = m % 60; return h ? h + 'h' + (mm ? ' ' + String(mm).padStart(2, '0') + 'min' : '') : mm + ' min'; };
 const meta = (d) => [d[5] === 'Não identificado' ? '' : d[5], d[8] === 'Indefinido' ? '' : d[8], durTxt(d), d[9] != null ? 'IMDb ' + d[9].toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
 // ---------- Etapa 4: novidades e adaptações literárias ----------
@@ -153,7 +152,8 @@ const isNew = (d) => { const t = addedAt(d), a = Date.now() - t; return t === t 
 const LITP = { romance: 'no romance', novela: 'na novela', conto: 'no conto', contos: 'nos contos', livro: 'no livro', 'não ficção': 'no livro de não ficção', 'memórias': 'no livro de memórias' };
 const litHTML = (a) => (Array.isArray(a) && a[1] ? `<div class="lit"><span class="tag">📚 Adaptação literária</span>Baseado ${esc(LITP[a[0]] || 'no livro')} <i>${esc(a[1])}</i>, de ${esc(a[2])}</div>` : '');
 const nvdHTML = (d) => (isNew(d) ? `<span class="nvd">🆕 Adicionado em ${new Date(addedAt(d)).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' })}</span>` : '');
-const watchUrl = (d) => 'https://www.google.com/search?hl=pt-BR&gl=br&q=' + encodeURIComponent(qname(d[0]) + (d[4] ? ' ' + d[4] : '') + ' filme onde assistir');
+// "Onde assistir" abre o quadro do próprio site (só o nome das plataformas com ✅). Sem links externos.
+const watchUrl = () => '#onde';
 
 const NC = (n) => (ME.admin ? ' (' + n + ')' : ''); // contagens só para o dono
 function initFilters() {
@@ -215,7 +215,7 @@ const LBL = { bom: THUMB.replace('width="20" height="20"', 'width="14" height="1
 function item(d) {
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]);
   const SAVEB = `<button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button>`;
-  return `<li class="${x}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}<a class="cmb" href="${fhash(d[0])}" aria-label="Resenhas e discussão">💬</a><a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a></div></li>`;
+  return `<li class="${x}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}<a class="cmb" href="${fhash(d[0])}" aria-label="Resenhas e discussão">💬</a><a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a></div></li>`;
 }
 
 function stats() {
@@ -411,7 +411,7 @@ function showPick() {
     pickEl.hidden = false; return;
   }
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
-  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${esc(meta(d))}</p>${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
+  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${esc(meta(d))}</p>${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
   pickEl.hidden = false;
 }
 showPick();
@@ -429,7 +429,7 @@ function showSaved() {
   if (FULL()) { savedEl.hidden = true; return; }
   const L = [...SV].map((t) => SVD[t]).filter(Boolean);
   savedEl.hidden = !L.length; if (!L.length) return;
-  savedEl.innerHTML = '<h4>Seus filmes salvos</h4><ul>' + L.map((d) => `<li><span>${esc(disp(d))}</span><span><a href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a><button type="button" data-rm="${esc(d[0])}" aria-label="Remover">×</button></span></li>`).join('') + '</ul>';
+  savedEl.innerHTML = '<h4>Seus filmes salvos</h4><ul>' + L.map((d) => `<li><span>${esc(disp(d))}</span><span><a href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a><button type="button" data-rm="${esc(d[0])}" aria-label="Remover">×</button></span></li>`).join('') + '</ul>';
 }
 savedEl.addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (!b) return; toggleSave(b.dataset.rm); showSaved(); showPick(); });
 
@@ -599,47 +599,22 @@ async function startPix(body, onPaid) {
 
 
 // ---------- card "Onde assistir" ----------
-const SVC = {
-  'Netflix': ['#e50914', (q) => 'https://www.netflix.com/search?q=' + q],
-  'Prime Video': ['#1399ff', (q) => 'https://www.primevideo.com/search/?phrase=' + q],
-  'Max': ['#002be7', (q) => 'https://play.max.com/search?q=' + q],
-  'Disney+': ['#113ccf', (q) => 'https://www.disneyplus.com/search?q=' + q],
-  'Apple TV': ['#111111', (q) => 'https://tv.apple.com/search?term=' + q],
-  'Globoplay': ['#fb0234', (q) => 'https://globoplay.globo.com/busca/?q=' + q],
-  'MUBI': ['#001489', (q) => 'https://mubi.com/pt/search/films?query=' + q],
-  'Paramount+': ['#0064ff', null], 'Telecine': ['#e4002b', null], 'Claro tv+': ['#da291c', null],
-  'YouTube': ['#ff0000', (q) => 'https://www.youtube.com/results?search_query=' + q],
-  'Google Play': ['#01875f', (q) => 'https://play.google.com/store/search?c=movies&q=' + q],
-  'Looke': ['#ff4b00', null], 'Pluto TV': ['#2d2d2d', null], 'Filmicca': ['#222', null],
-  'Belas Artes à La Carte': ['#7b1f2a', null], 'Reserva Imovision': ['#333', null], 'Itaú Cultural Play': ['#ec7000', null],
-};
-const TIPO = { assinatura: 'Incluído na assinatura', aluguel: 'Aluguel', compra: 'Compra', gratis: 'Grátis', anuncios: 'Grátis com anúncios' };
-const PAIS = { US: '🇺🇸 Estados Unidos', GB: '🇬🇧 Reino Unido', ES: '🇪🇸 Espanha', PT: '🇵🇹 Portugal', FR: '🇫🇷 França', DE: '🇩🇪 Alemanha', IT: '🇮🇹 Itália', JP: '🇯🇵 Japão', KR: '🇰🇷 Coreia do Sul', MX: '🇲🇽 México', AR: '🇦🇷 Argentina', CA: '🇨🇦 Canadá' };
+// Só o nome da plataforma com ✅, e só quando a conferência está em dia (functions/_vod.js).
+// Sem links, preços, tipo de acesso ou redirecionamentos.
 const dOnde = $('dOnde');
-function ondeRows(list, title) {
-  return list.map((o) => { const c = SVC[o.s] || ['#5a1a10', null]; const q = encodeURIComponent(qname(title));
-    const url = o.u || (c[1] ? c[1](q) : 'https://www.google.com/search?q=' + encodeURIComponent(qname(title) + ' ' + o.s));
-    return `<a class="osv" href="${esc(url)}" target="_blank" rel="noopener"><span class="olg" style="background:${c[0]}">${esc(o.s.slice(0, 1))}</span><span class="onm"><b>${esc(o.s)}</b><small>${esc(TIPO[o.t] || o.t || '')}</small></span><span class="oar">Abrir ›</span></a>`; }).join('');
-}
-async function openOnde(title, href) {
+async function openOnde(title) {
   const d = (D || []).find((x) => x[0] === title) || (PICK && PICK[0] === title ? PICK : null);
   $('oTit').textContent = d ? disp(d) : title;
-  $('oBody').innerHTML = '<p class="msg">Carregando…</p>'; $('oGoogle').href = href; openD(dOnde);
+  $('oBody').innerHTML = '<p class="msg">Carregando…</p>'; openD(dOnde);
   let j = null; try { j = await fetch('/api/onde?t=' + encodeURIComponent(title)).then((r) => r.json()); } catch (e) {}
-  const dt = j && j.at ? new Date(j.at + 'T12:00:00').toLocaleDateString('pt-BR') : '';
-  let h = '';
-  if (j && j.br && j.br.length) h += `<h4>🇧🇷 No Brasil</h4><div class="olist">${ondeRows(j.br, title)}</div>`;
-  else if (j && j.at) h += '<p class="onone">Não encontramos este filme em streaming no Brasil na última conferência. Ele pode estar disponível para compra digital ou em mídia física.</p>';
-  else h += '<p class="onone">Ainda estamos conferindo onde este filme está disponível. Enquanto isso, a busca abaixo mostra as opções.</p>';
-  const ex = j && j.ex ? Object.entries(j.ex).filter(([, v]) => v && v.length) : [];
-  if (ex.length) h += `<details class="oex"><summary>🌎 Disponível em outros países (${ex.length})</summary>${ex.map(([k, v]) => `<p class="opa">${esc(PAIS[k] || k)}</p><div class="olist">${ondeRows(v, title)}</div>`).join('')}</details>`;
-  if (j && j.nota) h += `<p class="onote">${esc(j.nota)}</p>`;
-  if (dt) h += `<p class="odt">Conferido em ${dt}. Os catálogos dos streamings mudam com frequência.</p>`;
-  $('oBody').innerHTML = h;
+  const p = j && Array.isArray(j.p) ? j.p : null;
+  $('oBody').innerHTML = !p ? '<p class="onone">Não consegui carregar agora. Tente de novo em instantes.</p>'
+    : p.length ? `<h4>🇧🇷 No Brasil</h4><ul class="olist">${p.map((s) => `<li class="osv"><span class="ock" aria-hidden="true">✅</span><b>${esc(s)}</b></li>`).join('')}</ul><p class="odt">Os catálogos das plataformas mudam com frequência.</p>`
+    : '<p class="onone">Ainda não temos uma plataforma confirmada para este filme no Brasil. Isso não quer dizer que ele não esteja disponível: a conferência é feita à mão e atualizada aos poucos.</p>';
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-onde]'); if (!a) return;
-  e.preventDefault(); openOnde(a.dataset.onde, a.href);
+  e.preventDefault(); openOnde(a.dataset.onde);
 });
 // ---------- chat de indicação personalizada ----------
 const dChat = $('dChat'), chLog = $('chLog'), chIn = $('chIn');
@@ -655,7 +630,7 @@ const chSay = (role, html, cls = '') => { const el = document.createElement('div
 const chFilm = (f) => { const el = document.createElement('div'); el.className = 'chf';
   const d = [f.t, '', 0, '', f.y]; const m = [f.c, f.g, f.m ? (f.m >= 60 ? Math.floor(f.m / 60) + 'h' + (f.m % 60 ? String(f.m % 60).padStart(2, '0') + 'min' : '') : f.m + 'min') : '', f.r != null ? 'IMDb ' + String(f.r).replace('.', ',') : ''].filter(Boolean).join(' · ');
   const v = CHF[f.t] || '';
-  el.innerHTML = `<b>${esc(f.t)}</b><p>${esc(f.s || '')}</p><small>${esc(m)}</small>${litHTML(f.a)}<a href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">▶ Onde assistir</a>`
+  el.innerHTML = `<b>${esc(f.t)}</b><p>${esc(f.s || '')}</p><small>${esc(m)}</small>${litHTML(f.a)}<a href="${watchUrl(d)}" data-onde="${esc(d[0])}">▶ Onde assistir</a>`
     + `<div class="chact"><button type="button" class="chsv${SV.has(f.t) ? ' on' : ''}">${SV.has(f.t) ? '✓ Na sua lista' : '＋ Salvar na lista'}</button>`
     + `<span>Gostou da indicação?</span><button type="button" class="chv${v === 'bom' ? ' on' : ''}" data-v="bom" aria-label="Boa indicação">👍</button><button type="button" class="chv${v === 'ruim' ? ' on' : ''}" data-v="ruim" aria-label="Indicação ruim">👎</button></div>`;
   el.querySelector('.chsv').addEventListener('click', (e) => {
@@ -961,7 +936,7 @@ function cDraw() {
     const f = j.film, d = [f.t, '', 0, '', f.y], m = [f.c, f.g, f.r != null ? 'IMDb ' + Number(f.r).toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
     const mine = j.reviews.find((r) => r.mine);
     cview.innerHTML = `<div class="chead">${out}<a href="#comunidade" class="cbk">Comunidade</a></div>`
-      + `<div class="cfilm">${filmArt(f.t, f.p, f.y, f.l, false, FAV.has(f.t))}<h2>${esc(ctitle(f.t))}</h2><p class="m">${esc(m)}</p>${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${(() => { const x = (D || []).find((y) => y[0] === f.t); return hasB(x) ? bastHTML(f.t, x[19], x[20]) : f.b ? bastHTML(f.t, f.b) : ''; })().replace('<div class="bst" hidden>', '<div class="bst">')}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(f.t)}" target="_blank" rel="noopener">▶ Onde assistir</a></div>`
+      + `<div class="cfilm">${filmArt(f.t, f.p, f.y, f.l, false, FAV.has(f.t))}<h2>${esc(ctitle(f.t))}</h2><p class="m">${esc(m)}</p>${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${(() => { const x = (D || []).find((y) => y[0] === f.t); return hasB(x) ? bastHTML(f.t, x[19], x[20]) : f.b ? bastHTML(f.t, f.b) : ''; })().replace('<div class="bst" hidden>', '<div class="bst">')}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a></div>`
       + onboardHTML(j)
       + `<section class="cbox"><h3>✍️ Resenhas <span class="cn">${j.reviews.length}</span></h3>${SPOILER_NOTE}`
       + (canWrite(j) && !mine ? editorHTML('review', { film: f.t, ph: 'O que o filme despertou em você? Interpretações, sensações, cenas marcantes. Marque spoiler se contar segredos da trama.' }) : '')
@@ -1133,7 +1108,7 @@ function ticketHTML(f, why, full) {
   const m = [f.c, f.g, f.m ? durTxt([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, f.m]) : '', f.r != null ? 'IMDb ' + Number(f.r).toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
   return `<div class="tkc pop-in"><div class="tkm">${filmArt(f.t, f.p, f.y, f.l, false, false)}<p class="tkk">${full ? 'Sua indicação' : 'Sua 1ª indicação grátis'}</p><h4>${esc(base(f.t))}${f.y ? ` <small>(${f.y})</small>` : ''}</h4><p class="m">${esc(m)}</p>`
     + (why && why.length ? `<div class="why">${why.map((w) => `<span>✓ ${esc(w)}</span>`).join('')}</div>` : '')
-    + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.b ? bastHTML(f.t, f.b) : ''}<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}" target="_blank" rel="noopener">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div></div>`
+    + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.b ? bastHTML(f.t, f.b) : ''}<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div></div>`
     + `<div class="tks" aria-hidden="true"><small>FDC</small><b>${full ? 'Admit one' : 'Indicação 1 de 3'}</b><small>Nº ${n}</small></div></div>`;
 }
 function trNextHTML() {
