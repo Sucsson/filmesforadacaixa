@@ -393,7 +393,7 @@ const mark = (cur) => navA.forEach((a) => a.classList.toggle('on', a === cur));
 const spy = () => {
   if (Date.now() < navLock) return; // logo depois de um clique, mantém o item clicado
   let cur = navA[0]; for (const a of navA) { const el = document.querySelector(a.getAttribute('href')); if (el && el.getBoundingClientRect().top < 140) cur = a; }
-  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = navA[navA.length - 1]; // chegou ao fim
+  if (scrollY > 200 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = navA[navA.length - 1]; // rolou até o fim
   mark(cur);
 };
 navA.forEach((a) => a.addEventListener('click', (e) => {
@@ -403,8 +403,11 @@ navA.forEach((a) => a.addEventListener('click', (e) => {
   const room = innerHeight - bar;
   const y = scrollY + r.top - bar - (r.height < room - 40 ? (room - r.height) / 2 : 16);
   scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-  history.replaceState(null, '', a.getAttribute('href'));
   el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
 }));
-addEventListener('scroll', spy, { passive: true }); setTimeout(spy, 1500);
+// Ao abrir ou atualizar a página: começa do topo, com "Visão geral" marcado.
+if (location.hash) history.replaceState(null, '', location.pathname);
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+scrollTo(0, 0); mark(navA[0]);
+addEventListener('scroll', spy, { passive: true });
 </script></body></html>
