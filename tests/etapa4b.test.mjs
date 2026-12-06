@@ -46,7 +46,7 @@ ok(/apple-mobile-web-app-title/.test(html), 'iOS: nome curto na tela de início'
 ok(man.icons.some((i) => i.sizes === '192x192') && man.icons.some((i) => i.sizes === '512x512' && i.purpose === 'any') && man.icons.some((i) => i.purpose === 'maskable'), 'Android: ícones 192, 512 e maskable');
 ok(man.display === 'browser' && man.start_url === '/', 'abre no navegador (o login por link continua funcionando no celular)');
 ok(man.icons.every((i) => fs.existsSync(P + i.src)) && fs.existsSync(P + '/icons/apple-touch-icon.png') && fs.existsSync(P + '/favicon.ico'), 'arquivos dos ícones existem');
-ok(/og:image" content="\/icone.png"/.test(html), 'imagem social de compartilhamento separada do ícone do app');
+ok(html.includes('og:image" content="https://filmesforadacaixa.com.br/compartilhar.jpg"') && fs.existsSync(P + '/compartilhar.jpg') && fs.statSync(P + '/compartilhar.jpg').size < 300000, 'imagem de compartilhamento: pipoca, endereço completo e arquivo leve (WhatsApp)');
 for (const f of ['admin.html', 'termos.html']) ok(/favicon/.test(fs.readFileSync(P + '/' + f, 'utf8')), `favicon também em ${f}`);
 
 // ---------- interface ----------
