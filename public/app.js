@@ -17,8 +17,9 @@ let SESSION = null;
 let MK = LS.get('filmes-marcas', {}) || {};        // avaliações {titulo: 'bom'|'ruim'}
 let SV = new Set(LS.get('filmes-lista', []));      // minha lista (títulos)
 let SVD = LS.get('filmes-lista-dados', {}) || {};  // dados dos filmes salvos no modo grátis
-let FAV = new Set();                               // favoritos do dono
+let FAV = new Set();                               // Favoritos do Público: os mais bem avaliados pelos usuários (servidor)
 let tab = 'all';
+let AVF = ''; // dentro de "avaliados": '' todos, 'bom' 👍, 'ruim' 👎
 const KEEP = new Set();
 const FULL = () => ME.admin || ME.active;
 
@@ -84,11 +85,6 @@ async function loadFavs() {
   try { const L = await fetch('/api/favs').then((r) => r.json()); FAV = new Set(Array.isArray(L) ? L : []); } catch (e) {}
   render();
 }
-let favT = null;
-function pushFavs() {
-  clearTimeout(favT);
-  favT = setTimeout(() => api('/api/favs', { method: 'POST', body: JSON.stringify([...FAV]) }).catch(() => {}), 500);
-}
 
 // ---------- catálogo: filtros ----------
 const list = $('list'), q = $('q'), selP = $('pais'), selA = $('ano'), selG = $('grp'), selV = $('vis'), selGe = $('gen'), selN = $('nota'), selC = $('cont'), selDu = $('dur'), selS = $('sent'), selPr = $('prem');
@@ -132,6 +128,7 @@ function ok(d, t) {
   const v = selV.value, x = st(d);
   if (v === 'fav') { if (!FAV.has(d[0])) return false; }
   if (tab === 'aval' && !x && !KEEP.has(d[0])) return false;
+  if (tab === 'aval' && AVF && x !== AVF && !KEEP.has(d[0])) return false;
   if (tab === 'fav' && !FAV.has(d[0])) return false;
   if (tab === 'lista' && !SV.has(d[0]) && !KEEP.has(d[0])) return false;
   if (selGe.value && !gens(d).includes(selGe.value)) return false;
@@ -160,20 +157,24 @@ const TICK = '<svg class="tick" viewBox="0 0 24 24" width="20" height="20" aria-
 const LBL = { bom: THUMB.replace('width="20" height="20"', 'width="14" height="14"'), ruim: THUMB.replace('width="20" height="20"', 'width="14" height="14" style="transform:scaleY(-1)"') };
 
 function item(d) {
-  const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]), admin = ME.admin;
-  const SAVEW = `<button type="button" class="save wide" data-v="salvar" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? '✓ Na sua lista' : 'Salvar na lista'}</button>`;
+  const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]);
   const SAVEB = `<button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button>`;
-  return `<li class="${x}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${esc(meta(d))}</div>${premBtn(d)}${premHTML(d)}${BS[d[0]] ? bastHTML(d[0]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico${admin && fav ? ' isfav' : ''}" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="${admin ? 'Bom (toque de novo para recomendar)' : 'Bom'}">${admin && fav ? STAR(20) : THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Ruim">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${BS[d[0]] ? SAVEB : ''}<i class="brk"></i>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false">🎬 Bastidores</button>' : SAVEW}<a class="cmb" href="${fhash(d[0])}" aria-label="Resenhas e discussão">💬</a><a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a></div></li>`;
+  return `<li class="${x}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${esc(meta(d))}</div>${premBtn(d)}${premHTML(d)}${BS[d[0]] ? bastHTML(d[0]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}<a class="cmb" href="${fhash(d[0])}" aria-label="Resenhas e discussão">💬</a><a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a></div></li>`;
 }
 
 function stats() {
-  if (!FULL()) { $('stats').innerHTML = ''; $('comuBtn').hidden = true; return; }
+  if (!FULL()) { $('stats').innerHTML = ''; $('sstats').innerHTML = ''; $('avf').hidden = true; $('comuBtn').hidden = true; return; }
   const n = D.filter((d) => st(d)).length, fv = D.filter((d) => FAV.has(d[0])).length;
   // Com filtro ou busca ativos, o card "Todos" mostra quantos filmes correspondem a eles.
   const filt = q.value.trim() || FILT.some((x) => x.value);
   const t0 = norm(q.value.trim()), keepTab = tab; tab = 'all'; const nf = filt ? D.filter((d) => ok(d, t0)).length : D.length; tab = keepTab;
   $('stats').innerHTML = `<button type="button" class="stat tab" data-tab="all" aria-pressed="${tab === 'all'}"><b>${ME.admin ? nf : 'Todos'}</b><span>${ME.admin ? (filt ? (nf === 1 ? 'título no filtro' : 'títulos no filtro') : 'títulos') : 'os filmes'}</span></button><button type="button" class="stat tab" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b><span>avaliados</span></button><button type="button" class="stat tab" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${D.filter((d) => SV.has(d[0])).length}</b><span>minha lista</span></button>`;
   const cb = $('comuBtn'); cb.hidden = false; cb.classList.toggle('on', document.body.classList.contains('cmode'));
+  // Faixa que fica no topo ao rolar: títulos no filtro, avaliados e minha lista
+  const nb = D.filter((d) => st(d) === 'bom').length, nr = D.filter((d) => st(d) === 'ruim').length, nl = D.filter((d) => SV.has(d[0])).length;
+  $('sstats').innerHTML = `<button type="button" class="sst" data-tab="all" aria-pressed="${tab === 'all'}"><b>${ME.admin ? nf : '🎬'}</b> ${ME.admin ? (filt ? 'no filtro' : 'títulos') : (filt ? 'filmes no filtro' : 'todos os filmes')}</button><button type="button" class="sst" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b> avaliados</button><button type="button" class="sst" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${nl}</b> minha lista</button>`;
+  const avf = $('avf'); avf.hidden = tab !== 'aval';
+  avf.innerHTML = `<button type="button" data-avf="" aria-pressed="${AVF === ''}">Todos <b>${n}</b></button><button type="button" data-avf="bom" aria-pressed="${AVF === 'bom'}">👍 Gostei <b>${nb}</b></button><button type="button" data-avf="ruim" aria-pressed="${AVF === 'ruim'}">👎 Não gostei <b>${nr}</b></button>`;
 }
 
 function render() {
@@ -199,7 +200,6 @@ function rate(t, v) {
   KEEP.add(t);
   const nx = MK[t] === v ? '' : v;
   if (nx) MK[t] = nx; else delete MK[t];
-  if (nx !== 'bom' && FAV.has(t) && ME.admin) { FAV.delete(t); pushFavs(); }
   pushState(); render();
 }
 function toggleSave(t, row) {
@@ -212,15 +212,23 @@ list.addEventListener('click', (e) => {
   const t = b.parentElement.dataset.t, v = b.dataset.v;
   if (v === 'bast') { const box = b.closest('li').querySelector('.bst'); const open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', open); return; }
   if (v === 'salvar') { KEEP.add(t); toggleSave(t); render(); return; }
-  if (ME.admin && v === 'bom' && MK[t] === 'bom' && !FAV.has(t)) { FAV.add(t); pushFavs(); render(); return; }
   rate(t, v);
 });
-$('stats').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (!b) return;
+const onTab = (e) => { const b = e.target.closest('[data-tab]'); if (!b) return;
   if (b.dataset.tab === 'comu') { location.hash = '#comunidade'; return; }
   if (document.body.classList.contains('cmode')) history.pushState(null, '', location.pathname + location.search), document.body.classList.remove('cmode'), cview.hidden = true;
-  tab = b.dataset.tab; KEEP.clear(); render(); });
+  if (tab !== b.dataset.tab) AVF = '';
+  tab = b.dataset.tab; KEEP.clear(); render(); };
+$('stats').addEventListener('click', onTab); $('sstats').addEventListener('click', onTab);
+$('avf').addEventListener('click', (e) => { const b = e.target.closest('[data-avf]'); if (!b) return; AVF = b.dataset.avf; KEEP.clear(); render(); });
+// Filtros específicos: abre e fecha; mostra quantos estão em uso
+const MORE = [selP, selA, selGe, selDu, selN, selV, selG];
+function moreCount() { const n = MORE.filter((x) => x !== selG && x.value).length + (selG.value && selG.value !== 'fonte' ? 1 : 0); $('moreN').textContent = n ? n : ''; $('moreN').hidden = !n; }
+$('more').addEventListener('click', () => { const box = $('fmore'), open = box.hidden; box.hidden = !open; $('more').setAttribute('aria-expanded', open); });
+// Ao rolar e os cards do topo sumirem, a faixa compacta aparece na barra fixa
+if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => document.body.classList.toggle('stuck', !en.isIntersecting && en.boundingClientRect.top < 0)).observe($('stats'));
 const FILT = [selPr, selS, selP, selA, selV, selGe, selN, selC, selDu];
-function showClr() { $('clr').hidden = !(q.value.trim() || FILT.some((x) => x.value)); }
+function showClr() { $('clr').hidden = !(q.value.trim() || FILT.some((x) => x.value)); moreCount(); }
 function clearFilters() { q.value = ''; FILT.forEach((x) => { x.value = ''; }); render(); }
 q.addEventListener('input', render);
 [selPr, selS, selP, selA, selG, selV, selGe, selN, selC, selDu].forEach((x) => x.addEventListener('change', render));
@@ -315,7 +323,7 @@ function filmArt(t, prem, y, lab, big, fav) {
     + `<span class="fwhy">${big ? '<small>Por que está no FDC?</small>' : ''}${esc(label)}</span>`
     + `<svg class="fic" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c1);transform:rotate(${tilt}deg)">${ICON[ps[0]]}</svg>`
     + (ps[1] && ps[1] !== ps[0] ? `<svg class="fic2" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c2)">${ICON[ps[1]]}</svg>` : '')
-    + (fav ? `<span class="fstar" title="Favorito do FDC" aria-label="Favorito do FDC">${STAR(18)}</span>` : '')
+    + (fav ? `<span class="fstar" title="Favorito do Público" aria-label="Favorito do Público">${STAR(18)}</span>` : '')
     + '</div>';
   ART.set(key, html); return html;
 }
@@ -617,6 +625,22 @@ async function openChat() {
   fab.addEventListener('pointerup', end); fab.addEventListener('pointercancel', end);
   fab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopImmediatePropagation(); moved = false; return; } openChat(); });
   addEventListener('resize', restore); mob.addEventListener('change', restore); restore();
+})();
+// Esconder o chat da tela: um "×" no botão do chat; escondido, fica só uma abinha 💬 na lateral para trazer de volta.
+(function chatHide() {
+  const fab = $('chatFab'), hb = $('chatHide'), sb2 = $('chatShow');
+  const off = () => !!LS.get('fdc:chathide', false);
+  const sync = () => {
+    const can = !fab.hidden || document.body.classList.contains('nochat') && CH.on; // o chat existe nesta página
+    document.body.classList.toggle('nochat', off());
+    sb2.hidden = !(off() && CH.on);
+    hb.hidden = off() || fab.hidden || !can;
+    if (!hb.hidden) { const r = fab.getBoundingClientRect(); hb.style.left = Math.round(r.right - 20) + 'px'; hb.style.top = Math.round(r.top - 6) + 'px'; }
+  };
+  hb.addEventListener('click', () => { LS.set('fdc:chathide', true); sync(); });
+  sb2.addEventListener('click', () => { LS.set('fdc:chathide', false); sync(); });
+  new MutationObserver(sync).observe(fab, { attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
+  addEventListener('resize', sync); addEventListener('scroll', sync, { passive: true }); setTimeout(sync, 300);
 })();
 $('chClr').addEventListener('click', async () => {
   if (!CHM.length) return;

@@ -790,6 +790,42 @@ body.cmode .bar,body.cmode #list{display:none!important}
 .comub .ct{flex:1;min-width:0}.comub b{display:block;font:800 19px/1.1 var(--cond);letter-spacing:1px;text-transform:uppercase;color:#ffd76a}.comub small{display:block;font:500 13px Inter,sans-serif;color:#e7f2f1;opacity:.9}
 .comub .ca{font:700 26px/1 Inter,sans-serif;color:#ffd76a}
 .comub.on{background:linear-gradient(135deg,#ffd76a,#f0c43c);color:#3b1a05}.comub.on b,.comub.on .ca{color:#5a1a10}.comub.on small{color:#5a3a10}.comub.on .ci{background:#9c0f27}
+
+/* Barra de filtros: os principais à mostra, o resto em "Filtros específicos" */
+.bar{flex-direction:column;flex-wrap:nowrap;gap:8px}
+.fmain,.fmore{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fmain>input,.fmain>select,.fmore>select{flex:1 1 200px}
+.fmore[hidden],.sstats:empty{display:none}
+.fmore{padding:10px;border-radius:14px;background:color-mix(in oklab,var(--card) 70%,transparent);border:1px dashed var(--line)}
+.more{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #c9a227;background:var(--card);color:var(--ink);font:600 13.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.more[aria-expanded=true]{background:#c9a227;color:#2b1604}
+.moren{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font-size:12px}
+.moren[hidden]{display:none}
+/* Faixa compacta que aparece no topo ao rolar */
+.sstats{display:none;gap:6px;flex-wrap:wrap}
+body.stuck .sstats{display:flex}
+.sst{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+.sst b{font:700 16px 'Barlow Condensed',sans-serif}
+.sst[aria-pressed=true]{background:#9c0f27;border-color:#9c0f27;color:#fff6e6}
+/* Avaliados: separar 👍 e 👎 */
+.avf{display:flex;flex-wrap:wrap;gap:6px}.avf[hidden]{display:none}
+.avf button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid #e0a526;background:var(--card);color:var(--ink);font:600 13.5px Inter,sans-serif;cursor:pointer}
+.avf button b{font:700 16px 'Barlow Condensed',sans-serif}
+.avf button[aria-pressed=true]{background:linear-gradient(180deg,#ffe58a,#f0c43c);color:#3b1a05;border-color:#c99a1c}
+/* Botões dos cards: 🎬 só com o emoji, do tamanho do 💬 */
+.acts .bsb{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto!important;width:44px!important;min-width:44px;min-height:40px;padding:0!important;border-radius:999px;font-size:16px}
+/* Chat: dá para esconder */
+.chathide{position:fixed;z-index:7;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:0;background:#2a1216;color:#fff;font:700 14px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.chathide[hidden],.chatshow[hidden]{display:none}
+.chatshow{position:fixed;right:0;bottom:calc(90px + env(safe-area-inset-bottom));z-index:6;min-height:0;padding:8px 8px 8px 10px;border:0;border-radius:14px 0 0 14px;background:#ffd76a;color:#3b1a05;font:700 12px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+body.nochat .chatfab{display:none!important}
+@media(max-width:699px){
+ .fmain{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .fmain>input,.fmain>.clr{grid-column:1/-1}
+ .fmain>select,.fmain>.more{min-height:40px;font-size:13.5px;min-width:0;width:100%}
+ .fmore{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fmore[hidden]{display:none}.fmore>select{min-width:0;width:100%;font-size:13.5px}
+ .sst{min-height:32px;padding:0 10px;font-size:12px}
+}
 </style>
 </head>
 <body class="guest visitor"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -822,19 +858,26 @@ body.cmode .bar,body.cmode #list{display:none!important}
 <div class="cmt"><span class="cmi" aria-hidden="true">🎖️</span><b>Reconhecimento dos membros</b><p>🔒 Participação que vira destaque e créditos.</p><div class="cmx av" aria-hidden="true"><i></i><i></i><i></i></div></div>
 </div>
 <p class="cmf">Os rankings só aparecem quando há participação real, sem resultados inventados. <button type="button" class="lnk" data-paywall>Assine para entrar na comunidade</button></p></section>
-<div class="bar">
+<div class="bar" id="bar">
+  <div class="sstats" id="sstats" aria-label="Atalhos do acervo"></div>
+  <div class="avf" id="avf" hidden aria-label="Separar avaliados"></div>
+  <div class="fmain">
   <input id="q" type="search" placeholder="Buscar título ou sinopse…" aria-label="Buscar título ou sinopse">
   <select id="prem" class="sent" aria-label="Por que é fora da caixa"><option value="">📦 Que premissa?</option><option value="E">📦 E se…?</option><option value="T">⏳ Tempo fora de ordem</option><option value="R">🚪 Realidades alternativas</option><option value="A">💗 Amores incomuns</option><option value="I">🎭 Jogos de identidade</option><option value="X">🎈 O impossível acontece</option><option value="S">🧪 Experimentos sociais</option><option value="D">🧭 Destinos improváveis</option><option value="M">⛵ Mundos imaginários</option></select>
   <select id="sent" class="sent" aria-label="O que você quer sentir"><option value="">🎭 O que quer sentir?</option><option value="r">😂 Para dar boas risadas</option><option value="a">💘 Para se apaixonar</option><option value="i">✨ Para sair inspirado</option><option value="p">🧠 Para pensar na vida</option><option value="s">😮 Para se surpreender</option><option value="g">🔎 Para ficar intrigado</option><option value="e">🥹 Para se emocionar</option><option value="v">🎈 Para viajar sem sair do lugar</option><option value="b">🤯 Para ficar de boca aberta</option><option value="c">🍿 Para assistir acompanhado</option></select>
   <select id="cont" aria-label="Continente"></select>
+  <button type="button" id="more" class="more" aria-expanded="false" aria-controls="fmore">＋ Filtros específicos <span id="moreN" class="moren" hidden></span></button>
+  <button type="button" id="clr" class="clr" hidden>✕ Limpar filtros</button>
+  </div>
+  <div class="fmore" id="fmore" hidden>
   <select id="pais" aria-label="País"></select>
   <select id="ano" aria-label="Ano de lançamento"></select>
   <select id="gen" aria-label="Gênero"></select>
   <select id="dur" aria-label="Duração"><option value="">Todas as durações</option><option value="c">Curtas (até 40 min)</option><option value="90">Até 1h30</option><option value="120">De 1h30 a 2h</option><option value="121">Mais de 2h</option><option value="s">Séries</option></select>
   <select id="nota" aria-label="Nota IMDb"><option value="">Todas as notas IMDb</option><option value="8">IMDb 8 ou mais</option><option value="7">IMDb 7 ou mais</option><option value="6">IMDb 6 ou mais</option><option value="-6">IMDb abaixo de 6</option><option value="none">Sem nota</option></select>
-  <select id="vis" aria-label="Avaliação"><option value="">Todas as avaliações</option><option value="bom">Bons</option><option value="ruim">Ruins</option><option value="nao">Ainda não avaliei</option><option value="fav">⭐ Favorito do FDC</option></select>
+  <select id="vis" aria-label="Avaliação"><option value="">Todas as avaliações</option><option value="bom">Bons</option><option value="ruim">Ruins</option><option value="nao">Ainda não avaliei</option><option value="fav">⭐ Favoritos do Público</option></select>
   <select id="grp" aria-label="Agrupar por"><option value="fonte">Sem agrupar</option><option value="cont">Agrupar por continente</option><option value="pais">Agrupar por país</option><option value="decada">Agrupar por década</option></select>
-  <button type="button" id="clr" class="clr" hidden>✕ Limpar filtros</button>
+  </div>
 </div>
 <main id="list"></main>
 <section class="cview" id="cview" hidden aria-live="polite"></section>
@@ -843,7 +886,7 @@ body.cmode .bar,body.cmode #list{display:none!important}
 
 <dialog class="md" id="dApoio"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><div class="payh" id="payHead" hidden><p class="payk">🎟️ 🎟️ 🎟️</p><h3>Você já descobriu três filmes fora da caixa. E essa é só a primeira parte da experiência!</h3><p>Com a assinatura do Filmes Fora da Caixa, você desbloqueia um universo de descobertas:</p></div><h3 id="apoioT">Acervo completo</h3>
 <p class="price"><b>R$ 9,99</b> por mês</p><p class="curnote">🎬 <b>Somos uma curadoria:</b> indicamos os filmes e ajudamos você a encontrá-los nas plataformas oficiais, como streaming, aluguel ou compra digital. Os filmes não são exibidos no site.</p>
-<ul class="ben"><li class="top"><b>🎲 Indicações ilimitadas</b>: sorteie quantos filmes quiser</li><li>Acesso ao catálogo e às informações completas dos filmes: mais de 500 títulos escolhidos a dedo, de mais de 40 países</li><li>💬 Atendimento personalizado pelo chat, com <b>10 créditos de presente</b></li><li>▶️ Onde assistir cada filme, a um toque</li><li>🎬 Curiosidades de bastidores dos filmes</li><li>🆕 Atualizações semanais com novos títulos e curiosidades</li><li><b>Organize o catálogo à sua maneira:</b> avalie os filmes, monte sua lista e filtre por país, gênero, década e duração</li><li>Favoritos do FDC ⭐</li><li>💬 <b>Comunidade:</b> resenhas dos filmes, fórum de discussões e pontos de vista, HYPAR e ranking de escritores</li><li class="soon">Em breve: recompensas e créditos por participar</li></ul><p class="payend" id="payEnd" hidden><b>Continue explorando. Seu próximo filme fora da caixa está esperando por você.</b></p>
+<ul class="ben"><li class="top"><b>🎲 Indicações ilimitadas</b>: sorteie quantos filmes quiser</li><li>Acesso ao catálogo e às informações completas dos filmes: mais de 500 títulos escolhidos a dedo, de mais de 40 países</li><li>💬 Atendimento personalizado pelo chat, com <b>10 créditos de presente</b></li><li>▶️ Onde assistir cada filme, a um toque</li><li>🎬 Curiosidades de bastidores dos filmes</li><li>🆕 Atualizações semanais com novos títulos e curiosidades</li><li><b>Organize o catálogo à sua maneira:</b> avalie os filmes, monte sua lista e filtre por país, gênero, década e duração</li><li>Favoritos do Público ⭐</li><li>💬 <b>Comunidade:</b> resenhas dos filmes, fórum de discussões e pontos de vista, HYPAR e ranking de escritores</li><li class="soon">Em breve: recompensas e créditos por participar</li></ul><p class="payend" id="payEnd" hidden><b>Continue explorando. Seu próximo filme fora da caixa está esperando por você.</b></p>
 <div class="subwho" id="subWho" hidden><input id="subEmail" type="email" autocomplete="email" inputmode="email" placeholder="Seu e-mail" aria-label="Seu e-mail"><p class="subhint">É com este e-mail que você vai entrar no acervo. Sem senha.</p><label class="optin"><input type="checkbox" id="subNews"><span>Quero receber novidades e indicações por e-mail</span></label></div>
 <button type="button" class="card" id="subBtn"><span class="tk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg></span><span class="ct"><b>ASSINAR AGORA</b><small>R$ 9,99/mês no cartão</small></span><span class="ar">›</span></button>
 <p class="msg" id="subMsg" role="status"></p>
@@ -851,6 +894,7 @@ body.cmode .bar,body.cmode #list{display:none!important}
 <p class="tip">Pagamento seguro pelo Mercado Pago. O acesso é liberado na hora e vale em qualquer aparelho em que você entrar com o seu e-mail. Cancele quando quiser.</p>
 <div class="bt"><button type="button" class="cl" data-close>Fechar</button></div><div class="mdsp" aria-hidden="true"></div></dialog>
 
+<button type="button" id="chatHide" class="chathide" hidden aria-label="Esconder o chat" title="Esconder o chat">×</button><button type="button" id="chatShow" class="chatshow" hidden aria-label="Mostrar o chat">💬</button>
 <button type="button" id="chatFab" class="chatfab" hidden aria-label="Não sei o que assistir: indicação personalizada"><img src="/pipoca-chat.png" alt="" width="40" height="40" draggable="false"><span class="ft">Não sei o que assistir</span></button>
 <dialog class="md chatd" id="dChat"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Pergunte ao FDC</h3>
 <p class="chsub">Conte o que você está a fim de sentir ou assistir, e a gente indica filmes do catálogo sob medida.</p>
@@ -890,5 +934,5 @@ body.cmode .bar,body.cmode #list{display:none!important}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261206e6"></script>
+<script type="module" src="/app.js?v=20261206e7"></script>
 </body></html>
