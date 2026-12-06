@@ -177,7 +177,7 @@ const isNew = (d) => { const t = addedAt(d), a = Date.now() - t; return t === t 
 const LITP = { romance: 'no romance', novela: 'na novela', conto: 'no conto', contos: 'nos contos', livro: 'no livro', 'não ficção': 'no livro de não ficção', 'memórias': 'no livro de memórias' };
 const litHTML = (a) => (Array.isArray(a) && a[1] ? `<div class="lit"><span class="tag">📚 Adaptação literária</span>Baseado ${esc(LITP[a[0]] || 'no livro')} <i>${esc(a[1])}</i>, de ${esc(a[2])}</div>` : '');
 const nvdHTML = (d) => (isNew(d) ? `<span class="nvd">🆕 Adicionado em ${new Date(addedAt(d)).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' })}</span>` : '');
-// "Onde assistir" abre o quadro do próprio site (só o nome das plataformas com ✅). Sem links externos.
+// "Onde assistir" abre o quadro do próprio site (só o nome das plataformas com o selo de confirmação). Sem links externos.
 const watchUrl = () => '#onde';
 
 const NC = (n) => (ME.admin ? ' (' + n + ')' : ''); // contagens só para o dono
@@ -187,7 +187,7 @@ function initFilters() {
   // Onde assistir: só plataformas com confirmação em dia (d[21]). "Sem confirmação" não vira opção: não quer dizer indisponível.
   { const cnt = {}; D.forEach((d) => plats(d).forEach((p) => (cnt[p] = (cnt[p] || 0) + 1)));
     const ks = Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x] || x.localeCompare(y, 'pt')), cur = selW.value;
-    selW.innerHTML = '<option value="">▶ Onde assistir: todos</option>' + (ks.length ? `<option value="*">✅ Em alguma plataforma${NC(D.filter((d) => plats(d).length).length)}</option>` + ks.map((k) => `<option value="${esc(k)}">✅ ${esc(k)}${NC(cnt[k])}</option>`).join('') : '');
+    selW.innerHTML = '<option value="">▶ Onde assistir: todos</option>' + (ks.length ? `<option value="*">✓ Em alguma plataforma${NC(D.filter((d) => plats(d).length).length)}</option>` + ks.map((k) => `<option value="${esc(k)}">✓ ${esc(k)}${NC(cnt[k])}</option>`).join('') : '');
     selW.value = [...selW.options].some((o) => o.value === cur) ? cur : ''; }
   { const cnt = {}; D.forEach((d) => ctry(d).forEach((c) => (cnt[c] = (cnt[c] || 0) + 1)));
     const ks = Object.keys(cnt).filter((k) => k !== 'Não identificado').sort((x, y) => x.localeCompare(y, 'pt'));
@@ -631,7 +631,9 @@ async function startPix(body, onPaid) {
 
 
 // ---------- card "Onde assistir" ----------
-// Só o nome da plataforma com ✅, e só quando a conferência está em dia (functions/_vod.js).
+// Selo de confirmação no estilo do site (azul petróleo + amarelo, como o card da Comunidade).
+const OCK = '<svg class="ock" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><defs><linearGradient id="ockg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f5d64"/><stop offset="1" stop-color="#1b3a3f"/></linearGradient></defs><circle cx="14" cy="14" r="12.5" fill="url(#ockg)" stroke="#ffd76a" stroke-width="1.5"/><path d="M8.6 14.4l3.6 3.5 7.2-7.6" fill="none" stroke="#ffd76a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// Só o nome da plataforma com o selo de confirmação, e só quando a conferência está em dia (functions/_vod.js).
 // Sem links, preços, tipo de acesso ou redirecionamentos.
 const dOnde = $('dOnde');
 async function openOnde(title) {
@@ -641,7 +643,7 @@ async function openOnde(title) {
   let j = null; try { j = await fetch('/api/onde?t=' + encodeURIComponent(title)).then((r) => r.json()); } catch (e) {}
   const p = j && Array.isArray(j.p) ? j.p : null;
   $('oBody').innerHTML = !p ? '<p class="onone">Não consegui carregar agora. Tente de novo em instantes.</p>'
-    : p.length ? `<h4>🇧🇷 No Brasil</h4><ul class="olist">${p.map((s) => `<li class="osv"><span class="ock" aria-hidden="true">✅</span><b>${esc(s)}</b></li>`).join('')}</ul><p class="odt">Os catálogos das plataformas mudam com frequência.</p>`
+    : p.length ? `<h4>🇧🇷 No Brasil</h4><ul class="olist">${p.map((s) => `<li class="osv">${OCK}<b>${esc(s)}</b></li>`).join('')}</ul><p class="odt">Os catálogos das plataformas mudam com frequência.</p>`
     : '<p class="onone">Ainda não temos uma plataforma confirmada para este filme no Brasil. Isso não quer dizer que ele não esteja disponível: a conferência é feita à mão e atualizada aos poucos.</p>';
 }
 document.addEventListener('click', (e) => {

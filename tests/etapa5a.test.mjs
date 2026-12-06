@@ -117,11 +117,11 @@ ok(btns.length > 0 && btns.every((a) => !a.target && !/^https?:/.test(a.getAttri
 const mal = btns.find((a) => /Malkovich/.test(a.dataset.onde));
 mal.click(); await new Promise((r) => setTimeout(r, 30));
 const body = d.getElementById('oBody');
-ok(d.getElementById('dOnde').open && /✅/.test(body.textContent) && /Claro tv\+/.test(body.textContent), 'quadro mostra a plataforma com ✅');
+ok(d.getElementById('dOnde').open && body.querySelector('.osv svg.ock') && /Claro tv\+/.test(body.textContent) && !/✅/.test(body.textContent), 'quadro mostra a plataforma com o selo de confirmação do site');
 ok(!body.querySelector('a') && !/Aluguel|Assinatura|Incluído|R\$|Abrir/.test(body.textContent) && !d.querySelector('#dOnde a'), 'quadro sem links, preço ou tipo de acesso');
 const other = btns.find((a) => !/Malkovich/.test(a.dataset.onde));
 other.click(); await new Promise((r) => setTimeout(r, 30));
-ok(/não quer dizer que ele não esteja disponível/.test(body.textContent) && !/✅/.test(body.textContent), 'sem confirmação: avisa que não é indisponibilidade');
+ok(/não quer dizer que ele não esteja disponível/.test(body.textContent) && !body.querySelector('svg.ock'), 'sem confirmação: avisa que não é indisponibilidade');
 
 const selW = d.getElementById('onde');
 ok(selW.options[0].textContent.includes('Onde assistir') && [...selW.options].some((o) => o.value === 'Claro tv+'), 'filtro lista as plataformas confirmadas');
