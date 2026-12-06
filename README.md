@@ -9,6 +9,7 @@ Site: https://filmesforadacaixa.com.br
 - A conta grátis sorteia **prévias bloqueadas** à vontade (`/api/roll` só manda a categoria temática). A vitrine da comunidade aparece bloqueada.
 - A compra de indicações no Pix foi encerrada; saldos comprados antes continuam valendo no chat.
 - **Comunidade** (só assinantes, `/api/comunidade`, regras em `functions/_comunidade.js`): apelido público e regras, resenhas (uma por filme), respostas, fórum "Discussões e pontos de vista" (tópicos com título, filme opcional e respostas), HYPAR (um por pessoa, nunca na própria), denúncias (3 ocultam) e moderação no Painel. Rankings só aparecem com dados reais. Rode `supabase/etapa2.sql` e `supabase/etapa2b.sql`.
+- **Chat** (`/api/chat`, Etapa 3A): indica filmes, tira dúvidas sobre eles com a ficha técnica (`functions/_tecnica.js`, sem inventar elenco ou prêmios) e explica o FDC a partir da central de conhecimento `functions/_fdc.js` (montada das regras reais do código). Dados da conta só da própria pessoa. Perguntas sugeridas por assunto e sugestões para continuar. Dúvidas sobre o FDC não gastam crédito (até 20 por dia).
 - Para assinar, a pessoa entra com o e-mail (link de acesso, sem senha) e paga com cartão no Mercado Pago.
 - O Mercado Pago avisa o site (`/api/mp-webhook`) e o acesso é liberado na hora, em qualquer aparelho.
 - Se a assinatura for cancelada, o acesso vale até o fim do período já pago.

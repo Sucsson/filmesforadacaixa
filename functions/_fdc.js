@@ -1,0 +1,63 @@
+// Central de conhecimento do FDC: a fonte única das regras públicas que o chat explica.
+// O texto é montado a partir das MESMAS constantes que o servidor usa (preço, indicações grátis, créditos,
+// regras da comunidade). Mudou uma regra no código? O chat passa a explicar a regra nova sozinho.
+// Nada aqui é sigiloso: só regras públicas. Mecanismos internos contra fraude e manipulação ficam de fora.
+import CATALOG from './_catalog.js';
+import { PRICE, CHAT_GIFT, CHAT_PACKS, FREE_PICKS } from './_lib.js';
+import { CFG, RULES } from './_comunidade.js';
+
+const brl = (v) => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+const films = CATALOG.filter((d) => d[11] != null).length;
+const countries = new Set(CATALOG.flatMap((d) => String(d[5] || '').split(',').map((c) => c.trim()).filter(Boolean))).size;
+const packs = Object.entries(CHAT_PACKS).map(([q, v]) => `${q} créditos por ${brl(v)}`).join(' ou ');
+
+export const FDC_TEXT = `O QUE É
+- Filmes Fora da Caixa (FDC) é uma plataforma brasileira de curadoria e descoberta de filmes com premissas fora do comum ("como assim existe um filme sobre isso?"). Pode ser comédia, romance, animação, drama, suspense ou terror.
+- NÃO é streaming: não dá para assistir aos filmes pelo site. O FDC ajuda a escolher o filme e mostra em quais plataformas ele está no Brasil (botão "Onde assistir", com as plataformas marcadas com ✅).
+- O acervo tem cerca de ${Math.round(films / 10) * 10} filmes (e algumas séries) escolhidos a dedo, de ${countries} países. Novos títulos e curiosidades entram toda semana.
+- O que torna a curadoria diferente: cada filme é escolhido pela premissa improvável, não pela fama; o catálogo é organizado por premissa (e se…?, tempo fora de ordem, realidades alternativas, amores incomuns, jogos de identidade, o impossível acontece, experimentos sociais, destinos improváveis, mundos imaginários) e pelo sentimento que o filme desperta.
+- Site: filmesforadacaixa.com.br · Instagram: @filmesforadacaixa · Contato: contato@filmesforadacaixa.com.br
+
+CONTA GRÁTIS
+- Entrar é só com o e-mail: o site manda um link de acesso, sem senha.
+- Cada conta tem exatamente ${FREE_PICKS} indicações grátis: 1 pela trilha de 7 perguntas da página inicial (o filme sai num ingresso) e 2 pelo chat (cada conversa que entrega um filme usa 1; perguntas para entender o pedido e dúvidas sobre o filme depois da indicação não gastam).
+- O sorteio de prévias é ilimitado e não gasta indicação, mas mostra só a categoria do filme, com o resto bloqueado.
+- A comunidade aparece como vitrine bloqueada.
+- Depois da 3ª indicação, para continuar é preciso assinar.
+
+ASSINATURA
+- ${brl(PRICE)} por mês, no cartão, pelo Mercado Pago. Renova sozinha todo mês. Dá para cancelar quando quiser pelo Mercado Pago; o acesso continua até o fim do período já pago.
+- Inclui: sorteio de indicações ilimitado; acervo completo com todas as informações dos filmes; busca e filtros (premissa, sentimento, continente, país, gênero, década, duração); salvar filmes na sua lista; avaliar com 👍/👎; Favoritos do Público; onde assistir; bastidores e curiosidades; a comunidade completa; e ${CHAT_GIFT} créditos de presente para o chat (uma vez, ao assinar).
+
+CHAT ("Pergunte ao FDC")
+- Indica filmes do catálogo pelo que a pessoa quer sentir, com quem vai assistir e quanto tempo tem; tira dúvidas sobre os filmes (sustos, ritmo, se é triste, violento, confuso, elenco, direção) e explica como o FDC funciona.
+- Assinante: cada mensagem com indicação ou resposta sobre filmes usa 1 crédito do chat. Perguntas que o chat faz para entender o pedido e dúvidas sobre como o FDC funciona não gastam crédito.
+- Hoje os créditos do chat vêm do presente de assinante (${CHAT_GIFT} créditos) e de pacotes no Pix (${packs}). Créditos por participar da comunidade e por indicar amigos estão em preparação (ainda não valem; não prometa valores).
+- O saldo aparece no topo do chat. O histórico pode ser apagado no botão "Apagar histórico".
+- Mensagens ofensivas ou obscenas: 3 avisos em 24 horas pausam o chat por 24 horas.
+
+COMUNIDADE (só assinantes, aba "Comunidade")
+- Para participar: escolher um apelido público (o e-mail nunca aparece) e aceitar as regras de convivência.
+- Resenhas (área "✍️ Resenhas"): uma por pessoa por filme do catálogo, com pelo menos ${CFG.REVIEW_MIN} caracteres; dá para editar e excluir; marque "contém spoiler" quando contar reviravoltas ou finais. Para publicar a primeira: abra a Comunidade (ou o botão 💬 no card do filme), escolha o filme e escreva com suas palavras o que ele despertou em você.
+- Uma boa resenha: conta a sua interpretação e a sensação que o filme deixou, para quem combina, sem entregar a trama (ou com o aviso de spoiler).
+- Discussões (área "💬 Discussões e pontos de vista"): tópicos com título, filme opcional e respostas.
+- HYPAR (🔥): o jeito de reconhecer uma resenha que valeu a leitura. Um por pessoa por resenha; não vale na própria.
+- Ranking de escritores: considera o HYPAR recebido de outras pessoas (com mais peso para filmes pouco resenhados), a constância, a variedade de filmes e a recência. Volume sozinho não sobe ninguém; não é nota de qualidade literária. Aparece quando houver participação real suficiente.
+- Top 10 da comunidade e "mais comentados": mostram a participação de pessoas diferentes, e só aparecem com dados reais suficientes.
+- Links não são permitidos. Há limite de publicações por hora contra spam. Publicações podem ser denunciadas e a moderação revisa.
+- Regras: ${RULES.join(' ')}
+
+PRIVACIDADE
+- Cada pessoa só vê os dados da própria conta. O chat não informa nada sobre outros usuários, nem dados administrativos.`;
+
+// Perguntas sugeridas na tela do chat, por categoria (a interface usa esta lista).
+export const SUGGESTIONS = [
+  ['🎬 Encontre seu próximo filme', ['Quero uma recomendação personalizada', 'Quero um filme com uma premissa absurda', 'Quero um suspense psicológico', 'Quero descobrir algo que nunca assisti']],
+  ['🍿 Conheça o FDC', ['O que é o Filmes Fora da Caixa?', 'Como funciona a plataforma?', 'Posso assistir aos filmes pelo site?', 'O que torna a curadoria diferente?']],
+  ['✍️ Comunidade', ['Como publicar minha primeira resenha?', 'Como funciona o HYPAR?', 'Como funciona o ranking?', 'Como participar das discussões?']],
+  ['🪙 Créditos', ['Quantos créditos eu tenho?', 'Como funcionam os créditos do chat?', 'Como ganhar créditos?']],
+  ['⭐ Assinatura e acesso', ['Como funciona o acesso gratuito?', 'O que está incluído na assinatura?', 'Como funcionam as três indicações gratuitas?']],
+];
+
+// A pergunta é sobre a conta da própria pessoa? Só então o servidor busca os dados dela.
+export const ASKS_ACCOUNT = /\b(meu|minha|meus|minhas|tenho|sobra|sobrou|restam?|saldo|eu j[aá]|j[aá] usei|gastei|minha conta|assinatura|assinante|vence|renova|resenhas?|hypars?|apelido|indica[cç](ao|ão|oes|ões))\b/i;

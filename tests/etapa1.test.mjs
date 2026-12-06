@@ -58,11 +58,11 @@ let pass = 0, fail = 0; const ok = (c, name) => { if (c) { pass++; console.log('
 const idx = (t) => CATALOG.findIndex((d) => d[0] === t);
 const FILM = CATALOG[10][0], FILM2 = CATALOG[20][0];
 
-// 1. Sorteio de prévias: ilimitado, sem login e sem nada que identifique o filme
+// 1. Sorteio de prévias (títulos só com números, como 1408, colidiam por acaso com o nº do ingresso): ilimitado, sem login e sem nada que identifique o filme
 let leak = false;
 for (let i = 0; i < 300; i++) {
   const r = await call(roll, null, null, 'GET'); const txt = JSON.stringify(r.j);
-  if (Object.keys(r.j.prev).sort().join() !== 'n,p' || !/^[A-Z]$/.test(r.j.prev.p) || CATALOG.some((d) => txt.includes(d[0]) || (d[10] && d[10].length > 3 && txt.includes(d[10])))) leak = true;
+  if (Object.keys(r.j.prev).sort().join() !== 'n,p' || !/^[A-Z]$/.test(r.j.prev.p) || CATALOG.some((d) => txt.includes(d[0]) || (d[10] && d[10].length > 3 && !/^[\d:]+$/.test(d[10]) && txt.includes(d[10])))) leak = true;
 }
 ok(!leak, 'prévias: 300 sorteios só com categoria e nº de ingresso, sem título/ano/sinopse/índice');
 ok(T.free_picks.length === 0, 'prévias não gastam indicação');

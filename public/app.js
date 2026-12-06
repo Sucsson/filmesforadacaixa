@@ -597,7 +597,7 @@ async function chLoad() {
       if (j.feedback) CHF = j.feedback;
       if (Array.isArray(j.history)) { CHM = j.history; LS.set('fdc:chat', CHM.slice(-30)); chDrawLog(); }
       if (j.gift) $('chMsg').innerHTML = '🎁 Presente de assinante: <b>10 créditos</b> liberados para você!'; } } catch (e) {}
-  chDraw();
+  chSugDraw(); chDraw();
 }
 async function openChat() {
   if (!SESSION) { askLogin('chat'); return; }
@@ -649,7 +649,29 @@ $('chClr').addEventListener('click', async () => {
   await api('/api/chat', { method: 'DELETE' }).catch(() => {});
   CHM = []; CHQ = false; LS.set('fdc:chat', []); chDrawLog(); chDraw(); $('chMsg').textContent = 'Histórico apagado.';
 });
-$('chSug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-surp')) { surprise(); return; } chIn.value = b.textContent; chIn.focus(); });
+// Perguntas sugeridas por assunto (a lista vem do servidor, em functions/_fdc.js). Tocar numa pergunta já envia.
+const SUGF = [['🎬 Encontre seu próximo filme', ['Quero uma recomendação personalizada', 'Quero um filme com uma premissa absurda', 'Quero um suspense psicológico', 'Quero descobrir algo que nunca assisti']]];
+let CHCAT = 0;
+function chSugDraw() {
+  const S = (CH.sug && CH.sug.length ? CH.sug : SUGF); if (CHCAT >= S.length) CHCAT = 0;
+  $('chCats').innerHTML = S.map(([t], i) => `<button type="button" role="tab" aria-selected="${i === CHCAT}" class="${i === CHCAT ? 'on' : ''}" data-cat="${i}">${esc(t)}</button>`).join('');
+  $('chQs').innerHTML = (CHCAT === 0 ? '<button type="button" class="surp" data-surp>🎲 Me surpreenda!</button>' : '') + S[CHCAT][1].map((q) => `<button type="button" data-q>${esc(q)}</button>`).join('');
+}
+chSugDraw();
+const chAsk = (q) => { if (!q) return; chIn.value = q; $('chForm').requestSubmit(); };
+$('chSug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-cat')) { CHCAT = +b.dataset.cat; chSugDraw(); return; }
+  if (b.hasAttribute('data-surp')) { surprise(); return; }
+  chAsk(b.textContent); });
+// Sugestões para continuar, logo abaixo da última resposta.
+function chNext(list) {
+  chLog.querySelectorAll('.chnext').forEach((x) => x.remove());
+  if (!list || !list.length) return;
+  const box = document.createElement('div'); box.className = 'chnext';
+  box.innerHTML = list.map((q) => `<button type="button">${esc(q)}</button>`).join('');
+  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !$('chSend').disabled) { box.remove(); chAsk(b.textContent); } });
+  chLog.append(box); chLog.scrollTop = chLog.scrollHeight;
+}
 // "Me surpreenda!": perguntas rápidas de múltipla escolha (grátis) e, no fim, uma única pergunta à IA (1 crédito).
 const SURP = [
   ['Como você está se sentindo hoje?', ['Animado', 'Tranquilo', 'Meio pra baixo', 'Entediado', 'Curioso']],
@@ -682,7 +704,7 @@ $('chForm').addEventListener('submit', async (e) => {
   const t = chIn.value.trim(); if (!t) return;
   if (!(CH.chat > 0) && !(FREECHAT() && convFilm())) { chDraw(); return; }
   const conv = CONV;
-  CHM.push({ role: 'user', content: t, conv }); chIn.value = ''; $('chSug').hidden = true; chSay('u', esc(t));
+  CHM.push({ role: 'user', content: t, conv }); chIn.value = ''; $('chSug').hidden = true; chLog.querySelectorAll('.chnext').forEach((x) => x.remove()); chSay('u', esc(t));
   const wait = chSay('a', 'Procurando no catálogo…', 'w'); $('chSend').disabled = true; $('chMsg').textContent = '';
   try {
     const hist = FREECHAT() ? CHM.filter((m) => m.conv === conv) : CHM; // conta grátis: só a conversa atual
@@ -698,10 +720,11 @@ $('chForm').addEventListener('submit', async (e) => {
       chDrawLog(); chIn.value = t;
     } else {
       CHM.push({ role: 'assistant', content: j.reply || '', films: j.films || [], conv });
-      chSay('a', md(j.reply || '')); (j.films || []).forEach(chFilm);
+      chSay('a', md(j.reply || '')); (j.films || []).forEach(chFilm); chNext(j.next);
       CHQ = !!j.clarify; $('chClr').hidden = false;
       CHM = CHM.slice(-60); LS.set('fdc:chat', CHM.slice(-30));
       if (j.clarify) $('chMsg').textContent = FREECHAT() ? 'Essa pergunta para entender seu pedido não gasta indicação.' : 'Não descontamos crédito por essa pergunta para entender seu pedido.';
+      else if (j.fdc && !FREECHAT() && j.chat >= 0) $('chMsg').textContent = 'Dúvidas sobre o funcionamento do FDC não gastam crédito.';
       if (j.picked) $('chMsg').textContent = '🎟️ Indicação registrada. Pode tirar dúvidas sobre o filme nesta conversa, sem gastar nada.';
       if (j.warn) $('chMsg').textContent = j.warn >= 3 ? '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras.' : `⚠️ Aviso ${j.warn} de 3.`;
     }

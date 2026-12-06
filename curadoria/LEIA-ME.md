@@ -12,3 +12,14 @@ Lotes em `curadoria/fichas/lote*.py`, dicionário `F = {índice: dict(...)}`.
 Campos: cl clima · ri ritmo · av avisos de conteúdo · su sustos (só terror/suspense) · co companhia · pq para quem é · nq para quem não é · pa parecido com · tr trilha · mf músicas famosas · fi final (só quando ajuda, sem spoiler) · cf confiança ("baixa"/"média"; omitir = alta) · nota (opcional)
 Sem spoilers. Se não conhecer bem o filme, use cf="baixa" e seja genérico em vez de inventar.
 Gerar: `python3 curadoria/fichas/build.py`
+
+## Ficha técnica (functions/_tecnica.js) — Etapa 3A
+Lotes em `curadoria/tecnica/lote*.py`, dicionário `F = {índice: dict(...)}`. O chat só afirma o que está aqui.
+Campos (todos opcionais; omita o que não souber):
+- di direção · ro roteiro
+- el elenco principal: protagonistas primeiro, separados por `;`, cada um como `Nome (trabalhos conhecidos)`. Para animação, `Animação: vozes originais de ...`
+- ps participações menores (pontas, coadjuvantes conhecidos)
+- pr prêmios e indicações importantes · ba baseado em (livro, conto, peça, história real) · cu uma curiosidade de produção
+- cf confiança: "média" ou "baixa" (omitir = alta)
+Regra de ouro: na dúvida, deixe o campo de fora. Nunca invente participações, prêmios ou relações.
+Gerar: `python3 curadoria/tecnica/build.py` (o chat cruza diretores e atores repetidos entre filmes do catálogo sozinho).
