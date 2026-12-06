@@ -38,7 +38,9 @@ export async function getUser(request, env) {
 // ADMIN_EMAIL aceita mais de um e-mail, separados por vírgula (ex.: o do link por e-mail e o da conta Google).
 // O primeiro é o que recebe os avisos.
 export const adminEmails = (env) => String(env.ADMIN_EMAIL || '').split(/[,;\s]+/).map(lower).filter(Boolean);
-export const isAdminEmail = (email, env) => adminEmails(env).includes(lower(email));
+// No Gmail, pontos e "+algo" no nome não mudam a conta (andre.de09@ = andrede09@): o dono é reconhecido das duas formas.
+const gmailKey = (e) => { e = lower(e); const [u, d] = e.split('@'); return d === 'gmail.com' || d === 'googlemail.com' ? u.split('+')[0].replace(/\./g, '') + '@gmail.com' : e; };
+export const isAdminEmail = (email, env) => { const k = gmailKey(email); return !!lower(email) && adminEmails(env).some((a) => gmailKey(a) === k); };
 export const isAdmin = (user, env) => !!user && isAdminEmail(user.email, env);
 
 // Acesso ao banco com a chave de serviço (só no servidor).
