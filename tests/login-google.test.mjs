@@ -30,22 +30,22 @@ const UAS = {
   facebook: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/490.0]',
   webviewAndroid: 'Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36',
 };
-async function page(ua, { google = true, session = false, ls = {}, gcid = '', url = 'https://filmesforadacaixa.com.br/' } = {}) {
+async function page(ua, { google = true, session = false, ls = {}, gcid = '', url = 'https://filmesforadacaixa.com.br/', dead = false } = {}) {
   const dom = new JSDOM(html, { url, runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   Object.defineProperty(w.navigator, 'userAgent', { value: ua });
   Object.defineProperty(w, 'crypto', { value: globalThis.crypto, configurable: true }); w.TextEncoder = TextEncoder; // como no navegador de verdade
   for (const [k, v] of Object.entries(ls)) w.localStorage.setItem(k, JSON.stringify(v));
-  const calls = { oauth: [], update: [], idt: [], go: [] };
+  const calls = { oauth: [], update: [], idt: [], go: [], out: [] };
   const sess = session ? { access_token: 'tok', user: { id: 'u1', email: 'g@ex.com' } } : null;
-  w.__sb = { auth: { getSession: async () => ({ data: { session: sess } }), onAuthStateChange() {}, signOut: async () => {},
+  w.__sb = { auth: { getSession: async () => ({ data: { session: sess } }), onAuthStateChange() {}, signOut: async (o) => { calls.out.push(o); }, refreshSession: async () => ({ data: { session: null } }),
     signInWithOAuth: async (o) => { calls.oauth.push(o); return { error: null }; }, updateUser: async (o) => { calls.update.push(o); return { error: null }; }, signInWithIdToken: async (o) => { calls.idt.push(o); return { data: { session: { access_token: 't2', user: { id: 'u2', email: 'g@ex.com' } } }, error: null }; }, signInWithOtp: async () => ({ error: null }) },
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }), upsert: async () => ({}) }) };
   w.__go = calls.go;
   const R = (b) => ({ ok: true, status: 200, json: async () => b });
   w.fetch = async (url) => { const p = String(url);
     if (p.startsWith('/api/config')) return R({ supabaseUrl: 'x', supabaseAnonKey: 'y', google, googleClientId: gcid });
-    if (p.startsWith('/api/me')) return R(session ? { loggedIn: true, active: false, email: 'g@ex.com', picks: { ready: true, left: 3 } } : { loggedIn: false });
+    if (p.startsWith('/api/me')) return R(session && !dead ? { loggedIn: true, active: false, email: 'g@ex.com', picks: { ready: true, left: 3 } } : { loggedIn: false });
     return R({}); };
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; }; w.HTMLDialogElement.prototype.close = function () { this.open = false; };
   w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
@@ -104,6 +104,13 @@ for (const k of ['instaIphone', 'instaAndroid', 'facebook', 'webviewAndroid']) {
   ok(calls.idt.length === 0, 'state diferente (link forjado): não entra'); }
 { const { calls, d } = await page(UAS.safariIphone, { gcid: 'cid', url: 'https://filmesforadacaixa.com.br/#error=access_denied&state=S1', ls: { 'fdc:gid': { nonce: 'N1', state: 'S1', at: Date.now() } } });
   ok(calls.idt.length === 0 && !d.getElementById('dLogin').open, 'cancelou no Google: volta ao site sem erro'); }
+
+// Sessão encerrada em outro aparelho: o site percebe, sai só daqui e mostra "Entrar" (antes ficava "Conta grátis" travada)
+{ const { d, calls } = await page(UAS.desktop, { session: true, dead: true });
+  ok(calls.out.some((o) => o && o.scope === 'local') && d.getElementById('entrar').textContent === 'Entrar', 'sessão que o servidor recusa: sai deste aparelho e pede para entrar de novo'); }
+{ const { d, calls } = await page(UAS.desktop, { session: true });
+  d.getElementById('entrar').click(); await sleep(30);
+  ok(calls.out.length === 1 && calls.out[0].scope === 'local', '"Sair" encerra só este aparelho (o celular continua logado)'); }
 
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

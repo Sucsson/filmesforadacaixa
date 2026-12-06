@@ -56,6 +56,12 @@ const api = (path, opts = {}) => fetch(path, { ...opts, headers: { 'content-type
 async function refreshMe() {
   let failed = false;
   try { ME = SESSION ? await api('/api/me').then((r) => r.json()) : { loggedIn: false }; } catch (e) { failed = true; ME = LS.get('fdc:me', null) || { loggedIn: false }; }
+  // Sessão que o servidor não aceita mais (ex.: encerrada em outro aparelho): tenta renovar; se não der, sai só daqui.
+  if (SESSION && !failed && ME && ME.loggedIn === false) {
+    let fresh = null; try { const { data } = await sb.auth.refreshSession(); fresh = data && data.session; } catch (e) {}
+    if (fresh) { SESSION = fresh; try { ME = await api('/api/me').then((r) => r.json()); } catch (e) {} }
+    if (!ME || !ME.loggedIn) { try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} SESSION = null; ME = { loggedIn: false }; try { localStorage.removeItem('fdc:me'); } catch (e) {} }
+  }
   if (!failed) { if (ME.loggedIn) LS.set('fdc:me', ME); else { try { localStorage.removeItem('fdc:me'); } catch (e) {} } }
   if (FULL() && (!D.length || CACHED_CAT)) {
     try { const r = await api('/api/catalog'); if (r.ok) { D = await r.json(); CACHED_CAT = false; initFilters(); LS.set('fdc:cat', D); } } catch (e) {}
@@ -556,7 +562,7 @@ async function claimGuard() {
 $('subBtn').addEventListener('click', subscribe);
 $('apoiar').addEventListener('click', () => openApoio());
 $('entrar').addEventListener('click', async () => {
-  if (SESSION) { try { ['fdc:me', 'fdc:cat', 'fdc:chat', 'fdc:conv', 'fdc:prev', 'fdc:trilha'].forEach((k) => localStorage.removeItem(k)); } catch (e) {} CHM = []; CH = { chat: null, on: true }; CONV = newConv(); PREV = null; await sb.auth.signOut(); SESSION = null; D = []; ME = { loggedIn: false }; tab = 'all'; setMode(); return; }
+  if (SESSION) { try { ['fdc:me', 'fdc:cat', 'fdc:chat', 'fdc:conv', 'fdc:prev', 'fdc:trilha'].forEach((k) => localStorage.removeItem(k)); } catch (e) {} CHM = []; CH = { chat: null, on: true }; CONV = newConv(); PREV = null; await sb.auth.signOut({ scope: 'local' }).catch(() => {}); /* sai só deste aparelho */ SESSION = null; D = []; ME = { loggedIn: false }; tab = 'all'; setMode(); return; }
   askLogin();
 });
 

@@ -350,7 +350,16 @@ async function drawMod() {
 }
 async function load(openGift = false) {
   const r = await fetch('/api/admin/subs', { headers: H });
-  if (r.status === 403) { app.innerHTML = '<p>Esta conta não é a do dono.</p>'; return; }
+  if (r.status === 403) {
+    // Pode ser sessão vencida/encerrada em outro aparelho (o servidor não reconhece ninguém) e não outra conta.
+    const me = await fetch('/api/me', { headers: H }).then((x) => x.json()).catch(() => ({}));
+    if (!me.loggedIn) {
+      try { const { data: d } = await sb.auth.refreshSession(); if (d && d.session && !openGift) { location.reload(); return; } } catch (e) {}
+      try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
+      app.innerHTML = '<p>Sua sessão expirou. <a href="/">Entre de novo no site</a> com o seu e-mail de dono e volte aqui.</p>'; return;
+    }
+    app.innerHTML = `<p>Esta conta (${esc(me.email || '')}) não é a do dono. <a href="/">Volte ao site</a>, toque em Sair e entre com o e-mail de dono.</p>`; return;
+  }
   const now = Date.now();
   // Tentativas de assinatura que nunca foram pagas (testes, checkout abandonado) não aparecem no Painel.
   const rows = (await r.json()).filter((x) => !(x.status === 'pending' && !(x.until && new Date(x.until) > now)));
