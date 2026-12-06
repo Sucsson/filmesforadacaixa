@@ -22,7 +22,7 @@ export const onRequestGet = async ({ env }) => json({
   chat: !!env.ANTHROPIC_API_KEY,
   google: await googleOn(env),
   // ID do cliente Google (é público; o segredo fica só no Supabase). Com ele, a tela do Google mostra filmesforadacaixa.com.br.
-  googleClientId: env.GOOGLE_CLIENT_ID || '',
+  googleClientId: String(env.GOOGLE_CLIENT_ID || '').replace(/\s+/g, ''),
   // Recompensas públicas (a de HYPAR é sigilosa e não sai daqui).
   rewards: { gift: REWARDS.GIFT, firstReview: REWARDS.FIRST_REVIEW, referral: REWARDS.REFERRAL },
   seller: { name: env.SELLER_NAME || 'André Simantob', doc: env.SELLER_DOC || '', address: env.SELLER_ADDRESS || '' },
