@@ -167,9 +167,13 @@ function item(d) {
 }
 
 function stats() {
-  if (!FULL()) { $('stats').innerHTML = ''; return; }
+  if (!FULL()) { $('stats').innerHTML = ''; $('comuBtn').hidden = true; return; }
   const n = D.filter((d) => st(d)).length, fv = D.filter((d) => FAV.has(d[0])).length;
-  $('stats').innerHTML = `<button type="button" class="stat tab" data-tab="all" aria-pressed="${tab === 'all'}"><b>${ME.admin ? D.length : 'Todos'}</b><span>${ME.admin ? 'títulos' : 'os filmes'}</span></button><button type="button" class="stat tab" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b><span>avaliados</span></button><button type="button" class="stat tab" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${D.filter((d) => SV.has(d[0])).length}</b><span>minha lista</span></button><button type="button" class="stat tab" data-tab="comu" aria-pressed="${document.body.classList.contains('cmode')}"><b>💬</b><span>comunidade</span></button>`;
+  // Com filtro ou busca ativos, o card "Todos" mostra quantos filmes correspondem a eles.
+  const filt = q.value.trim() || FILT.some((x) => x.value);
+  const t0 = norm(q.value.trim()), keepTab = tab; tab = 'all'; const nf = filt ? D.filter((d) => ok(d, t0)).length : D.length; tab = keepTab;
+  $('stats').innerHTML = `<button type="button" class="stat tab" data-tab="all" aria-pressed="${tab === 'all'}"><b>${ME.admin ? nf : 'Todos'}</b><span>${ME.admin ? (filt ? (nf === 1 ? 'título no filtro' : 'títulos no filtro') : 'títulos') : 'os filmes'}</span></button><button type="button" class="stat tab" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b><span>avaliados</span></button><button type="button" class="stat tab" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${D.filter((d) => SV.has(d[0])).length}</b><span>minha lista</span></button>`;
+  const cb = $('comuBtn'); cb.hidden = false; cb.classList.toggle('on', document.body.classList.contains('cmode'));
 }
 
 function render() {
