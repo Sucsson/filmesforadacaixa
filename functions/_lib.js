@@ -246,11 +246,11 @@ export async function notify(env, kind, subject, lines = [], level = 'info') {
     const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#2a1216;max-width:520px">
 <p style="font-size:18px;font-weight:bold;margin:0 0 10px">${esc(subject)}</p>
 ${lines.map((l) => `<p style="margin:0 0 6px">${esc(l)}</p>`).join('')}
-<p style="margin:16px 0 0"><a href="${site}/admin.html" style="color:#b3122e">Abrir o Painel</a></p></div>`;
+<p style="margin:16px 0 0"><a href="${site}/admin.html" style="color:#b3122e">Abrir o Painel de Controle</a></p></div>`;
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: env.MAIL_FROM || 'Filmes Fora da Caixa <contato@filmesforadacaixa.com.br>', to: [env.ADMIN_EMAIL], reply_to: env.MAIL_REPLY_TO || 'contato@filmesforadacaixa.com.br', subject: `${level === 'erro' ? '[Alerta]' : '[Painel]'} ${subject}`, html, text: [subject, '', ...lines, '', `Abrir o Painel: ${site}/admin.html`].join('\n') }),
+      body: JSON.stringify({ from: env.MAIL_FROM || 'Filmes Fora da Caixa <contato@filmesforadacaixa.com.br>', to: [env.ADMIN_EMAIL], reply_to: env.MAIL_REPLY_TO || 'contato@filmesforadacaixa.com.br', subject: `${level === 'erro' ? '[Alerta]' : '[Painel de Controle]'} ${subject}`, html, text: [subject, '', ...lines, '', `Abrir o Painel de Controle: ${site}/admin.html`].join('\n') }),
     });
   } catch (e) { console.log('notify', String(e)); }
 }

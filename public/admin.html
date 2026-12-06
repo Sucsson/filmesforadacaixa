@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel · Filmes Fora da Caixa</title><link rel="icon" href="/icone.png"><meta name="robots" content="noindex">
+<title>Painel de Controle · Filmes Fora da Caixa</title><link rel="icon" href="/icone.png"><meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#5c0716;color:#fff6e6;min-height:100vh;background:radial-gradient(circle at 50% 0,#c81a35,#7a0a1e 60%,#3d040e)}
@@ -34,7 +34,7 @@ details.gift[open] summary{margin-bottom:8px}
 .rfb{margin:0;min-height:34px;padding:0 12px;font-size:12.5px;background:transparent;color:#ffd0c4;border:1px solid rgba(255,208,196,.6)}
 .rfc{flex:1 1 100%;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;font-size:13.5px}.rfc p{margin:0 0 6px}.rfc button{margin-top:4px}.rfc .rfy{background:#ff8f7a;color:#3b0a05}.rfc .rfn{background:rgba(255,255,255,.15);color:#fff}
 </style></head><body><main>
-<h1>Painel do dono</h1><p><a href="/">← Voltar ao site</a></p>
+<h1>Painel de Controle</h1><p><a href="/">← Voltar ao site</a></p>
 <div id="app"><p>Carregando…</p></div>
 </main>
 <script type="module">
@@ -146,14 +146,14 @@ function drawDash(px, cx, st = {}, ai = st.ai || []) {
       <text x="${x}" y="${Hh - 6}" text-anchor="middle">${b.label}</text></g>`; }).join('');
   const rows = buckets.filter((b) => b.inn || b.out).reverse().map((b) => `<tr class="${b.inn || b.out ? '' : 'z'}"><td>${b.label}</td><td>${brl(b.inn)}</td><td>${brl(b.out)}</td><td><b>${brl(b.inn - b.out)}</b></td></tr>`).join('');
   el.innerHTML = `<h2>Entradas e saídas</h2>
-  <div class="seg sk"><button data-k="all" class="${kind === 'all' ? 'on' : ''}">Tudo</button><button data-k="card" class="${kind === 'card' ? 'on' : ''}">Assinaturas</button><button data-k="pix" class="${kind === 'pix' ? 'on' : ''}">Indicações (Pix)</button><button data-k="chat" class="${kind === 'chat' ? 'on' : ''}">Chat</button></div>
+  <div class="seg sk"><button data-k="all" class="${kind === 'all' ? 'on' : ''}">Tudo</button><button data-k="card" class="${kind === 'card' ? 'on' : ''}">Assinaturas</button></div>
   <div class="seg sm"><button data-m="mes" class="${mode === 'mes' ? 'on' : ''}">Por mês</button><button data-m="ano" class="${mode === 'ano' ? 'on' : ''}">Por ano</button></div>
   ${mode === 'mes' ? `<div class="mon"><label for="dy">Ano</label><select id="dy">${years.map((k) => `<option${k === y ? ' selected' : ''}>${k}</option>`).join('')}</select></div>` : ''}
   <div class="dtot"><div><b style="color:${IN}">${brl(tin)}</b><span>entradas</span></div><div><b style="color:${OUT}">${brl(tout)}</b><span>saídas</span></div><div><b>${brl(tin - tout)}</b><span>saldo</span></div></div>
   <div class="lg"><span><i style="background:${IN}"></i>Entradas</span><span><i style="background:${OUT}"></i>Saídas</span></div>
   <svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Entradas e saídas"><line x1="0" x2="${W}" y1="${Hh - pb}" y2="${Hh - pb}" stroke="rgba(255,255,255,.25)"/>${bars}</svg>
   <table class="dt"><tr><th>${mode === 'mes' ? 'Mês' : 'Ano'}</th><th>Entradas</th><th>Saídas</th><th>Saldo</th></tr>${rows || '<tr><td colspan="4" style="text-align:center;opacity:.7">Sem movimento neste período.</td></tr>'}</table>
-  <p class="msg" style="margin-top:8px">Entradas: ${kind === 'all' ? brl(T('card')) + ' de assinaturas + ' + brl(T('pix')) + ' de indicações' + (T('chat') ? ' + ' + brl(T('chat')) + ' do chat' : '') : brl(tin) + ({ card: ' de assinaturas', pix: ' de indicações', chat: ' de pacotes do chat' }[kind])}. Saídas: ${brl(T('fee'))} de taxas do Mercado Pago${T('ai') ? ' + ' + brl(T('ai')) + ' de IA (estimado)' : ''}${T('back') ? ' + ' + brl(T('back')) + ' devolvidos' : ''}. Saldo é o que fica para você.</p>`;
+  <p class="msg" style="margin-top:8px">Entradas: ${kind === 'all' ? brl(T('card')) + ' de assinaturas' : brl(tin) + ({ card: ' de assinaturas', pix: ' de indicações', chat: ' de pacotes do chat' }[kind])}. Saídas: ${brl(T('fee'))} de taxas do Mercado Pago${T('ai') ? ' + ' + brl(T('ai')) + ' de IA (estimado)' : ''}${T('back') ? ' + ' + brl(T('back')) + ' devolvidos' : ''}. Saldo é o que fica para você.</p>`;
   el.querySelectorAll('.sm button').forEach((b) => (b.onclick = () => drawDash(px, cx, { mode: b.dataset.m, y, k: kind, ai })));
   el.querySelectorAll('.sk button').forEach((b) => (b.onclick = () => drawDash(px, cx, { mode, y, k: b.dataset.k, ai })));
   const dy = document.getElementById('dy'); if (dy) dy.onchange = (e) => drawDash(px, cx, { mode, y: e.target.value, k: kind, ai });
@@ -162,7 +162,7 @@ function drawLeads(L, st = {}) {
   const el = document.getElementById('leadsCard'); if (!el) return;
   if (!Array.isArray(L)) { el.innerHTML = '<h2>Leads</h2><p class="msg">Não consegui carregar os cadastros agora.</p>'; return; }
   const f = st.f || 'all', q = (st.q || '').toLowerCase(), lim = st.lim || 50, now = Date.now();
-  const kind = (x) => (x.sub && x.sub.active ? 'sub' : x.pix.n ? 'buy' : 'free');
+  const kind = (x) => (x.sub && x.sub.active ? 'sub' : 'free');
   const curM = mkey(new Date().toISOString());
   const cnt = { all: L.length, sub: L.filter((x) => kind(x) === 'sub').length, buy: L.filter((x) => kind(x) === 'buy').length, free: L.filter((x) => kind(x) === 'free').length, unc: L.filter((x) => !x.confirmed).length, mkt: L.filter((x) => x.marketing).length };
   const novos = L.filter((x) => mkey(x.created_at) === curM).length;
@@ -171,10 +171,10 @@ function drawLeads(L, st = {}) {
   const chip = (x) => kind(x) === 'sub' ? '<span class="chip ok">Assinante</span>' : kind(x) === 'buy' ? '<span class="chip soon">Comprou</span>' : !x.confirmed ? '<span class="chip off">Não confirmou</span>' : '<span class="chip pend">Grátis</span>';
   const segB = (k, t) => `<button data-f="${k}" class="${f === k ? 'on' : ''}">${t} (${cnt[k]})</button>`;
   el.innerHTML = `<h2>Leads</h2>
-  <div class="tot"><div><b>${cnt.all}</b><span>cadastrados</span></div><div><b>${novos}</b><span>novos este mês</span></div><div><b>${cnt.sub}</b><span>assinantes ativos</span></div><div><b>${cnt.buy}</b><span>compraram no Pix</span></div></div>
-  <div class="seg sk lf">${segB('all', 'Todos')}${segB('sub', 'Assinantes')}${segB('buy', 'Compraram')}${segB('free', 'Grátis')}${segB('unc', 'Não confirmaram')}${segB('mkt', '📩 Aceitam e-mails')}</div>
+  <div class="tot"><div><b>${cnt.all}</b><span>cadastrados</span></div><div><b>${novos}</b><span>novos este mês</span></div><div><b>${cnt.sub}</b><span>assinantes ativos</span></div><div><b>${cnt.free}</b><span>contas grátis</span></div></div>
+  <div class="seg sk lf">${segB('all', 'Todos')}${segB('sub', 'Assinantes')}${segB('free', 'Grátis')}${segB('unc', 'Não confirmaram')}${segB('mkt', '📩 Aceitam e-mails')}</div>
   <input id="lq" type="search" placeholder="Buscar e-mail…" value="${esc(st.q || '')}" style="margin:0 0 8px">
-  ${R.length ? '<ul>' + R.slice(0, lim).map((x) => `<li><div class="e">${esc(x.email)}${x.marketing ? ' <span title="Aceita receber novidades por e-mail">📩</span>' : ''}<small>cadastro ${d(x.created_at)} · último acesso ${d(x.last_sign_in_at)}${x.used ? ' · usou ' + x.used + ' de 3 grátis' : ''}${x.pix.n ? ' · gastou ' + brl(x.pix.total) + ' no Pix' : ''}${x.sub && !x.sub.active ? (x.sub.why ? '<br><span class="why">💳 Assinatura: ' + esc(x.sub.why) + '</span>' : ' · assinatura ' + esc(STATUS[x.sub.status] || x.sub.status)) : ''}${x.chat ? ' · ' + x.chat + ' perguntas do chat' : ''}${x.abuse ? '<br><span class="why">⚠️ ' + x.abuse + (x.abuse === 1 ? ' alerta' : ' alertas') + ' de mensagem abusiva no chat</span>' : ''}</small></div>${chip(x)}</li>`).join('') + '</ul>' : '<p class="msg">Nenhum cadastro com esse filtro.</p>'}
+  ${R.length ? '<ul>' + R.slice(0, lim).map((x) => `<li><div class="e">${esc(x.email)}${x.marketing ? ' <span title="Aceita receber novidades por e-mail">📩</span>' : ''}<small>cadastro ${d(x.created_at)} · último acesso ${d(x.last_sign_in_at)}${x.used ? ' · usou ' + x.used + ' de 3 grátis' : ''}${x.sub && !x.sub.active ? (x.sub.why ? '<br><span class="why">💳 Assinatura: ' + esc(x.sub.why) + '</span>' : ' · assinatura ' + esc(STATUS[x.sub.status] || x.sub.status)) : ''}${x.chat ? ' · ' + x.chat + ' perguntas do chat' : ''}${x.abuse ? '<br><span class="why">⚠️ ' + x.abuse + (x.abuse === 1 ? ' alerta' : ' alertas') + ' de mensagem abusiva no chat</span>' : ''}</small></div>${chip(x)}</li>`).join('') + '</ul>' : '<p class="msg">Nenhum cadastro com esse filtro.</p>'}
   ${R.length > lim ? '<button id="lmore" class="lmore">Ver mais (' + (R.length - lim) + ')</button>' : ''}
   <div class="lbtns"><button id="lcopy">Copiar e-mails (${R.length})</button><button id="lcsv">Baixar planilha (CSV)</button></div>
   <p class="msg" id="lmsg">📩 = aceitou receber novidades por e-mail. Para divulgação, use só o filtro "Aceitam e-mails" (exigência da LGPD). "Grátis" são contas que só usaram as indicações grátis. "Não confirmou" é quem pediu o link de acesso e ainda não clicou.</p>`;
@@ -184,7 +184,7 @@ function drawLeads(L, st = {}) {
   const lm = document.getElementById('lmore'); if (lm) lm.onclick = () => again({ lim: lim + 100 });
   document.getElementById('lcopy').onclick = async () => { try { await navigator.clipboard.writeText(R.map((x) => x.email).join('\n')); document.getElementById('lmsg').textContent = R.length + ' e-mails copiados.'; } catch (e) {} };
   document.getElementById('lcsv').onclick = () => {
-    const rows = [['email', 'situacao', 'cadastro', 'ultimo_acesso', 'confirmado', 'aceita_novidades', 'gasto_pix', 'indicacoes_gratis_usadas']].concat(R.map((x) => [x.email, { sub: 'assinante', buy: 'comprou', free: 'gratis' }[kind(x)], d(x.created_at), d(x.last_sign_in_at), x.confirmed ? 'sim' : 'nao', x.marketing ? 'sim' : 'nao', x.pix.total.toFixed(2).replace('.', ','), x.used]));
+    const rows = [['email', 'situacao', 'cadastro', 'ultimo_acesso', 'confirmado', 'aceita_novidades', 'indicacoes_gratis_usadas']].concat(R.map((x) => [x.email, { sub: 'assinante', free: 'gratis' }[kind(x)], d(x.created_at), d(x.last_sign_in_at), x.confirmed ? 'sim' : 'nao', x.marketing ? 'sim' : 'nao', x.used]));
     const csv = '﻿' + rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'leads-filmes-fora-da-caixa.csv'; a.click();
   };
@@ -244,7 +244,8 @@ async function load(openGift = false) {
   const now = Date.now();
   // Tentativas de assinatura que nunca foram pagas (testes, checkout abandonado) não aparecem no Painel.
   const rows = (await r.json()).filter((x) => !(x.status === 'pending' && !(x.until && new Date(x.until) > now)));
-  const [px, cr, ch, ld] = await Promise.all(['pix', 'charges?debug=1', 'chat', 'leads'].map((k) => fetch('/api/admin/' + k, { headers: H }).then((x) => (x.ok ? x.json() : [])).catch(() => [])));
+  const px = []; // compras no Pix encerradas: não aparecem mais no painel (o histórico continua guardado no banco)
+  const [cr, ch, ld] = await Promise.all(['charges?debug=1', 'chat', 'leads'].map((k) => fetch('/api/admin/' + k, { headers: H }).then((x) => (x.ok ? x.json() : [])).catch(() => [])));
   const cx = Array.isArray(cr) ? cr : (cr.charges || []); window.__cerr = (cr && cr.errors) || [];
   const act = rows.filter((x) => x.until && new Date(x.until) > now);
   const soon = act.filter((x) => new Date(x.until) - now <= 5 * 864e5);
@@ -253,10 +254,9 @@ async function load(openGift = false) {
   const okPix = px.filter((o) => o.credited || o.status === 'approved'), okCx = cx.filter((o) => o.status === 'approved');
   const gross = [...okPix, ...okCx].reduce((a, o) => a + Number(o.amount || 0), 0);
   const netAll = [...okPix, ...okCx].reduce((a, o) => a + Number(o.net != null ? o.net : o.amount || 0), 0);
-  app.innerHTML = `<h2 class="bal">Balanço</h2><div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>Compra de assinatura</span></div><div><b>${buyers}</b><span>Compra de Pix</span></div><div class="tt"><b>${brl(gross)}</b><span>Total em R$</span><small>líquido ${brl(netAll)}</small></div></div>
+  app.innerHTML = `<h2 class="bal">Balanço</h2><div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>Compra de assinatura</span></div><div class="tt"><b>${brl(gross)}</b><span>Total em R$</span><small>líquido ${brl(netAll)}</small></div></div>
   <div class="card" id="dashCard"></div>
   <div class="card" id="cardCard"></div>
-  <div class="card" id="pixCard"></div>
   <div class="card" id="leadsCard"></div>
   <div class="card" id="aiCard"></div>
   <div class="card" id="modCard"></div>
@@ -273,7 +273,7 @@ async function load(openGift = false) {
   ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>
   <div class="card"><h2>E-mail de boas-vindas</h2><p class="msg">Todo assinante novo recebe este e-mail com o botão de entrar. Mande um para você para ver como chega.</p>
   <button id="tm">Enviar e-mail de teste para mim</button><p class="msg" id="tmm"></p></div>`;
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawPix(px); drawLeads(ld); drawAI(ch); drawMod();
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod();
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('tm').onclick = async () => {
     const m = document.getElementById('tmm'); m.textContent = 'Enviando…';

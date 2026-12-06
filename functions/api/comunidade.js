@@ -154,7 +154,7 @@ export const onRequestPost = async ({ request, env }) => {
       const reason = String(b.reason || '').trim().slice(0, 300) || 'sem motivo';
       const r = await rpc(env, 'report_post', { p_post: id, p_email: me, p_reason: reason, p_limit: CFG.REPORT_LIMIT });
       if (!r.ok) return json({ error: r.error }, 400);
-      if (r.hidden) await notify(env, 'comunidade_oculta', 'Publicação ocultada por denúncias', [`Uma publicação sobre "${p.film}" recebeu ${r.reports} denúncias e foi ocultada.`, 'Revise na seção Comunidade do Painel.']);
+      if (r.hidden) await notify(env, 'comunidade_oculta', 'Publicação ocultada por denúncias', [`Uma publicação sobre "${p.film}" recebeu ${r.reports} denúncias e foi ocultada.`, 'Revise na seção Comunidade do Painel de Controle.']);
       return json({ ok: true });
     }
 
