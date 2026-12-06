@@ -586,7 +586,6 @@ function chDraw() {
   $('chDone').hidden = !done;
   if (done) $('chDone').innerHTML = `🎟️ Esta conversa já trouxe sua indicação: <b>${esc(done.t)}</b>. Tire dúvidas sobre ela à vontade, sem gastar nada${n > 0 ? ', ou toque em <b>Nova indicação</b>' : ''}.`;
   $('chNew').hidden = !free || !convMsgs().length;
-  $('chWal').hidden = free || n == null;
   const pay = free && !can && CH.on, buy = !free && n === 0 && CH.on;
   $('chPay').hidden = !pay; $('chBuy').hidden = !buy;
   $('chSug').hidden = convMsgs().length > 0 || buy || pay; document.querySelector('.chrule').hidden = buy || pay || !CH.on; $('chForm').hidden = buy || pay || !CH.on;
@@ -769,7 +768,6 @@ async function openWallet() {
   const sh = $('wShare'); if (sh) sh.onclick = () => navigator.share({ title: 'Filmes Fora da Caixa', text: 'Descubra filmes com premissas fora do comum. Entra pelo meu link:', url: j.ref.link }).catch(() => {});
   if (j.notices.length && CH.chat != null) { CH.chat = j.balance; chDraw(); }
 }
-$('chWal').addEventListener('click', openWallet);
 document.addEventListener('click', (e) => { if (e.target.closest('[data-wallet]')) { e.preventDefault(); openWallet(); } });
 $('chSubB').addEventListener('click', () => { dChat.close(); openApoio(); });
 
@@ -1111,6 +1109,7 @@ function setMode() {
   $('acct').innerHTML = em ? `<span class="av" aria-hidden="true">${esc(em[0].toUpperCase())}</span><span class="who"><span class="em">${esc(em)}</span><span class="atag">${tag}</span></span>` : '';
   $('acct').closest('.acctbar').classList.toggle('on', !!em);
   $('acct').hidden = !SESSION;
+  $('walBtn').hidden = !SESSION; // carteira de créditos, ao lado do e-mail e do Sair
   $('apoiar').hidden = full;
   $('teaser').hidden = full;
   $('adminLink').hidden = !ME.admin;

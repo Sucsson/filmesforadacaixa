@@ -46,8 +46,8 @@ ok(/não gastam crédito/.test($('chMsg').textContent), 'aviso de que dúvida so
 nx[0].click(); await sleep(100);
 ok(CP.length === 2 && CP[1].messages.at(-1).content === 'Como funciona o HYPAR?' && $('chLog').querySelectorAll('.chnext').length === 1, 'tocar numa sugestão envia e troca as sugestões');
 ok(posts.some((x) => x.carteira && x.carteira.code === 'abcd2345') && !w.localStorage.getItem('fdc:ref') && !w.location.search.includes('ref='), 'link ?ref= é guardado, enviado após o login e limpo do endereço');
-ok(!$('chWal').hidden && !w.document.querySelector('[data-pack]'), 'botão Carteira no chat e nenhum pacote à venda');
-$('chWal').click(); await sleep(150);
+ok(!$('walBtn').hidden && !w.document.querySelector('[data-pack]'), 'botão Carteira ao lado do e-mail e nenhum pacote à venda');
+$('walBtn').click(); await sleep(150);
 const wb = $('wBody').textContent;
 ok(/16/.test(wb) && /alcançou 10 HYPAR/.test(wb) && $('wLink').value.includes('ref=xyz12345') && /créditos recebidos/.test(wb) && /2 mensagens/.test(wb), 'carteira: saldo, aviso, link, amigos e histórico');
 console.log(`\n${pass} ok, ${fail} falharam`); process.exit(fail ? 1 : 0);
