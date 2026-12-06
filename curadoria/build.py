@@ -1,8 +1,10 @@
-import json, glob, importlib.util, unicodedata, re, sys
-cat = json.load(open('/tmp/h/cat.json'))  # [..., 12 = letras antigas de sentimento]
+import json, glob, importlib.util, unicodedata, re, sys, subprocess, os
+# Rode na raiz do repositório: python3 curadoria/build.py
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+cat = json.loads(subprocess.check_output(['node', '-e', "Promise.all([import('" + ROOT + "/functions/_catalog.js'),import('" + ROOT + "/functions/_moods.js')]).then(([c,m])=>console.log(JSON.stringify(c.default.map(d=>[...d,m.default[d[0]]||'']))))"]))  # 12 = letras antigas de sentimento (só para a classificação provisória)
 def nrm(s): return unicodedata.normalize('NFD', s or '').encode('ascii', 'ignore').decode().lower()
 cur = {}
-for f in sorted(glob.glob('/home/claude/curadoria/cur*.py')):
+for f in sorted(glob.glob(os.path.join(HERE, 'cur*.py'))):
     sp = importlib.util.spec_from_file_location('m', f); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
     for i, p, x, lab, q, d in m.L: cur[i] = (x, p, lab, q, d)
 KW = {
@@ -44,7 +46,7 @@ js += '// Experiências: r risadas · a se apaixonar · i inspirado · p pensar 
 js += '// Premissas: E e se…? · T tempo fora de ordem · R realidades alternativas · A amores incomuns · I jogos de identidade · X o impossível acontece · S experimentos sociais · D destinos improváveis · M mundos imaginários\n'
 js += '// Filmes sem etiqueta/“E se” ainda não passaram pela curadoria manual (classificação provisória automática).\n'
 js += 'export default ' + json.dumps(out, ensure_ascii=False).replace('],"', '],\n"') + ';\n'
-open('/home/claude/filmesforadacaixa/functions/_curadoria.js', 'w').write(js)
+open(os.path.join(ROOT, 'functions', '_curadoria.js'), 'w').write(js)
 print(len(out), 'filmes;', len(cur), 'com curadoria manual')
 from collections import Counter
 print(Counter(c for v in out.values() for c in v[1])); print(Counter(c for v in out.values() for c in v[0]))
