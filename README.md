@@ -69,3 +69,11 @@ supabase/schema.sql     tabelas do banco
 Edite `functions/_catalog.js` (cada filme é uma linha:
 `[título, fonte, 0, nota, ano, países, "", sinopse, gêneros, imdb, título original, duração em minutos]`).
 Ao incluir um filme novo, registre a data em `functions/_inclusao.js` (é o que alimenta o mural "Recém-adicionados na semana"). Adaptações literárias confirmadas: `curadoria/adaptacoes.py` (veja `curadoria/LEIA-ME.md`).
+
+## Login com Google (opcional)
+
+O botão "Continuar com Google" aparece sozinho quando o Google está ligado no Supabase, e só em navegadores comuns (Safari, Chrome…). No navegador do Instagram, Facebook e outros apps ele fica escondido, porque o Google bloqueia o login ali; nesses casos continua o link por e-mail. A conta é a mesma do link por e-mail quando o e-mail é igual (assinatura, créditos e lista continuam).
+
+1. Google Cloud Console (console.cloud.google.com) > crie um projeto > "APIs e serviços" > "Tela de consentimento OAuth": tipo Externo, nome "Filmes Fora da Caixa", seu e-mail de suporte, domínio `filmesforadacaixa.com.br`; publique o app ("Publicar app").
+2. "Credenciais" > "Criar credenciais" > "ID do cliente OAuth" > tipo "Aplicativo da Web". Em "URIs de redirecionamento autorizados", cole a Callback URL que aparece no Supabase (Authentication > Providers > Google), no formato `https://SEU-PROJETO.supabase.co/auth/v1/callback`.
+3. Supabase > Authentication > Providers > Google: ligue, cole o Client ID e o Client Secret e salve. Em até 5 minutos o botão aparece no site.

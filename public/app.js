@@ -28,11 +28,17 @@ const FULL = () => ME.admin || ME.active;
 let sb = null;
 // Entrada pelo link do e-mail (o Supabase lê o token do endereço) e código de confirmação (?v=).
 const URL_LOGIN = /access_token=|[?&]code=|token_hash=/.test(location.hash + location.search);
+// Navegador embutido de app (Instagram, Facebook, TikTok…): o Google bloqueia o login ali, então o botão do Google não aparece.
+const UA = navigator.userAgent || '';
+const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Threads|TikTok|musical_ly|Bytedance|Snapchat|Pinterest|LinkedInApp|Line\//i.test(UA) || /; wv\)/.test(UA) || (/iPhone|iPad|iPod/.test(UA) && !/Safari\//.test(UA));
+const GSVG = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+let GOOGLE = false; // login com Google ligado no Supabase e navegador comum (Safari, Chrome…)
 { const t0 = new URLSearchParams(location.search).get('trilha'); if (t0) { if (/^[A-Za-z*]{7}$/.test(t0)) { try { localStorage.setItem('fdc:trilha', JSON.stringify({ a: t0, at: Date.now() })); } catch (e) {} } const u = new URL(location.href); u.searchParams.delete('trilha'); history.replaceState(null, '', u.pathname + u.search + u.hash); } }
 { const v0 = new URLSearchParams(location.search).get('v'); if (v0) { try { localStorage.setItem('fdc:v', JSON.stringify(v0)); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); } }
 async function initSupabase() {
   const cfg = await fetch('/api/config').then((r) => r.json());
   CH.on = cfg.chat !== false; $('chatFab').hidden = !CH.on; if (cfg.rewards) RWD = cfg.rewards;
+  GOOGLE = !!cfg.google && !IN_APP; document.querySelectorAll('[data-gsi]').forEach((x) => { x.hidden = !GOOGLE; });
   sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const { data } = await sb.auth.getSession();
   SESSION = data.session;
@@ -430,7 +436,25 @@ function askLogin(then) { afterLogin = then || null; $('lgMsg').textContent = ''
   $('lgBtn').textContent = then === 'criar' ? 'Criar conta grátis' : 'Enviar link de acesso';
   $('lgTx').innerHTML = then === 'chat' ? 'Entre com seu e-mail para pedir indicações ao chat. Contas novas têm <b>3 indicações grátis</b>: 1 pela trilha de 7 perguntas e 2 pelo chat. Enviamos um link de acesso, sem senha.'
     : then === 'criar' ? 'Crie sua conta grátis com seu e-mail, sem senha: enviamos um link de acesso. Você ganha <b>3 indicações grátis</b>. <button type="button" class="lnk" data-trilha>Dica: comece pela trilha de 7 perguntas</button> e já receba a 1ª.'
-    : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
+    : GOOGLE ? 'Entre com a sua conta Google, num toque, ou com o seu e-mail (enviamos um link de acesso, sem senha).' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
+// Entrar com Google: um toque, sem abrir o e-mail. A conta é a mesma do link por e-mail quando o e-mail é igual.
+async function googleLogin(btn, redirect, mkt, msg) {
+  if (!sb || !GOOGLE) return;
+  btn.disabled = true; if (msg) msg.textContent = 'Abrindo o Google…';
+  if (mkt) LS.set('fdc:mkt', Date.now()); // opt-in de novidades: gravado na conta quando ela volta do Google
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirect, queryParams: { prompt: 'select_account' } } });
+  if (error) { btn.disabled = false; if (msg) msg.textContent = 'Não consegui abrir o login do Google agora. Use o link por e-mail.'; }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-google]'); if (!b) return;
+  if (b.dataset.google === 'trilha') {
+    const ans = TR.a.join(''); LS.set('fdc:trilha', { a: ans, at: Date.now() });
+    googleLogin(b, location.origin + '/?trilha=' + ans, $('trNews') && $('trNews').checked, $('trMsg'));
+  } else {
+    LS.set('filmes-apos-login', ['assinar', 'giros', 'girar', 'chat'].includes(afterLogin) ? afterLogin : '');
+    googleLogin(b, location.origin + '/', $('lgNews').checked, $('lgMsg'));
+  }
+});
 $('lgForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = $('lgEmail').value.trim(), msg = $('lgMsg'), btn = $('lgBtn');
@@ -1058,6 +1082,7 @@ function trDraw() {
       + `<button type="button" class="trgo${TR.i === 6 ? ' gold' : ''}" data-next>${TR.i === 6 ? '🎟️ Revelar meu filme' : 'Próxima pergunta ›'}</button>`;
   } else if (TR.ph === 'mail') {
     h = '<p class="trk">Seu ingresso está pronto 🎟️</p><h3 class="trq">Crie sua conta grátis para revelar o filme</h3><p class="trbr">Sem senha: enviamos um link de acesso para o seu e-mail. Ao abrir o link, seu filme aparece aqui. Esta é a 1ª das suas 3 indicações grátis.</p>'
+      + `<div class="gsi" data-gsi${GOOGLE ? '' : ' hidden'}><button type="button" class="gbtn" data-google="trilha">${GSVG}<span>Continuar com Google</span></button><p class="gor"><span>ou receba um link no seu e-mail</span></p></div>`
       + '<form class="trmail" id="trMail"><input id="trEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" aria-label="Seu e-mail" required><label class="optin"><input type="checkbox" id="trNews"><span>Quero receber novidades e indicações por e-mail</span></label><button type="submit" class="trgo gold">Criar conta e revelar meu filme</button></form>'
       + '<p class="legal">Ao criar a conta, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>. Já tem conta? Use o mesmo e-mail.</p><p class="trmsg" id="trMsg" role="status"></p>';
   } else if (TR.ph === 'sent') {
@@ -1167,7 +1192,6 @@ function setMode() {
 }
 
 // Aviso para quem abre pelo navegador do Instagram/Facebook
-const UA = navigator.userAgent || '';
 if (/Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(UA)) {
   $('igb').classList.add('on');
   const BRW = /Android/i.test(UA) ? 'Chrome' : 'Safari';
@@ -1195,6 +1219,8 @@ let READY_OK; const READY = new Promise((r) => (READY_OK = r));
   loadFavs();
   try { await initSupabase(); } catch (e) { READY_OK(); return; }
   await refreshMe(); READY_OK(); chLoad();
+  // Voltou do Google e tinha marcado "Quero receber novidades": grava na conta (como no link por e-mail).
+  { const mk = LS.get('fdc:mkt', null); if (mk) { LS.set('fdc:mkt', null); if (SESSION && Date.now() - mk < 3600e3) { try { await sb.auth.updateUser({ data: { marketing: true, marketing_at: new Date().toISOString() } }); } catch (e) {} } } }
   const qs = new URLSearchParams(location.search);
   await claimGuard();
   if (!SESSION && LS.get('fdc:claim', null)) { const back = qs.get('assinatura') === 'ok'; if (back) history.replaceState(null, '', '/'); await claimPurchase(back); }

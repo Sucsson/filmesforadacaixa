@@ -2,11 +2,25 @@ import { json } from '../_lib.js';
 import { REWARDS } from '../_creditos.js';
 // Dados públicos que o site precisa. Nada aqui é secreto.
 // chat: se o chat com IA está ligado (existe a chave ANTHROPIC_API_KEY no Cloudflare).
+// google: se o login com Google está ligado no Supabase (Authentication > Providers > Google). O botão só aparece
+//   quando estiver ligado, e o site ainda o esconde em navegadores de apps (Instagram etc.), onde o Google bloqueia.
 // seller: identificação do vendedor exigida para comércio eletrônico (variáveis SELLER_NAME, SELLER_DOC, SELLER_ADDRESS).
-export const onRequestGet = ({ env }) => json({
+let GCACHE = { at: 0, on: false };
+async function googleOn(env) {
+  if (Date.now() - GCACHE.at < 5 * 60e3) return GCACHE.on;
+  let on = false;
+  try {
+    const r = await fetch(`${env.SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: env.SUPABASE_ANON_KEY } });
+    if (r.ok) { const j = await r.json(); on = !!(j && j.external && j.external.google); }
+  } catch (e) {}
+  GCACHE = { at: Date.now(), on };
+  return on;
+}
+export const onRequestGet = async ({ env }) => json({
   supabaseUrl: env.SUPABASE_URL,
   supabaseAnonKey: env.SUPABASE_ANON_KEY,
   chat: !!env.ANTHROPIC_API_KEY,
+  google: await googleOn(env),
   // Recompensas públicas (a de HYPAR é sigilosa e não sai daqui).
   rewards: { gift: REWARDS.GIFT, firstReview: REWARDS.FIRST_REVIEW, referral: REWARDS.REFERRAL },
   seller: { name: env.SELLER_NAME || 'André Simantob', doc: env.SELLER_DOC || '', address: env.SELLER_ADDRESS || '' },
