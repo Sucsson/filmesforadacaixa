@@ -80,6 +80,15 @@ ok(!/google\.com\/search/.test(app) && !/data-onde="[^"]*"[^>]*target=/.test(app
 ok(!/oGoogle/.test(html + app) && !/primevideo\.com|netflix\.com\/search/.test(app), 'sem busca no Google nem links das plataformas');
 ok(/não quer dizer que ele esteja indisponível/.test(fs.readFileSync(F + '/_fdc.js', 'utf8')), 'chat sabe que sem confirmação não é indisponível e não dá links');
 
+// ---------- filtro "Onde assistir" ----------
+globalThis.fetch = ((f) => async (url, init = {}) => { const u = new URL(url); if (u.pathname === '/rest/v1/subscriptions') return J([{ email: 'sub@ex.com', until: new Date(Date.now() + 9 * 864e5).toISOString() }]); return f(url, init); })(globalThis.fetch);
+const catRes = await (await (await import(F + '/api/catalog.js')).onRequestGet({ request: new Request('https://s.test/api/catalog', { headers: { authorization: 'Bearer tSub' } }), env })).json();
+const confT = Object.keys(ONDE).filter((t) => vodStatus(t).st === 'confirmado');
+ok(catRes.every((r) => Array.isArray(r[21])) && catRes.filter((r) => r[21].length).length === confT.length, 'catálogo do assinante traz as plataformas confirmadas (campo 21), só as em dia');
+ok(!JSON.stringify(catRes.map((r) => r[21])).includes('http'), 'campo 21 só com nomes, sem links');
+const page2 = html.replace(/<script type="module"[^>]*><\/script>/, '');
+ok(/<select id="cont"[^>]*><\/select>\s*<select id="onde"/.test(page2), 'filtro "Onde assistir" fica logo ao lado de "Todos os continentes"');
+
 const page = html.replace(/<script type="module"[^>]*><\/script>/, '');
 const appJs = app.replace(/^import \{ createClient \}.*$/m, 'const createClient = () => window.__sb;');
 const dom = new JSDOM(page, { url: 'https://filmesforadacaixa.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -88,14 +97,14 @@ w.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: '
 const Rs = (b) => ({ ok: true, status: 200, json: async () => b });
 const catRows = CATALOG.slice(0, 40).map((d) => [...d, ...Array(21 - d.length).fill(null)]).map((d) => (d[1] = d[1] || '', d));
 let asked = '';
+const catRows40 = catRes.slice(0, 40);
 w.fetch = async (url) => { const p = String(url);
   if (p.startsWith('/api/config')) return Rs({ supabaseUrl: 'x', supabaseAnonKey: 'y' });
   if (p.startsWith('/api/me')) return Rs({ loggedIn: true, active: true, email: 'sub@ex.com' });
-  if (p.startsWith('/api/catalog')) return Rs((await (await (await import(F + '/api/catalog.js')).onRequestGet({ request: new Request('https://s.test/api/catalog', { headers: { authorization: 'Bearer tSub' } }), env: { ...env } })).json()).slice(0, 40));
+  if (p.startsWith('/api/catalog')) return Rs(catRows40);
   if (p.startsWith('/api/onde')) { asked = decodeURIComponent(p.split('t=')[1]); return Rs(/Malkovich/.test(asked) ? { p: ['Claro tv+'] } : { p: [] }); }
   if (p.startsWith('/api/favs')) return Rs([]);
   return Rs({}); };
-globalThis.fetch = ((f) => async (url, init = {}) => { const u = new URL(url); if (u.pathname === '/rest/v1/subscriptions') return J([{ email: 'sub@ex.com', until: new Date(Date.now() + 9 * 864e5).toISOString() }]); return f(url, init); })(globalThis.fetch);
 w.HTMLDialogElement.prototype.showModal = function () { this.open = true; }; w.HTMLDialogElement.prototype.close = function () { this.open = false; };
 w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
 w.IntersectionObserver = class { observe() {} disconnect() {} };
@@ -113,6 +122,17 @@ ok(!body.querySelector('a') && !/Aluguel|Assinatura|Incluído|R\$|Abrir/.test(bo
 const other = btns.find((a) => !/Malkovich/.test(a.dataset.onde));
 other.click(); await new Promise((r) => setTimeout(r, 30));
 ok(/não quer dizer que ele não esteja disponível/.test(body.textContent) && !/✅/.test(body.textContent), 'sem confirmação: avisa que não é indisponibilidade');
+
+const selW = d.getElementById('onde');
+ok(selW.options[0].textContent.includes('Onde assistir') && [...selW.options].some((o) => o.value === 'Claro tv+'), 'filtro lista as plataformas confirmadas');
+ok(![...selW.options].some((o) => /sem confirma|indispon/i.test(o.textContent)), 'filtro não tem opção "sem confirmação" (não é indisponibilidade)');
+selW.value = 'Claro tv+'; selW.dispatchEvent(new w.Event('change')); await new Promise((r) => setTimeout(r, 30));
+const vis = [...d.querySelectorAll('#list .acts')].map((a) => a.dataset.t);
+const want = catRows40.filter((r) => r[21].includes('Claro tv+')).map((r) => r[0]);
+ok(vis.length === want.length && want.every((t) => vis.includes(t)), `filtrar por Claro tv+ mostra só os filmes confirmados lá (${want.length})`);
+ok(!d.getElementById('clr').hidden, 'filtro conta para "Limpar filtros"');
+d.getElementById('clr').click(); await new Promise((r) => setTimeout(r, 30));
+ok(selW.value === '' && d.querySelectorAll('#list .acts').length === 40, 'limpar filtros volta a mostrar todos');
 
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

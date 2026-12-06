@@ -838,6 +838,7 @@ body.nochat .chatfab{display:none!important}
  .fmain{display:grid;grid-template-columns:1fr 1fr;gap:6px}
  .fmain>input,.fmain>.clr{grid-column:1/-1}
  .fmain>select,.fmain>.more{min-height:40px;font-size:13.5px;min-width:0;width:100%}
+ .fmain>.more{grid-column:1/-1}
  .fmore{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fmore[hidden]{display:none}.fmore>select{min-width:0;width:100%;font-size:13.5px}
  .sst{min-height:32px;padding:0 10px;font-size:12px}
 }
@@ -911,6 +912,7 @@ body.nochat .chatfab{display:none!important}
   <select id="sent" class="sent" aria-label="O que você quer sentir"><option value="">🎭 O que quer sentir?</option><option value="r">😂 Para dar boas risadas</option><option value="a">💘 Para se apaixonar</option><option value="i">✨ Para sair inspirado</option><option value="p">🧠 Para pensar na vida</option><option value="s">😮 Para se surpreender</option><option value="g">🔎 Para ficar intrigado</option><option value="e">🥹 Para se emocionar</option><option value="v">🎈 Para viajar sem sair do lugar</option><option value="b">🤯 Para ficar de boca aberta</option><option value="c">🍿 Para assistir acompanhado</option></select>
   </div>
   <select id="cont" aria-label="Continente"></select>
+  <select id="onde" aria-label="Onde assistir"></select>
   <button type="button" id="more" class="more" aria-expanded="false" aria-controls="fmore">＋ Filtros avançados <span id="moreN" class="moren" hidden></span></button>
   <button type="button" id="clr" class="clr" hidden>✕ Limpar filtros</button>
   </div>
@@ -982,5 +984,5 @@ body.nochat .chatfab{display:none!important}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261206v5b"></script>
+<script type="module" src="/app.js?v=20261206onde"></script>
 </body></html>

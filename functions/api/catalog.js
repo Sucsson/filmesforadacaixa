@@ -10,10 +10,13 @@ import TEC from '../_tecnica.js';
 const tec = (t) => { const f = TEC[t]; if (!f) return ''; const o = {}; for (const k of ['di', 'ro', 'el', 'ps', 'pr', 'ba', 'cu', 'cf']) if (f[k]) o[k] = f[k]; return o; };
 const WITH_MOODS = CATALOG.map((d) => [...d, ...(CUR[d[0]] || ['', 'E', '', '', '']), INCL[d[0]] || '', ADAPT[d[0]] || '', BAST[d[0]] || '', tec(d[0])]);
 import { json, getUser, canSeeCatalog } from '../_lib.js';
+import { vodPublic } from '../_vod.js';
+// 21: plataformas com confirmação em dia no Brasil (só nomes, veja _vod.js). Calculado a cada pedido, porque a confirmação vence.
 // Acervo completo: só para assinantes ativos e para o dono.
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!user) return json({ error: 'login' }, 401);
   if (!(await canSeeCatalog(user, env))) return json({ error: 'assinatura' }, 403);
-  return json(WITH_MOODS);
+  const now = Date.now();
+  return json(WITH_MOODS.map((d) => [...d, vodPublic(d[0], now).p]));
 };

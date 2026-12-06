@@ -155,10 +155,11 @@ async function loadFavs() {
 }
 
 // ---------- catálogo: filtros ----------
-const list = $('list'), q = $('q'), selP = $('pais'), selA = $('ano'), selG = $('grp'), selV = $('vis'), selGe = $('gen'), selN = $('nota'), selC = $('cont'), selDu = $('dur'), selS = $('sent'), selPr = $('prem'), selO = $('orig');
+const list = $('list'), q = $('q'), selP = $('pais'), selA = $('ano'), selG = $('grp'), selV = $('vis'), selGe = $('gen'), selN = $('nota'), selC = $('cont'), selDu = $('dur'), selS = $('sent'), selPr = $('prem'), selO = $('orig'), selW = $('onde');
 const CONT = { 'EUA': 'América do Norte', 'Canadá': 'América do Norte', 'México': 'América do Norte', 'Brasil': 'América do Sul', 'Argentina': 'América do Sul', 'Chile': 'América do Sul', 'Uruguai': 'América do Sul', 'Paraguai': 'América do Sul', 'Colômbia': 'América do Sul', 'Peru': 'América do Sul', 'Japão': 'Ásia', 'Coreia do Sul': 'Ásia', 'Hong Kong': 'Ásia', 'China': 'Ásia', 'Índia': 'Ásia', 'Taiwan': 'Ásia', 'Tailândia': 'Ásia', 'Irã': 'Ásia', 'Austrália': 'Oceania', 'Israel': 'Ásia', 'Nova Zelândia': 'Oceania' };
 const ctry = (d) => d[5].split(', ');
 const conts = (d) => [...new Set(ctry(d).filter((c) => c !== 'Não identificado').map((c) => CONT[c] || 'Europa'))];
+const plats = (d) => (Array.isArray(d[21]) ? d[21] : []); // plataformas confirmadas no Brasil (Etapa 5A)
 const gens = (d) => (d[8] === 'Indefinido' ? [] : d[8].split(', '));
 const dec = (y) => (y ? Math.floor(y / 10) * 10 : null);
 const durOk = (d, v) => { const m = d[11]; if (!v) return true; if (v === 's') return m == null; if (m == null) return false; if (v === 'c') return m <= 40; if (v === '90') return m > 40 && m <= 90; if (v === '120') return m > 90 && m <= 120; return m > 120; };
@@ -183,6 +184,11 @@ const NC = (n) => (ME.admin ? ' (' + n + ')' : ''); // contagens só para o dono
 function initFilters() {
   { const cnt = {}; D.forEach((d) => conts(d).forEach((c) => (cnt[c] = (cnt[c] || 0) + 1)));
     selC.innerHTML = '<option value="">Todos os continentes</option>' + ['América do Norte', 'América do Sul', 'Europa', 'Ásia', 'Oceania'].filter((k) => cnt[k]).map((k) => `<option value="${k}">${k}${NC(cnt[k])}</option>`).join(''); }
+  // Onde assistir: só plataformas com confirmação em dia (d[21]). "Sem confirmação" não vira opção: não quer dizer indisponível.
+  { const cnt = {}; D.forEach((d) => plats(d).forEach((p) => (cnt[p] = (cnt[p] || 0) + 1)));
+    const ks = Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x] || x.localeCompare(y, 'pt')), cur = selW.value;
+    selW.innerHTML = '<option value="">▶ Onde assistir: todos</option>' + (ks.length ? `<option value="*">✅ Em alguma plataforma${NC(D.filter((d) => plats(d).length).length)}</option>` + ks.map((k) => `<option value="${esc(k)}">✅ ${esc(k)}${NC(cnt[k])}</option>`).join('') : '');
+    selW.value = [...selW.options].some((o) => o.value === cur) ? cur : ''; }
   { const cnt = {}; D.forEach((d) => ctry(d).forEach((c) => (cnt[c] = (cnt[c] || 0) + 1)));
     const ks = Object.keys(cnt).filter((k) => k !== 'Não identificado').sort((x, y) => x.localeCompare(y, 'pt'));
     selP.innerHTML = '<option value="">Todos os países</option><option value="!EUA">Fora dos EUA</option>' + ks.map((k) => `<option value="${esc(k)}">${esc(k)}${NC(cnt[k])}</option>`).join(''); }
@@ -216,6 +222,7 @@ function ok(d, t) {
   if (selS.value && !(d[12] || '').includes(selS.value)) return false;
   if (selPr.value && !(d[13] || '').includes(selPr.value)) return false;
   if (selC.value && !conts(d).includes(selC.value)) return false;
+  if (selW.value && !(selW.value === '*' ? plats(d).length : plats(d).includes(selW.value))) return false;
   const nv = selN.value, r = d[9];
   if (nv === 'none' && r != null) return false;
   if (nv && nv !== 'none') { if (r == null) return false; const lim = +nv; if (lim > 0 ? r < lim : r >= -lim) return false; }
@@ -315,11 +322,11 @@ function moreCount() { const n = MORE.filter((x) => x !== selG && x.value).lengt
 $('more').addEventListener('click', () => { const box = $('fmore'), open = box.hidden; box.hidden = !open; $('more').setAttribute('aria-expanded', open); });
 // Ao rolar e os cards do topo sumirem, a faixa compacta aparece na barra fixa
 if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => document.body.classList.toggle('stuck', !en.isIntersecting && en.boundingClientRect.top < 0)).observe($('stats'));
-const FILT = [selPr, selS, selP, selA, selV, selGe, selN, selC, selDu, selO];
+const FILT = [selPr, selS, selP, selA, selV, selGe, selN, selC, selW, selDu, selO];
 function showClr() { $('clr').hidden = !(q.value.trim() || FILT.some((x) => x.value)); moreCount(); }
 function clearFilters() { q.value = ''; FILT.forEach((x) => { x.value = ''; }); render(); }
 q.addEventListener('input', render);
-[selPr, selS, selP, selA, selG, selV, selGe, selN, selC, selDu, selO].forEach((x) => x.addEventListener('change', render));
+[selPr, selS, selP, selA, selG, selV, selGe, selN, selC, selW, selDu, selO].forEach((x) => x.addEventListener('change', render));
 $('clr').addEventListener('click', clearFilters);
 list.addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) clearFilters(); if (e.target.closest('[data-novos]')) { selV.value = 'novo'; KEEP.clear(); render(); list.scrollIntoView({ block: 'start' }); } });
 // botão de voltar ao topo
