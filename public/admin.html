@@ -1,42 +1,104 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Painel de Controle · Filmes Fora da Caixa</title><link rel="icon" href="/icone.png"><meta name="robots" content="noindex">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#5c0716;color:#fff6e6;min-height:100vh;background:radial-gradient(circle at 50% 0,#c81a35,#7a0a1e 60%,#3d040e)}
-main{max-width:720px;margin:0 auto;padding:24px 16px 60px}
-h1{font:700 30px Oswald,sans-serif;margin:0 0 4px}a{color:#ffd76a}
-.bal{font-size:24px;margin:18px 0 0}.sum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:16px 0}@media(min-width:600px){.sum{grid-template-columns:repeat(5,1fr)}}.sum .tt{grid-column:1/-1}@media(min-width:600px){.sum .tt{grid-column:auto}.sum .tt b{font-size:22px;line-height:34px}}.sum small{display:block;font-size:11px;opacity:.75;margin-top:2px}.sum div{flex:1;background:rgba(255,255,255,.1);border-radius:14px;padding:10px;text-align:center}.sum b{display:block;font:700 28px Oswald,sans-serif;color:#ffd76a}.sum span{font-size:12px}
-.card{background:rgba(0,0,0,.25);border-radius:16px;padding:14px 16px;margin:14px 0}
-h2{font:700 18px Oswald,sans-serif;color:#ffd76a;margin:0 0 8px}
-label{display:block;font-size:13px;margin:10px 0 4px}
-input{width:100%;min-height:44px;border-radius:10px;border:0;padding:0 12px;font:500 16px Inter,sans-serif;color-scheme:light}
-button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:#ffd76a;color:#3b1a05;font:700 14px Inter,sans-serif;cursor:pointer;margin-top:12px}
-ul{list-style:none;margin:0;padding:0}li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.15)}
-.e{flex:1 1 200px;min-width:0;word-break:break-all}.e small{display:block;opacity:.8;font-size:12.5px;word-break:normal}
-.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}.ok{background:#2e7d32}.soon{background:#ffd76a;color:#3b1a05}.off{background:rgba(255,255,255,.2)}
-.msg{font-size:13px;color:#ffe9b8;min-height:18px}
-details.gift summary{cursor:pointer;list-style:none;font:700 18px Oswald,sans-serif;color:#ffd76a;display:flex;align-items:center;justify-content:space-between;min-height:28px}
-details.gift summary::-webkit-details-marker{display:none}
-details.gift summary::after{content:"+";font:600 22px Inter,sans-serif;opacity:.8}
-details.gift[open] summary::after{content:"−"}
-details.gift[open] summary{margin-bottom:8px}
-.tot{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 10px}.tot div{flex:1;background:rgba(255,255,255,.1);border-radius:12px;padding:8px;text-align:center}.tot b{display:block;font:700 22px Oswald,sans-serif;color:#ffd76a}.tot span{font-size:11.5px}
-.sk{display:flex;width:max-content;max-width:100%}.seg{display:inline-flex;background:rgba(0,0,0,.25);border-radius:999px;padding:3px;margin:0 0 10px}.seg button{border:0;background:none;color:#fff;font:600 13px Inter,sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer;min-height:0}.seg button.on{background:#ffd76a;color:#3a0a0a}
-.dtot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.dtot div{background:rgba(255,255,255,.1);border-radius:12px;padding:8px;text-align:center}.dtot b{display:block;font:700 19px Oswald,sans-serif}.dtot span{font-size:11.5px}
-.lg{display:flex;gap:14px;font-size:12px;margin:2px 0 6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.chart{width:100%;height:auto;display:block}.chart text{font:11px Inter,sans-serif;fill:rgba(255,255,255,.75)}
-.dt{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}.dt th,.dt td{padding:6px 4px;text-align:right;border-top:1px solid rgba(255,255,255,.12)}.dt th:first-child,.dt td:first-child{text-align:left}.dt th{font-weight:600;font-size:11.5px;opacity:.8}.dt tr.z td{opacity:.45}
-.mon{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}.mon select{min-height:36px;border-radius:8px;border:0;padding:0 8px;font:600 14px Inter,sans-serif}
-.pend{background:rgba(255,255,255,.2)}.exp{background:rgba(0,0,0,.3);color:#ffe9b8}
-.lf{flex-wrap:wrap;border-radius:16px}.lmore{width:100%;margin-top:8px}.lbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.lbtns button{flex:1;min-width:150px}#lq{width:100%;box-sizing:border-box}
-.why{display:inline-block;margin-top:3px;color:#ffd76a;opacity:.95}
-.d7{background:#ffd76a;color:#3b1a05}
-.rfb{margin:0;min-height:34px;padding:0 12px;font-size:12.5px;background:transparent;color:#ffd0c4;border:1px solid rgba(255,208,196,.6)}
-.rfc{flex:1 1 100%;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;font-size:13.5px}.rfc p{margin:0 0 6px}.rfc button{margin-top:4px}.rfc .rfy{background:#ff8f7a;color:#3b0a05}.rfc .rfn{background:rgba(255,255,255,.15);color:#fff}
-</style></head><body><main>
-<h1>Painel de Controle</h1><p><a href="/">← Voltar ao site</a></p>
-<div id="app"><p>Carregando…</p></div>
-</main>
+/* Painel de Controle · Filmes Fora da Caixa
+   Tema escuro de sala de cinema, com o vinho, o dourado e o creme da marca. */
+:root{color-scheme:dark;--bg:#110c0d;--bg2:#181113;--card:#1c1517;--card2:#241b1e;--line:#33262a;--ink:#f6ece0;--soft:#b5a49c;--mute:#8a7a74;--gold:#f0c43c;--gold2:#ffd76a;--wine:#a51d26;--wine2:#c8283a;--teal:#4fa3a8;--green:#3fb37f;--rose:#ff8fa3;--cond:'Barlow Condensed','Arial Narrow',sans-serif;--serif:Fraunces,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 80% -200px,rgba(165,29,38,.35),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(240,196,60,.07),transparent 60%),var(--bg);min-height:100vh}
+a{color:var(--gold2)}
+/* estrutura: menu lateral no computador, barra no topo no celular */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:22px 16px;border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(28,21,23,.95),rgba(17,12,13,.95));display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;flex-direction:column;gap:2px;padding:0 6px 14px;border-bottom:1px solid var(--line)}
+.brand b{font:italic 800 23px/1 var(--cond);letter-spacing:.6px;text-transform:uppercase;color:var(--ink)}.brand b em{font-style:inherit;color:var(--gold)}
+.brand>span{font:700 11.5px var(--cond);letter-spacing:2.2px;text-transform:uppercase;color:var(--soft)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--soft);text-decoration:none;font:600 14px Inter,sans-serif}
+.nav a:hover{background:var(--card2);color:var(--ink)}.nav a.on{background:rgba(240,196,60,.12);color:var(--gold2)}
+.nav a i{font-style:normal;width:22px;text-align:center}
+.side .back{margin-top:auto;display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 13.5px Inter,sans-serif;justify-content:center}
+.side .back:hover{border-color:var(--gold)}
+main{padding:26px clamp(16px,3vw,40px) 60px;max-width:1500px;width:100%}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 22px}
+.top h1{margin:0;font:italic 700 clamp(28px,3.2vw,38px)/1.1 var(--serif);color:var(--ink)}
+.top p{margin:4px 0 0;color:var(--soft);font-size:13.5px}
+.top .acts{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13.5px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--gold)}
+@media(max-width:999px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ .side{min-width:0}
+ .side{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;gap:12px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+ .brand{padding:0;border:0;flex:none}.brand b{font-size:15px}.brand>span{display:none}
+ .nav{flex-direction:row}.nav a{white-space:nowrap;padding:7px 10px;font-size:13px}
+ .side .back{display:none}
+}
+/* indicadores-chave */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 22px}
+@media(max-width:1399px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .v{font-size:26px}}
+.kpi{position:relative;overflow:hidden;padding:16px 16px 14px;border-radius:16px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line)}
+.kpi::after{content:"";position:absolute;inset:auto -30px -40px auto;width:110px;height:110px;border-radius:50%;background:var(--c,var(--gold));opacity:.08}
+.kpi .k{display:flex;align-items:center;gap:8px;font:700 12px var(--cond);letter-spacing:1.6px;text-transform:uppercase;color:var(--soft)}
+.kpi .k i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in oklab,var(--c,var(--gold)) 22%,transparent);font-size:14px}
+.kpi .v{margin:10px 0 2px;font:700 32px/1 var(--cond);letter-spacing:.3px;color:var(--ink)}
+.kpi .d{font-size:12.5px;color:var(--mute)}.kpi .d b{color:var(--soft);font-weight:600}
+.kpi.hl{border-color:color-mix(in oklab,var(--gold) 45%,var(--line))}.kpi.hl .v{color:var(--gold2)}
+/* seções e cartões */
+.sec{scroll-margin-top:80px;margin:0 0 26px}
+.sech{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}
+.sech h2{margin:0;font:800 15px var(--cond);letter-spacing:2.2px;text-transform:uppercase;color:var(--gold)}
+.sech span{color:var(--mute);font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card h2{margin:0 0 12px;font:700 19px/1.2 var(--cond);letter-spacing:.6px;text-transform:uppercase;color:var(--ink)}
+.card h2[style]{font-size:15px}
+label{display:block;font:600 12.5px Inter,sans-serif;color:var(--soft);margin:12px 0 5px}
+input,select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;font:500 15px Inter,sans-serif;background:var(--bg2);color:var(--ink);color-scheme:dark}
+input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+button{min-height:42px;padding:0 18px;border-radius:999px;border:0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b1604;font:700 14px Inter,sans-serif;cursor:pointer;margin-top:12px}
+button:hover{filter:brightness(1.05)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.e{flex:1 1 220px;min-width:0;word-break:break-all}.e small{display:block;color:var(--mute);font-size:12.5px;word-break:normal}
+.chip{font:700 11.5px Inter,sans-serif;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.ok{background:rgba(63,179,127,.16);color:#7fe0b1}.soon{background:rgba(240,196,60,.16);color:var(--gold2)}.off{background:rgba(255,255,255,.08);color:var(--soft)}
+.pend{background:rgba(79,163,168,.16);color:#9fd8db}.exp{background:rgba(255,143,163,.12);color:var(--rose)}.d7{background:rgba(240,196,60,.2);color:var(--gold2)}
+.msg{font-size:12.8px;color:var(--soft);min-height:18px;line-height:1.5}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:2px 0 12px}
+.tot div,.dtot div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.tot b,.dtot b{display:block;font:700 23px/1.1 var(--cond);color:var(--gold2)}.tot span,.dtot span{font-size:11.5px;color:var(--soft)}
+.dtot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.dtot b{font-size:21px}
+.sk{display:flex;width:max-content;max-width:100%}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px;margin:0 6px 10px 0}
+.seg button{margin:0;min-height:0;border:0;background:none;color:var(--soft);font:600 12.5px Inter,sans-serif;padding:7px 13px;border-radius:999px;filter:none}
+.seg button.on{background:var(--gold);color:#2b1604}
+.lf{border-radius:16px}
+.lg{display:flex;gap:14px;font-size:12px;margin:2px 0 6px;color:var(--soft)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chart{width:100%;height:auto;display:block}.chart text{font:11px Inter,sans-serif;fill:var(--mute)}
+.dt{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}.dt th,.dt td{padding:7px 4px;text-align:right;border-top:1px solid var(--line)}.dt th:first-child,.dt td:first-child{text-align:left}.dt th{font-weight:600;font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}.dt tr.z td{opacity:.45}
+.mon{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;color:var(--soft)}.mon label{margin:0}.mon select{width:auto;min-height:36px;font:600 13.5px Inter,sans-serif}
+.lmore{width:100%;margin-top:8px}.lbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.lbtns button{flex:1;min-width:150px}
+.lbtns button[data-m]{flex:none;min-width:0;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-size:12.5px;min-height:36px;padding:0 13px}
+.lbtns button[data-m=remove],.lbtns button[data-m=ban]{color:var(--rose)}
+#lq{margin:0 0 8px}
+.why{display:inline-block;margin-top:3px;color:var(--gold2)}
+.rfb{margin:0;min-height:32px;padding:0 12px;font-size:12.5px;background:transparent;color:var(--rose);border:1px solid rgba(255,143,163,.45)}
+.rfc{flex:1 1 100%;background:var(--card2);border-radius:12px;padding:10px 12px;font-size:13.5px}.rfc p{margin:0 0 6px}.rfc button{margin-top:4px}.rfc .rfy{background:var(--rose);color:#3b0a05}.rfc .rfn{background:rgba(255,255,255,.1);color:var(--ink)}
+.empty{color:var(--soft);padding:40px 0;text-align:center}
+#dashCard .chart{max-width:980px;margin:0 auto}
+#leadsCard ul,#cardCard ul,#modCard ul{max-height:560px;overflow:auto;padding-right:4px;scrollbar-color:var(--line) transparent}
+.brand b{display:flex;flex-direction:column}.brand .b1{font:inherit;letter-spacing:inherit;color:var(--ink);text-transform:uppercase}
+</style></head><body><div class="shell">
+<aside class="side"><div class="brand"><b><span class="b1">Filmes</span><em>Fora da Caixa</em></b><span>Painel de Controle</span></div>
+<nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
+<a class="back" href="/">← Voltar ao site</a></aside>
+<main>
+<div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
+<div id="app"><p class="empty">Carregando…</p></div>
+</main></div>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const app = document.getElementById('app');
@@ -86,7 +148,7 @@ function drawCharges(cx, sel, liveEmails = new Set()) {
   [...cx].filter(paid).sort((a, b) => new Date(b.date) - new Date(a.date)).forEach((o) => { if (!seen.has(o.email)) { seen.add(o.email); latest.add(o); } });
   const chip = (o) => paid(o) ? (latest.has(o) && liveEmails.has(o.email) ? '<span class="chip ok">Ativa</span>' : '<span class="chip ok">Paga</span>')
     : ['rejected', 'cancelled', 'refunded', 'charged_back'].includes(o.status) ? '<span class="chip exp">' + ({ refunded: 'Devolvido', charged_back: 'Contestado' }[o.status] || 'Recusado') + '</span>' : '<span class="chip pend">Processando</span>';
-  el.innerHTML = `<h2>Cobranças das assinaturas (cartão)</h2>
+  el.innerHTML = `<h2>Cobranças do cartão</h2>
   <div class="mon"><label for="cm">Mês</label><select id="cm">${months.map((k) => `<option value="${k}"${k === m ? ' selected' : ''}>${mlabel(k)}</option>`).join('')}</select></div>
   <div class="tot"><div><b>${ok.length}</b><span>cobranças pagas</span></div><div><b>${people}</b><span>${people === 1 ? 'assinante pagante' : 'assinantes pagantes'}</span></div><div><b>${brl(val)}</b><span>bruto</span></div><div><b>${brl(ok.length ? net : 0)}</b><span>líquido${ok.length && !hasNet ? '*' : ''}</span></div></div>
   ${inM.length ? '<ul>' + inM.map((o) => { const t = new Date(o.date);
@@ -170,7 +232,7 @@ function drawLeads(L, st = {}) {
   const d = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '—');
   const chip = (x) => kind(x) === 'sub' ? '<span class="chip ok">Assinante</span>' : kind(x) === 'gift' ? '<span class="chip soon">Cortesia</span>' : kind(x) === 'buy' ? '<span class="chip soon">Comprou</span>' : !x.confirmed ? '<span class="chip off">Não confirmou</span>' : '<span class="chip pend">Grátis</span>';
   const segB = (k, t) => `<button data-f="${k}" class="${f === k ? 'on' : ''}">${t} (${cnt[k]})</button>`;
-  el.innerHTML = `<h2>Leads</h2>
+  el.innerHTML = `<h2>Cadastros</h2>
   <div class="tot"><div><b>${cnt.all}</b><span>cadastrados</span></div><div><b>${novos}</b><span>novos este mês</span></div><div><b>${cnt.sub}</b><span>assinantes ativos</span></div><div><b>${cnt.free}</b><span>contas grátis</span></div></div>
   <div class="seg sk lf">${segB('all', 'Todos')}${segB('sub', 'Assinantes')}${segB('gift', 'Cortesias')}${segB('free', 'Grátis')}${segB('unc', 'Não confirmaram')}${segB('mkt', '📩 Aceitam e-mails')}</div>
   <input id="lq" type="search" placeholder="Buscar e-mail…" value="${esc(st.q || '')}" style="margin:0 0 8px">
@@ -203,7 +265,7 @@ function drawAI(ch) {
   const meM = part(inM.filter(mine)), usM = part(inM.filter((u) => !mine(u))), meT = part(rows.filter(mine)), usT = part(rows.filter((u) => !mine(u)));
   const left = Math.max(0, put - tot), per = rows.length ? tot / rows.length : 0;
   const $u = (v) => 'US$ ' + v.toFixed(v < 1 ? 3 : 2).replace('.', ',');
-  el.innerHTML = `<h2>Chat com IA: gastos</h2>
+  el.innerHTML = `<h2>Gastos com a IA</h2>
   ${ch && ch.missing ? '<p class="msg">Rode o chat.sql no Supabase para registrar o uso.</p>' : ''}
   <div class="tot"><div><b>${inM.length}</b><span>mensagens este mês</span></div><div><b>${$u(totM)}</b><span>gasto este mês (${brl(totM * USD)})</span></div><div><b>${$u(tot)}</b><span>gasto desde o início</span></div><div><b>${$u(left)}</b><span>sobra estimada do crédito</span></div></div>
   <table class="dt"><tr><th>Quem usou</th><th>Este mês</th><th>Desde o início</th></tr>
@@ -224,7 +286,7 @@ async function drawMod() {
     <p style="white-space:pre-wrap;margin:6px 0;font-size:13.5px">${esc(p.body.slice(0, 600))}${p.body.length > 600 ? '…' : ''}</p>
     <small>${p.status === 'hidden' ? '🙈 Oculta' : '👀 Visível'} · ${p.reports} ${p.reports === 1 ? 'denúncia' : 'denúncias'}${p.reasons.length ? ': ' + esc([...new Set(p.reasons)].join(', ')) : ''}</small></div>
     <div class="lbtns" style="flex-basis:100%">${p.status === 'hidden' ? `<button data-m="restore" data-id="${p.id}">Restaurar</button>` : `<button data-m="hide" data-id="${p.id}">Ocultar</button><button data-m="restore" data-id="${p.id}">Manter (descartar denúncias)</button>`}<button data-m="remove" data-id="${p.id}">Remover</button><button data-m="ban" data-nick="${esc(p.nick)}">Suspender @${esc(p.nick)}</button></div></li>`;
-  el.innerHTML = `<h2>Comunidade</h2>
+  el.innerHTML = `<h2>Visão da comunidade</h2>
   <div class="tot"><div><b>${t.members}</b><span>membros com apelido</span></div><div><b>${t.reviews}</b><span>resenhas</span></div><div><b>${t.comments}</b><span>comentários</span></div><div><b>${t.hypes}</b><span>HYPAR dados</span></div></div>
   <h2 style="font-size:15px;margin-top:6px">Para revisar (${j.queue.length})</h2>
   ${j.queue.length ? '<ul>' + j.queue.map(item).join('') + '</ul>' : '<p class="msg">Nenhuma denúncia pendente. 🎉</p>'}
@@ -254,12 +316,24 @@ async function load(openGift = false) {
   const okPix = px.filter((o) => o.credited || o.status === 'approved'), okCx = cx.filter((o) => o.status === 'approved');
   const gross = [...okPix, ...okCx].reduce((a, o) => a + Number(o.amount || 0), 0);
   const netAll = [...okPix, ...okCx].reduce((a, o) => a + Number(o.net != null ? o.net : o.amount || 0), 0);
-  app.innerHTML = `<h2 class="bal">Balanço</h2><div class="sum"><div><b>${act.length}</b><span>ativas</span></div><div><b>${soon.length}</b><span>vencem em 5 dias</span></div><div><b>${rows.filter((x) => x.status === 'authorized').length}</b><span>Compra de assinatura</span></div><div class="tt"><b>${brl(gross)}</b><span>Total em R$</span><small>líquido ${brl(netAll)}</small></div></div>
-  <div class="card" id="dashCard"></div>
-  <div class="card" id="cardCard"></div>
-  <div class="card" id="leadsCard"></div>
-  <div class="card" id="aiCard"></div>
-  <div class="card" id="modCard"></div>
+  const paying = act.filter((x) => x.status === 'authorized'), L = Array.isArray(ld) ? ld : [], curM = mkey(new Date().toISOString());
+  const novos = L.filter((x) => mkey(x.created_at) === curM).length, conv = L.length ? (paying.length / L.length) * 100 : 0;
+  const kpi = (icon, k, v, d, c, hl) => `<div class="kpi${hl ? ' hl' : ''}" style="--c:${c}"><div class="k"><i>${icon}</i>${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  app.innerHTML = `<section class="sec" id="visao"><div class="kpis">
+  ${kpi('💳', 'Assinantes pagantes', paying.length, `${soon.length ? '<b>' + soon.length + '</b> ' + (soon.length === 1 ? 'vence' : 'vencem') + ' em 5 dias' : 'nenhum vencendo em 5 dias'}`, 'var(--green)', true)}
+  ${kpi('📈', 'Receita mensal recorrente', brl(paying.length * 9.99), 'estimada · R$ 9,99 por assinante', 'var(--gold)')}
+  ${kpi('💰', 'Receita total', brl(gross), `líquido <b>${brl(netAll)}</b>`, 'var(--gold)')}
+  ${kpi('👥', 'Cadastros', L.length, `<b>${novos}</b> ${novos === 1 ? 'novo' : 'novos'} este mês`, 'var(--teal)')}
+  ${kpi('🎯', 'Conversão', conv.toFixed(1).replace('.', ',') + '%', 'cadastros que viraram assinantes', 'var(--rose)')}
+  ${kpi('🎁', 'Cortesias ativas', gifts.length, 'acessos liberados sem cobrança', 'var(--wine2)')}
+  </div></section>
+  <section class="sec" id="financeiro"><div class="sech"><h2>Financeiro</h2><span>entradas, saídas e saldo</span></div>
+  <div class="card" id="dashCard"></div></section>
+  <div class="grid2"><section class="sec" id="assinaturas"><div class="sech"><h2>Assinaturas</h2><span>cobranças no cartão</span></div><div class="card" id="cardCard"></div></section>
+  <section class="sec" id="leads"><div class="sech"><h2>Leads</h2><span>quem se cadastrou</span></div><div class="card" id="leadsCard"></div></section></div>
+  <div class="grid2"><section class="sec" id="comunidade"><div class="sech"><h2>Comunidade</h2><span>moderação e participação</span></div><div class="card" id="modCard"></div></section>
+  <section class="sec" id="chat"><div class="sech"><h2>Chat com IA</h2><span>uso e custo</span></div><div class="card" id="aiCard"></div></section></div>
+  <section class="sec" id="ferramentas"><div class="sech"><h2>Cortesias e créditos</h2><span>ações rápidas</span></div><div class="grid2">
   <div class="card"><h2>🎁 Dar cortesia</h2>
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
   <label for="em">E-mail</label><input id="em" type="email" placeholder="cliente@email.com">
@@ -270,7 +344,8 @@ async function load(openGift = false) {
   <div class="card"><h2>💬 Dar créditos do chat</h2><p class="msg">Para compensar uma falha ou presentear alguém.</p>
   <label for="cge">E-mail</label><input id="cge" type="email" placeholder="cliente@email.com">
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
-  <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div>`;
+  <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section>`;
+  document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod();
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
@@ -286,4 +361,10 @@ async function load(openGift = false) {
   };
 }
 load();
+
+// menu: destaca a seção visível e o botão Atualizar recarrega os números
+document.getElementById('reload').onclick = () => load();
+const navA = [...document.querySelectorAll('#nav a')];
+const spy = () => { let cur = navA[0]; for (const a of navA) { const el = document.querySelector(a.getAttribute('href')); if (el && el.getBoundingClientRect().top < 140) cur = a; } navA.forEach((a) => a.classList.toggle('on', a === cur)); };
+addEventListener('scroll', spy, { passive: true }); setTimeout(spy, 1500);
 </script></body></html>
