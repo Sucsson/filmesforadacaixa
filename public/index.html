@@ -771,9 +771,10 @@ body.cmode .bar,body.cmode #list{display:none!important}
 @keyframes kiss{0%,47%{opacity:0;transform:translateY(0) scale(.3)}52%{opacity:.95;transform:translateY(-40%) scale(1)}62%{opacity:.8;transform:translateY(-130%) scale(.95) rotate(-6deg)}74%,100%{opacity:0;transform:translateY(-240%) scale(.8) rotate(6deg)}}
 @media(prefers-reduced-motion:reduce){.cena .kiss{display:none}}
 
-/* Título: no celular sempre "Pipoca" numa linha e "com Feijão" na de baixo, com ou sem a fonte carregada */
-.logo .l2{white-space:nowrap}
-@media(max-width:899px){.logo .l1,.logo .l2{display:block}}
+/* Título: sempre numa linha só, com ou sem a fonte carregada */
+.logo>span{white-space:nowrap}
+/* "Pipoca com Feijão" sempre numa linha só: no celular a letra diminui para caber */
+@media(max-width:899px){.logo{font-size:clamp(26px,9.6vw,64px)}}
 
 /* Comunidade: abas Resenhas / Discussões e pontos de vista, fórum */
 .ctabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;max-width:820px}
