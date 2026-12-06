@@ -1,0 +1,37 @@
+import { json, getUser, db, isAdmin, canSeeCatalog } from '../_lib.js';
+import { REWARDS, PUBLIC_RULES, checkRewards, refCode, bindReferral, wallet, maskEmail } from '../_creditos.js';
+// Carteira de créditos (Etapa 3B). Só mostra dados da própria pessoa.
+// GET: saldo, ganhos, consumidos, histórico, avisos novos (marcados como vistos), link e amigos indicados.
+// POST { action: 'ref', code }: liga a conta recém-criada a quem indicou (link ?ref=).
+const E = encodeURIComponent;
+
+export const onRequestGet = async ({ request, env }) => {
+  const user = await getUser(request, env);
+  if (!user) return json({ error: 'login' }, 401);
+  const sub = isAdmin(user, env) || await canSeeCatalog(user, env);
+  try {
+    if (sub && !isAdmin(user, env)) await checkRewards(env, user.email);
+    const w = await wallet(env, user.email);
+    if (w.notices.length) await db(env, `credit_ledger?email=eq.${E(user.email)}&seen=eq.false`, { method: 'PATCH', body: { seen: true } }).catch(() => {});
+    let ref = null;
+    if (sub) {
+      const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
+      const code = await refCode(env, user.email);
+      const fr = (await db(env, `referrals?referrer_email=eq.${E(user.email)}&select=friend_email,status,created_at,done_at&order=created_at.desc&limit=50`).catch(() => [])) || [];
+      ref = { code, link: `${site}/?ref=${code}`, reward: REWARDS.REFERRAL, friends: fr.map((f) => ({ who: maskEmail(f.friend_email), status: f.status, at: f.done_at || f.created_at })) };
+    }
+    return json({ ready: true, sub, ...w, rules: PUBLIC_RULES, ref });
+  } catch (e) {
+    console.log('carteira', String(e).slice(0, 200));
+    return json({ ready: false, sub, error: 'indisponivel' }, 503); // etapa3.sql ainda não rodado
+  }
+};
+
+export const onRequestPost = async ({ request, env }) => {
+  const user = await getUser(request, env);
+  if (!user) return json({ error: 'login' }, 401);
+  const body = await request.json().catch(() => ({}));
+  if (body.action !== 'ref') return json({ error: 'acao' }, 400);
+  const r = await bindReferral(env, user.email, String(body.code || '').toLowerCase(), user.created_at).catch(() => ({ ok: false, error: 'indisponivel' }));
+  return json(r, r.ok ? 200 : 409);
+};

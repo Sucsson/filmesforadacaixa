@@ -7,7 +7,8 @@ Site: https://filmesforadacaixa.com.br
 - Visitante sem login vê a chamada "Descubra seu filme fora da caixa" e faz a **trilha de 7 perguntas** (`functions/_trilha.js` escolhe o filme no servidor). No fim cria a conta pelo e-mail e recebe a 1ª indicação num ingresso.
 - Cada conta tem **3 indicações grátis**: 1 pela trilha + 2 pelo chat (uma por conversa que entrega um filme). A contagem é central, no banco (`supabase/etapa1.sql`: `free_picks`, `free_pick_status`, `use_free_pick`). Depois da 3ª vem o paywall.
 - A conta grátis sorteia **prévias bloqueadas** à vontade (`/api/roll` só manda a categoria temática). A vitrine da comunidade aparece bloqueada.
-- A compra de indicações no Pix foi encerrada; saldos comprados antes continuam valendo no chat.
+- A compra de indicações e de créditos no Pix foi encerrada; saldos comprados antes continuam valendo no chat.
+- **Carteira de créditos** (`/api/carteira`, regras e valores em `functions/_creditos.js`): histórico auditável de cada crédito e consumo, presente de assinante, primeira resenha, amigo indicado que assina (link `/?ref=`). Só assinantes ganham créditos. Rode `supabase/etapa3.sql`.
 - **Comunidade** (só assinantes, `/api/comunidade`, regras em `functions/_comunidade.js`): apelido público e regras, resenhas (uma por filme), respostas, fórum "Discussões e pontos de vista" (tópicos com título, filme opcional e respostas), HYPAR (um por pessoa, nunca na própria), denúncias (3 ocultam) e moderação no Painel. Rankings só aparecem com dados reais. Rode `supabase/etapa2.sql` e `supabase/etapa2b.sql`.
 - **Chat** (`/api/chat`, Etapa 3A): indica filmes, tira dúvidas sobre eles com a ficha técnica (`functions/_tecnica.js`, sem inventar elenco ou prêmios) e explica o FDC a partir da central de conhecimento `functions/_fdc.js` (montada das regras reais do código). Dados da conta só da própria pessoa. Perguntas sugeridas por assunto e sugestões para continuar. Dúvidas sobre o FDC não gastam crédito (até 20 por dia).
 - Para assinar, a pessoa entra com o e-mail (link de acesso, sem senha) e paga com cartão no Mercado Pago.
@@ -45,7 +46,7 @@ supabase/schema.sql     tabelas do banco
 
 ## Supabase
 
-1. SQL Editor > New query > cole `supabase/schema.sql` > Run. Depois rode, nesta ordem, `giros.sql`, `chat.sql`, `chat2.sql`, `claims.sql`, `etapa1.sql`, `etapa2.sql` e `etapa2b.sql`.
+1. SQL Editor > New query > cole `supabase/schema.sql` > Run. Depois rode, nesta ordem, `giros.sql`, `chat.sql`, `chat2.sql`, `claims.sql`, `etapa1.sql`, `etapa2.sql`, `etapa2b.sql` e `etapa3.sql`.
 2. Authentication > URL Configuration:
    - Site URL: `https://filmesforadacaixa.com.br`
    - Redirect URLs: `https://filmesforadacaixa.com.br/**`

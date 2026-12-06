@@ -3,7 +3,8 @@ import CUR from '../_curadoria.js';
 import FICHAS from '../_fichas.js';
 import TECNICA from '../_tecnica.js';
 import { FDC_TEXT, ASKS_ACCOUNT, SUGGESTIONS } from '../_fdc.js';
-import { json, getUser, rpc, db, chatStatus, notify, isAdmin, canSeeCatalog, pickStatus, usePick, chatPicksLeft, filmCard, getSub } from '../_lib.js';
+import { checkRewards } from '../_creditos.js';
+import { json, getUser, rpc, db, chatStatus, notify, isAdmin, canSeeCatalog, pickStatus, usePick, chatPicksLeft, filmCard, getSub, addChatCredits } from '../_lib.js';
 // Chat de indicação personalizada.
 // GET: saldo (e dá o presente de assinante, se for a primeira vez).
 // POST { messages: [{ role: 'user'|'assistant', content }], conv }: devolve a resposta.
@@ -105,17 +106,26 @@ export function fichaText(i) {
 // Dados da PRÓPRIA conta, só quando a pergunta é sobre ela (nunca de outra pessoa).
 async function accountText(env, user, { owner, free, picks }) {
   const e = encodeURIComponent(user.email);
-  const [sub, prof, posts, cc] = await Promise.all([
+  const [sub, prof, posts, cc, led, refs] = await Promise.all([
     getSub(env, user.email).catch(() => null),
     db(env, `profiles?email=eq.${e}&select=nick`).catch(() => []),
     db(env, `posts?email=eq.${e}&status=eq.ok&select=kind,parent_id,hypes`).catch(() => []),
     free ? null : db(env, `chat_credits?email=eq.${e}&select=balance`).catch(() => []),
+    free ? null : db(env, `credit_ledger?email=eq.${e}&select=delta,kind&limit=2000`).catch(() => []),
+    free ? null : db(env, `referrals?referrer_email=eq.${e}&select=status`).catch(() => []),
   ]);
   const rev = (posts || []).filter((p) => p.kind === 'review');
   const L = [];
   if (owner) L.push('Conta: dono do FDC (chat sem limite de créditos).');
   else if (free) L.push(`Conta grátis. Indicações grátis usadas: ${picks.used || 0} de 3; restam ${picks.left || 0} (pela trilha: ${picks.trilha_left || 0}; pelo chat: ${picks.chat_left || 0}).${(picks.paid || 0) + (picks.chat_credits || 0) ? ` Também tem ${(picks.paid || 0) + (picks.chat_credits || 0)} compradas antes, que valem no chat.` : ''}${picks.trilha_title ? ` 1ª indicação (trilha): ${picks.trilha_title}.` : ''}`);
-  else L.push(`Assinante. Créditos do chat: ${cc && cc[0] ? cc[0].balance : 0} (esta mensagem pode já ter sido descontada).`);
+  else {
+    L.push(`Assinante. Créditos do chat: ${cc && cc[0] ? cc[0].balance : 0} (esta mensagem pode já ter sido descontada).`);
+    const lg = led || [], won = lg.filter((r) => r.delta > 0 && r.kind !== 'estorno').reduce((a, r) => a + r.delta, 0);
+    const used = -lg.filter((r) => r.delta < 0).reduce((a, r) => a + r.delta, 0) - lg.filter((r) => r.kind === 'estorno').reduce((a, r) => a + r.delta, 0);
+    if (lg.length) L.push(`Carteira: ${won} crédito(s) ganho(s) ou recebido(s) no total; ${Math.max(0, used)} usado(s). O histórico detalhado fica no botão Carteira.`);
+    const rf = refs || [];
+    L.push(rf.length ? `Amigos indicados: ${rf.length} (${rf.filter((r) => r.status === 'recompensada').length} assinaram e renderam créditos; ${rf.filter((r) => r.status === 'pendente').length} aguardando assinatura).` : 'Amigos indicados: nenhum ainda.');
+  }
   if (sub && sub.until) L.push(`Assinatura: status ${sub.status || 'desconhecido'}; acesso garantido até ${new Date(sub.until).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}.`);
   else if (!owner) L.push('Sem assinatura ativa.');
   if (!free) L.push(prof && prof[0] ? `Comunidade: apelido @${prof[0].nick}; ${rev.length} resenha(s) publicada(s); ${rev.reduce((a, p) => a + (p.hypes || 0), 0)} HYPAR recebido(s) nas resenhas; ${(posts || []).length - rev.length} outra(s) publicação(ões).` : 'Comunidade: ainda não escolheu apelido (não participou).');
@@ -163,7 +173,12 @@ export const onRequestGet = async ({ request, env }) => {
   const h = { ...(await history(env, user.email)), sug: SUGGESTIONS };
   // O dono usa o chat à vontade, sem gastar créditos (para testar).
   if (isAdmin(user, env)) return json({ chat: 999, gift: false, ready: true, mode: 'owner', on: !!env.ANTHROPIC_API_KEY, ...h });
-  if (await canSeeCatalog(user, env)) return json({ ...(await chatStatus(env, user)), mode: 'credits', on: !!env.ANTHROPIC_API_KEY, ...h });
+  if (await canSeeCatalog(user, env)) {
+    // Recompensas validadas (ex.: primeira resenha) entram agora; o aviso aparece na carteira.
+    await checkRewards(env, user.email).catch(() => {});
+    const unseen = await db(env, `credit_ledger?email=eq.${encodeURIComponent(user.email)}&seen=eq.false&select=delta`).catch(() => []);
+    return json({ ...(await chatStatus(env, user)), mode: 'credits', on: !!env.ANTHROPIC_API_KEY, newCredits: (unseen || []).reduce((a, r) => a + r.delta, 0), ...h });
+  }
   const picks = await pickStatus(env, user.email);
   return json({ chat: chatPicksLeft(picks), picks, mode: 'picks', ready: picks.ready, on: !!env.ANTHROPIC_API_KEY, ...h });
 };
@@ -244,7 +259,7 @@ export const onRequestPost = async ({ request, env }) => {
   const textOk = r && r.ok && (j.content || []).some((c) => c.type === 'text' && c.text && c.text.trim());
   if (!textOk) {
     // Falhou: devolve a pergunta para a pessoa não perder o crédito.
-    if (!owner && !free) await rpc(env, 'add_chat_credits', { p_email: user.email, p_qty: 1 }).catch(() => {});
+    if (!owner && !free) await addChatCredits(env, user.email, 1, 'estorno').catch(() => {});
     console.log('anthropic', r && r.status, JSON.stringify(j || {}).slice(0, 300));
     if (r && r.ok) j = { error: { type: 'resposta_vazia', stop: j.stop_reason } };
     await notify(env, 'erro_chat', 'Erro no chat com IA', [`Status: ${r ? r.status : 'sem resposta'}`, JSON.stringify((j && j.error) || {}).slice(0, 300), 'A pergunta foi devolvida para a pessoa.'], 'erro');
@@ -270,10 +285,10 @@ export const onRequestPost = async ({ request, env }) => {
   reply = reply.replace(/\n?SUGEST(?:Õ|O)ES:[^\n]*/gi, '').trim();
   const prevAsk = msgs.length >= 2 && msgs[msgs.length - 2].role === 'assistant' && body.lastClarify === true;
   let charged = !owner && !free;
-  if (clarify && !prevAsk && charged) { await rpc(env, 'add_chat_credits', { p_email: user.email, p_qty: 1 }).catch(() => {}); charged = false; }
+  if (clarify && !prevAsk && charged) { await addChatCredits(env, user.email, 1, 'estorno').catch(() => {}); charged = false; }
   if (fdc && charged) {
     const today = (await db(env, `events?kind=eq.chat_fdc&detail=eq.${encodeURIComponent(user.email)}&created_at=gte.${since}&select=id`).catch(() => [])) || [];
-    if (today.length < FDC_FREE_DAY) { await rpc(env, 'add_chat_credits', { p_email: user.email, p_qty: 1 }).catch(() => {}); charged = false; }
+    if (today.length < FDC_FREE_DAY) { await addChatCredits(env, user.email, 1, 'estorno').catch(() => {}); charged = false; }
   }
   if (fdc && !owner) db(env, 'events', { method: 'POST', body: [{ kind: 'chat_fdc', level: 'info', detail: user.email }] }).catch(() => {});
   if (abuse) {

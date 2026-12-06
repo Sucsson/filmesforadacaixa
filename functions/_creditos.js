@@ -1,0 +1,129 @@
+// Carteira unificada de créditos (Etapa 3B). Regras e valores definidos pelo André em 06/12/2026.
+// Para mudar um valor, mude aqui: o site, a carteira, o chat e o Painel passam a usar o valor novo.
+// Créditos só são CONCEDIDOS a assinantes ativos. Saldos antigos (comprados ou ganhos) nunca são apagados.
+// A compra de créditos está desligada; a carteira e o histórico (credit_ledger) já permitem religar no futuro.
+import { db, rpc, getSub, subActive, lower } from './_lib.js';
+
+export const REWARDS = {
+  GIFT: 10,           // presente de boas-vindas da assinatura (uma vez)
+  FIRST_REVIEW: 3,    // primeira resenha publicada (uma vez), confirmada depois de REVIEW_HOLD_H horas no ar
+  REFERRAL: 15,       // amigo indicado que assina, com o 1º pagamento confirmado
+  HYPE_MILESTONE: 3,  // SIGILOSO: resenha que alcança HYPE_AT HYPAR. Nunca divulgar; só avisar a quem ganhou.
+  HYPE_AT: 10,
+  REVIEW_HOLD_H: 24,
+  REFERRAL_MAX_MONTH: 20, // teto de recompensas por indicação por pessoa por mês (acima disso, o dono revisa)
+};
+
+// O que a plataforma divulga (a recompensa por HYPAR fica de fora de propósito).
+export const PUBLIC_RULES = [
+  { k: 'presente', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` },
+  { k: 'resenha', t: `✍️ Sua primeira resenha na comunidade: +${REWARDS.FIRST_REVIEW} créditos` },
+  { k: 'indicacao', t: `🤝 Cada amigo que assinar pelo seu link: +${REWARDS.REFERRAL} créditos, quando o 1º pagamento dele for confirmado` },
+];
+
+export const LABELS = {
+  saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
+  indicacao: 'Amigo indicado assinou', dono: 'Cortesia do FDC', pix: 'Compra no Pix (antiga)', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
+};
+
+const E = encodeURIComponent;
+export const maskEmail = (e) => { const [u, d] = String(e).split('@'); return (u.length <= 2 ? u[0] + '*' : u.slice(0, 2) + '***') + '@' + (d || ''); };
+
+// Confere e concede as recompensas que dependem de validação (chamado quando a pessoa abre a carteira ou o chat).
+// Seguro contra repetição: cada recompensa tem uma chave única no histórico.
+export async function checkRewards(env, email) {
+  const sub = await getSub(env, email).catch(() => null);
+  if (!subActive(sub)) return [];
+  const got = [];
+  const hold = new Date(Date.now() - REWARDS.REVIEW_HOLD_H * 3600e3).toISOString();
+  const [first, big] = await Promise.all([
+    db(env, `posts?email=eq.${E(email)}&kind=eq.review&status=eq.ok&created_at=lte.${hold}&select=id,film&order=created_at.asc&limit=1`).catch(() => []),
+    db(env, `posts?email=eq.${E(email)}&kind=eq.review&status=eq.ok&hypes=gte.${REWARDS.HYPE_AT}&select=id,film`).catch(() => []),
+  ]);
+  if (first && first[0]) {
+    const b = await rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.FIRST_REVIEW, p_kind: 'resenha', p_key: 'primeira_resenha', p_note: `Sua primeira resenha: ${first[0].film}`, p_seen: false }).catch(() => -1);
+    if (b >= 0) got.push('resenha');
+  }
+  for (const p of big || []) {
+    const b = await rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.HYPE_MILESTONE, p_kind: 'hypar', p_key: 'hypar10:' + p.id, p_note: `Sua resenha de ${p.film} alcançou ${REWARDS.HYPE_AT} HYPAR`, p_seen: false }).catch(() => -1);
+    if (b >= 0) got.push('hypar');
+  }
+  return got;
+}
+
+// Código do link de indicação (só assinante).
+export async function refCode(env, email) {
+  const rows = await db(env, `ref_codes?email=eq.${E(email)}&select=code`);
+  if (rows && rows[0]) return rows[0].code;
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+  for (let i = 0; i < 5; i++) {
+    const code = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => abc[x % abc.length]).join('');
+    try { await db(env, 'ref_codes', { method: 'POST', body: [{ email, code }] }); return code; } catch (e) {
+      const again = await db(env, `ref_codes?email=eq.${E(email)}&select=code`).catch(() => []);
+      if (again && again[0]) return again[0].code;
+    }
+  }
+  throw new Error('ref_code');
+}
+
+// Liga um amigo a quem indicou. Só vale para quem nunca assinou e ainda não foi indicado; nunca a própria pessoa.
+// accountCreated: data de criação da conta do amigo (contas antigas não podem ser "indicadas" depois).
+export async function bindReferral(env, friendEmail, code, accountCreated = null) {
+  const friend = lower(friendEmail);
+  if (!/^[a-z0-9]{6,12}$/.test(String(code || ''))) return { ok: false, error: 'codigo' };
+  const owner = await db(env, `ref_codes?code=eq.${E(code)}&select=email`).catch(() => []);
+  const referrer = owner && owner[0] && owner[0].email;
+  if (!referrer) return { ok: false, error: 'codigo' };
+  if (referrer === friend) return { ok: false, error: 'proprio' };
+  if (accountCreated && Date.now() - new Date(accountCreated).getTime() > 7 * 864e5) return { ok: false, error: 'conta_antiga' };
+  const sub = await getSub(env, friend).catch(() => null);
+  if (sub && (sub.until || sub.status === 'authorized')) return { ok: false, error: 'ja_assinou' };
+  try { await db(env, 'referrals', { method: 'POST', body: [{ friend_email: friend, referrer_email: referrer }] }); }
+  catch (e) { return { ok: false, error: 'ja_indicado' }; }
+  return { ok: true };
+}
+
+// Pagamento de assinatura confirmado: recompensa quem indicou (uma vez por amigo, só se quem indicou é assinante).
+export async function rewardReferral(env, friendEmail) {
+  const friend = lower(friendEmail);
+  const rows = await db(env, `referrals?friend_email=eq.${E(friend)}&status=eq.pendente&select=*`).catch(() => []);
+  const r = rows && rows[0];
+  if (!r) return null;
+  const done = (status, reason) => db(env, `referrals?friend_email=eq.${E(friend)}&status=eq.pendente`, { method: 'PATCH', body: { status, reason, done_at: new Date().toISOString() } }).catch(() => {});
+  const sub = await getSub(env, r.referrer_email).catch(() => null);
+  if (!subActive(sub)) { await done('recusada', 'quem indicou não era assinante quando o amigo pagou'); return 'recusada'; }
+  const month = new Date(Date.now() - 30 * 864e5).toISOString();
+  const recent = await db(env, `referrals?referrer_email=eq.${E(r.referrer_email)}&status=eq.recompensada&done_at=gte.${month}&select=friend_email`).catch(() => []);
+  if ((recent || []).length >= REWARDS.REFERRAL_MAX_MONTH) return 'pendente'; // fica para o dono revisar no Painel
+  const b = await rpc(env, 'grant_credits', { p_email: r.referrer_email, p_qty: REWARDS.REFERRAL, p_kind: 'indicacao', p_key: 'indicacao:' + friend, p_note: `${maskEmail(friend)} assinou pelo seu link`, p_seen: false });
+  await done('recompensada', b >= 0 ? null : 'já recompensada antes');
+  return 'recompensada';
+}
+
+// Resumo da carteira (só da própria pessoa). Consumos do chat são agrupados por dia, para o histórico ficar legível.
+export async function wallet(env, email) {
+  const [bal, rows] = await Promise.all([
+    db(env, `chat_credits?email=eq.${E(email)}&select=balance`),
+    db(env, `credit_ledger?email=eq.${E(email)}&select=id,delta,kind,note,seen,created_at&order=created_at.desc&limit=400`),
+  ]);
+  const L = rows || [];
+  const earned = L.filter((r) => r.delta > 0 && r.kind !== 'estorno').reduce((a, r) => a + r.delta, 0);
+  const spentGross = -L.filter((r) => r.delta < 0).reduce((a, r) => a + r.delta, 0);
+  const back = L.filter((r) => r.kind === 'estorno').reduce((a, r) => a + r.delta, 0);
+  const hist = [], day = {};
+  for (const r of L) {
+    if (r.kind === 'chat' || r.kind === 'estorno') {
+      const d = new Date(new Date(r.created_at).getTime() - 3 * 3600e3).toISOString().slice(0, 10);
+      if (!day[d]) { day[d] = { at: r.created_at, delta: 0, kind: 'chat', label: 'Conversas no chat', n: 0 }; hist.push(day[d]); }
+      day[d].delta += r.delta; if (r.kind === 'chat') day[d].n++;
+      continue;
+    }
+    hist.push({ at: r.created_at, delta: r.delta, kind: r.kind, label: LABELS[r.kind] || r.kind, note: r.note || '' });
+  }
+  return {
+    balance: bal && bal[0] ? bal[0].balance : 0,
+    earned, spent: Math.max(0, spentGross - back),
+    history: hist.filter((h) => h.delta !== 0 || h.kind !== 'chat').slice(0, 60).map((h) => h.kind === 'chat' ? { ...h, note: `${h.n} ${h.n === 1 ? 'mensagem' : 'mensagens'}` } : h),
+    notices: L.filter((r) => !r.seen).map((r) => ({ id: r.id, delta: r.delta, kind: r.kind, note: r.note })),
+  };
+}

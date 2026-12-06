@@ -1,4 +1,5 @@
 import { json, mp, db, hmacHex, lower, creditPixPayment, notify, syncPreapproval } from '../_lib.js';
+import { rewardReferral } from '../_creditos.js';
 // Recebe os avisos do Mercado Pago e atualiza a assinatura no banco.
 // Cadastre no Mercado Pago: https://filmesforadacaixa.com.br/api/mp-webhook
 // com os eventos "Planos e assinaturas". Os Pix de giros avulsos avisam
@@ -35,6 +36,11 @@ export const onRequestPost = async ({ request, env }) => {
       const pay = await mp(env, `/authorized_payments/${dataId}`);
       if (pay.preapproval_id) await syncPreapproval(env, pay.preapproval_id);
       const ps = pay.payment && pay.payment.status;
+      // Pagamento confirmado: se a pessoa foi indicada por um amigo, ele ganha os créditos (uma vez só; repetir o aviso não paga de novo).
+      if (ps === 'approved' && pay.preapproval_id) {
+        const who = await db(env, `subscriptions?preapproval_id=eq.${encodeURIComponent(pay.preapproval_id)}&select=email`).catch(() => null);
+        if (who && who[0]) await rewardReferral(env, who[0].email).catch((e) => console.log('indicacao', String(e).slice(0, 200)));
+      }
       // O Mercado Pago pode repetir o mesmo aviso: só avisa uma vez por cobrança.
       const seen = ps ? await db(env, `events?detail=like.*ref%20${encodeURIComponent(dataId)}*&select=id&limit=1`).catch(() => []) : [];
       if (seen && seen.length) return json({ ok: true });

@@ -5,8 +5,8 @@
 //   ADMIN_EMAIL, SITE_URL (ex.: https://filmesforadacaixa.com.br)
 
 export const PRICE = 9.99;
-// Chat de indicação: pacotes de perguntas vendidos no Pix e presente para assinantes.
-export const CHAT_PACKS = { 5: 1.99, 50: 12.90 };
+// Presente de créditos do chat para assinantes. A venda de pacotes de créditos foi encerrada na Etapa 3B
+// (os saldos e o histórico continuam; valores de recompensa em functions/_creditos.js).
 export const CHAT_GIFT = 10;
 
 export function json(data, status = 200, extra = {}) {
@@ -112,6 +112,12 @@ export async function rpc(env, fn, args) {
   return db(env, `rpc/${fn}`, { method: 'POST', body: args });
 }
 
+// Soma créditos registrando a origem no histórico (etapa3.sql). Se o SQL novo ainda não rodou, usa a função antiga.
+export async function addChatCredits(env, email, qty, kind, note = null) {
+  try { return await rpc(env, 'add_chat_credits', { p_email: email, p_qty: qty, p_kind: kind, p_note: note }); }
+  catch (e) { return rpc(env, 'add_chat_credits', { p_email: email, p_qty: qty }); }
+}
+
 export async function getCredits(env, email) {
   const rows = await db(env, `credits?email=eq.${encodeURIComponent(email)}&select=balance`);
   return rows && rows[0] ? rows[0].balance : 0;
@@ -131,7 +137,7 @@ export async function creditPixPayment(env, pay) {
     prefer: 'return=representation',
   });
   if (!rows || !rows.length) return false;
-  if (isChat) await rpc(env, 'add_chat_credits', { p_email: rows[0].email, p_qty: rows[0].qty });
+  if (isChat) await addChatCredits(env, rows[0].email, rows[0].qty, 'pix', 'Pix gerado antes do fim da venda de créditos');
   else await rpc(env, 'add_credits', { p_email: rows[0].email, p_qty: rows[0].qty });
   const o = rows[0], brl = 'R$ ' + Number(o.amount).toFixed(2).replace('.', ',');
   await notify(env, 'pix_pago', `Compra no Pix: ${brl}`, [`${o.email} comprou ${o.qty} ${isChat ? 'créditos do chat' : o.qty === 1 ? 'indicação' : 'indicações'} por ${brl}.`]);

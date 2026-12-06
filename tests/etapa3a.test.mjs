@@ -62,7 +62,7 @@ const Q = (content) => ({ messages: [{ role: 'user', content }], conv: 'convtest
 
 // 1. Base de conhecimento montada das constantes reais
 ok(FDC_TEXT.includes('R$ ' + PRICE.toFixed(2).replace('.', ',')) && FDC_TEXT.includes(`exatamente ${FREE_PICKS} indicações grátis`) && FDC_TEXT.includes(`${CHAT_GIFT} créditos de presente`), 'base do FDC usa preço, indicações e presente reais');
-ok(/NÃO é streaming/.test(FDC_TEXT) && /em preparação \(ainda não valem; não prometa valores\)/.test(FDC_TEXT), 'base: não é streaming e não promete recompensas que ainda não existem');
+ok(/NÃO é streaming/.test(FDC_TEXT) && /não invente outras/.test(FDC_TEXT), 'base: não é streaming e não promete recompensas que ainda não existem');
 ok(!/denúncias de pessoas diferentes|REPORT_LIMIT|3 denúncias/i.test(FDC_TEXT), 'base não revela o mecanismo de moderação/antifraude');
 ok(SUGGESTIONS.length === 5 && SUGGESTIONS.every(([t, q]) => t && q.length >= 3), 'botões sugeridos: 5 assuntos');
 ok(ASKS_ACCOUNT.test('quantos créditos eu tenho?') && !ASKS_ACCOUNT.test('quem dirigiu esse filme?'), 'detecta perguntas sobre a própria conta');

@@ -116,7 +116,7 @@ main{max-width:none}
 </style></head><body><div class="shell">
 <aside class="side"><div class="brand"><b><span class="b1">Filmes</span><em>Fora da Caixa</em></b><span>Painel de Controle</span></div>
 <a class="back" href="/">← Voltar ao site</a>
-<nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
+<nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#creditos"><i>🪙</i>Créditos</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
 </aside>
 <main>
 <div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
@@ -299,6 +299,31 @@ function drawAI(ch) {
   <p class="msg" style="margin-top:8px">Valores estimados pelo site a partir do uso registrado (inclui os seus testes). O valor exato fica em <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>, em Usage e Billing.</p>`;
   document.getElementById('aiput').onchange = (e) => { try { localStorage.setItem('fdc:aiput', String(+e.target.value || 0)); } catch (x) {} drawAI(ch); };
 }
+// Carteira de créditos: concedidos por origem, consumidos, saldo somado, custo da IA e indicações de amigos.
+async function drawCred(ai) {
+  const el = document.getElementById('credCard'); if (!el) return;
+  const j = await fetch('/api/admin/creditos', { headers: H }).then((x) => x.json()).catch(() => ({ missing: true }));
+  if (j.missing) { el.innerHTML = '<h2>Créditos</h2><p class="msg">Rode o etapa3.sql no Supabase para ligar a carteira de créditos.</p>'; return; }
+  const rows = ai || [], per = rows.length ? rows.reduce((a, u) => a + aiCost(u), 0) / rows.length : 0;
+  const R = j.rewards, Lb = j.labels, n = (v) => (v || 0).toLocaleString('pt-BR');
+  const kinds = Object.keys(Object.assign({}, j.granted));
+  const pend = j.referrals.filter((r) => r.status === 'pendente');
+  const ST = { pendente: ['Aguardando pagamento', ''], recompensada: ['Créditos dados', 'ok'], recusada: ['Recusada', 'off'] };
+  el.innerHTML = `<h2>Carteira de créditos</h2>
+  <div class="tot"><div><b>${n(Object.values(j.grantedMonth).reduce((a, b) => a + b, 0))}</b><span>concedidos em 30 dias</span></div><div><b>${n(j.spentMonth)}</b><span>consumidos em 30 dias</span></div><div><b>${n(j.balance)}</b><span>saldo somado de ${n(j.holders)} ${j.holders === 1 ? 'pessoa' : 'pessoas'}</span></div><div><b>${brl(j.balance * per)}</b><span>custo máximo da IA se todo o saldo for usado</span></div></div>
+  <table class="dt"><tr><th>Origem</th><th>30 dias</th><th>Desde o início</th></tr>${kinds.map((k) => `<tr><td>${esc(Lb[k] || k)}</td><td>${n(j.grantedMonth[k])}</td><td>${n(j.granted[k])}</td></tr>`).join('') || '<tr><td colspan="3">Nenhum crédito concedido ainda.</td></tr>'}
+  <tr><td>Consumidos no chat</td><td>${n(j.spentMonth)}</td><td>${n(j.spent)}</td></tr></table>
+  <p class="msg" style="margin-top:8px">Custo médio da IA por mensagem (1 crédito): ${brl(per)}. Sem o seu uso de testes, fora dos totais.</p>
+  <p class="msg">Valores atuais (em functions/_creditos.js): presente de assinante +${R.GIFT} · primeira resenha +${R.FIRST_REVIEW} (após ${R.REVIEW_HOLD_H} h no ar) · amigo que assina e paga +${R.REFERRAL} · resenha com ${R.HYPE_AT} HYPAR +${R.HYPE_MILESTONE} <b>(sigilosa: só quem ganha é avisado)</b>. Créditos só são concedidos a assinantes. Compra de créditos desligada.</p>
+  <h2 style="font-size:15px;margin-top:12px">Indicações de amigos${pend.length ? ' (' + pend.length + ' aguardando)' : ''}</h2>
+  ${j.referrals.length ? '<ul>' + j.referrals.slice(0, 60).map((r) => `<li><div class="e">${esc(r.friend)}<small>indicado por ${esc(r.referrer)} · ${new Date(r.at).toLocaleDateString('pt-BR')}${r.reason ? ' · ' + esc(r.reason) : ''}</small></div>${r.status === 'pendente' ? `<span><button data-ref="aprovar" data-f="${esc(r.friend)}">Dar créditos</button> <button data-ref="recusar" data-f="${esc(r.friend)}">Recusar</button></span>` : `<span class="chip ${ST[r.status][1]}">${ST[r.status][0]}</span>`}</li>`).join('') + '</ul>' : '<p class="msg">Nenhuma indicação ainda.</p>'}
+  <p class="msg">Os créditos de indicação entram sozinhos quando o Mercado Pago confirma o pagamento do amigo. Use "Dar créditos" só se você conferiu o pagamento e o crédito não entrou.</p><p class="msg" id="crm"></p>`;
+  el.querySelectorAll('[data-ref]').forEach((b) => b.onclick = async () => {
+    if (!confirm(b.dataset.ref === 'aprovar' ? 'Dar os créditos desta indicação?' : 'Recusar esta indicação?')) return;
+    const r = await fetch('/api/admin/creditos', { method: 'POST', headers: H, body: JSON.stringify({ action: b.dataset.ref, friend: b.dataset.f }) });
+    const x = await r.json().catch(() => ({})); document.getElementById('crm').textContent = x.ok ? 'Feito!' : 'Erro: ' + (x.error || r.status); if (x.ok) drawCred(ai);
+  });
+}
 // Moderação da comunidade: denúncias, ocultar/restaurar/remover e suspender apelidos.
 async function drawMod() {
   const el = document.getElementById('modCard'); if (!el) return;
@@ -356,6 +381,7 @@ async function load(openGift = false) {
   <section class="sec s-lead" id="leads"><div class="sech"><h2>Leads</h2><span>quem se cadastrou</span></div><div class="card" id="leadsCard"></div></section>
   <section class="sec s-com" id="comunidade"><div class="sech"><h2>Comunidade</h2><span>moderação e participação</span></div><div class="card" id="modCard"></div></section>
   <section class="sec s-ai" id="chat"><div class="sech"><h2>Chat com IA</h2><span>uso e custo</span></div><div class="card" id="aiCard"></div></section>
+  <section class="sec s-ai" id="creditos"><div class="sech"><h2>Créditos</h2><span>carteira, recompensas e indicações</span></div><div class="card" id="credCard"></div></section>
   <section class="sec s-tools" id="ferramentas"><div class="sech"><h2>Cortesias e créditos</h2><span>ações rápidas</span></div><div class="grid2">
   <div class="card"><h2>🎁 Dar cortesia</h2>
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
@@ -369,7 +395,7 @@ async function load(openGift = false) {
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod();
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';

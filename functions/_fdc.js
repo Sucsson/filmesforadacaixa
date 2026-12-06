@@ -3,13 +3,13 @@
 // regras da comunidade). Mudou uma regra no código? O chat passa a explicar a regra nova sozinho.
 // Nada aqui é sigiloso: só regras públicas. Mecanismos internos contra fraude e manipulação ficam de fora.
 import CATALOG from './_catalog.js';
-import { PRICE, CHAT_GIFT, CHAT_PACKS, FREE_PICKS } from './_lib.js';
+import { PRICE, CHAT_GIFT, FREE_PICKS } from './_lib.js';
+import { REWARDS } from './_creditos.js';
 import { CFG, RULES } from './_comunidade.js';
 
 const brl = (v) => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
 const films = CATALOG.filter((d) => d[11] != null).length;
 const countries = new Set(CATALOG.flatMap((d) => String(d[5] || '').split(',').map((c) => c.trim()).filter(Boolean))).size;
-const packs = Object.entries(CHAT_PACKS).map(([q, v]) => `${q} créditos por ${brl(v)}`).join(' ou ');
 
 export const FDC_TEXT = `O QUE É
 - Filmes Fora da Caixa (FDC) é uma plataforma brasileira de curadoria e descoberta de filmes com premissas fora do comum ("como assim existe um filme sobre isso?"). Pode ser comédia, romance, animação, drama, suspense ou terror.
@@ -32,8 +32,19 @@ ASSINATURA
 CHAT ("Pergunte ao FDC")
 - Indica filmes do catálogo pelo que a pessoa quer sentir, com quem vai assistir e quanto tempo tem; tira dúvidas sobre os filmes (sustos, ritmo, se é triste, violento, confuso, elenco, direção) e explica como o FDC funciona.
 - Assinante: cada mensagem com indicação ou resposta sobre filmes usa 1 crédito do chat. Perguntas que o chat faz para entender o pedido e dúvidas sobre como o FDC funciona não gastam crédito.
-- Hoje os créditos do chat vêm do presente de assinante (${CHAT_GIFT} créditos) e de pacotes no Pix (${packs}). Créditos por participar da comunidade e por indicar amigos estão em preparação (ainda não valem; não prometa valores).
-- O saldo aparece no topo do chat. O histórico pode ser apagado no botão "Apagar histórico".
+- O saldo aparece no topo do chat. O histórico da conversa pode ser apagado no botão "Apagar histórico".
+
+CRÉDITOS E CARTEIRA (só assinantes ganham créditos)
+- "Seus créditos são conquistados aqui dentro": não existe compra de créditos no FDC hoje. Participe da comunidade, compartilhe suas descobertas e ajude outras pessoas a encontrar seus próximos filmes.
+- Formas de ganhar créditos hoje (são todas as formas divulgadas; não invente outras):
+  1) Presente de assinante: +${REWARDS.GIFT} créditos, uma vez, ao assinar.
+  2) Primeira resenha publicada na comunidade: +${REWARDS.FIRST_REVIEW} créditos, uma vez. O crédito entra depois que a resenha fica ${REWARDS.REVIEW_HOLD_H} horas publicada dentro das regras.
+  3) Indicar amigos: cada amigo que assinar pelo seu link individual rende +${REWARDS.REFERRAL} créditos, quando o primeiro pagamento dele for confirmado. Só contam amigos que nunca assinaram; não vale indicar a si mesmo. Quem indica precisa estar com a assinatura ativa. Só cadastro, sem assinatura paga, não rende créditos.
+- Se perguntarem se HYPAR, ranking ou outras ações rendem créditos: diga que as formas de ganhar hoje são as listadas acima, que o HYPAR é o reconhecimento da comunidade, e que novidades são avisadas na plataforma. Não confirme nem negue outras recompensas.
+- Carteira: botão "🪙 Carteira" no chat. Mostra saldo, créditos ganhos, créditos usados e o histórico de cada movimentação, com data e motivo. Todos os créditos ficam numa carteira só.
+- Link de indicação: na carteira, em "Indique um amigo", com botões para copiar e compartilhar. Lá também aparece a situação de cada amigo indicado (aguardando assinatura, créditos recebidos ou não aprovada).
+- Usar os créditos: cada mensagem ao chat com indicação ou resposta sobre filmes usa 1 crédito. Os créditos não expiram.
+- Créditos comprados antes (quando havia pacotes no Pix) continuam valendo normalmente.
 - Mensagens ofensivas ou obscenas: 3 avisos em 24 horas pausam o chat por 24 horas.
 
 COMUNIDADE (só assinantes, aba "Comunidade")
@@ -55,7 +66,7 @@ export const SUGGESTIONS = [
   ['🎬 Encontre seu próximo filme', ['Quero uma recomendação personalizada', 'Quero um filme com uma premissa absurda', 'Quero um suspense psicológico', 'Quero descobrir algo que nunca assisti']],
   ['🍿 Conheça o FDC', ['O que é o Filmes Fora da Caixa?', 'Como funciona a plataforma?', 'Posso assistir aos filmes pelo site?', 'O que torna a curadoria diferente?']],
   ['✍️ Comunidade', ['Como publicar minha primeira resenha?', 'Como funciona o HYPAR?', 'Como funciona o ranking?', 'Como participar das discussões?']],
-  ['🪙 Créditos', ['Quantos créditos eu tenho?', 'Como funcionam os créditos do chat?', 'Como ganhar créditos?']],
+  ['🪙 Créditos e recompensas', ['Como ganhar créditos?', 'Como funciona minha carteira?', 'Como indicar um amigo?', 'Quantos créditos ganho por indicação?', 'Como utilizo meus créditos?']],
   ['⭐ Assinatura e acesso', ['Como funciona o acesso gratuito?', 'O que está incluído na assinatura?', 'Como funcionam as três indicações gratuitas?']],
 ];
 

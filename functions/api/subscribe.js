@@ -1,4 +1,5 @@
 import { json, getUser, mp, db, upsertSub, getSub, subActive, lower, randomToken, sha256Hex, PRICE } from '../_lib.js';
+import { bindReferral } from '../_creditos.js';
 // Cria a assinatura no Mercado Pago e devolve o link do checkout.
 // Funciona com ou sem login:
 //  - logado: usa o e-mail da conta (como antes);
@@ -53,6 +54,8 @@ const handle = async ({ request, env }) => {
       status: prev && prev.status === 'authorized' ? prev.status : 'pending',
       until: prev ? prev.until : null,
     });
+    // Veio pelo link de um amigo (?ref=): registra a indicação (só vale para quem nunca assinou).
+    if (body.ref && !(prev && (prev.until || prev.status === 'authorized'))) await bindReferral(env, email, String(body.ref).toLowerCase(), user ? user.created_at : null).catch(() => {});
     let claim = null;
     if (!user) {
       claim = randomToken();

@@ -14,6 +14,7 @@ const LS = {
 let D = [];                 // acervo (só chega para assinantes)
 let ME = { loggedIn: false, active: false, admin: false };
 let SESSION = null;
+let RWD = { gift: 10, firstReview: 3, referral: 15 }; // recompensas públicas (vêm de /api/config)
 let MK = LS.get('filmes-marcas', {}) || {};        // avaliações {titulo: 'bom'|'ruim'}
 let SV = new Set(LS.get('filmes-lista', []));      // minha lista (títulos)
 let SVD = LS.get('filmes-lista-dados', {}) || {};  // dados dos filmes salvos no modo grátis
@@ -31,7 +32,7 @@ const URL_LOGIN = /access_token=|[?&]code=|token_hash=/.test(location.hash + loc
 { const v0 = new URLSearchParams(location.search).get('v'); if (v0) { try { localStorage.setItem('fdc:v', JSON.stringify(v0)); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); } }
 async function initSupabase() {
   const cfg = await fetch('/api/config').then((r) => r.json());
-  CH.on = cfg.chat !== false; $('chatFab').hidden = !CH.on;
+  CH.on = cfg.chat !== false; $('chatFab').hidden = !CH.on; if (cfg.rewards) RWD = cfg.rewards;
   sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const { data } = await sb.auth.getSession();
   SESSION = data.session;
@@ -53,6 +54,7 @@ async function refreshMe() {
   }
   if (!FULL() && !failed && D.length) { D = []; try { localStorage.removeItem('fdc:cat'); } catch (e) {} }
   if (ME.loggedIn) await loadUserState();
+  if (ME.loggedIn) bindRef();
   setMode();
 }
 
@@ -248,8 +250,8 @@ let PREV = LS.get('fdc:prev', null); // última prévia bloqueada da conta grát
 const pl = (n, a, b) => (n === 1 ? a : b);
 const PK = () => (ME && ME.picks) || {};
 const extraPicks = () => (PK().paid || 0) + (PK().chat_credits || 0); // compradas antes da Etapa 1: valem no chat
-const BENEFITS = ['Acesso ao catálogo e às informações completas dos filmes.', 'Atendimento personalizado pelo chat, com 10 créditos de presente.', 'Bastidores e curiosidades cinematográficas.', 'Possibilidade de salvar filmes na sua lista.', 'Funcionalidades de avaliação.', 'Acesso à comunidade.', 'Publicação de resenhas e interação com outros cinéfilos.', 'HYPAR e reconhecimento pelas suas contribuições.'];
-const SOON = ['Participação no sistema de recompensas e créditos.'];
+const BENEFITS = ['Acesso ao catálogo e às informações completas dos filmes.', 'Atendimento personalizado pelo chat, com 10 créditos de presente.', 'Bastidores e curiosidades cinematográficas.', 'Possibilidade de salvar filmes na sua lista.', 'Funcionalidades de avaliação.', 'Acesso à comunidade.', 'Publicação de resenhas e interação com outros cinéfilos.', 'HYPAR e reconhecimento pelas suas contribuições.', 'Créditos para o chat ao publicar sua primeira resenha e ao indicar amigos que assinam.'];
+const SOON = []; // recompensas e créditos entraram na Etapa 3B (estão em BENEFITS)
 const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três filmes fora da caixa. E essa é só a primeira parte da experiência!</b></p><p>Com a assinatura do Filmes Fora da Caixa, você desbloqueia um universo de descobertas:</p><ul>${BENEFITS.map((b) => `<li>${esc(b)}</li>`).join('')}${SOON.map((b) => `<li class="soon">${esc(b)} <small>(em breve)</small></li>`).join('')}</ul><p><b>Continue explorando. Seu próximo filme fora da caixa está esperando por você.</b></p><button type="button" class="ok" data-paywall>Assinar agora</button></div>`;
 function showQuota() {
   quotaEl.classList.remove('fb');
@@ -402,6 +404,7 @@ async function subscribe() {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { msg.textContent = 'Digite o seu e-mail para continuar.'; $('subEmail').focus(); return; }
     body.email = email; body.marketing = $('subNews').checked;
   }
+  { const rf = LS.get('fdc:ref', null); if (rf && rf.c) body.ref = rf.c; } // veio pelo link de um amigo
   btn.classList.add('busy'); msg.textContent = 'Abrindo o Mercado Pago…';
   try {
     const r = await api('/api/subscribe', { method: 'POST', body: JSON.stringify(body) }); const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch (_) {}
@@ -583,6 +586,7 @@ function chDraw() {
   $('chDone').hidden = !done;
   if (done) $('chDone').innerHTML = `🎟️ Esta conversa já trouxe sua indicação: <b>${esc(done.t)}</b>. Tire dúvidas sobre ela à vontade, sem gastar nada${n > 0 ? ', ou toque em <b>Nova indicação</b>' : ''}.`;
   $('chNew').hidden = !free || !convMsgs().length;
+  $('chWal').hidden = free || n == null;
   const pay = free && !can && CH.on, buy = !free && n === 0 && CH.on;
   $('chPay').hidden = !pay; $('chBuy').hidden = !buy;
   $('chSug').hidden = convMsgs().length > 0 || buy || pay; document.querySelector('.chrule').hidden = buy || pay || !CH.on; $('chForm').hidden = buy || pay || !CH.on;
@@ -596,7 +600,8 @@ async function chLoad() {
   try { const j = await api('/api/chat').then((x) => x.json()); if (j && 'chat' in j) { CH = j; if (j.picks) { ME.picks = j.picks; showQuota(); }
       if (j.feedback) CHF = j.feedback;
       if (Array.isArray(j.history)) { CHM = j.history; LS.set('fdc:chat', CHM.slice(-30)); chDrawLog(); }
-      if (j.gift) $('chMsg').innerHTML = '🎁 Presente de assinante: <b>10 créditos</b> liberados para você!'; } } catch (e) {}
+      if (j.gift) $('chMsg').innerHTML = '🎁 Presente de assinante: <b>10 créditos</b> liberados para você!';
+      else if (j.newCredits > 0) $('chMsg').innerHTML = `🪙 Você ganhou <b>${j.newCredits} ${pl(j.newCredits, 'crédito', 'créditos')}</b>! <button type="button" class="lnk" data-wallet>Ver na carteira</button>`; } } catch (e) {}
   chSugDraw(); chDraw();
 }
 async function openChat() {
@@ -731,18 +736,41 @@ $('chForm').addEventListener('submit', async (e) => {
   } catch (err) { wait.remove(); CHM.pop(); chIn.value = t; $('chMsg').textContent = 'Sem conexão. Tente de novo.'; }
   $('chSend').disabled = false; chDraw();
 });
-$('chBuy').addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-pack]'); if (!b) return;
-  const pack = +b.dataset.pack; dChat.close();
-  clearInterval(gTimer); $('gStep1').hidden = true; $('gStep2').hidden = true; $('gMsg').textContent = ''; openD(dGiros);
-  try {
-    await startPix({ kind: 'chat', qty: pack }, (st, j) => {
-      CH.chat = st.chat; chDraw();
-      $('gMsg').innerHTML = `✅ Pagamento confirmado! <b>${j.qty} créditos</b> liberados. <button type="button" class="ok wide" id="gToChat">Voltar ao chat</button>`;
-      $('gToChat').onclick = () => { dGiros.close(); openChat(); };
-    });
-  } catch (err) { $('gMsg').textContent = 'Não consegui gerar o Pix agora. Tente de novo em instantes.'; }
-});
+// ---------- carteira de créditos (Etapa 3B) ----------
+// Link de indicação: ?ref=código fica guardado até a pessoa entrar (ou assinar sem login).
+{ const r0 = new URLSearchParams(location.search).get('ref'); if (r0 && /^[a-z0-9]{6,12}$/i.test(r0)) { LS.set('fdc:ref', { c: r0.toLowerCase(), at: Date.now() }); const u = new URL(location.href); u.searchParams.delete('ref'); history.replaceState(null, '', u.pathname + u.search + u.hash); } }
+async function bindRef() {
+  const rf = LS.get('fdc:ref', null); if (!rf || !rf.c || !SESSION || !SESSION.access_token) return;
+  try { const r = await api('/api/carteira', { method: 'POST', body: JSON.stringify({ action: 'ref', code: rf.c }) }); if (r.status !== 503) localStorage.removeItem('fdc:ref'); } catch (e) {}
+}
+const dWal = $('dWal');
+const WST = { pendente: '⏳ aguardando assinatura', recompensada: '✅ créditos recebidos', recusada: '— não aprovada' };
+async function openWallet() {
+  if (!SESSION) { askLogin(); return; }
+  $('wBody').innerHTML = '<p class="msg">Carregando…</p>'; openD(dWal);
+  let j = null; try { j = await api('/api/carteira').then((r) => r.json()); } catch (e) {}
+  if (!j || !j.ready) { $('wBody').innerHTML = '<p class="msg">A carteira não carregou agora. Tente de novo em instantes.</p>'; return; }
+  const d = (t) => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+  const sign = (v) => (v > 0 ? '+' : '−') + Math.abs(v);
+  let h = j.notices.length ? `<div class="wnew">🎉 ${j.notices.map((x) => `<b>${sign(x.delta)} ${pl(Math.abs(x.delta), 'crédito', 'créditos')}</b> · ${esc(x.note || '')}`).join('<br>')}</div>` : '';
+  h += `<div class="wtot"><div><b>${j.balance}</b><span>saldo</span></div><div><b>${j.earned}</b><span>ganhos</span></div><div><b>${j.spent}</b><span>usados</span></div></div>`;
+  h += `<p class="msg" style="margin:0">Seus créditos são conquistados aqui dentro. Cada mensagem ao chat usa 1 crédito; dúvidas sobre o FDC não gastam. Os créditos não expiram.</p>`;
+  if (!j.sub) h += `<div class="wref"><p><b>Ganhar créditos é um benefício de assinante.</b> Assinando, você recebe ${RWD.gift} créditos de presente e passa a ganhar mais participando.</p><button type="button" class="ok wide" data-paywall>⭐ Conhecer a assinatura</button></div>`;
+  h += `<h4>Como ganhar créditos</h4><ul>${j.rules.map((r) => `<li><span>${esc(r.t)}</span></li>`).join('')}</ul>`;
+  if (j.ref) {
+    h += `<h4>🤝 Indique um amigo</h4><div class="wref"><p>Mande seu link. Quando o amigo assinar e o 1º pagamento for confirmado, você ganha <b>+${j.ref.reward} créditos</b>.</p>
+      <div class="wlink"><input id="wLink" readonly value="${esc(j.ref.link)}" aria-label="Seu link de indicação"><button type="button" class="ok" id="wCopy">Copiar</button>${navigator.share ? '<button type="button" class="ok" id="wShare">Compartilhar</button>' : ''}</div></div>`;
+    h += j.ref.friends.length ? `<ul>${j.ref.friends.map((f) => `<li><span>${esc(f.who)}<small>${d(f.at)}</small></span><span class="wst">${WST[f.status] || f.status}</span></li>`).join('')}</ul>` : '<p class="msg">Nenhum amigo indicado ainda.</p>';
+  }
+  h += `<h4>Histórico</h4>` + (j.history.length ? `<ul>${j.history.map((x) => `<li><span>${esc(x.label)}${x.note ? `<small>${esc(x.note)} · ${d(x.at)}</small>` : `<small>${d(x.at)}</small>`}</span><span class="${x.delta > 0 ? 'p' : 'n'}">${sign(x.delta)}</span></li>`).join('')}</ul>` : '<p class="msg">Nenhuma movimentação ainda.</p>');
+  $('wBody').innerHTML = h;
+  const pw = $('wBody').querySelector('[data-paywall]'); if (pw) pw.addEventListener('click', () => dWal.close());
+  const cp = $('wCopy'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(j.ref.link); cp.textContent = 'Copiado!'; } catch (e) { $('wLink').select(); } };
+  const sh = $('wShare'); if (sh) sh.onclick = () => navigator.share({ title: 'Filmes Fora da Caixa', text: 'Descubra filmes com premissas fora do comum. Entra pelo meu link:', url: j.ref.link }).catch(() => {});
+  if (j.notices.length && CH.chat != null) { CH.chat = j.balance; chDraw(); }
+}
+$('chWal').addEventListener('click', openWallet);
+document.addEventListener('click', (e) => { if (e.target.closest('[data-wallet]')) { e.preventDefault(); openWallet(); } });
 $('chSubB').addEventListener('click', () => { dChat.close(); openApoio(); });
 
 // ---------- Comunidade FDC (assinantes) ----------
@@ -788,6 +816,7 @@ function editorHTML(kind, o = {}) {
     + (o.pick ? `<label class="clb">${kind === 'review' ? 'Filme do catálogo' : 'Filme (opcional)'}<input name="film" list="cFilms" placeholder="${kind === 'review' ? 'Busque o filme que você quer resenhar…' : 'Deixe em branco para falar de cinema em geral'}" autocomplete="off"></label>` : '')
     + (kind === 'topic' ? `<label class="clb">Título<input name="title" maxlength="100" placeholder="Ex.: Qual final te deixou mais tempo pensando?" value="${esc(o.title || '')}" autocomplete="off"></label>` : '')
     + `${big ? `<label class="clb">${kind === 'review' ? 'Sua resenha' : 'Seu ponto de vista'}</label>` : ''}<textarea maxlength="${kind === 'review' ? 4000 : kind === 'topic' ? 3000 : 1500}" rows="${kind === 'review' ? 9 : kind === 'topic' ? 6 : 3}" placeholder="${esc(o.ph || '')}" aria-label="${esc(o.ph || 'Texto')}">${esc(o.body || '')}</textarea>`
+    + (kind === 'review' && !o.id ? `<p class="crw">🪙 Sua primeira resenha vale <b>+${RWD.firstReview} créditos</b> para o chat (entram depois de 24 horas publicada).</p>` : '')
     + `<div class="cedb"><label><input type="checkbox" name="sp"${o.spoiler ? ' checked' : ''}> Contém spoiler</label>${kind === 'review' && !o.id ? '<span class="ccount" aria-live="polite"></span>' : ''}<button type="submit" class="ok">${o.id ? 'Salvar' : kind === 'review' ? 'Publicar resenha' : kind === 'topic' ? 'Abrir discussão' : 'Responder'}</button>${o.id || o.cancel ? '<button type="button" class="cbt" data-cancel>Cancelar</button>' : ''}</div><p class="cmsg" role="status"></p></form>`;
 }
 const rulesHTML = (r) => `<details class="crules"><summary>Regras de convivência</summary><ul>${r.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
@@ -956,7 +985,7 @@ const TQ = [
   { k: 'Época', q: 'Clássicos ou novidades?', o: [['c', '🎞️', 'Clássicos', 'antes de 2000'], ['m', '📀', 'Dos anos 2000 a 2015'], ['n', '✨', 'Recentes', 'de 2016 para cá'], ['x', '🎬', 'Tanto faz']],
     br: () => 'Toda época tem suas histórias.', b: { k: 'Bastidores e curiosidades', h: 'E por trás de cada filme também.', p: 'Curiosidades de produção, elenco e direção para você conhecer o filme por outro ângulo. Sempre sem spoilers.', v: '🎬 <b>Bastidores</b> · uma curiosidade por filme, direto ao ponto' } },
   { k: 'Origem', q: 'De onde vem seu próximo filme?', o: [['b', '🌎', 'Brasil e América Latina'], ['u', '🇺🇸', 'Estados Unidos'], ['o', '🌍', 'Outros países'], ['x', '🗺️', 'Tanto faz']],
-    br: () => 'Cada país tem um jeito de contar uma história.', b: { k: 'Reconhecimento e participação', h: 'Suas interpretações também têm valor.', p: 'Compartilhe suas resenhas e receba o reconhecimento da comunidade com o HYPAR. Em breve, participar também vai render créditos.', v: '<span>🔥 HYPAR</span> · <span>📈 Ranking de escritores</span> · <span>🪙 Créditos (em breve)</span>' } },
+    br: () => 'Cada país tem um jeito de contar uma história.', b: { k: 'Reconhecimento e participação', h: 'Suas interpretações também têm valor.', p: 'Compartilhe suas resenhas e receba o reconhecimento da comunidade com o HYPAR. Participar também rende créditos para o chat.', v: '<span>🔥 HYPAR</span> · <span>📈 Ranking de escritores</span> · <span>🪙 Créditos por participar</span>' } },
   { k: 'Tempo', q: 'Quanto tempo você tem?', o: [['c', '⏱️', 'Até 1h30'], ['m', '🕑', 'Até 2h'], ['l', '🌙', 'A noite toda']],
     br: () => 'Pronto: seu filme já foi escolhido.', b: { k: 'Um universo para explorar', h: 'Encontrar um bom filme é só o começo.', p: 'No FDC, você descobre novas histórias, conhece outras perspectivas e encontra motivos para continuar explorando o cinema.', v: '🎟️ 1ª indicação agora · 💬 mais 2 pelo chat' } },
 ];

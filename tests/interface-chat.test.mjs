@@ -1,0 +1,53 @@
+// Teste de interface do chat (Etapas 3A e 3B) em jsdom: assuntos sugeridos, envio direto e sugestões de continuação.
+// Precisa do jsdom: npm i --no-save jsdom  (depois: node tests/interface-chat.test.mjs)
+import { JSDOM } from 'jsdom';
+import fs from 'fs';
+const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+const html = fs.readFileSync(ROOT + '/public/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '');
+const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8').replace(/^import \{ createClient \}.*$/m, 'const createClient = () => window.__sb;');
+const dom = new JSDOM(html, { url: 'https://filmesforadacaixa.com.br/?ref=abcd2345', runScripts: 'outside-only', pretendToBeVisual: true });
+const w = dom.window;
+const SUG = (await import(ROOT + '/functions/_fdc.js')).SUGGESTIONS;
+const posts = [], CP = [];
+w.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'tok', user: { id: 'u1', email: 'sub@ex.com' } } } }), onAuthStateChange() {}, signOut: async () => {} } };
+const R = (b) => ({ ok: true, status: 200, json: async () => b });
+w.fetch = async (url, init = {}) => {
+  const p = String(url);
+  if (p.startsWith('/api/config')) return R({ supabaseUrl: 'x', supabaseAnonKey: 'y' });
+  if (p.startsWith('/api/me')) return R({ loggedIn: true, active: true, email: 'sub@ex.com' });
+  if (p.startsWith('/api/chat') && (init.method || 'GET') === 'GET') return R({ chat: 7, mode: 'credits', ready: true, on: true, history: [], feedback: {}, sug: SUG });
+  if (p.startsWith('/api/chat') && init.method === 'POST') { CP.push(JSON.parse(init.body)); return R({ reply: 'O FDC é curadoria.', films: [], chat: 7, fdc: true, next: ['Como funciona o HYPAR?', 'O que inclui a assinatura?'] }); }
+  if (p.startsWith('/api/carteira') && init.method === 'POST') { posts.push({ carteira: JSON.parse(init.body) }); return R({ ok: true }); }
+  if (p.startsWith('/api/carteira')) return R({ ready: true, sub: true, balance: 16, earned: 16, spent: 0, notices: [{ id: 1, delta: 3, kind: 'hypar', note: 'Sua resenha de Pi alcançou 10 HYPAR' }], rules: [{ k: 'presente', t: '🎁 Presente de assinante: +10' }, { k: 'resenha', t: '✍️ Primeira resenha: +3' }, { k: 'indicacao', t: '🤝 Amigo que assinar: +15' }], ref: { code: 'xyz12345', link: 'https://site/?ref=xyz12345', reward: 15, friends: [{ who: 'no***@ex.com', status: 'recompensada', at: new Date().toISOString() }] }, history: [{ at: new Date().toISOString(), delta: 3, kind: 'hypar', label: 'Reconhecimento da comunidade', note: 'Sua resenha de Pi alcançou 10 HYPAR' }, { at: new Date().toISOString(), delta: -2, kind: 'chat', label: 'Conversas no chat', note: '2 mensagens' }] });
+  return R(p.startsWith('/api/catalog') ? [] : {});
+};
+w.HTMLDialogElement.prototype.showModal = function () { this.open = true; }; w.HTMLDialogElement.prototype.close = function () { this.open = false; };
+w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
+w.HTMLFormElement.prototype.requestSubmit = function () { this.dispatchEvent(new w.Event('submit', { cancelable: true })); };
+w.IntersectionObserver = class { observe() {} disconnect() {} };
+w.scrollTo = () => {};
+try { w.eval(app.replace(/\bawait (initSupabase|refreshMe)\(\)/g, 'await $1()')); } catch (e) { console.log('erro ao carregar:', e.message); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+await sleep(300);
+let pass = 0, fail = 0; const ok = (c, n) => { c ? pass++ : fail++; console.log(c ? '✅' : '❌', n); };
+const $ = (id) => w.document.getElementById(id);
+ok($('chCats').children.length >= 1, 'assuntos aparecem antes de abrir o chat (lista padrão)');
+$('chatFab').click(); await sleep(200);
+ok($('chCats').querySelectorAll('button').length === 5, '5 assuntos depois de carregar o chat');
+ok(!!$('chQs').querySelector('[data-surp]'), '"Me surpreenda!" no 1º assunto');
+$('chCats').querySelectorAll('button')[1].click(); await sleep(20);
+const qs = [...$('chQs').querySelectorAll('button')].map((b) => b.textContent);
+ok(qs[0] === 'O que é o Filmes Fora da Caixa?' && !$('chQs').querySelector('[data-surp]'), 'trocar de assunto mostra as perguntas dele');
+$('chQs').querySelector('button').click(); await sleep(100);
+ok(CP.length === 1 && CP[0].messages.at(-1).content === 'O que é o Filmes Fora da Caixa?', 'tocar numa pergunta já envia ao chat');
+const nx = $('chLog').querySelectorAll('.chnext button');
+ok(nx.length === 2 && nx[0].textContent === 'Como funciona o HYPAR?', 'sugestões de continuação abaixo da resposta');
+ok(/não gastam crédito/.test($('chMsg').textContent), 'aviso de que dúvida sobre o FDC não gastou crédito');
+nx[0].click(); await sleep(100);
+ok(CP.length === 2 && CP[1].messages.at(-1).content === 'Como funciona o HYPAR?' && $('chLog').querySelectorAll('.chnext').length === 1, 'tocar numa sugestão envia e troca as sugestões');
+ok(posts.some((x) => x.carteira && x.carteira.code === 'abcd2345') && !w.localStorage.getItem('fdc:ref') && !w.location.search.includes('ref='), 'link ?ref= é guardado, enviado após o login e limpo do endereço');
+ok(!$('chWal').hidden && !w.document.querySelector('[data-pack]'), 'botão Carteira no chat e nenhum pacote à venda');
+$('chWal').click(); await sleep(150);
+const wb = $('wBody').textContent;
+ok(/16/.test(wb) && /alcançou 10 HYPAR/.test(wb) && $('wLink').value.includes('ref=xyz12345') && /créditos recebidos/.test(wb) && /2 mensagens/.test(wb), 'carteira: saldo, aviso, link, amigos e histórico');
+console.log(`\n${pass} ok, ${fail} falharam`); process.exit(fail ? 1 : 0);
