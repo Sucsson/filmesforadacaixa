@@ -1,7 +1,10 @@
 import CATALOG from '../_catalog.js';
 import CUR from '../_curadoria.js';
+import INCL from '../_inclusao.js';
+import ADAPT from '../_adaptacoes.js';
 // Cada filme ganha, no fim, a curadoria (veja _curadoria.js): 12 experiências, 13 premissas, 14 "por que está no FDC", 15 "E se…?", 16 premissa.
-const WITH_MOODS = CATALOG.map((d) => [...d, ...(CUR[d[0]] || ['', 'E', '', '', ''])]);
+// Etapa 4: 17 data de inclusão ('' = acervo inicial, nunca é novidade) · 18 adaptação literária confirmada ([tipo, obra, autor] ou '').
+const WITH_MOODS = CATALOG.map((d) => [...d, ...(CUR[d[0]] || ['', 'E', '', '', '']), INCL[d[0]] || '', ADAPT[d[0]] || '']);
 import { json, getUser, canSeeCatalog } from '../_lib.js';
 // Acervo completo: só para assinantes ativos e para o dono.
 export const onRequestGet = async ({ request, env }) => {

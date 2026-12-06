@@ -23,3 +23,14 @@ Campos (todos opcionais; omita o que não souber):
 - cf confiança: "média" ou "baixa" (omitir = alta)
 Regra de ouro: na dúvida, deixe o campo de fora. Nunca invente participações, prêmios ou relações.
 Gerar: `python3 curadoria/tecnica/build.py` (o chat cruza diretores e atores repetidos entre filmes do catálogo sozinho).
+
+## Adaptações literárias (functions/_adaptacoes.js) — Etapa 4
+Lista em `curadoria/adaptacoes.py`: `(índice, começo do título no catálogo, tipo, obra, autor)`.
+- Tipos: romance · novela · conto · contos · livro · não ficção · memórias.
+- Só entra o que é CONFIRMADO (filme creditado como baseado no livro/conto). Mangá, HQ, peça de teatro, refilmagem e "inspirado livremente" ficam de fora. Na dúvida, deixe de fora.
+- Ao fazer um lote de ficha técnica, se o campo `ba` for um livro, romance, novela ou conto confirmado, acrescente também aqui.
+Gerar: `python3 curadoria/adaptacoes_build.py` (confere se o título de cada índice bate com o catálogo).
+
+## Data de inclusão (functions/_inclusao.js) — Etapa 4
+Mural "Recém-adicionados na semana". Ao incluir um filme novo no catálogo, registre `"Título": "AAAA-MM-DD"` em `functions/_inclusao.js`.
+Os 506 títulos do acervo inicial (`curadoria/acervo-inicial.json`) não têm data e nunca aparecem como novidade. O teste `tests/etapa4a.test.mjs` falha se um filme novo ficar sem data.

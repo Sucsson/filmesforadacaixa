@@ -89,7 +89,7 @@ async function loadFavs() {
 }
 
 // ---------- catálogo: filtros ----------
-const list = $('list'), q = $('q'), selP = $('pais'), selA = $('ano'), selG = $('grp'), selV = $('vis'), selGe = $('gen'), selN = $('nota'), selC = $('cont'), selDu = $('dur'), selS = $('sent'), selPr = $('prem');
+const list = $('list'), q = $('q'), selP = $('pais'), selA = $('ano'), selG = $('grp'), selV = $('vis'), selGe = $('gen'), selN = $('nota'), selC = $('cont'), selDu = $('dur'), selS = $('sent'), selPr = $('prem'), selO = $('orig');
 const CONT = { 'EUA': 'América do Norte', 'Canadá': 'América do Norte', 'México': 'América do Norte', 'Brasil': 'América do Sul', 'Argentina': 'América do Sul', 'Chile': 'América do Sul', 'Uruguai': 'América do Sul', 'Paraguai': 'América do Sul', 'Colômbia': 'América do Sul', 'Peru': 'América do Sul', 'Japão': 'Ásia', 'Coreia do Sul': 'Ásia', 'Hong Kong': 'Ásia', 'China': 'Ásia', 'Índia': 'Ásia', 'Taiwan': 'Ásia', 'Tailândia': 'Ásia', 'Irã': 'Ásia', 'Austrália': 'Oceania', 'Israel': 'Ásia', 'Nova Zelândia': 'Oceania' };
 const ctry = (d) => d[5].split(', ');
 const conts = (d) => [...new Set(ctry(d).filter((c) => c !== 'Não identificado').map((c) => CONT[c] || 'Europa'))];
@@ -103,6 +103,14 @@ const disp = (d) => { const b = base(d[0]), o = d[10] || ''; const parts = [d[4]
 const qname = (t) => { const m = t.match(/\(([^)]*?),\s*\d{4}\)$/); return (m && !/^\d/.test(m[1]) ? m[1] : t.replace(/\s*\(.*\)\s*$/, '')).trim(); };
 const durTxt = (d) => { const m = d[11]; if (m == null) return 'Série'; const h = Math.floor(m / 60), mm = m % 60; return h ? h + 'h' + (mm ? ' ' + String(mm).padStart(2, '0') + 'min' : '') : mm + ' min'; };
 const meta = (d) => [d[5] === 'Não identificado' ? '' : d[5], d[8] === 'Indefinido' ? '' : d[8], durTxt(d), d[9] != null ? 'IMDb ' + d[9].toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
+// ---------- Etapa 4: novidades e adaptações literárias ----------
+// d[17] = data de inclusão ('' = acervo inicial, que nunca conta como novidade); d[18] = [tipo, obra, autor] da adaptação confirmada.
+const DAY = 864e5, NOVO_DIAS = 7; // mesma janela de functions/_inclusao.js (JANELA_DIAS)
+const addedAt = (d) => (d && d[17] ? Date.parse(d[17] + 'T12:00:00-03:00') : NaN);
+const isNew = (d) => { const t = addedAt(d), a = Date.now() - t; return t === t && a <= NOVO_DIAS * DAY && a >= -DAY; };
+const LITP = { romance: 'no romance', novela: 'na novela', conto: 'no conto', contos: 'nos contos', livro: 'no livro', 'não ficção': 'no livro de não ficção', 'memórias': 'no livro de memórias' };
+const litHTML = (a) => (Array.isArray(a) && a[1] ? `<div class="lit"><span class="tag">📚 Adaptação literária</span>Baseado ${esc(LITP[a[0]] || 'no livro')} <i>${esc(a[1])}</i>, de ${esc(a[2])}</div>` : '');
+const nvdHTML = (d) => (isNew(d) ? `<span class="nvd">🆕 Adicionado em ${new Date(addedAt(d)).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' })}</span>` : '');
 const watchUrl = (d) => 'https://www.google.com/search?hl=pt-BR&gl=br&q=' + encodeURIComponent(qname(d[0]) + (d[4] ? ' ' + d[4] : '') + ' filme onde assistir');
 
 const NC = (n) => (ME.admin ? ' (' + n + ')' : ''); // contagens só para o dono
@@ -122,6 +130,8 @@ function initFilters() {
     for (const o of selN.options) o.textContent = L[o.value]; }
   for (const o of selS.options) { if (!o.dataset.l) o.dataset.l = o.textContent; o.textContent = o.dataset.l + (o.value ? NC(D.filter((d) => (d[12] || '').includes(o.value)).length) : ''); }
   for (const o of selPr.options) { if (!o.dataset.l) o.dataset.l = o.textContent; o.textContent = o.dataset.l + (o.value ? NC(D.filter((d) => (d[13] || '').includes(o.value)).length) : ''); }
+  for (const o of selO.options) { if (!o.dataset.l) o.dataset.l = o.textContent; o.textContent = o.dataset.l + (o.value ? NC(D.filter((d) => d[18]).length) : ''); }
+  for (const o of selV.options) if (o.value === 'novo') { if (!o.dataset.l) o.dataset.l = o.textContent; o.textContent = o.dataset.l + NC(D.filter(isNew).length); }
   { const L = { '': 'Todas as durações', c: 'Curtas (até 40 min)', '90': 'Até 1h30', '120': 'De 1h30 a 2h', '121': 'Mais de 2h', s: 'Séries' };
     for (const o of selDu.options) o.textContent = L[o.value] + NC(D.filter((d) => durOk(d, o.value)).length); }
 }
@@ -129,6 +139,8 @@ function initFilters() {
 function ok(d, t) {
   const v = selV.value, x = st(d);
   if (v === 'fav') { if (!FAV.has(d[0])) return false; }
+  if (v === 'novo' && !isNew(d)) return false;
+  if (selO.value === 'lit' && !d[18]) return false;
   if (tab === 'aval' && !x && !KEEP.has(d[0])) return false;
   if (tab === 'aval' && AVF && x !== AVF && !KEEP.has(d[0])) return false;
   if (tab === 'fav' && !FAV.has(d[0])) return false;
@@ -161,7 +173,7 @@ const LBL = { bom: THUMB.replace('width="20" height="20"', 'width="14" height="1
 function item(d) {
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]);
   const SAVEB = `<button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button>`;
-  return `<li class="${x}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${esc(meta(d))}</div>${premBtn(d)}${premHTML(d)}${BS[d[0]] ? bastHTML(d[0]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}<a class="cmb" href="${fhash(d[0])}" aria-label="Resenhas e discussão">💬</a><a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a></div></li>`;
+  return `<li class="${x}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${BS[d[0]] ? bastHTML(d[0]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}<a class="cmb" href="${fhash(d[0])}" aria-label="Resenhas e discussão">💬</a><a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a></div></li>`;
 }
 
 function stats() {
@@ -194,6 +206,14 @@ function render() {
     groups = Object.keys(m).sort((x, y) => (x === '?' ? 1 : y === '?' ? -1 : y - x)).map((k) => [k === '?' ? 'Ano desconhecido' : k == 1900 ? 'Antes de 1950' : k + '–' + (+k + 9), m[k]]); }
   const nv = D.filter((d) => st(d)).length;
   let html = `<p class="keep">${ME.admin ? rows.length + (rows.length === 1 ? ' título · ' : ' títulos · ') : ''}${ME.admin ? 'você' : 'Você'} avaliou ${nv}. Notas IMDb e durações aproximadas: podem diferir um pouco do site.</p>`;
+  // Mural "Recém-adicionados na semana": só com inclusões reais dos últimos 7 dias, sem filtro nem busca ativos
+  const novos = D.filter(isNew).sort((a, b) => addedAt(b) - addedAt(a) || a[0].localeCompare(b[0], 'pt'));
+  let mural = '';
+  if (tab === 'all' && !(q.value.trim() || FILT.some((x) => x.value))) {
+    if (novos.length) mural = `<section class="novos" aria-labelledby="nvT"><h2 id="nvT">🆕 Recém-adicionados na semana</h2><p class="nvs">${novos.length} ${novos.length === 1 ? 'filme entrou' : 'filmes entraram'} no catálogo nos últimos ${NOVO_DIAS} dias.</p><ul>${novos.slice(0, 6).map(item).join('')}</ul>${novos.length > 6 ? `<button type="button" class="nvall" data-novos>Ver todos os ${novos.length} recém-adicionados</button>` : ''}</section>`;
+    else if (ME.admin) mural = '<p class="keep">🆕 Mural de novidades escondido: nenhum filme entrou no catálogo nos últimos 7 dias (datas em functions/_inclusao.js).</p>';
+  }
+  html = mural + html;
   for (const [name, rs] of groups) { if (!rs.length) continue; html += (name ? `<h2>${esc(name)}${ME.admin ? ` <span class="note">· ${rs.length}</span>` : ''}</h2>` : '') + `<ul style="margin-top:${name ? 0 : 14}px">` + rs.map(item).join('') + '</ul>'; }
   list.innerHTML = rows.length ? html : tab === 'lista' && !SV.size ? '<p class="empty">Sua lista está vazia. Toque em Salvar num filme para guardá-lo aqui.</p>' : tab === 'aval' && !nv ? '<p class="empty">Você ainda não avaliou nenhum filme.</p>' : '<p class="empty">Nenhum título com esses filtros. <button type="button" class="clr2" data-clear>Limpar filtros</button></p>';
 }
@@ -223,19 +243,19 @@ const onTab = (e) => { const b = e.target.closest('[data-tab]'); if (!b) return;
   tab = b.dataset.tab; KEEP.clear(); render(); };
 $('stats').addEventListener('click', onTab); $('sstats').addEventListener('click', onTab);
 $('avf').addEventListener('click', (e) => { const b = e.target.closest('[data-avf]'); if (!b) return; AVF = b.dataset.avf; KEEP.clear(); render(); });
-// Filtros específicos: abre e fecha; mostra quantos estão em uso
-const MORE = [selP, selA, selGe, selDu, selN, selV, selG];
+// Filtros avançados: abre e fecha; mostra quantos estão em uso
+const MORE = [selP, selA, selGe, selDu, selN, selV, selO, selG];
 function moreCount() { const n = MORE.filter((x) => x !== selG && x.value).length + (selG.value && selG.value !== 'fonte' ? 1 : 0); $('moreN').textContent = n ? n : ''; $('moreN').hidden = !n; }
 $('more').addEventListener('click', () => { const box = $('fmore'), open = box.hidden; box.hidden = !open; $('more').setAttribute('aria-expanded', open); });
 // Ao rolar e os cards do topo sumirem, a faixa compacta aparece na barra fixa
 if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => document.body.classList.toggle('stuck', !en.isIntersecting && en.boundingClientRect.top < 0)).observe($('stats'));
-const FILT = [selPr, selS, selP, selA, selV, selGe, selN, selC, selDu];
+const FILT = [selPr, selS, selP, selA, selV, selGe, selN, selC, selDu, selO];
 function showClr() { $('clr').hidden = !(q.value.trim() || FILT.some((x) => x.value)); moreCount(); }
 function clearFilters() { q.value = ''; FILT.forEach((x) => { x.value = ''; }); render(); }
 q.addEventListener('input', render);
-[selPr, selS, selP, selA, selG, selV, selGe, selN, selC, selDu].forEach((x) => x.addEventListener('change', render));
+[selPr, selS, selP, selA, selG, selV, selGe, selN, selC, selDu, selO].forEach((x) => x.addEventListener('change', render));
 $('clr').addEventListener('click', clearFilters);
-list.addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) clearFilters(); });
+list.addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) clearFilters(); if (e.target.closest('[data-novos]')) { selV.value = 'novo'; KEEP.clear(); render(); list.scrollIntoView({ block: 'start' }); } });
 // botão de voltar ao topo
 const topB = $('totop');
 addEventListener('scroll', () => { const on = scrollY > 700; if (on && topB.hidden) { topB.hidden = false; requestAnimationFrame(() => topB.classList.add('on')); } else if (!on && !topB.hidden) { topB.classList.remove('on'); topB.hidden = true; } }, { passive: true });
@@ -349,7 +369,7 @@ function showPick() {
     pickEl.hidden = false; return;
   }
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
-  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${esc(meta(d))}</p>${premBtn(d)}${premHTML(d)}${BS[d[0]] ? bastHTML(d[0]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
+  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${esc(meta(d))}</p>${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${BS[d[0]] ? bastHTML(d[0]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
   pickEl.hidden = false;
 }
 showPick();
@@ -552,7 +572,7 @@ const chSay = (role, html, cls = '') => { const el = document.createElement('div
 const chFilm = (f) => { const el = document.createElement('div'); el.className = 'chf';
   const d = [f.t, '', 0, '', f.y]; const m = [f.c, f.g, f.m ? (f.m >= 60 ? Math.floor(f.m / 60) + 'h' + (f.m % 60 ? String(f.m % 60).padStart(2, '0') + 'min' : '') : f.m + 'min') : '', f.r != null ? 'IMDb ' + String(f.r).replace('.', ',') : ''].filter(Boolean).join(' · ');
   const v = CHF[f.t] || '';
-  el.innerHTML = `<b>${esc(f.t)}</b><p>${esc(f.s || '')}</p><small>${esc(m)}</small><a href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">▶ Onde assistir</a>`
+  el.innerHTML = `<b>${esc(f.t)}</b><p>${esc(f.s || '')}</p><small>${esc(m)}</small>${litHTML(f.a)}<a href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">▶ Onde assistir</a>`
     + `<div class="chact"><button type="button" class="chsv${SV.has(f.t) ? ' on' : ''}">${SV.has(f.t) ? '✓ Na sua lista' : '＋ Salvar na lista'}</button>`
     + `<span>Gostou da indicação?</span><button type="button" class="chv${v === 'bom' ? ' on' : ''}" data-v="bom" aria-label="Boa indicação">👍</button><button type="button" class="chv${v === 'ruim' ? ' on' : ''}" data-v="ruim" aria-label="Indicação ruim">👎</button></div>`;
   el.querySelector('.chsv').addEventListener('click', (e) => {
@@ -858,7 +878,7 @@ function cDraw() {
     const f = j.film, d = [f.t, '', 0, '', f.y], m = [f.c, f.g, f.r != null ? 'IMDb ' + Number(f.r).toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
     const mine = j.reviews.find((r) => r.mine);
     cview.innerHTML = `<div class="chead">${out}<a href="#comunidade" class="cbk">Comunidade</a></div>`
-      + `<div class="cfilm">${filmArt(f.t, f.p, f.y, f.l, false, FAV.has(f.t))}<h2>${esc(ctitle(f.t))}</h2><p class="m">${esc(m)}</p><p class="sy">${esc(f.s || '')}</p><a class="watch" href="${watchUrl(d)}" data-onde="${esc(f.t)}" target="_blank" rel="noopener">▶ Onde assistir</a></div>`
+      + `<div class="cfilm">${filmArt(f.t, f.p, f.y, f.l, false, FAV.has(f.t))}<h2>${esc(ctitle(f.t))}</h2><p class="m">${esc(m)}</p>${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p><a class="watch" href="${watchUrl(d)}" data-onde="${esc(f.t)}" target="_blank" rel="noopener">▶ Onde assistir</a></div>`
       + onboardHTML(j)
       + `<section class="cbox"><h3>✍️ Resenhas <span class="cn">${j.reviews.length}</span></h3>${SPOILER_NOTE}`
       + (canWrite(j) && !mine ? editorHTML('review', { film: f.t, ph: 'O que o filme despertou em você? Interpretações, sensações, cenas marcantes. Marque spoiler se contar segredos da trama.' }) : '')
@@ -1029,7 +1049,7 @@ function ticketHTML(f, why, full) {
   const m = [f.c, f.g, f.m ? durTxt([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, f.m]) : '', f.r != null ? 'IMDb ' + Number(f.r).toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
   return `<div class="tkc pop-in"><div class="tkm">${filmArt(f.t, f.p, f.y, f.l, false, false)}<p class="tkk">${full ? 'Sua indicação' : 'Sua 1ª indicação grátis'}</p><h4>${esc(base(f.t))}${f.y ? ` <small>(${f.y})</small>` : ''}</h4><p class="m">${esc(m)}</p>`
     + (why && why.length ? `<div class="why">${why.map((w) => `<span>✓ ${esc(w)}</span>`).join('')}</div>` : '')
-    + `<p class="sy">${esc(f.s || '')}</p>${BS[f.t] ? bastHTML(f.t) : ''}<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}" target="_blank" rel="noopener">▶ Onde assistir</a>${BS[f.t] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div></div>`
+    + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${BS[f.t] ? bastHTML(f.t) : ''}<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}" target="_blank" rel="noopener">▶ Onde assistir</a>${BS[f.t] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div></div>`
     + `<div class="tks" aria-hidden="true"><small>FDC</small><b>${full ? 'Admit one' : 'Indicação 1 de 3'}</b><small>Nº ${n}</small></div></div>`;
 }
 function trNextHTML() {

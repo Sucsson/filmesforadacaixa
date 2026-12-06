@@ -66,3 +66,4 @@ supabase/schema.sql     tabelas do banco
 
 Edite `functions/_catalog.js` (cada filme é uma linha:
 `[título, fonte, 0, nota, ano, países, "", sinopse, gêneros, imdb, título original, duração em minutos]`).
+Ao incluir um filme novo, registre a data em `functions/_inclusao.js` (é o que alimenta o mural "Recém-adicionados na semana"). Adaptações literárias confirmadas: `curadoria/adaptacoes.py` (veja `curadoria/LEIA-ME.md`).

@@ -808,7 +808,7 @@ body.cmode .bar,body.cmode #list{display:none!important}
 .comub .ca{font:700 26px/1 Inter,sans-serif;color:#ffd76a}
 .comub.on{background:linear-gradient(135deg,#ffd76a,#f0c43c);color:#3b1a05}.comub.on b,.comub.on .ca{color:#5a1a10}.comub.on small{color:#5a3a10}.comub.on .ci{background:#9c0f27}
 
-/* Barra de filtros: os principais à mostra, o resto em "Filtros específicos" */
+/* Barra de filtros: os principais à mostra, o resto em "Filtros avançados" */
 .bar{flex-direction:column;flex-wrap:nowrap;gap:8px}
 .fmain,.fmore{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .fmain>input,.fmain>select,.fmore>select{flex:1 1 200px}
@@ -843,6 +843,22 @@ body.nochat .chatfab{display:none!important}
  .fmore{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fmore[hidden]{display:none}.fmore>select{min-width:0;width:100%;font-size:13.5px}
  .sst{min-height:32px;padding:0 10px;font-size:12px}
 }
+
+/* Etapa 4: Premissa e Sentimento em destaque (os filtros que são a curadoria do FDC) */
+.fkey{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:2 1 420px;padding:8px 10px 10px;border-radius:14px;background:light-dark(#fff1c9,#33240f);border:1.5px solid #c9a227}
+.fkl{flex:1 0 100%;font:800 12px/1 var(--cond);letter-spacing:1.6px;text-transform:uppercase;color:light-dark(#9c0f27,#ffd76a)}
+.fkey>select{flex:1 1 180px;min-height:44px;font-weight:700;font-size:15px;border:2px solid #c9a227;background:var(--card)}
+/* Etapa 4: mural de novidades e adaptação literária */
+.novos{margin:14px 0 6px;padding:12px 14px 4px;border-radius:16px;border:1.5px solid #c9a227;background:light-dark(#fffaf0,#24171a)}
+.novos h2{margin:0 0 2px!important;font:800 20px/1.1 var(--cond)!important;letter-spacing:1.4px;text-transform:uppercase;color:light-dark(#9c0f27,#ffd76a)}
+.novos .nvs{margin:0 0 8px;font-size:13.5px;color:var(--soft)}
+.novos ul{margin-top:0!important}
+.novos .nvall{display:block;margin:4px 0 10px;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #c9a227;background:var(--card);color:var(--ink);font:600 13.5px Inter,sans-serif;cursor:pointer}
+.nvd{display:inline-block;margin:4px 0 0;font:700 11.5px Inter,sans-serif;color:light-dark(#4f7a3a,#a7d58f)}
+.lit{margin:6px 0 2px;font-size:13px;line-height:1.4;color:var(--soft)}
+.lit .tag{margin:0 6px 0 0;background:light-dark(#e8eefc,#1f2a44);color:light-dark(#22408a,#a9c0ff);letter-spacing:.3px}
+.lit i{font-style:italic}
+@media(max-width:699px){.fmain>.fkey{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:6px;padding:8px}.fkey>select{min-width:0;width:100%;font-size:15px}}
 </style>
 </head>
 <body class="guest visitor"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -880,10 +896,12 @@ body.nochat .chatfab{display:none!important}
   <div class="avf" id="avf" hidden aria-label="Separar avaliados"></div>
   <div class="fmain">
   <input id="q" type="search" placeholder="Buscar título ou sinopse…" aria-label="Buscar título ou sinopse">
+  <div class="fkey" role="group" aria-label="Os filtros da curadoria FDC"><span class="fkl">✨ Escolha pela curadoria</span>
   <select id="prem" class="sent" aria-label="Por que é fora da caixa"><option value="">📦 Que premissa?</option><option value="E">📦 E se…?</option><option value="T">⏳ Tempo fora de ordem</option><option value="R">🚪 Realidades alternativas</option><option value="A">💗 Amores incomuns</option><option value="I">🎭 Jogos de identidade</option><option value="X">🎈 O impossível acontece</option><option value="S">🧪 Experimentos sociais</option><option value="D">🧭 Destinos improváveis</option><option value="M">⛵ Mundos imaginários</option></select>
   <select id="sent" class="sent" aria-label="O que você quer sentir"><option value="">🎭 O que quer sentir?</option><option value="r">😂 Para dar boas risadas</option><option value="a">💘 Para se apaixonar</option><option value="i">✨ Para sair inspirado</option><option value="p">🧠 Para pensar na vida</option><option value="s">😮 Para se surpreender</option><option value="g">🔎 Para ficar intrigado</option><option value="e">🥹 Para se emocionar</option><option value="v">🎈 Para viajar sem sair do lugar</option><option value="b">🤯 Para ficar de boca aberta</option><option value="c">🍿 Para assistir acompanhado</option></select>
+  </div>
   <select id="cont" aria-label="Continente"></select>
-  <button type="button" id="more" class="more" aria-expanded="false" aria-controls="fmore">＋ Filtros específicos <span id="moreN" class="moren" hidden></span></button>
+  <button type="button" id="more" class="more" aria-expanded="false" aria-controls="fmore">＋ Filtros avançados <span id="moreN" class="moren" hidden></span></button>
   <button type="button" id="clr" class="clr" hidden>✕ Limpar filtros</button>
   </div>
   <div class="fmore" id="fmore" hidden>
@@ -892,7 +910,8 @@ body.nochat .chatfab{display:none!important}
   <select id="gen" aria-label="Gênero"></select>
   <select id="dur" aria-label="Duração"><option value="">Todas as durações</option><option value="c">Curtas (até 40 min)</option><option value="90">Até 1h30</option><option value="120">De 1h30 a 2h</option><option value="121">Mais de 2h</option><option value="s">Séries</option></select>
   <select id="nota" aria-label="Nota IMDb"><option value="">Todas as notas IMDb</option><option value="8">IMDb 8 ou mais</option><option value="7">IMDb 7 ou mais</option><option value="6">IMDb 6 ou mais</option><option value="-6">IMDb abaixo de 6</option><option value="none">Sem nota</option></select>
-  <select id="vis" aria-label="Avaliação"><option value="">Todas as avaliações</option><option value="bom">Bons</option><option value="ruim">Ruins</option><option value="nao">Ainda não avaliei</option><option value="fav">⭐ Favoritos do Público</option></select>
+  <select id="vis" aria-label="Avaliação"><option value="">Todas as avaliações</option><option value="bom">Bons</option><option value="ruim">Ruins</option><option value="nao">Ainda não avaliei</option><option value="fav">⭐ Favoritos do Público</option><option value="novo">🆕 Recém-adicionados</option></select>
+  <select id="orig" aria-label="Origem da história"><option value="">Todas as origens</option><option value="lit">📚 Adaptações literárias</option></select>
   <select id="grp" aria-label="Agrupar por"><option value="fonte">Sem agrupar</option><option value="cont">Agrupar por continente</option><option value="pais">Agrupar por país</option><option value="decada">Agrupar por década</option></select>
   </div>
 </div>
@@ -953,5 +972,5 @@ body.nochat .chatfab{display:none!important}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261206g4"></script>
+<script type="module" src="/app.js?v=20261206e4a"></script>
 </body></html>
