@@ -20,7 +20,7 @@ a{color:var(--gold2)}
 .nav a i{font-style:normal;width:22px;text-align:center}
 .side .back{margin-top:auto;display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 13.5px Inter,sans-serif;justify-content:center}
 .side .back:hover{border-color:var(--gold)}
-main{padding:26px clamp(16px,3vw,40px) 60px;max-width:1500px;width:100%}
+main{padding:26px clamp(16px,3vw,40px) 40vh;max-width:1500px;width:100%}
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 22px}
 .top h1{margin:0;font:italic 700 clamp(28px,3.2vw,38px)/1.1 var(--serif);color:var(--ink)}
 .top p{margin:4px 0 0;color:var(--soft);font-size:13.5px}
@@ -68,7 +68,7 @@ li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 0;bo
 .ok{background:rgba(63,179,127,.16);color:#7fe0b1}.soon{background:rgba(240,196,60,.16);color:var(--gold2)}.off{background:rgba(255,255,255,.08);color:var(--soft)}
 .pend{background:rgba(79,163,168,.16);color:#9fd8db}.exp{background:rgba(255,143,163,.12);color:var(--rose)}.d7{background:rgba(240,196,60,.2);color:var(--gold2)}
 .msg{font-size:12.8px;color:var(--soft);min-height:18px;line-height:1.5}
-.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:2px 0 12px}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px;margin:2px 0 12px}
 .tot div,.dtot div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
 .tot b,.dtot b{display:block;font:700 23px/1.1 var(--cond);color:var(--gold2)}.tot span,.dtot span{font-size:11.5px;color:var(--soft)}
 .dtot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.dtot b{font-size:21px}
@@ -94,6 +94,25 @@ li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 0;bo
 #dashCard .chart{max-width:980px;margin:0 auto}
 #leadsCard ul,#cardCard ul,#modCard ul{max-height:560px;overflow:auto;padding-right:4px;scrollbar-color:var(--line) transparent}
 .brand b{display:flex;flex-direction:column}.brand .b1{font:inherit;letter-spacing:inherit;color:var(--ink);text-transform:uppercase}
+
+/* Grade das seções: usa a largura toda da tela */
+main{max-width:none}
+.board{display:grid;grid-template-columns:minmax(0,1fr);gap:0 18px;align-items:start}
+.board>.sec{min-width:0}
+@media(min-width:1000px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.s-fin{grid-area:fin}.s-sub{grid-area:sub}.s-lead{grid-area:lead}.s-com{grid-area:com}.s-ai{grid-area:ai}.s-tools{grid-area:tools}
+@media(min-width:1000px){.board{grid-template-areas:"fin fin" "sub lead" "com ai" "tools tools"}}
+@media(min-width:1700px){.board{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"fin fin sub" "lead com ai" "tools tools tools"}.s-tools .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* monitor grande: quase tudo cabe numa tela só */
+@media(min-width:2200px){
+ .board{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"fin fin sub lead" "com ai tools lead"}
+ .s-tools .grid2{grid-template-columns:minmax(0,1fr)}
+ #leadsCard ul{max-height:max(480px,calc(100vh - 430px))!important}
+}
+#leadsCard ul,#cardCard ul,#modCard ul{max-height:480px}
+/* seção que acabou de ser escolhida no menu */
+.sec.flash>.card,.sec.flash .card{animation:flash 1.4s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--gold),0 10px 30px rgba(0,0,0,.25)}100%{box-shadow:0 0 0 0 transparent,0 10px 30px rgba(0,0,0,.25)}}
 </style></head><body><div class="shell">
 <aside class="side"><div class="brand"><b><span class="b1">Filmes</span><em>Fora da Caixa</em></b><span>Painel de Controle</span></div>
 <nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
@@ -330,13 +349,13 @@ async function load(openGift = false) {
   ${kpi('🎯', 'Conversão', conv.toFixed(1).replace('.', ',') + '%', 'cadastros que viraram assinantes', 'var(--rose)')}
   ${kpi('🎁', 'Cortesias ativas', gifts.length, 'acessos liberados sem cobrança', 'var(--wine2)')}
   </div></section>
-  <section class="sec" id="financeiro"><div class="sech"><h2>Financeiro</h2><span>entradas, saídas e saldo</span></div>
+  <div class="board"><section class="sec s-fin" id="financeiro"><div class="sech"><h2>Financeiro</h2><span>entradas, saídas e saldo</span></div>
   <div class="card" id="dashCard"></div></section>
-  <div class="grid2"><section class="sec" id="assinaturas"><div class="sech"><h2>Assinaturas</h2><span>cobranças no cartão</span></div><div class="card" id="cardCard"></div></section>
-  <section class="sec" id="leads"><div class="sech"><h2>Leads</h2><span>quem se cadastrou</span></div><div class="card" id="leadsCard"></div></section></div>
-  <div class="grid2"><section class="sec" id="comunidade"><div class="sech"><h2>Comunidade</h2><span>moderação e participação</span></div><div class="card" id="modCard"></div></section>
-  <section class="sec" id="chat"><div class="sech"><h2>Chat com IA</h2><span>uso e custo</span></div><div class="card" id="aiCard"></div></section></div>
-  <section class="sec" id="ferramentas"><div class="sech"><h2>Cortesias e créditos</h2><span>ações rápidas</span></div><div class="grid2">
+  <section class="sec s-sub" id="assinaturas"><div class="sech"><h2>Assinaturas</h2><span>cobranças no cartão</span></div><div class="card" id="cardCard"></div></section>
+  <section class="sec s-lead" id="leads"><div class="sech"><h2>Leads</h2><span>quem se cadastrou</span></div><div class="card" id="leadsCard"></div></section>
+  <section class="sec s-com" id="comunidade"><div class="sech"><h2>Comunidade</h2><span>moderação e participação</span></div><div class="card" id="modCard"></div></section>
+  <section class="sec s-ai" id="chat"><div class="sech"><h2>Chat com IA</h2><span>uso e custo</span></div><div class="card" id="aiCard"></div></section>
+  <section class="sec s-tools" id="ferramentas"><div class="sech"><h2>Cortesias e créditos</h2><span>ações rápidas</span></div><div class="grid2">
   <div class="card"><h2>🎁 Dar cortesia</h2>
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
   <label for="em">E-mail</label><input id="em" type="email" placeholder="cliente@email.com">
@@ -347,7 +366,7 @@ async function load(openGift = false) {
   <div class="card"><h2>💬 Dar créditos do chat</h2><p class="msg">Para compensar uma falha ou presentear alguém.</p>
   <label for="cge">E-mail</label><input id="cge" type="email" placeholder="cliente@email.com">
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
-  <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section>`;
+  <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod();
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
@@ -376,6 +395,15 @@ const spy = () => {
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = navA[navA.length - 1]; // chegou ao fim
   mark(cur);
 };
-navA.forEach((a) => a.addEventListener('click', () => { mark(a); navLock = Date.now() + 900; }));
+navA.forEach((a) => a.addEventListener('click', (e) => {
+  const el = document.querySelector(a.getAttribute('href')); if (!el) return;
+  e.preventDefault(); mark(a); navLock = Date.now() + 1200;
+  const r = el.getBoundingClientRect(), bar = matchMedia('(max-width:999px)').matches ? document.querySelector('.side').offsetHeight : 0;
+  const room = innerHeight - bar;
+  const y = scrollY + r.top - bar - (r.height < room - 40 ? (room - r.height) / 2 : 16);
+  scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  history.replaceState(null, '', a.getAttribute('href'));
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}));
 addEventListener('scroll', spy, { passive: true }); setTimeout(spy, 1500);
 </script></body></html>
