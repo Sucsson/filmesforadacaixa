@@ -7,8 +7,12 @@
 <meta name="theme-color" content="#fdf8ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1a17" media="(prefers-color-scheme: dark)">
 <title>Filmes Fora da Caixa</title>
 <meta name="description" content="O cinema que foge do óbvio: mais de 500 filmes com ideias extraordinárias, histórias improváveis e premissas que despertam a curiosidade, de mais de 40 países.">
-<link rel="icon" href="/icone.png">
-<link rel="apple-touch-icon" href="/icone.png">
+<!-- Ícone da tela inicial (Etapa 4): gerado por scripts/icones.py a partir de public/icons/fonte.png. A imagem social (og:image) é outra: /icone.png -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Fora da Caixa"><meta name="application-name" content="Fora da Caixa">
 <meta property="og:title" content="Filmes Fora da Caixa"><meta property="og:description" content="O cinema que foge do óbvio. Filmes com ideias extraordinárias e premissas que despertam a curiosidade. Sorteie um filme!"><meta property="og:image" content="/icone.png">
 <link rel="preload" href="/fonts/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
@@ -98,7 +102,7 @@ li .sy{font-size:14px;margin-top:8px;line-height:1.45}
 .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .acts button{min-height:40px;padding:0 12px;font-size:13px}
 .bst{margin:8px 0 2px;padding:10px 12px;border-radius:10px;background:light-dark(#fff3d6,#3a2a12);border-left:3px solid #e0a526;font-size:14px;line-height:1.5;color:light-dark(#3b2410,#f3e3c3)}
-.bst b{display:block;font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:light-dark(#9c0f27,#ffd76a);margin-bottom:3px}
+.bst>b{display:block;font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:light-dark(#9c0f27,#ffd76a);margin-bottom:3px}
 .acts button.bsb{color:light-dark(#8a5a00,#ffd76a);border-color:#e0a526}
 .acts button.bsb[aria-expanded=true]{background:light-dark(#fff3d6,#3a2a12)}
 .pick .bs{background:#fff3d6;color:#7a4a00;border:1.5px solid #e0a526}
@@ -859,6 +863,12 @@ body.nochat .chatfab{display:none!important}
 .lit .tag{margin:0 6px 0 0;background:light-dark(#e8eefc,#1f2a44);color:light-dark(#22408a,#a9c0ff);letter-spacing:.3px}
 .lit i{font-style:italic}
 @media(max-width:699px){.fmain>.fkey{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:6px;padding:8px}.fkey>select{min-width:0;width:100%;font-size:15px}}
+/* Etapa 4: bastidores com ficha técnica e "também no catálogo" */
+.bst p{margin:0 0 6px}.bst h5{margin:10px 0 4px;font:800 12px/1 var(--cond);letter-spacing:1.4px;text-transform:uppercase;color:light-dark(#284f55,#8fc7c9)}
+.bst .tec{margin:0;padding:0;list-style:none;font-size:13.5px;line-height:1.45}.bst ul.tec{display:block!important;grid-template-columns:none!important;gap:0!important}.bst ul.tec>li{display:block!important;margin:0 0 4px!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:0!important;width:auto!important;animation:none!important}.bst .tec strong{font-weight:700;margin-right:4px}
+.bst .tfl{display:inline;min-height:0;padding:0;border:0;background:none;color:light-dark(#9c0f27,#ffd76a);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.bst .tcf{margin:4px 0 0;font-size:12px;opacity:.8}
+.cfilm .bst{margin:10px 0}
 </style>
 </head>
 <body class="guest visitor"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -972,5 +982,5 @@ body.nochat .chatfab{display:none!important}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261206e4a"></script>
+<script type="module" src="/app.js?v=20261206e4b"></script>
 </body></html>

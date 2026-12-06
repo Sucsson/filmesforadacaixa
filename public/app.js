@@ -80,9 +80,37 @@ async function loadUserState() {
     pushState();
   } catch (e) {}
 }
-let BS = {}; // bastidores: {titulo: texto}
-async function loadBast() { try { BS = await fetch('/bastidores.json').then((r) => r.json()); render(); showPick(); } catch (e) {} }
-const bastHTML = (t) => `<div class="bst" hidden><b>🎬 Bastidores</b>${esc(BS[t])}</div>`;
+// ---------- bastidores e ficha técnica (Etapa 4) ----------
+// Vêm do servidor junto com o filme: d[19] curiosidade de bastidores, d[20] ficha técnica (só no catálogo do assinante).
+// Filme já revelado na conta grátis (ingresso, chat) traz só a curiosidade (f.b).
+const TL = [['di', 'Direção'], ['ro', 'Roteiro'], ['el', 'Elenco principal'], ['ps', 'Participações'], ['pr', 'Prêmios e indicações'], ['ba', 'Baseado em'], ['cu', 'Curiosidade de produção']];
+const pplOf = (f) => [...String(f.di || '').split(/,| e /), ...String(f.el || '').replace(/\([^)]*\)/g, '').split(';')]
+  .map((x) => x.replace(/^\s*(animação:.*|vozes.*)$/i, '').trim()).filter((x) => /\S+\s+\S+/.test(x) && x.length <= 40);
+let PPL = null, PPL_D = null; // pessoa da ficha (direção/elenco) -> filmes do catálogo: a "filmografia" dentro do FDC
+function people() {
+  if (PPL && PPL_D === D) return PPL;
+  PPL = new Map(); PPL_D = D;
+  D.forEach((d) => { if (d[20]) for (const n of new Set(pplOf(d[20]))) { const k = norm(n); if (!PPL.has(k)) PPL.set(k, { n, ts: [] }); PPL.get(k).ts.push(d[0]); } });
+  return PPL;
+}
+const hasB = (d) => !!(d && (d[19] || (d[20] && typeof d[20] === 'object')));
+function bastHTML(t, b, f) {
+  let h = b ? `<p>${esc(b)}</p>` : '';
+  if (f && typeof f === 'object') {
+    const rows = TL.filter(([k]) => f[k]).map(([k, l]) => `<li><strong>${l}</strong> ${esc(f[k])}</li>`).join('');
+    if (rows) h += `<h5>🎞️ Ficha técnica</h5><ul class="tec">${rows}</ul>` + (f.cf ? `<p class="tcf">Ficha com confiança ${esc(f.cf)}: alguns dados ainda podem ser revisados.</p>` : '');
+    const also = [...new Set(pplOf(f))].map((n) => { const p = people().get(norm(n)); const o = p ? p.ts.filter((x) => x !== t) : [];
+      return o.length ? `<li><strong>${esc(n)}</strong> também em ${o.slice(0, 4).map((x) => `<button type="button" class="tfl" data-find="${esc(x)}">${esc(base(x))}</button>`).join(', ')}</li>` : ''; }).join('');
+    if (also) h += `<h5>🔗 Também no catálogo</h5><ul class="tec">${also}</ul>`;
+  }
+  return h ? `<div class="bst" hidden><b>🎬 Bastidores</b>${h}</div>` : '';
+}
+// "Também no catálogo": tocar num título leva até ele na lista
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-find]'); if (!b || !FULL()) return;
+  if (document.body.classList.contains('cmode')) { history.pushState(null, '', location.pathname + location.search); document.body.classList.remove('cmode'); $('cview').hidden = true; }
+  tab = 'all'; KEEP.clear(); FILT.forEach((x) => { x.value = ''; }); q.value = base(b.dataset.find); render(); list.scrollIntoView({ block: 'start' });
+});
 async function loadFavs() {
   try { const L = await fetch('/api/favs').then((r) => r.json()); FAV = new Set(Array.isArray(L) ? L : []); } catch (e) {}
   render();
@@ -173,7 +201,7 @@ const LBL = { bom: THUMB.replace('width="20" height="20"', 'width="14" height="1
 function item(d) {
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]);
   const SAVEB = `<button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button>`;
-  return `<li class="${x}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${BS[d[0]] ? bastHTML(d[0]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${BS[d[0]] ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}<a class="cmb" href="${fhash(d[0])}" aria-label="Resenhas e discussão">💬</a><a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a></div></li>`;
+  return `<li class="${x}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}<a class="cmb" href="${fhash(d[0])}" aria-label="Resenhas e discussão">💬</a><a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a></div></li>`;
 }
 
 function stats() {
@@ -369,7 +397,7 @@ function showPick() {
     pickEl.hidden = false; return;
   }
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
-  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${esc(meta(d))}</p>${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${BS[d[0]] ? bastHTML(d[0]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a>${BS[d[0]] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
+  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${esc(meta(d))}</p>${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}" target="_blank" rel="noopener">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
   pickEl.hidden = false;
 }
 showPick();
@@ -878,7 +906,7 @@ function cDraw() {
     const f = j.film, d = [f.t, '', 0, '', f.y], m = [f.c, f.g, f.r != null ? 'IMDb ' + Number(f.r).toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
     const mine = j.reviews.find((r) => r.mine);
     cview.innerHTML = `<div class="chead">${out}<a href="#comunidade" class="cbk">Comunidade</a></div>`
-      + `<div class="cfilm">${filmArt(f.t, f.p, f.y, f.l, false, FAV.has(f.t))}<h2>${esc(ctitle(f.t))}</h2><p class="m">${esc(m)}</p>${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p><a class="watch" href="${watchUrl(d)}" data-onde="${esc(f.t)}" target="_blank" rel="noopener">▶ Onde assistir</a></div>`
+      + `<div class="cfilm">${filmArt(f.t, f.p, f.y, f.l, false, FAV.has(f.t))}<h2>${esc(ctitle(f.t))}</h2><p class="m">${esc(m)}</p>${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${(() => { const x = (D || []).find((y) => y[0] === f.t); return hasB(x) ? bastHTML(f.t, x[19], x[20]) : f.b ? bastHTML(f.t, f.b) : ''; })().replace('<div class="bst" hidden>', '<div class="bst">')}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(f.t)}" target="_blank" rel="noopener">▶ Onde assistir</a></div>`
       + onboardHTML(j)
       + `<section class="cbox"><h3>✍️ Resenhas <span class="cn">${j.reviews.length}</span></h3>${SPOILER_NOTE}`
       + (canWrite(j) && !mine ? editorHTML('review', { film: f.t, ph: 'O que o filme despertou em você? Interpretações, sensações, cenas marcantes. Marque spoiler se contar segredos da trama.' }) : '')
@@ -1049,7 +1077,7 @@ function ticketHTML(f, why, full) {
   const m = [f.c, f.g, f.m ? durTxt([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, f.m]) : '', f.r != null ? 'IMDb ' + Number(f.r).toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
   return `<div class="tkc pop-in"><div class="tkm">${filmArt(f.t, f.p, f.y, f.l, false, false)}<p class="tkk">${full ? 'Sua indicação' : 'Sua 1ª indicação grátis'}</p><h4>${esc(base(f.t))}${f.y ? ` <small>(${f.y})</small>` : ''}</h4><p class="m">${esc(m)}</p>`
     + (why && why.length ? `<div class="why">${why.map((w) => `<span>✓ ${esc(w)}</span>`).join('')}</div>` : '')
-    + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${BS[f.t] ? bastHTML(f.t) : ''}<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}" target="_blank" rel="noopener">▶ Onde assistir</a>${BS[f.t] ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div></div>`
+    + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.b ? bastHTML(f.t, f.b) : ''}<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}" target="_blank" rel="noopener">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div></div>`
     + `<div class="tks" aria-hidden="true"><small>FDC</small><b>${full ? 'Admit one' : 'Indicação 1 de 3'}</b><small>Nº ${n}</small></div></div>`;
 }
 function trNextHTML() {
@@ -1165,7 +1193,6 @@ let READY_OK; const READY = new Promise((r) => (READY_OK = r));
 (async () => {
   setMode();
   loadFavs();
-  loadBast();
   try { await initSupabase(); } catch (e) { READY_OK(); return; }
   await refreshMe(); READY_OK(); chLoad();
   const qs = new URLSearchParams(location.search);

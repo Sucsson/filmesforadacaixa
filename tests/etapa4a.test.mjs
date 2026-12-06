@@ -47,7 +47,7 @@ const call = (tok) => cat.onRequestGet({ request: new Request('https://site.test
 ok((await call()).status === 401, 'catálogo sem login: 401');
 ok((await call('tFree')).status === 403, 'catálogo para conta grátis: 403 (adaptações e datas não vazam)');
 const rows = await (await call('tSub')).json();
-ok(rows.length === CATALOG.length && rows.every((r) => r.length === 19), 'assinante recebe o catálogo com os campos 17 (inclusão) e 18 (adaptação)');
+ok(rows.length === CATALOG.length && rows.every((r) => r.length >= 19), 'assinante recebe o catálogo com os campos 17 (inclusão) e 18 (adaptação)');
 const L = rows.find((r) => r[0] === 'Laranja Mecânica (1971)'), P = rows.find((r) => r[0] === 'Primer (2004)');
 ok(Array.isArray(L[18]) && L[18][0] === 'romance' && P[18] === '', 'adaptação só no filme confirmado');
 ok(rows.filter((r) => INICIAL.includes(r[0])).every((r) => r[17] === ''), 'acervo inicial sem data: nunca aparece como novidade');
@@ -94,16 +94,16 @@ const sample = rows.slice(0, 40).map((r) => [...r]);
 // Cenário 1: sem inclusões recentes -> nada de mural
 let w = await page(sample);
 let d = w.document;
-ok(d.querySelectorAll('#list li').length === 40, 'catálogo carregou na interface');
+ok(d.querySelectorAll('#list ul:not(.tec) > li').length === 40, 'catálogo carregou na interface');
 ok(!d.querySelector('.novos'), 'sem filmes novos de verdade: o mural não aparece (nada simulado)');
 ok(d.querySelector('#more').textContent.includes('Filtros avançados'), 'botão chama "Filtros avançados"');
 ok(!!d.querySelector('.fkey #prem') && !!d.querySelector('.fkey #sent'), 'Premissa e Sentimento ficam juntos no destaque da curadoria');
 ok(!!d.querySelector('#fmore #orig') && !!d.querySelector('#fmore #pais') && !!d.querySelector('#fmore #gen'), 'demais filtros dentro de "Filtros avançados" (nenhum removido)');
-const lit = [...d.querySelectorAll('#list li')].filter((li) => li.querySelector('.lit'));
+const lit = [...d.querySelectorAll('#list ul:not(.tec) > li')].filter((li) => li.querySelector('.lit'));
 ok(lit.length === sample.filter((r) => r[18]).length && lit.length > 0, 'etiqueta "Adaptação literária" só nos filmes confirmados');
 ok(/📚 Adaptação literária/.test(lit[0].textContent) && /Baseado (no|na|nos) /.test(lit[0].textContent), 'etiqueta mostra o livro de origem e o autor');
 d.querySelector('#orig').value = 'lit'; fire(w, d.querySelector('#orig')); await sleep(20);
-ok(d.querySelectorAll('#list li').length === lit.length, 'filtro "Adaptações literárias" mostra só as adaptações');
+ok(d.querySelectorAll('#list ul:not(.tec) > li').length === lit.length, 'filtro "Adaptações literárias" mostra só as adaptações');
 ok(!d.querySelector('#clr').hidden && d.querySelector('#moreN').textContent === '1', 'filtro avançado em uso aparece no contador e libera "Limpar filtros"');
 
 // Cenário 2: 2 inclusões nesta semana e 1 antiga
@@ -112,18 +112,18 @@ s2[3][17] = day(1); s2[5][17] = day(6); s2[7][17] = day(20);
 w = await page(s2); d = w.document;
 const mural = d.querySelector('.novos');
 ok(!!mural && /Recém-adicionados na semana/.test(mural.textContent), 'com inclusões reais, o mural aparece');
-const inMural = [...mural.querySelectorAll('li .t')].map((x) => x.textContent);
+const inMural = [...mural.querySelectorAll('ul:not(.tec) > li > .t')].map((x) => x.textContent);
 ok(inMural.length === 2 && inMural[0].startsWith(s2[3][0].replace(/\s*\(\d{4}\)$/, '')), 'mural mostra só os da semana, o mais recente primeiro');
 ok(!inMural.some((t) => t.startsWith(s2[7][0].replace(/\s*\(\d{4}\)$/, ''))), 'filme incluído há 20 dias não é novidade');
 ok(!!mural.querySelector('.cmb[href^="#comunidade/filme/"]'), 'cards do mural levam à página do filme');
 d.querySelector('#q').value = 'a'; d.querySelector('#q').dispatchEvent(new w.Event('input')); await sleep(20);
 ok(!d.querySelector('.novos'), 'com busca ativa, o mural sai da frente');
 d.querySelector('#q').value = ''; d.querySelector('#vis').value = 'novo'; fire(w, d.querySelector('#vis')); await sleep(20);
-ok(d.querySelectorAll('#list li').length === 2 && !d.querySelector('.novos'), 'filtro "Recém-adicionados" lista os 2 da semana');
+ok(d.querySelectorAll('#list ul:not(.tec) > li').length === 2 && !d.querySelector('.novos'), 'filtro "Recém-adicionados" lista os 2 da semana');
 
 // Cenário 3: conta grátis não recebe nada disso
 w = await page([], { loggedIn: true, active: false, email: 'gratis@ex.com', picks: { ready: true, left: 2 } }); d = w.document;
-ok(!d.querySelector('.novos') && !d.querySelector('#list li'), 'conta grátis: sem mural nem catálogo');
+ok(!d.querySelector('.novos') && !d.querySelector('#list ul:not(.tec) > li'), 'conta grátis: sem mural nem catálogo');
 
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

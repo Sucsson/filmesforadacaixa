@@ -5,6 +5,7 @@
 //   ADMIN_EMAIL, SITE_URL (ex.: https://filmesforadacaixa.com.br)
 
 import ADAPT from './_adaptacoes.js';
+import BAST from './_bastidores.js';
 
 export const PRICE = 9.99;
 // Presente de créditos do chat para assinantes. A venda de pacotes de créditos foi encerrada na Etapa 3B
@@ -175,7 +176,7 @@ export const chatPicksLeft = (st) => (st.chat_left || 0) + (st.paid || 0) + (st.
 
 // Formato curto de um filme que vai para o navegador (ingresso da trilha e cards do chat).
 export function filmCard(d, cur) {
-  return { t: d[0], o: d[10] || '', y: d[4], c: d[5], g: d[8], m: d[11] || null, r: d[9], s: d[7], p: cur[1], l: cur[2], a: ADAPT[d[0]] || null };
+  return { t: d[0], o: d[10] || '', y: d[4], c: d[5], g: d[8], m: d[11] || null, r: d[9], s: d[7], p: cur[1], l: cur[2], a: ADAPT[d[0]] || null, b: BAST[d[0]] || null };
 }
 
 // ---------- e-mail de boas-vindas ao assinante ----------

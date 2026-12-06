@@ -15,6 +15,8 @@ Site: https://filmesforadacaixa.com.br
 - O Mercado Pago avisa o site (`/api/mp-webhook`) e o acesso é liberado na hora, em qualquer aparelho.
 - Se a assinatura for cancelada, o acesso vale até o fim do período já pago.
 - O acervo completo só sai do servidor para quem tem assinatura ativa.
+- **Descoberta** (Etapa 4): mural "Recém-adicionados na semana" (datas em `functions/_inclusao.js`; só aparece com inclusões reais), Premissa e Sentimento em destaque e o resto em "Filtros avançados", etiqueta e filtro "📚 Adaptação literária" (`curadoria/adaptacoes.py`), e 🎬 Bastidores com ficha técnica e "também no catálogo" (`functions/_bastidores.js` + `functions/_tecnica.js`, só para assinantes; o chat usa os mesmos dados).
+- **Ícone da tela inicial**: `public/icons/` + `public/manifest.webmanifest`, gerados por `python3 scripts/icones.py` a partir de `public/icons/fonte.png`. Para trocar o ícone, substitua esse arquivo e rode o script. A imagem de compartilhamento (og:image) continua em `public/icone.png`.
 - O dono (ADMIN_EMAIL) vê tudo e tem o painel em `/admin.html`.
 
 ## Estrutura

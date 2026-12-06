@@ -3,6 +3,7 @@ import CUR from '../_curadoria.js';
 import FICHAS from '../_fichas.js';
 import TECNICA from '../_tecnica.js';
 import ADAPT from '../_adaptacoes.js';
+import BAST from '../_bastidores.js';
 const LITP = { romance: 'no romance', novela: 'na novela', conto: 'no conto', contos: 'nos contos', livro: 'no livro', 'não ficção': 'no livro de não ficção', 'memórias': 'no livro de memórias' };
 import { FDC_TEXT, ASKS_ACCOUNT, SUGGESTIONS } from '../_fdc.js';
 import { checkRewards } from '../_creditos.js';
@@ -82,7 +83,7 @@ const TLABEL = { di: 'Direção', ro: 'Roteiro', el: 'Elenco principal', ps: 'Pa
 // Pessoas da ficha técnica (direção e elenco) -> filmes do catálogo. Serve para "o que mais tem com esse ator/diretor?".
 const people = (t) => [
   ...String(t.di || '').split(/,| e /),
-  ...String(t.el || '').split(';').map((x) => x.replace(/\(.*$/, '')),
+  ...String(t.el || '').replace(/\([^)]*\)/g, '').split(';'),
 ].map((x) => x.replace(/^\s*(animação:.*|vozes.*)$/i, '').trim()).filter((x) => /\S+\s+\S+/.test(x) && x.length <= 40);
 const PEOPLE = new Map(); // nome normalizado -> { name, films: [índices] }
 CATALOG.forEach((d, i) => { const t = TECNICA[d[0]]; if (!t) return;
@@ -97,13 +98,14 @@ export function fichaText(i) {
   let out = `#${i} ${d[0]}${d[10] && d[10] !== d[0] ? ' (' + d[10] + ')' : ''} · ${d[5]} · ${d[8]}${d[11] ? ' · ' + d[11] + ' min' : ''}${d[9] != null ? ' · IMDb ' + d[9] : ''}\nSinopse: ${d[7]}`;
   out += f ? '\n' + Object.entries(f).filter(([, v]) => v).map(([k, v]) => `${LABEL[k] || k}: ${v}`).join('\n')
     : '\n(Sem ficha detalhada: se o filme for pouco conhecido, diga que conhece menos e não invente detalhes.)';
+  if (BAST[d[0]]) out += `\nBastidores (curiosidade confirmada, pode contar): ${BAST[d[0]]}`;
   const ad = ADAPT[d[0]];
   out += ad ? `\nAdaptação literária CONFIRMADA: baseado ${LITP[ad[0]] || 'no livro'} ${ad[1]}, de ${ad[2]}.` : '\n(Adaptação literária: não confirmada. Não afirme que é baseado em livro, a não ser que a ficha técnica diga.)';
   if (t) {
     out += '\nFICHA TÉCNICA\n' + Object.entries(t).map(([k, v]) => `${TLABEL[k] || k}: ${v}`).join('\n');
     const also = [...new Set(people(t))].map((n) => { const p = PEOPLE.get(norm(n)); const o = p ? p.films.filter((x) => x !== i) : []; return o.length ? `${n} em ${o.slice(0, 4).map((x) => '#' + x + ' ' + CATALOG[x][0]).join(', ')}` : ''; }).filter(Boolean);
     if (also.length) out += '\nTambém no catálogo: ' + also.join('; ');
-  } else out += '\n(Sem ficha técnica: não afirme elenco, direção, roteiro, prêmios ou curiosidades de produção; diga que ainda não tem essas informações confirmadas.)';
+  } else out += '\n(Sem ficha técnica: não afirme elenco, direção, roteiro, prêmios ou curiosidades de produção além dos Bastidores acima; diga que ainda não tem essas informações confirmadas.)';
   return out;
 }
 
