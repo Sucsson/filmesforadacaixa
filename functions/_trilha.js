@@ -1,0 +1,62 @@
+// Trilha "Sétima Arte": 7 perguntas que escolhem a 1ª indicação grátis.
+// As respostas chegam como 7 letras, uma por pergunta, na ordem abaixo. Os textos das perguntas ficam em public/app.js.
+// A escolha é feita só aqui no servidor (o navegador não decide o filme) e não usa IA (sem custo).
+import CATALOG from './_catalog.js';
+import CUR from './_curadoria.js';
+
+export const Q = [
+  'rebpag',     // 1. sensação: r rir · e se emocionar · b boca aberta · p pensar na vida · a se apaixonar · g ficar intrigado
+  'ETRMIXS*',   // 2. tipo de ideia (premissas do catálogo) · * me surpreenda
+  'lmf',        // 3. intensidade: l leve · m um pouco de tensão · f pode pegar pesado
+  'sdaf',       // 4. companhia: s sozinho · d a dois · a amigos · f família
+  'cmnx',       // 5. época: c antes de 2000 · m 2000–2015 · n 2016 em diante · x tanto faz
+  'buox',       // 6. de onde: b Brasil e América Latina · u EUA · o outros países · x tanto faz
+  'cml',        // 7. tempo: c até 1h30 · m até 2h · l sem pressa
+];
+
+export function validAnswers(a) {
+  const s = String(a || '');
+  return s.length === 7 && [...s].every((ch, i) => Q[i].includes(ch)) ? s : null;
+}
+
+const LATAM = /Brasil|Argentina|México|Chile|Colômbia|Uruguai|Peru|Paraguai|Venezuela|Cuba/;
+const has = (d, g) => d[8].split(', ').includes(g);
+const SENT = { r: 'dar boas risadas', e: 'se emocionar', b: 'ficar de boca aberta', p: 'pensar na vida', a: 'se apaixonar', g: 'ficar intrigado' };
+const PREM = { E: 'E se…?', T: 'Tempo fora de ordem', R: 'Realidades alternativas', M: 'Mundos imaginários', I: 'Jogos de identidade', X: 'O impossível acontece', S: 'Experimentos sociais', A: 'Amores incomuns', D: 'Destinos improváveis' };
+
+// Pontua um filme para as respostas. Devolve a nota e os motivos que aparecem no ingresso.
+export function score(d, ans) {
+  const [sen, ide, inten, comp, era, orig, tempo] = ans;
+  const c = CUR[d[0]] || ['', 'E'];
+  const m = d[11], y = d[4], r = d[9];
+  let s = 0; const why = [];
+  if (m == null || has(d, 'Série') || has(d, 'Curta')) return { s: -99, why };
+  if (c[0].includes(sen)) { s += 6; why.push('para ' + SENT[sen]); }
+  if (ide !== '*' && c[1].includes(ide)) { s += 5; why.push('premissa ' + PREM[ide]); }
+  const terror = has(d, 'Terror'), tenso = has(d, 'Suspense') || has(d, 'Mistério') || has(d, 'Policial');
+  if (inten === 'l') { if (terror) s -= 8; if (tenso) s -= 3; if (has(d, 'Comédia') || has(d, 'Animação')) s += 1; }
+  if (inten === 'm') { if (terror) s -= 1; if (tenso) s += 1; }
+  if (inten === 'f') { if (terror || tenso) s += 2; }
+  if (comp === 'f') { if (terror) s -= 6; if (has(d, 'Animação') || has(d, 'Aventura')) s += 2; if (c[0].includes('c')) s += 1; }
+  if (comp === 'a' && c[0].includes('c')) s += 2;
+  if (comp === 'd' && (c[0].includes('a') || c[0].includes('c'))) s += 1;
+  if (era !== 'x' && y) {
+    const okEra = era === 'c' ? y < 2000 : era === 'm' ? y >= 2000 && y <= 2015 : y > 2015;
+    s += okEra ? 2 : -1; if (okEra) why.push(era === 'c' ? 'um clássico' : era === 'n' ? 'um filme recente' : 'dos anos 2000 para cá');
+  }
+  const us = d[5] === 'EUA';
+  if (orig === 'b' && LATAM.test(d[5])) { s += 4; why.push('cinema latino-americano'); }
+  if (orig === 'u' && d[5].includes('EUA')) s += 2;
+  if (orig === 'o' && !us && d[5] !== 'Não identificado') { s += 2; why.push('produção de ' + d[5].split(', ')[0]); }
+  if (tempo === 'c') { if (m <= 95) { s += 2; why.push('cabe em 1h30'); } else if (m > 110) s -= 3; }
+  if (tempo === 'm') { if (m <= 125) s += 1; else if (m > 135) s -= 3; }
+  if (r != null) s += (r - 6.5) * 0.8;
+  return { s, why: why.slice(0, 3) };
+}
+
+// Escolhe o filme: sorteia entre os 6 mais bem pontuados, para duas pessoas com as mesmas respostas não receberem sempre o mesmo.
+export function choose(ans, rnd = Math.random) {
+  const ranked = CATALOG.map((d, i) => ({ i, ...score(d, ans) })).filter((x) => x.s > -50).sort((a, b) => b.s - a.s).slice(0, 6);
+  const top = ranked[Math.floor(rnd() * ranked.length)];
+  return { d: CATALOG[top.i], why: top.why };
+}

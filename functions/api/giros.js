@@ -1,6 +1,7 @@
-import { json, getUser, mp, db, getCredits, creditPixPayment, chatStatus, GIRO_PRICE, GIRO_MAX, CHAT_PACKS } from '../_lib.js';
-// POST: cria um Pix para comprar indicações avulsas (R$ 2,99 cada) ou, com kind: 'chat', um pacote de perguntas ao chat.
-// GET ?id=: confere se o Pix foi pago e devolve o saldo de giros.
+import { json, getUser, mp, db, getCredits, creditPixPayment, chatStatus, CHAT_PACKS } from '../_lib.js';
+// POST com kind: 'chat': cria um Pix para um pacote de perguntas ao chat (sai na Etapa 3).
+// A compra de indicações avulsas (R$ 2,99) foi encerrada na Etapa 1: as indicações grátis agora são 3 (trilha + chat).
+// GET ?id=: confere se um Pix foi pago e credita (vale também para Pix de indicações gerados antes do encerramento).
 
 const brt = (ms) => new Date(ms - 3 * 3600e3).toISOString().replace('Z', '-03:00'); // horário de Brasília
 
@@ -10,9 +11,10 @@ export const onRequestPost = async ({ request, env }) => {
   let body = {};
   try { body = await request.json(); } catch (e) {}
   const chat = body.kind === 'chat';
+  if (!chat) return json({ error: 'encerrado', msg: 'A compra de indicações foi encerrada. Assine para ter indicações ilimitadas.' }, 410);
   const qty = Math.floor(Number(body.qty));
-  if (chat ? !CHAT_PACKS[qty] : !(qty >= 1 && qty <= GIRO_MAX)) return json({ error: 'quantidade' }, 400);
-  const amount = chat ? CHAT_PACKS[qty] : Math.round(qty * GIRO_PRICE * 100) / 100;
+  if (!CHAT_PACKS[qty]) return json({ error: 'quantidade' }, 400);
+  const amount = CHAT_PACKS[qty];
   const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
   try {
     const pay = await mp(env, '/v1/payments', {

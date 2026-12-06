@@ -4,7 +4,10 @@ Site: https://filmesforadacaixa.com.br
 
 ## Como funciona
 
-- Quem entra com o e-mail ganha 3 giros grátis de boas-vindas e, depois, 1 giro grátis por mês. Também dá para comprar giros avulsos (R$ 2,99 cada) no Pix, com liberação automática (rode também `supabase/giros.sql`). Sem login não há giro.
+- Visitante sem login vê a chamada "Descubra seu filme fora da caixa" e faz a **trilha de 7 perguntas** (`functions/_trilha.js` escolhe o filme no servidor). No fim cria a conta pelo e-mail e recebe a 1ª indicação num ingresso.
+- Cada conta tem **3 indicações grátis**: 1 pela trilha + 2 pelo chat (uma por conversa que entrega um filme). A contagem é central, no banco (`supabase/etapa1.sql`: `free_picks`, `free_pick_status`, `use_free_pick`). Depois da 3ª vem o paywall.
+- A conta grátis sorteia **prévias bloqueadas** à vontade (`/api/roll` só manda a categoria temática). A vitrine da comunidade aparece bloqueada.
+- A compra de indicações no Pix foi encerrada; saldos comprados antes continuam valendo no chat.
 - Para assinar, a pessoa entra com o e-mail (link de acesso, sem senha) e paga com cartão no Mercado Pago.
 - O Mercado Pago avisa o site (`/api/mp-webhook`) e o acesso é liberado na hora, em qualquer aparelho.
 - Se a assinatura for cancelada, o acesso vale até o fim do período já pago.
@@ -40,7 +43,7 @@ supabase/schema.sql     tabelas do banco
 
 ## Supabase
 
-1. SQL Editor > New query > cole `supabase/schema.sql` > Run.
+1. SQL Editor > New query > cole `supabase/schema.sql` > Run. Depois rode, nesta ordem, `giros.sql`, `chat.sql`, `chat2.sql`, `claims.sql` e `etapa1.sql`.
 2. Authentication > URL Configuration:
    - Site URL: `https://filmesforadacaixa.com.br`
    - Redirect URLs: `https://filmesforadacaixa.com.br/**`

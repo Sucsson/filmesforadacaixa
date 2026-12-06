@@ -5,8 +5,6 @@
 //   ADMIN_EMAIL, SITE_URL (ex.: https://filmesforadacaixa.com.br)
 
 export const PRICE = 9.99;
-export const GIRO_PRICE = 2.99; // giro avulso, pago no Pix
-export const GIRO_MAX = 10;     // máximo de giros por compra
 // Chat de indicação: pacotes de perguntas vendidos no Pix e presente para assinantes.
 export const CHAT_PACKS = { 5: 1.99, 50: 12.90 };
 export const CHAT_GIFT = 10;
@@ -109,7 +107,7 @@ export async function hmacHex(secret, message) {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// ---------- giros avulsos (Pix) ----------
+// ---------- banco: funções (RPC) ----------
 export async function rpc(env, fn, args) {
   return db(env, `rpc/${fn}`, { method: 'POST', body: args });
 }
@@ -119,6 +117,7 @@ export async function getCredits(env, email) {
   return rows && rows[0] ? rows[0].balance : 0;
 }
 
+// A compra de indicações no Pix foi encerrada (Etapa 1). Pix já gerados e pagos ainda são creditados abaixo.
 // Credita os giros de um pagamento Pix aprovado. Seguro contra repetição:
 // só quem consegue marcar o pedido como "credited" soma os giros.
 export async function creditPixPayment(env, pay) {
@@ -151,57 +150,24 @@ export async function chatStatus(env, user) {
   }
 }
 
-// Mês atual no horário de Brasília (AAAA-MM). Define o giro grátis do mês.
-export function monthKey(now = Date.now()) {
-  return new Date(now - 3 * 3600e3).toISOString().slice(0, 7);
+// ---------- as 3 indicações grátis (contagem central, veja supabase/etapa1.sql) ----------
+// 1 pela trilha de 7 perguntas + 2 pelo chat. Indicações e créditos do chat comprados antes continuam valendo.
+export const FREE_PICKS = 3;
+const NO_PICKS = { used: 0, left: 0, trilha_done: false, trilha_title: null, trilha_left: 0, chat_left: 0, paid: 0, chat_credits: 0, ready: false };
+export async function pickStatus(env, email) {
+  try { return { ...(await rpc(env, 'free_pick_status', { p_email: email })), ready: true }; }
+  catch (e) { console.log('free_pick_status', String(e).slice(0, 200)); return NO_PICKS; } // etapa1.sql ainda não rodado
 }
-
-// Indicações grátis: 3 de boas-vindas (valem 1 mês) e, a partir do mês seguinte ao cadastro,
-// mais 1 grátis por mês (vale só no próprio mês). As duas podem existir juntas.
-const monthlyOk = (row, createdAt) => {
-  const now = monthKey();
-  if (createdAt && monthKey(new Date(createdAt).getTime()) === now) return false; // mês do cadastro: só as de boas-vindas
-  if (!row) return !!createdAt; // ainda não usou nada: ganha a do mês se o cadastro foi em mês anterior
-  return row.last_free_week !== now;
-};
-
-// As 3 de boas-vindas valem por 1 mês a partir do cadastro.
-export const welcomeUntil = (createdAt) => {
-  if (!createdAt) return null;
-  const d = new Date(createdAt); d.setMonth(d.getMonth() + 1); return d.toISOString();
-};
-const welcomeExpired = (createdAt) => { const u = welcomeUntil(createdAt); return !!u && Date.now() > new Date(u).getTime(); };
-
-// Saldo de indicações de quem está logado.
-export async function spinStatus(env, email, createdAt = null) {
-  const [rows, credits] = await Promise.all([
-    db(env, `free_spins?email=eq.${encodeURIComponent(email)}&select=welcome_left,last_free_week`),
-    getCredits(env, email),
-  ]);
-  const r = rows && rows[0];
-  const expired = welcomeExpired(createdAt);
-  const welcome = expired ? 0 : r ? r.welcome_left : 3;
-  const monthly = monthlyOk(r, createdAt);
-  return { welcome, welcome_until: welcome ? welcomeUntil(createdAt) : null, monthly, credits };
+// Gasta 1 indicação. source: 'trilha' ou 'chat' (conv = id da conversa). Repetir a mesma trilha/conversa não gasta de novo.
+export async function usePick(env, email, source, title, conv = null) {
+  return rpc(env, 'use_free_pick', { p_email: email, p_source: source, p_title: title, p_conv: conv });
 }
+// Quantas indicações a pessoa ainda pode receber pelo chat (grátis + compradas antes).
+export const chatPicksLeft = (st) => (st.chat_left || 0) + (st.paid || 0) + (st.chat_credits || 0);
 
-// Gasta 1 indicação. Primeiro a do mês (porque expira), depois boas-vindas, depois comprada.
-export async function useSpin(env, user) {
-  const e = user.email, now = monthKey();
-  const rows = await db(env, `free_spins?email=eq.${encodeURIComponent(e)}&select=welcome_left,last_free_week`);
-  if (monthlyOk(rows && rows[0], user.created_at)) {
-    if (!rows || !rows[0]) await db(env, 'free_spins?on_conflict=email', { method: 'POST', body: { email: e }, prefer: 'resolution=ignore-duplicates' });
-    const got = await db(env, `free_spins?email=eq.${encodeURIComponent(e)}&or=(last_free_week.is.null,last_free_week.neq.${now})`, {
-      method: 'PATCH', body: { last_free_week: now, updated_at: new Date().toISOString() }, prefer: 'return=representation',
-    });
-    if (got && got.length) return { ok: true, source: 'monthly' };
-  }
-  // Boas-vindas vencidas: zera antes de gastar, para cair na comprada.
-  if (welcomeExpired(user.created_at) && (!rows || !rows[0] || rows[0].welcome_left > 0)) {
-    if (!rows || !rows[0]) await db(env, 'free_spins?on_conflict=email', { method: 'POST', body: { email: e, welcome_left: 0 }, prefer: 'resolution=ignore-duplicates' });
-    else await db(env, `free_spins?email=eq.${encodeURIComponent(e)}`, { method: 'PATCH', body: { welcome_left: 0, updated_at: new Date().toISOString() } });
-  }
-  return rpc(env, 'use_spin', { p_email: e, p_week: now });
+// Formato curto de um filme que vai para o navegador (ingresso da trilha e cards do chat).
+export function filmCard(d, cur) {
+  return { t: d[0], o: d[10] || '', y: d[4], c: d[5], g: d[8], m: d[11] || null, r: d[9], s: d[7], p: cur[1], l: cur[2] };
 }
 
 // ---------- e-mail de boas-vindas ao assinante ----------

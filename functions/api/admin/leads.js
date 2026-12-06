@@ -42,14 +42,16 @@ export const onRequestGet = async ({ request, env }) => {
     if (list.length < 1000) break;
   }
   const safe = (p) => db(env, p).catch(() => []);
-  const [subs, spins, credits, chat, pix, abuse] = await Promise.all([
+  const [subs, spins, credits, chat, pix, abuse, picks] = await Promise.all([
     safe('subscriptions?select=email,status,until,preapproval_id'),
     safe('free_spins?select=email,welcome_left,last_free_week'),
     safe('credits?select=email,balance'),
     safe('chat_credits?select=email,balance'),
     safe('pix_orders?select=email,amount,credited,status'),
     safe('events?kind=eq.chat_abuso&select=detail'),
+    safe('free_picks?select=email,source'),
   ]);
+  const FP = {}; for (const p of picks || []) if (p.source === 'trilha' || p.source === 'chat') { const e = lower(p.email); FP[e] = (FP[e] || 0) + 1; }
   const by = (rows) => Object.fromEntries((rows || []).map((r) => [lower(r.email), r]));
   const S = by(subs), F = by(spins), C = by(credits), H = by(chat), P = {};
   for (const o of pix || []) if (o.credited || o.status === 'approved') { const e = lower(o.email); (P[e] = P[e] || { n: 0, total: 0 }); P[e].n++; P[e].total += Number(o.amount || 0); }
@@ -69,7 +71,7 @@ export const onRequestGet = async ({ request, env }) => {
       confirmed: !!(u.email_confirmed_at || u.confirmed_at),
       marketing: !!(u.user_metadata && u.user_metadata.marketing), // aceitou receber novidades por e-mail
       sub: s ? { status: s.status, active: !!(s.until && new Date(s.until) > now), until: s.until, why: WHY[e] || null } : null,
-      used: F[e] ? 3 - F[e].welcome_left : 0,
+      used: Math.min(3, (F[e] ? 3 - F[e].welcome_left : 0) + (FP[e] || 0)), // das 3 indicações grátis (sistema antigo + trilha/chat)
       credits: C[e] ? C[e].balance : 0,
       chat: H[e] ? H[e].balance : 0,
       pix: P[e] || { n: 0, total: 0 },

@@ -12,7 +12,10 @@ Trabalhe UMA etapa por conversa, para economizar o limite do plano Pro.
 - Preço da assinatura (R$ 9,99) e regras de cobrança: não mudar.
 
 ## Etapas (ordem do documento-mestre, seção 42)
-- [ ] 1. Conversão e experiência gratuita (home, trilha de 7 perguntas com benefícios, cadastro, 1ª indicação em ingresso, sorteio de prévias ilimitado e bloqueado no servidor, 2 indicações pelo chat, contagem central, paywall, vitrine bloqueada da comunidade)
+- [x] 1. Conversão e experiência gratuita (home, trilha de 7 perguntas com benefícios, cadastro, 1ª indicação em ingresso, sorteio de prévias ilimitado e bloqueado no servidor, 2 indicações pelo chat, contagem central, paywall, vitrine bloqueada da comunidade) — concluída em 06/12/2026
+  - Feito: home do visitante só com a chamada + Criar conta/Entrar; trilha de 7 perguntas com 7 benefícios (comunidade e reconhecimento marcados "em breve"); e-mail no fim (as respostas vão no link do e-mail, então funciona em outro aparelho); 1ª indicação em ingresso, escolhida no servidor sem IA (`functions/_trilha.js`, `/api/trilha`); prévias ilimitadas e bloqueadas (`/api/roll` só manda categoria e nº de ingresso); chat da conta grátis gasta 1 indicação por conversa só quando entrega o filme (dúvidas, perguntas de esclarecimento e falhas não gastam; limites de 8 mensagens por conversa e 30 por dia); contagem central em `supabase/etapa1.sql`; paywall do documento-mestre (recursos ainda inexistentes marcados "em breve"); vitrine bloqueada da comunidade (sem dados, nada a vazar); compra de indicações no Pix encerrada (saldos comprados continuam valendo no chat); termos atualizados; testes em `tests/etapa1.test.mjs`.
+  - Decisão a confirmar pelo André: boas-vindas já usadas no sistema antigo contam dentro das 3 (quem gastou as 3 antigas não ganha mais).
+  - Pendências para outras etapas: pacotes pagos do chat seguem no ar para assinantes (saem na Etapa 3); métricas por pergunta da trilha (Etapa 5; hoje só fica o evento `trilha_indicacao`).
 - [ ] 2. Comunidade (resenhas, discussões por filme, HYPAR, moderação, rankings só com dados reais)
 - [ ] 3. Chat e créditos (central de conhecimento, ficha técnica, botões sugeridos, carteira unificada com histórico, recompensas, indicação de amigos, remoção da compra de créditos, controles do dono, custo da IA)
 - [ ] 4. Descoberta (recém-adicionados, filtros com Premissa/Sentimento em destaque e "Filtros avançados", adaptação literária, bastidores, ícone da tela inicial)
@@ -20,9 +23,9 @@ Trabalhe UMA etapa por conversa, para economizar o limite do plano Pro.
 
 ## Arquitetura atual (resumo)
 - Cloudflare Pages: `public/` (index.html, app.js, admin.html, termos.html) e `functions/api/*` (servidor). Push na main publica. Segredos só no painel da Cloudflare.
-- Supabase: login por link mágico; tabelas subscriptions, user_state, chat_credits, chat_usage, chat_messages, chat_feedback, pix_orders, events, sub_claims (+ RPCs use_spin, add_credits, add_chat_credits, use_chat_credit, give_chat_gift). SQL em `supabase/*.sql` (o André roda no SQL Editor).
+- Supabase: login por link mágico; tabelas subscriptions, user_state, chat_credits, chat_usage, chat_messages, chat_feedback, pix_orders, events, sub_claims (+ RPCs use_spin, add_credits, add_chat_credits, use_chat_credit, give_chat_gift). SQL em `supabase/*.sql` (o André roda no SQL Editor). Etapa 1 acrescentou free_picks, trail_answers, RPCs free_pick_status/use_free_pick e a coluna chat_messages.conv (`supabase/etapa1.sql`).
 - Mercado Pago: assinatura no cartão sem login (/api/subscribe + /api/claim), webhook /api/mp-webhook, Pix avulso.
 - Chat: /api/chat (Anthropic, claude-haiku-5-5), catálogo + fichas (`functions/_fichas.js`) + curadoria (`functions/_curadoria.js`).
 - Dados dos filmes: `functions/_catalog.js`, `_curadoria.js`, `_fichas.js`, `_onde.js`, `_moods.js`. Lotes em `curadoria/` (tarefa agendada a cada 5h).
 - Painel do dono: /admin.html (/api/admin/*). Saúde: /api/health.
-- Testes: `tests/assinatura-sem-login.test.mjs` (node). Cache: subir `app.js?v=` em index.html a cada mudança no app.js.
+- Testes: `tests/assinatura-sem-login.test.mjs` e `tests/etapa1.test.mjs` (node). Cache: subir `app.js?v=` em index.html a cada mudança no app.js.
