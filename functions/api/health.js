@@ -1,11 +1,13 @@
-import { json, db } from '../_lib.js';
+import { json, db, adminEmails } from '../_lib.js';
 // Saúde do site, usada pela conferência diária automática. Pública, mas sem dados pessoais:
 // só contagens, tipos de erro e mensagens com e-mails apagados.
 const mask = (t) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e-mail]').slice(0, 300);
 export const onRequestGet = async ({ env }) => {
   const out = {
     at: new Date().toISOString(),
-    config: { supabase: !!env.SUPABASE_URL, mercadopago: !!env.MP_ACCESS_TOKEN, resend: !!env.RESEND_API_KEY, chat: !!env.ANTHROPIC_API_KEY },
+    config: { supabase: !!env.SUPABASE_URL, mercadopago: !!env.MP_ACCESS_TOKEN, resend: !!env.RESEND_API_KEY, chat: !!env.ANTHROPIC_API_KEY,
+      // e-mails de dono configurados (mascarados: só a 1ª letra e o domínio), para conferir sem expor
+      admins: adminEmails(env).map((e) => e[0] + '***' + e.slice(e.indexOf('@'))) },
     db: false, errors24h: [], events24h: {},
   };
   try {
