@@ -18,7 +18,7 @@ a{color:var(--gold2)}
 .nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--soft);text-decoration:none;font:600 14px Inter,sans-serif}
 .nav a:hover{background:var(--card2);color:var(--ink)}.nav a.on{background:rgba(240,196,60,.12);color:var(--gold2)}
 .nav a i{font-style:normal;width:22px;text-align:center}
-.side .back{margin-top:auto;display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 13.5px Inter,sans-serif;justify-content:center}
+.side .back{margin-top:-4px;display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 13.5px Inter,sans-serif;justify-content:center}
 .side .back:hover{border-color:var(--gold)}
 main{padding:26px clamp(16px,3vw,40px) 40vh;max-width:1500px;width:100%}
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 22px}
@@ -115,8 +115,9 @@ main{max-width:none}
 @keyframes flash{0%{box-shadow:0 0 0 3px var(--gold),0 10px 30px rgba(0,0,0,.25)}100%{box-shadow:0 0 0 0 transparent,0 10px 30px rgba(0,0,0,.25)}}
 </style></head><body><div class="shell">
 <aside class="side"><div class="brand"><b><span class="b1">Filmes</span><em>Fora da Caixa</em></b><span>Painel de Controle</span></div>
+<a class="back" href="/">← Voltar ao site</a>
 <nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
-<a class="back" href="/">← Voltar ao site</a></aside>
+</aside>
 <main>
 <div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
 <div id="app"><p class="empty">Carregando…</p></div>
