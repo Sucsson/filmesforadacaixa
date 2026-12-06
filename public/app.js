@@ -755,7 +755,7 @@ async function openWallet() {
   h += `<div class="wtot"><div><b>${j.balance}</b><span>saldo</span></div><div><b>${j.earned}</b><span>ganhos</span></div><div><b>${j.spent}</b><span>usados</span></div></div>`;
   h += `<p class="msg" style="margin:0">Seus créditos são conquistados aqui dentro. Cada mensagem ao chat usa 1 crédito; dúvidas sobre o FDC não gastam. Os créditos não expiram.</p>`;
   if (!j.sub) h += `<div class="wref"><p><b>Ganhar créditos é um benefício de assinante.</b> Assinando, você recebe ${RWD.gift} créditos de presente e passa a ganhar mais participando.</p><button type="button" class="ok wide" data-paywall>⭐ Conhecer a assinatura</button></div>`;
-  h += `<h4>Como ganhar créditos</h4><ul>${j.rules.map((r) => `<li><span>${esc(r.t)}</span></li>`).join('')}</ul>`;
+  h += `<h4>Como ganhar créditos</h4><ul>${j.rules.map((r) => `<li><span>${esc(r.t)}</span></li>`).join('')}<li class="wsoon"><span>✨ <b>Em breve, novidades:</b> novas formas de ganhar créditos serão divulgadas aqui. Fique de olho!</span></li></ul>`;
   if (j.ref) {
     h += `<h4>🤝 Indique um amigo</h4><div class="wref"><p>Mande seu link. Quando o amigo assinar e o 1º pagamento for confirmado, você ganha <b>+${j.ref.reward} créditos</b>.</p>
       <div class="wlink"><input id="wLink" readonly value="${esc(j.ref.link)}" aria-label="Seu link de indicação"><button type="button" class="ok" id="wCopy">Copiar</button>${navigator.share ? '<button type="button" class="ok" id="wShare">Compartilhar</button>' : ''}</div></div>`;
