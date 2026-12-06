@@ -30,26 +30,28 @@ const UAS = {
   facebook: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/490.0]',
   webviewAndroid: 'Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36',
 };
-async function page(ua, { google = true, session = false, ls = {} } = {}) {
-  const dom = new JSDOM(html, { url: 'https://filmesforadacaixa.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
+async function page(ua, { google = true, session = false, ls = {}, gcid = '', url = 'https://filmesforadacaixa.com.br/' } = {}) {
+  const dom = new JSDOM(html, { url, runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   Object.defineProperty(w.navigator, 'userAgent', { value: ua });
+  Object.defineProperty(w, 'crypto', { value: globalThis.crypto, configurable: true }); w.TextEncoder = TextEncoder; // como no navegador de verdade
   for (const [k, v] of Object.entries(ls)) w.localStorage.setItem(k, JSON.stringify(v));
-  const calls = { oauth: [], update: [] };
+  const calls = { oauth: [], update: [], idt: [], go: [] };
   const sess = session ? { access_token: 'tok', user: { id: 'u1', email: 'g@ex.com' } } : null;
   w.__sb = { auth: { getSession: async () => ({ data: { session: sess } }), onAuthStateChange() {}, signOut: async () => {},
-    signInWithOAuth: async (o) => { calls.oauth.push(o); return { error: null }; }, updateUser: async (o) => { calls.update.push(o); return { error: null }; }, signInWithOtp: async () => ({ error: null }) },
+    signInWithOAuth: async (o) => { calls.oauth.push(o); return { error: null }; }, updateUser: async (o) => { calls.update.push(o); return { error: null }; }, signInWithIdToken: async (o) => { calls.idt.push(o); return { data: { session: { access_token: 't2', user: { id: 'u2', email: 'g@ex.com' } } }, error: null }; }, signInWithOtp: async () => ({ error: null }) },
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }), upsert: async () => ({}) }) };
+  w.__go = calls.go;
   const R = (b) => ({ ok: true, status: 200, json: async () => b });
   w.fetch = async (url) => { const p = String(url);
-    if (p.startsWith('/api/config')) return R({ supabaseUrl: 'x', supabaseAnonKey: 'y', google });
+    if (p.startsWith('/api/config')) return R({ supabaseUrl: 'x', supabaseAnonKey: 'y', google, googleClientId: gcid });
     if (p.startsWith('/api/me')) return R(session ? { loggedIn: true, active: false, email: 'g@ex.com', picks: { ready: true, left: 3 } } : { loggedIn: false });
     return R({}); };
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; }; w.HTMLDialogElement.prototype.close = function () { this.open = false; };
   w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
   w.IntersectionObserver = class { observe() {} disconnect() {} };
   w.scrollTo = () => {}; w.HTMLElement.prototype.scrollIntoView = () => {};
-  try { w.eval(app + '\nwindow.__tr = (x) => { TR = x; openD(dTrilha); trDraw(); };'); } catch (e) { console.log('erro ao carregar:', e.message); }
+  try { w.eval(app + '\nwindow.fdcGo = (u) => window.__go.push(u);\nwindow.__tr = (x) => { TR = x; openD(dTrilha); trDraw(); };'); } catch (e) { console.log('erro ao carregar:', e.message); }
   await sleep(300);
   return { w, d: w.document, calls };
 }
@@ -88,6 +90,20 @@ for (const k of ['instaIphone', 'instaAndroid', 'facebook', 'webviewAndroid']) {
 { const { calls, w } = await page(UAS.desktop, { session: true, ls: { 'fdc:mkt': Date.now() } });
   ok(calls.update.length === 1 && calls.update[0].data.marketing === true && !JSON.parse(w.localStorage.getItem('fdc:mkt')), 'volta do Google: "quero novidades" gravado na conta'); }
 { const { calls } = await page(UAS.desktop, { session: true }); ok(calls.update.length === 0, 'sem opt-in, nada é alterado na conta'); }
+
+// Google voltando direto para o site (com GOOGLE_CLIENT_ID): a tela do Google mostra filmesforadacaixa.com.br
+{ const { d, calls, w } = await page(UAS.safariIphone, { gcid: 'cid.apps.googleusercontent.com' });
+  d.querySelector('#dLogin [data-google]').click(); await sleep(50);
+  const u = calls.go[0] ? new URL(calls.go[0]) : null, g = JSON.parse(w.localStorage.getItem('fdc:gid') || 'null');
+  ok(u && u.host === 'accounts.google.com' && u.searchParams.get('client_id') === 'cid.apps.googleusercontent.com' && u.searchParams.get('redirect_uri') === 'https://filmesforadacaixa.com.br/' && calls.oauth.length === 0, 'com o ID do cliente: Google volta direto para filmesforadacaixa.com.br (sem o endereço do Supabase)');
+  ok(g && u.searchParams.get('state') === g.state && /^[0-9a-f]{64}$/.test(u.searchParams.get('nonce')) && u.searchParams.get('nonce') !== g.nonce, 'state e nonce (com hash) protegem a volta'); }
+{ const { calls, w } = await page(UAS.safariIphone, { gcid: 'cid', url: 'https://filmesforadacaixa.com.br/#id_token=TOKEN123&state=S1', ls: { 'fdc:gid': { nonce: 'N1', state: 'S1', at: Date.now() } } });
+  ok(calls.idt[0] && calls.idt[0].provider === 'google' && calls.idt[0].token === 'TOKEN123' && calls.idt[0].nonce === 'N1', 'volta do Google: entra no Supabase com o token');
+  ok(!w.location.hash.includes('id_token'), 'o token some do endereço'); }
+{ const { calls } = await page(UAS.safariIphone, { gcid: 'cid', url: 'https://filmesforadacaixa.com.br/#id_token=TOKEN123&state=OUTRO', ls: { 'fdc:gid': { nonce: 'N1', state: 'S1', at: Date.now() } } });
+  ok(calls.idt.length === 0, 'state diferente (link forjado): não entra'); }
+{ const { calls, d } = await page(UAS.safariIphone, { gcid: 'cid', url: 'https://filmesforadacaixa.com.br/#error=access_denied&state=S1', ls: { 'fdc:gid': { nonce: 'N1', state: 'S1', at: Date.now() } } });
+  ok(calls.idt.length === 0 && !d.getElementById('dLogin').open, 'cancelou no Google: volta ao site sem erro'); }
 
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

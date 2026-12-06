@@ -32,12 +32,14 @@ const URL_LOGIN = /access_token=|[?&]code=|token_hash=/.test(location.hash + loc
 const UA = navigator.userAgent || '';
 const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Threads|TikTok|musical_ly|Bytedance|Snapchat|Pinterest|LinkedInApp|Line\//i.test(UA) || /; wv\)/.test(UA) || (/iPhone|iPad|iPod/.test(UA) && !/Safari\//.test(UA));
 const GSVG = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+let GCID = ''; // ID do cliente Google (público). Com ele, o Google volta direto para filmesforadacaixa.com.br
 let GOOGLE = false; // login com Google ligado no Supabase e navegador comum (Safari, Chrome…)
 { const t0 = new URLSearchParams(location.search).get('trilha'); if (t0) { if (/^[A-Za-z*]{7}$/.test(t0)) { try { localStorage.setItem('fdc:trilha', JSON.stringify({ a: t0, at: Date.now() })); } catch (e) {} } const u = new URL(location.href); u.searchParams.delete('trilha'); history.replaceState(null, '', u.pathname + u.search + u.hash); } }
 { const v0 = new URLSearchParams(location.search).get('v'); if (v0) { try { localStorage.setItem('fdc:v', JSON.stringify(v0)); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); } }
 async function initSupabase() {
   const cfg = await fetch('/api/config').then((r) => r.json());
   CH.on = cfg.chat !== false; $('chatFab').hidden = !CH.on; if (cfg.rewards) RWD = cfg.rewards;
+  GCID = cfg.googleClientId || '';
   GOOGLE = !!cfg.google && !IN_APP; document.querySelectorAll('[data-gsi]').forEach((x) => { x.hidden = !GOOGLE; });
   sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const { data } = await sb.auth.getSession();
@@ -442,8 +444,31 @@ async function googleLogin(btn, redirect, mkt, msg) {
   if (!sb || !GOOGLE) return;
   btn.disabled = true; if (msg) msg.textContent = 'Abrindo o Google…';
   if (mkt) LS.set('fdc:mkt', Date.now()); // opt-in de novidades: gravado na conta quando ela volta do Google
+  if (GCID) { // o Google mostra "filmesforadacaixa.com.br" (e não o endereço técnico do Supabase) e devolve o login direto aqui
+    try {
+      const nonce = rnd(), state = rnd();
+      LS.set('fdc:gid', { nonce, state, at: Date.now() });
+      const u = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+      u.search = new URLSearchParams({ client_id: GCID, redirect_uri: location.origin + '/', response_type: 'id_token', scope: 'openid email profile', nonce: await sha256hex(nonce), state, prompt: 'select_account' }).toString();
+      window.fdcGo(u.toString()); return;
+    } catch (e) { /* navegador sem crypto: usa o caminho padrão do Supabase */ }
+  }
   const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirect, queryParams: { prompt: 'select_account' } } });
   if (error) { btn.disabled = false; if (msg) msg.textContent = 'Não consegui abrir o login do Google agora. Use o link por e-mail.'; }
+}
+const rnd = () => [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
+async function sha256hex(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
+window.fdcGo = (u) => location.assign(u);
+// Volta do Google: o endereço traz #id_token=…&state=…; confere o state e entra no Supabase com o token (mesma conta do e-mail).
+async function googleReturn() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!h.has('state') || !(h.has('id_token') || h.has('error'))) return;
+  history.replaceState(null, '', location.pathname + location.search); // o token não fica no endereço
+  const g = LS.get('fdc:gid', null); LS.set('fdc:gid', null);
+  if (!g || h.get('state') !== g.state || Date.now() - (g.at || 0) > 30 * 60e3 || !h.get('id_token')) return; // cancelou ou não veio daqui
+  let ok = false;
+  try { const { data, error } = await sb.auth.signInWithIdToken({ provider: 'google', token: h.get('id_token'), nonce: g.nonce }); if (!error && data && data.session) { SESSION = data.session; ok = true; } } catch (e) {}
+  if (!ok) { askLogin(); $('lgMsg').textContent = 'Não consegui entrar com o Google agora. Tente de novo ou receba o link por e-mail.'; }
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-google]'); if (!b) return;
@@ -1218,6 +1243,7 @@ let READY_OK; const READY = new Promise((r) => (READY_OK = r));
   setMode();
   loadFavs();
   try { await initSupabase(); } catch (e) { READY_OK(); return; }
+  await googleReturn();
   await refreshMe(); READY_OK(); chLoad();
   // Voltou do Google e tinha marcado "Quero receber novidades": grava na conta (como no link por e-mail).
   { const mk = LS.get('fdc:mkt', null); if (mk) { LS.set('fdc:mkt', null); if (SESSION && Date.now() - mk < 3600e3) { try { await sb.auth.updateUser({ data: { marketing: true, marketing_at: new Date().toISOString() } }); } catch (e) {} } } }
