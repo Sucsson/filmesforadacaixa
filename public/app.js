@@ -443,7 +443,6 @@ async function claimGuard() {
 }
 $('subBtn').addEventListener('click', subscribe);
 $('apoiar').addEventListener('click', () => openApoio());
-$('criar').addEventListener('click', () => askLogin('criar'));
 $('entrar').addEventListener('click', async () => {
   if (SESSION) { try { ['fdc:me', 'fdc:cat', 'fdc:chat', 'fdc:conv', 'fdc:prev', 'fdc:trilha'].forEach((k) => localStorage.removeItem(k)); } catch (e) {} CHM = []; CH = { chat: null, on: true }; CONV = newConv(); PREV = null; await sb.auth.signOut(); SESSION = null; D = []; ME = { loggedIn: false }; tab = 'all'; setMode(); return; }
   askLogin();
@@ -970,7 +969,7 @@ function setMode() {
   document.body.classList.toggle('guest', !full);
   document.body.classList.toggle('admin', !!ME.admin);
   document.body.classList.toggle('visitor', !SESSION);
-  $('hero').hidden = !!SESSION; $('criar').hidden = !!SESSION;
+  $('hero').hidden = !!SESSION;
   $('entrar').textContent = SESSION ? 'Sair' : 'Entrar';
   const em = SESSION ? (ME.email || SESSION.user.email || '') : '';
   const tag = ME.admin ? 'Desenvolvedor' : ME.active ? '⭐ Assinante' : 'Conta grátis';
