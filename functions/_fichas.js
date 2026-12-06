@@ -1912,5 +1912,512 @@ export default {
 "co": "a dois, à noite",
 "pq": "quem gosta de terror de casa mal-assombrada",
 "nq": "quem se assusta fácil"
+},
+"1984 (1956)": {
+"cl": "distopia sombria e opressiva, adaptada de Orwell",
+"ri": "lento",
+"av": "tortura, vigilância, sexo sugerido",
+"co": "sozinho",
+"pq": "quem gosta de clássicos distópicos",
+"nq": "quem quer ritmo moderno",
+"pa": "Brazil, Fahrenheit 451",
+"cf": "média"
+},
+"2001: Uma Odisseia no Espaço (1968)": {
+"cl": "ficção científica contemplativa e enigmática de Kubrick",
+"ri": "muito lento, de propósito",
+"av": "nada pesado",
+"co": "sozinho, em tela grande",
+"pq": "quem aprecia cinema visual e filosófico",
+"nq": "quem quer explicações e ação",
+"pa": "Solaris, A Chegada",
+"tr": "Strauss e Ligeti",
+"mf": "'Danúbio Azul' e 'Assim Falou Zaratustra'"
+},
+"Abre os Olhos (1997)": {
+"cl": "suspense existencial sobre identidade e realidade",
+"ri": "moderado",
+"av": "violência, cenas de tensão psicológica",
+"su": "poucos sustos; tensão constante",
+"co": "sozinho ou a dois",
+"pq": "fãs de quebra-cabeças mentais",
+"nq": "quem quer final simples",
+"pa": "Vanilla Sky, Matrix"
+},
+"As Aventuras do Barão de Munchausen (1988)": {
+"cl": "fantasia absurda e cheia de fantasia visual, de Terry Gilliam",
+"ri": "ágil e caótico",
+"av": "leves",
+"co": "família com crianças maiores",
+"pq": "quem gosta de imaginação sem limites",
+"nq": "quem quer trama enxuta",
+"pa": "Brazil, Time Bandits",
+"cf": "média"
+},
+"Coração Satânico (1987)": {
+"cl": "noir sobrenatural abafado, com clima de vodu",
+"ri": "moderado",
+"av": "violência, sexo, imagens perturbadoras",
+"su": "alguns sustos e imagens fortes",
+"co": "sozinho ou a dois",
+"pq": "fãs de mistério sombrio",
+"nq": "quem é sensível a violência"
+},
+"Begotten (1989)": {
+"cl": "experimental, mudo e perturbador, em preto e branco granulado",
+"ri": "muito lento",
+"av": "automutilação, violência, nudez, imagens muito fortes",
+"su": "sem sustos; desconforto contínuo",
+"co": "sozinho",
+"pq": "fãs de cinema experimental extremo",
+"nq": "quase todos; é muito difícil de ver",
+"cf": "média"
+},
+"Peixe Grande (2003)": {
+"cl": "fantasia delicada e emotiva de Tim Burton sobre pai e filho",
+"ri": "moderado",
+"av": "nada pesado; tema de doença",
+"co": "família",
+"pq": "quem gosta de histórias fabulosas e emotivas",
+"nq": "quem quer realismo seco",
+"pa": "Forrest Gump, Edward Mãos de Tesoura",
+"tr": "Danny Elfman"
+},
+"Cisne Negro (2010)": {
+"cl": "suspense psicológico intenso, de ambição e obsessão",
+"ri": "tenso e crescente",
+"av": "violência, sexo, automutilação, imagens perturbadoras",
+"su": "alguns sustos e imagens inquietantes",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de thriller psicológico",
+"nq": "quem é sensível a imagens fortes",
+"pa": "Réquiem para um Sonho, Perfect Blue",
+"tr": "Tchaikovsky reinterpretado por Clint Mansell"
+},
+"Blade Runner (1982)": {
+"cl": "noir futurista, chuvoso e melancólico",
+"ri": "lento e atmosférico",
+"av": "violência, nudez leve",
+"co": "sozinho ou a dois",
+"pq": "fãs de ficção científica cult e visual",
+"nq": "quem quer ação rápida",
+"pa": "Ghost in the Shell, Blade Runner 2049",
+"tr": "Vangelis",
+"mf": "o tema de Vangelis"
+},
+"Encaixotando Helena (1993)": {
+"cl": "suspense erótico e bizarro, de obsessão",
+"ri": "lento",
+"av": "sexo, mutilação, sequestro",
+"su": "poucos sustos",
+"co": "sozinho",
+"pq": "curiosos de cult dos anos 90",
+"nq": "quem espera filme bem-recebido",
+"cf": "média",
+"nota": "a recepção original foi péssima"
+},
+"Efeito Borboleta (2004)": {
+"cl": "ficção científica angustiante sobre consequências",
+"ri": "ágil",
+"av": "violência, abuso, cenas pesadas",
+"su": "poucos sustos",
+"co": "sozinho ou com amigos",
+"pq": "quem gosta de viagem no tempo e dilemas",
+"nq": "quem é sensível a temas de abuso",
+"pa": "Donnie Darko, Efeito Dominó"
+},
+"Carnival of Souls (1962)": {
+"cl": "terror de baixo orçamento, onírico e arrepiante",
+"ri": "lento",
+"av": "leves",
+"su": "alguns sustos pontuais",
+"co": "sozinho à noite",
+"pq": "fãs de terror clássico atmosférico",
+"nq": "quem quer efeitos modernos",
+"pa": "Os Outros, Despertar dos Mortos",
+"cf": "média"
+},
+"Cubo (1997)": {
+"cl": "suspense claustrofóbico e de armadilhas, com paranoia",
+"ri": "tenso e ágil",
+"av": "violência gráfica",
+"su": "sustos de armadilhas",
+"co": "com amigos",
+"pq": "quem gosta de quebra-cabeças e tensão",
+"nq": "quem quer personagens profundos",
+"pa": "Jogos Mortais, Escape Room"
+},
+"Cidade das Sombras (1998)": {
+"cl": "ficção científica noir e gótica",
+"ri": "moderado",
+"av": "violência, algumas cenas assustadoras",
+"su": "poucos sustos",
+"co": "sozinho ou a dois",
+"pq": "fãs de visual estilizado",
+"nq": "quem quer realismo",
+"pa": "Matrix, Blade Runner",
+"cf": "média"
+},
+"A Hora da Zona Morta (1983)": {
+"cl": "suspense sobrenatural melancólico, de David Cronenberg",
+"ri": "lento e contido",
+"av": "violência leve, temas de perda",
+"su": "poucos sustos",
+"co": "sozinho ou a dois",
+"pq": "fãs de Stephen King e de dramas sombrios",
+"nq": "quem quer ritmo",
+"cf": "média"
+},
+"Donnie Darko (2001)": {
+"cl": "drama de ficção científica estranho e melancólico",
+"ri": "moderado",
+"av": "violência, linguagem forte, saúde mental",
+"su": "algumas imagens perturbadoras",
+"co": "sozinho ou com amigos",
+"pq": "quem gosta de teorias e dos anos 80",
+"nq": "quem quer respostas diretas",
+"pa": "Efeito Borboleta, Brazil",
+"tr": "Gary Jules ('Mad World')",
+"mf": "a versão de 'Mad World'",
+"fi": "aberto à interpretação"
+},
+"El Topo (1970)": {
+"cl": "faroeste psicodélico e espiritual de Jodorowsky",
+"ri": "lento e hipnótico",
+"av": "violência extrema, nudez, imagens chocantes",
+"co": "sozinho",
+"pq": "fãs de cinema cult e simbólico",
+"nq": "quem é sensível a violência e a imagens fortes",
+"pa": "A Montanha Sagrada",
+"cf": "média"
+},
+"Fonte da Vida (2006)": {
+"cl": "drama poético e visual sobre amor e morte, de Aronofsky",
+"ri": "lento e contemplativo",
+"av": "temas de doença e morte",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de filmes simbólicos e emotivos",
+"nq": "quem quer trama literal",
+"pa": "Árvore da Vida",
+"tr": "Clint Mansell"
+},
+"A Mão do Diabo (Frailty, 2001)": {
+"cl": "suspense sombrio de fé e família",
+"ri": "moderado",
+"av": "violência, cenas com crianças e religião",
+"su": "algumas cenas tensas",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de suspense com reviravolta",
+"nq": "quem é sensível a violência com crianças",
+"cf": "média"
+},
+"Violência Gratuita (1997)": {
+"cl": "suspense extremo e provocativo, que desafia o espectador",
+"ri": "lento e opressivo",
+"av": "violência psicológica e física, crueldade",
+"su": "sem sustos; sofrimento prolongado",
+"co": "sozinho",
+"pq": "quem aguenta cinema desconfortável",
+"nq": "quase todos",
+"pa": "Violência Gratuita (o remake americano)",
+"nota": "há uma versão americana feita pelo mesmo diretor"
+},
+"Vidas em Jogo (The Game, 1997)": {
+"cl": "suspense de conspiração, tenso e divertido",
+"ri": "ágil",
+"av": "violência leve, ameaça",
+"su": "alguns sustos de perseguição",
+"co": "a dois ou com amigos",
+"pq": "quem gosta de reviravoltas",
+"nq": "quem quer realismo",
+"pa": "Clube da Luta, Os Suspeitos"
+},
+"Spider Forest (2004)": {
+"cl": "suspense coreano nebuloso e sensual, de memória",
+"ri": "lento",
+"av": "violência, sexo",
+"su": "poucos sustos",
+"co": "sozinho",
+"pq": "fãs de mistério asiático",
+"nq": "quem quer trama simples",
+"cf": "baixa"
+},
+"Menina Má.com (Hard Candy, 2005)": {
+"cl": "thriller psicológico enxuto, quase um duelo em cena única",
+"ri": "tenso e contido",
+"av": "violência psicológica e física, tema de abuso",
+"su": "poucos sustos",
+"co": "sozinho",
+"pq": "quem gosta de thrillers de duas pessoas",
+"nq": "quem é sensível a esses temas",
+"pa": "Jogo Perigoso"
+},
+"Identidade (2003)": {
+"cl": "suspense de mistério fechado, no estilo Agatha Christie",
+"ri": "ágil",
+"av": "violência, assassinatos",
+"su": "alguns sustos",
+"co": "com amigos",
+"pq": "fãs de whodunit com reviravolta",
+"nq": "quem prefere trama aberta",
+"pa": "E Não Sobrou Nenhum"
+},
+"À Beira da Loucura (1994)": {
+"cl": "terror metalinguístico e apocalíptico, de John Carpenter",
+"ri": "moderado",
+"av": "violência, cenas perturbadoras",
+"su": "vários sustos e criaturas",
+"co": "sozinho ou com amigos",
+"pq": "fãs de Lovecraft e Carpenter",
+"nq": "quem prefere terror sutil",
+"pa": "A Coisa, O Enigma de Outro Mundo",
+"cf": "média"
+},
+"A Origem (2010)": {
+"cl": "ficção científica de assalto, complexa e grandiosa",
+"ri": "ágil",
+"av": "violência de ação",
+"co": "com amigos ou a dois",
+"pq": "quem gosta de mundos dentro de mundos",
+"nq": "quem quer trama simples",
+"pa": "Matrix, Paprika",
+"tr": "Hans Zimmer",
+"mf": "o famoso 'BRAAAM' de Zimmer",
+"fi": "aberto, com um último plano famoso"
+},
+"Izo (2004)": {
+"cl": "ação experimental japonesa, de Takashi Miike",
+"ri": "lento e fragmentado",
+"av": "violência extrema, sexo",
+"co": "sozinho",
+"pq": "fãs de cinema extremo e de samurais",
+"nq": "quem quer narrativa linear",
+"cf": "baixa"
+},
+"Medo (A Tale of Two Sisters, 2003)": {
+"cl": "terror psicológico coreano elegante e angustiante",
+"ri": "lento e crescente",
+"av": "violência, saúde mental",
+"su": "alguns sustos fortes",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de terror atmosférico",
+"nq": "quem quer final claro",
+"pa": "Os Outros, Dois Irmãos"
+},
+"O Homem Que Incomoda (2006)": {
+"cl": "comédia norueguesa seca e melancólica",
+"ri": "lento e contemplativo",
+"av": "temas de suicídio tratados com humor",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de humor negro nórdico",
+"nq": "quem quer humor escancarado",
+"pa": "Roy Andersson, Aki Kaurismäki",
+"cf": "média"
+},
+"O Incidente (2014)": {
+"cl": "ficção científica mexicana de pequeno orçamento, sobre loops",
+"ri": "moderado",
+"av": "violência leve",
+"co": "sozinho ou com amigos",
+"pq": "fãs de loops e quebra-cabeças",
+"nq": "quem quer efeitos",
+"pa": "Triângulo, Primer",
+"cf": "baixa"
+},
+"Wrong (2012)": {
+"cl": "comédia absurda e surreal, de Quentin Dupieux",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "com amigos",
+"pq": "fãs de humor sem lógica",
+"nq": "quem quer trama convencional",
+"pa": "Rubber, Mr. Oizo"
+},
+"Frequencies (2013)": {
+"cl": "romance de ficção científica discreto e curioso",
+"ri": "lento",
+"av": "nada pesado",
+"co": "a dois",
+"pq": "quem gosta de ideias originais e de romance",
+"nq": "quem quer ação",
+"cf": "média"
+},
+"Rio Perdido (2014)": {
+"cl": "fantasia sombria de estreia de Ryan Gosling, com visual de pesadelo",
+"ri": "lento",
+"av": "violência, imagens perturbadoras",
+"co": "sozinho",
+"pq": "fãs de estética estilizada",
+"nq": "quem quer trama clara",
+"pa": "Só Deus Perdoa, David Lynch",
+"cf": "média",
+"nota": "opinião dividida"
+},
+"A Tragédia de Belladonna (1973)": {
+"cl": "animação psicodélica e erótica dos anos 70",
+"ri": "lento e artístico",
+"av": "sexo, violência sexual, nudez",
+"co": "sozinho",
+"pq": "fãs de animação adulta e experimental",
+"nq": "quem é sensível a esses temas",
+"pa": "O Planeta Selvagem",
+"cf": "média"
+},
+"Adrenalina 2: Alta Voltagem (2009)": {
+"cl": "ação frenética e exagerada, quase um desenho animado de carne e osso",
+"ri": "muito rápido",
+"av": "violência, nudez, linguagem forte",
+"co": "com amigos",
+"pq": "quem gosta de ação sem juízo",
+"nq": "quem quer trama séria",
+"pa": "Crank, Hyper Tension"
+},
+"Um Conto Chinês (2011)": {
+"cl": "comédia dramática terna, com sotaque argentino",
+"ri": "moderado",
+"av": "leves",
+"co": "a dois ou família",
+"pq": "quem gosta de histórias humanas e bem-humoradas",
+"nq": "quem quer ação",
+"pa": "Relatos Selvagens (mesmo ator)",
+"cf": "média"
+},
+"PK (2014)": {
+"cl": "comédia indiana leve e crítica, com música",
+"ri": "moderado, longo",
+"av": "nada pesado",
+"co": "família",
+"pq": "quem gosta de filmes que fazem pensar com humor",
+"nq": "quem se incomoda com críticas religiosas",
+"pa": "Os Deuses Devem Estar Loucos",
+"cf": "média"
+},
+"O Homem Sem Sombra (2000)": {
+"cl": "suspense de ficção científica com efeitos visuais impressionantes para a época",
+"ri": "moderado",
+"av": "violência, assédio, cenas intensas",
+"su": "alguns sustos",
+"co": "sozinho ou com amigos",
+"pq": "fãs de ficção científica com monstros humanos",
+"nq": "quem é sensível a violência",
+"pa": "O Homem Invisível"
+},
+"O Biscoito Assassino 3-D (2011)": {
+"cl": "comédia de terror trash, de baixo orçamento",
+"ri": "ágil",
+"av": "violência cômica, sangue",
+"co": "com amigos, como sessão trash",
+"pq": "fãs de humor tosco",
+"nq": "quem quer filme polido",
+"cf": "baixa"
+},
+"A Centopéia Humana (2009)": {
+"cl": "terror extremo e doentio",
+"ri": "moderado",
+"av": "mutilação, violência, tortura, nojo",
+"su": "alguns sustos; mais desconforto",
+"co": "sozinho ou com amigos que aguentam",
+"pq": "curiosos de cinema extremo",
+"nq": "quase todos",
+"cf": "média"
+},
+"Idiocracia (2006)": {
+"cl": "sátira bem-humorada e crítica de um futuro de idiotice",
+"ri": "ágil",
+"av": "linguagem forte, humor grosso",
+"co": "com amigos",
+"pq": "quem gosta de sátira social",
+"nq": "quem não gosta de humor escrachado",
+"pa": "Wall-E, Dr. Fantástico"
+},
+"S1m0ne (2002)": {
+"cl": "comédia satírica sobre Hollywood e tecnologia",
+"ri": "moderado",
+"av": "leves",
+"co": "a dois ou com amigos",
+"pq": "quem gosta de comédias com ideia",
+"nq": "quem quer ficção científica séria",
+"pa": "Show de Truman",
+"cf": "média"
+},
+"Todo Poderoso (2003)": {
+"cl": "comédia leve e sentimental, com efeitos divertidos",
+"ri": "ágil",
+"av": "nada pesado",
+"co": "família",
+"pq": "quem gosta de Jim Carrey",
+"nq": "quem quer humor ácido",
+"pa": "Penetras Bons de Bico"
+},
+"O Que Fazemos nas Sombras (2014)": {
+"cl": "falso documentário de comédia, leve e absurdo",
+"ri": "ágil",
+"av": "violência cômica leve, sangue",
+"co": "com amigos",
+"pq": "quem gosta de humor seco e vampiros",
+"nq": "quem quer terror sério",
+"pa": "Thor: Ragnarok (mesmo diretor)",
+"nota": "vários fãs veem a série derivada também"
+},
+"Austenland (2013)": {
+"cl": "comédia romântica leve e boba, com humor britânico",
+"ri": "leve",
+"av": "nada pesado",
+"co": "a dois ou com amigas",
+"pq": "fãs de Jane Austen",
+"nq": "quem quer romance sério",
+"cf": "média"
+},
+"Relatos Selvagens (2014)": {
+"cl": "antologia de humor negro e de catarse",
+"ri": "ágil",
+"av": "violência, linguagem forte",
+"co": "com amigos",
+"pq": "quem gosta de humor ácido em episódios curtos",
+"nq": "quem é sensível a violência",
+"pa": "Contos Imorais",
+"cf": "média"
+},
+"Sentidos do Amor (2011)": {
+"cl": "drama romântico de fim de mundo, contido e melancólico",
+"ri": "lento",
+"av": "temas de morte e perda",
+"co": "a dois",
+"pq": "quem gosta de histórias de amor sob pressão",
+"nq": "quem quer ação",
+"pa": "Ensaio sobre a Cegueira, Contágio",
+"cf": "média"
+},
+"O Primeiro Mentiroso (2009)": {
+"cl": "comédia romântica de ideia boba e original",
+"ri": "leve",
+"av": "humor religioso",
+"co": "a dois",
+"pq": "quem gosta de ideias engraçadas",
+"nq": "quem se incomoda com críticas à religião",
+"pa": "O Mentiroso",
+"cf": "média"
+},
+"O ABC da Morte (2012)": {
+"cl": "antologia de terror desigual, com segmentos chocantes e experimentais",
+"ri": "ágil, em blocos curtos",
+"av": "violência extrema, nojo, sexo",
+"su": "sustos variam por episódio",
+"co": "com amigos",
+"pq": "fãs de terror extremo e de variedade",
+"nq": "quem é sensível",
+"pa": "V/H/S",
+"cf": "média"
+},
+"Melancolia (2011)": {
+"cl": "drama de fim de mundo, belo e melancólico, de Lars von Trier",
+"ri": "lento",
+"av": "depressão, nudez",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de dramas pesados e visuais",
+"nq": "quem quer esperança fácil",
+"pa": "Árvore da Vida",
+"tr": "Wagner ('Tristão e Isolda')",
+"fi": "anunciado desde o início"
 }
 };
