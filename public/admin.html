@@ -214,6 +214,30 @@ function drawAI(ch) {
   <p class="msg" style="margin-top:8px">Valores estimados pelo site a partir do uso registrado (inclui os seus testes). O valor exato fica em <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>, em Usage e Billing.</p>`;
   document.getElementById('aiput').onchange = (e) => { try { localStorage.setItem('fdc:aiput', String(+e.target.value || 0)); } catch (x) {} drawAI(ch); };
 }
+// Moderação da comunidade: denúncias, ocultar/restaurar/remover e suspender apelidos.
+async function drawMod() {
+  const el = document.getElementById('modCard'); if (!el) return;
+  const j = await fetch('/api/admin/comunidade', { headers: H }).then((x) => x.json()).catch(() => ({ missing: true }));
+  if (j.missing) { el.innerHTML = '<h2>Comunidade</h2><p class="msg">Rode o etapa2.sql no Supabase para ligar a comunidade.</p>'; return; }
+  const t = j.totals;
+  const item = (p) => `<li><div class="e"><b>@${esc(p.nick)}</b> · ${esc(p.film)} · ${p.kind === 'review' ? 'resenha' : 'comentário'}${p.spoiler ? ' · spoiler' : ''}<small>${esc(p.email)} · ${new Date(p.at).toLocaleString('pt-BR')}</small>
+    <p style="white-space:pre-wrap;margin:6px 0;font-size:13.5px">${esc(p.body.slice(0, 600))}${p.body.length > 600 ? '…' : ''}</p>
+    <small>${p.status === 'hidden' ? '🙈 Oculta' : '👀 Visível'} · ${p.reports} ${p.reports === 1 ? 'denúncia' : 'denúncias'}${p.reasons.length ? ': ' + esc([...new Set(p.reasons)].join(', ')) : ''}</small></div>
+    <div class="lbtns" style="flex-basis:100%">${p.status === 'hidden' ? `<button data-m="restore" data-id="${p.id}">Restaurar</button>` : `<button data-m="hide" data-id="${p.id}">Ocultar</button><button data-m="restore" data-id="${p.id}">Manter (descartar denúncias)</button>`}<button data-m="remove" data-id="${p.id}">Remover</button><button data-m="ban" data-nick="${esc(p.nick)}">Suspender @${esc(p.nick)}</button></div></li>`;
+  el.innerHTML = `<h2>Comunidade</h2>
+  <div class="tot"><div><b>${t.members}</b><span>membros com apelido</span></div><div><b>${t.reviews}</b><span>resenhas</span></div><div><b>${t.comments}</b><span>comentários</span></div><div><b>${t.hypes}</b><span>HYPAR dados</span></div></div>
+  <h2 style="font-size:15px;margin-top:6px">Para revisar (${j.queue.length})</h2>
+  ${j.queue.length ? '<ul>' + j.queue.map(item).join('') + '</ul>' : '<p class="msg">Nenhuma denúncia pendente. 🎉</p>'}
+  ${j.banned.length ? '<h2 style="font-size:15px;margin-top:10px">Suspensos</h2><ul>' + j.banned.map((b) => `<li><div class="e">@${esc(b.nick)}<small>${esc(b.email)}</small></div><button data-m="unban" data-nick="${esc(b.nick)}">Reativar</button></li>`).join('') + '</ul>' : ''}
+  <p class="msg">Com 3 denúncias de pessoas diferentes, a publicação é ocultada sozinha e você recebe um e-mail. Remover tira do site de vez; suspender impede a pessoa de publicar e dar HYPAR.</p>`;
+  el.onclick = async (e) => {
+    const b = e.target.closest('button[data-m]'); if (!b) return;
+    if (['remove', 'ban'].includes(b.dataset.m) && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Toque de novo para confirmar'; return; }
+    b.disabled = true;
+    await fetch('/api/admin/comunidade', { method: 'POST', headers: H, body: JSON.stringify({ action: b.dataset.m, id: b.dataset.id ? +b.dataset.id : undefined, nick: b.dataset.nick }) }).catch(() => {});
+    drawMod();
+  };
+}
 async function load(openGift = false) {
   const r = await fetch('/api/admin/subs', { headers: H });
   if (r.status === 403) { app.innerHTML = '<p>Esta conta não é a do dono.</p>'; return; }
@@ -235,6 +259,7 @@ async function load(openGift = false) {
   <div class="card" id="pixCard"></div>
   <div class="card" id="leadsCard"></div>
   <div class="card" id="aiCard"></div>
+  <div class="card" id="modCard"></div>
   <details class="card gift"${openGift ? ' open' : ''}><summary>🎁 Dar cortesia</summary>
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
   <label for="em">E-mail</label><input id="em" type="email" placeholder="cliente@email.com">
@@ -248,7 +273,7 @@ async function load(openGift = false) {
   ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>
   <div class="card"><h2>E-mail de boas-vindas</h2><p class="msg">Todo assinante novo recebe este e-mail com o botão de entrar. Mande um para você para ver como chega.</p>
   <button id="tm">Enviar e-mail de teste para mim</button><p class="msg" id="tmm"></p></div>`;
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawPix(px); drawLeads(ld); drawAI(ch);
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawPix(px); drawLeads(ld); drawAI(ch); drawMod();
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('tm').onclick = async () => {
     const m = document.getElementById('tmm'); m.textContent = 'Enviando…';

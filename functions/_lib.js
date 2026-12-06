@@ -202,6 +202,7 @@ export async function sendWelcome(env, email, opts = {}) {
 <p style="margin:0 0 6px">🎬 Mais de 500 filmes inusitados de mais de 40 países</p>
 <p style="margin:0 0 6px">🎞️ Curiosidades de bastidores dos filmes</p>
 <p style="margin:0 0 6px">🔎 Busca personalizada e filtros exclusivos</p>
+<p style="margin:0 0 6px">💬 Comunidade com resenhas, discussões e HYPAR</p>
 <p style="margin:0 0 18px">🆕 Novos títulos e curiosidades toda semana</p>
 </td></tr>
 <tr><td align="center" style="padding:4px 28px 10px">
@@ -220,7 +221,7 @@ Você pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder 
         subject: 'Sua assinatura está ativa · Filmes Fora da Caixa',
         html,
         // Versão em texto simples: provedores de e-mail confiam mais em mensagens que trazem as duas versões.
-        text: `Bem-vindo ao acervo completo do Filmes Fora da Caixa!\n\nSua assinatura está ativa. A partir de agora você tem:\n- Indicações ilimitadas para sortear filmes\n- Mais de 500 filmes inusitados de mais de 40 países\n- Curiosidades de bastidores dos filmes\n- Busca personalizada e filtros exclusivos\n- Novos títulos e curiosidades toda semana\n\nEntrar no acervo: ${link}\n\nO link já entra na sua conta e vale por 1 hora. Depois, é só abrir ${site} e entrar com este e-mail (${email}).\n\nVocê pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder este e-mail.`,
+        text: `Bem-vindo ao acervo completo do Filmes Fora da Caixa!\n\nSua assinatura está ativa. A partir de agora você tem:\n- Indicações ilimitadas para sortear filmes\n- Mais de 500 filmes inusitados de mais de 40 países\n- Curiosidades de bastidores dos filmes\n- Busca personalizada e filtros exclusivos\n- Comunidade com resenhas, discussões e HYPAR\n- Novos títulos e curiosidades toda semana\n\nEntrar no acervo: ${link}\n\nO link já entra na sua conta e vale por 1 hora. Depois, é só abrir ${site} e entrar com este e-mail (${email}).\n\nVocê pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder este e-mail.`,
       }),
     });
     if (!r.ok) console.log('resend', r.status, (await r.text()).slice(0, 200));
