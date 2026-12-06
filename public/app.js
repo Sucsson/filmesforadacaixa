@@ -36,6 +36,30 @@ let GCID = ''; // ID do cliente Google (público). Com ele, o Google volta diret
 let GOOGLE = false; // login com Google ligado no Supabase e navegador comum (Safari, Chrome…)
 { const t0 = new URLSearchParams(location.search).get('trilha'); if (t0) { if (/^[A-Za-z*]{7}$/.test(t0)) { try { localStorage.setItem('fdc:trilha', JSON.stringify({ a: t0, at: Date.now() })); } catch (e) {} } const u = new URL(location.href); u.searchParams.delete('trilha'); history.replaceState(null, '', u.pathname + u.search + u.hash); } }
 { const v0 = new URLSearchParams(location.search).get('v'); if (v0) { try { localStorage.setItem('fdc:v', JSON.stringify(v0)); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); } }
+// ---------- métricas (Etapa 5B) ----------
+// Anônimas: um número aleatório por navegador, sem IP e sem e-mail (o servidor só liga a conta no evento "ativo").
+// Cada etapa conta uma vez por dia por navegador. A origem é a da primeira visita (Instagram, indicação…).
+const MSID = (() => { let s = LS.get('fdc:sid', ''); if (!/^[A-Za-z0-9]{16,40}$/.test(s)) { const a = crypto.getRandomValues(new Uint8Array(16)); s = [...a].map((b) => (b % 36).toString(36)).join('') + Date.now().toString(36); LS.set('fdc:sid', s); } return s; })();
+const MSRC = (() => {
+  let s = LS.get('fdc:src', ''); if (s) return s;
+  const q = new URLSearchParams(location.search), u = (q.get('utm_source') || '').toLowerCase(), r = (document.referrer || '').toLowerCase();
+  const ext = r && !r.includes(location.hostname);
+  s = /insta|^ig$/.test(u) || /Instagram/i.test(UA) || /instagram\.com/.test(r) ? 'instagram'
+    : /tiktok/.test(u) || /TikTok|musical_ly|Bytedance/i.test(UA) || /tiktok\.com/.test(r) ? 'tiktok'
+    : /face|^fb$/.test(u) || /FBAN|FBAV|FB_IAB/i.test(UA) || /facebook\.com/.test(r) ? 'facebook'
+    : /whats/.test(u) || /WhatsApp/i.test(UA) || /whatsapp/.test(r) ? 'whatsapp'
+    : /youtube|^yt$/.test(u) || /youtube\.com|youtu\.be/.test(r) ? 'youtube'
+    : q.get('ref') ? 'indicacao' : u === 'google' || /google\./.test(r) ? 'google' : u || ext ? 'outro' : 'direto';
+  LS.set('fdc:src', s); return s;
+})();
+function track(k, s = 0) {
+  try {
+    const day = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), key = k + ':' + s;
+    let m = LS.get('fdc:mt', null); if (!m || m.d !== day) m = { d: day, k: [] };
+    if (m.k.includes(key)) return; m.k.push(key); LS.set('fdc:mt', m);
+    fetch('/api/track', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', ...(k === 'ativo' ? authHeaders() : {}) }, body: JSON.stringify({ sid: MSID, k, s, src: MSRC }) }).catch(() => {});
+  } catch (e) {}
+}
 async function initSupabase() {
   const cfg = await fetch('/api/config').then((r) => r.json());
   CH.on = cfg.chat !== false; $('chatFab').hidden = !CH.on; if (cfg.rewards) RWD = cfg.rewards;
@@ -345,7 +369,7 @@ quotaEl.addEventListener('click', (e) => {
 async function roll() {
   if (SESSION && !SESSION.access_token) await READY; // ainda confirmando o login salvo
   if (!FULL() && !SESSION) { openTrilha(); return; }
-  rollB.disabled = true;
+  rollB.disabled = true; track('sorteio', FULL() ? 1 : 0);
   try {
     if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); PICK = pool[Math.floor(Math.random() * pool.length)]; }
     else { const j = await fetch('/api/roll').then((r) => r.json()); if (!j.prev) throw new Error('prev'); PREV = j.prev; }
@@ -479,6 +503,7 @@ async function googleReturn() {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-google]'); if (!b) return;
   if (b.dataset.google === 'trilha') {
+    track('trilha_email');
     const ans = TR.a.join(''); LS.set('fdc:trilha', { a: ans, at: Date.now() });
     googleLogin(b, location.origin + '/?trilha=' + ans, $('trNews') && $('trNews').checked, $('trMsg'));
   } else {
@@ -520,13 +545,13 @@ async function subscribe() {
   } catch (e) { msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes. (' + String(e && e.message || e).slice(0, 120) + ')'; }
   btn.classList.remove('busy');
 }
-function openApoio(paywall) { $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION;
+function openApoio(paywall) { track('assinar'); $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION;
   $('payHead').hidden = $('payEnd').hidden = !paywall; $('apoioT').hidden = !!paywall; openD(dApoio); }
 // Paywall: depois das 3 indicações grátis (ou ao tocar num recurso bloqueado).
 const openPaywall = () => { document.querySelectorAll('dialog[open]').forEach((d) => d.id !== 'dApoio' && d.close()); openApoio(PK().ready && !PK().left); };
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-paywall]')) { e.preventDefault(); openPaywall(); }
-  if (e.target.closest('[data-trilha]')) { e.preventDefault(); if (dLogin.open) dLogin.close(); openTrilha(); }
+  if (e.target.closest('[data-trilha]')) { e.preventDefault(); if (e.target.closest('#hero')) track('cta'); if (dLogin.open) dLogin.close(); openTrilha(); }
 });
 // Volta do Mercado Pago de quem assinou sem login: entra na conta sem precisar abrir o e-mail.
 // poll = voltou agora do Mercado Pago (mostra o aviso e tenta por ~40 s). Sem poll: uma conferência silenciosa.
@@ -915,10 +940,11 @@ async function cRoute() {
   const h = location.hash;
   if (!h.startsWith('#comunidade')) { if (document.body.classList.contains('cmode')) { document.body.classList.remove('cmode'); cview.hidden = true; render(); } return; }
   if (!FULL()) { // conta grátis e visitante: só a vitrine
+    track('comunidade', 0);
     document.body.classList.remove('cmode'); cview.hidden = true;
     const v = $('comu'); if (v) v.scrollIntoView({ behavior: 'smooth' }); return;
   }
-  document.body.classList.add('cmode'); cview.hidden = false; stats();
+  document.body.classList.add('cmode'); cview.hidden = false; stats(); track('comunidade', 1);
   const [, kind, arg] = h.slice(1).split('/'); CROUTE = { kind: kind || 'home', arg: arg ? decodeURIComponent(arg) : '' };
   cview.innerHTML = '<p class="cwait">Carregando a comunidade…</p>';
   try {
@@ -1138,11 +1164,11 @@ async function openTrilha() {
   }
   const saved = LS.get('fdc:trilha', null);
   TR = { i: 0, ph: 'q', a: saved && Array.isArray(saved.p) ? saved.p.slice(0, 7) : [] };
-  openD(dTrilha); trDraw();
+  openD(dTrilha); trDraw(); track('trilha_inicio');
 }
 trBody.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.a) { TR.a[TR.i] = b.dataset.a; TR.a.length = Math.max(TR.a.length, TR.i + 1); LS.set('fdc:trilha', { p: TR.a, at: Date.now() }); TR.ph = 'b'; trDraw(); return; }
+  if (b.dataset.a) { TR.a[TR.i] = b.dataset.a; TR.a.length = Math.max(TR.a.length, TR.i + 1); LS.set('fdc:trilha', { p: TR.a, at: Date.now() }); track('trilha_q', TR.i + 1); TR.ph = 'b'; trDraw(); return; }
   if (b.hasAttribute('data-next')) {
     if (TR.i < 6) { TR.i++; TR.ph = 'q'; trDraw(); return; }
     if (!TRV(TR.a.join(''))) { TR.i = TR.a.findIndex((x, i) => !TQ[i].o.some((o) => o[0] === x)); if (TR.i < 0) TR.i = 0; TR.ph = 'q'; trDraw(); return; }
@@ -1169,7 +1195,7 @@ trBody.addEventListener('submit', async (e) => {
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + '/?trilha=' + ans, data: { marketing: $('trNews').checked, marketing_at: $('trNews').checked ? new Date().toISOString() : null, origem: 'trilha' } } });
   btn.disabled = false;
   if (error) { msg.textContent = error.status === 429 || /rate|second|segund/i.test(error.message || '') ? 'Acabamos de enviar um link para este e-mail. Confira a caixa de entrada (e o spam). Se não chegou, aguarde 1 minuto e peça de novo.' : 'Não consegui enviar agora. Tente de novo em alguns minutos.'; return; }
-  TR.email = email; TR.ph = 'sent'; trDraw();
+  TR.email = email; TR.ph = 'sent'; trDraw(); track('trilha_email');
 });
 $('trBack').addEventListener('click', () => {
   if (TR.ph === 'mail') { TR.i = 6; TR.ph = 'b'; } else if (TR.ph === 'b') TR.ph = 'q'; else if (TR.ph === 'q' && TR.i > 0) { TR.i--; TR.ph = 'q'; }
@@ -1226,6 +1252,7 @@ let READY_OK; const READY = new Promise((r) => (READY_OK = r));
   try { await initSupabase(); } catch (e) { READY_OK(); return; }
   await googleReturn();
   await refreshMe(); READY_OK(); chLoad();
+  track('visita'); if (SESSION && SESSION.access_token) track('ativo');
   // Voltou do Google e tinha marcado "Quero receber novidades": grava na conta (como no link por e-mail).
   { const mk = LS.get('fdc:mkt', null); if (mk) { LS.set('fdc:mkt', null); if (SESSION && Date.now() - mk < 3600e3) { try { await sb.auth.updateUser({ data: { marketing: true, marketing_at: new Date().toISOString() } }); } catch (e) {} } } }
   const qs = new URLSearchParams(location.search);

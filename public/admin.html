@@ -115,10 +115,16 @@ main{max-width:none}
 /* seção que acabou de ser escolhida no menu */
 .sec.flash>.card,.sec.flash .card{animation:flash 1.4s ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 3px var(--gold),0 10px 30px rgba(0,0,0,.25)}100%{box-shadow:0 0 0 0 transparent,0 10px 30px rgba(0,0,0,.25)}}
+
+/* métricas */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.fun td:nth-child(2){font-weight:700;color:var(--ink)}.fun .bar{display:block;height:6px;border-radius:3px;background:var(--gold);opacity:.7;margin-top:4px;min-width:2px}
+.fun td.lb{text-align:left;width:46%}.fun tr.sep td{border-top:2px solid var(--line);padding-top:12px}
+.drop{color:var(--rose)}.mnote{font-size:12.3px;color:var(--mute);line-height:1.5;margin:8px 0 0}
 </style></head><body><div class="shell">
 <aside class="side"><div class="brand"><b><span class="b1">Filmes</span><em>Fora da Caixa</em></b><span>Painel de Controle</span></div>
 <a class="back" href="/">← Voltar ao site</a>
-<nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#creditos"><i>🪙</i>Créditos</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
+<nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#creditos"><i>🪙</i>Créditos</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
 </aside>
 <main>
 <div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
@@ -350,6 +356,58 @@ async function drawMod() {
     drawMod();
   };
 }
+// Métricas (Etapa 5B): funil da trilha, contas novas, origem (Instagram), comunidade, créditos/chat e retenção.
+let MET_D = 30, MET_SRC = '';
+async function drawMet() {
+  const el = document.getElementById('metCard'); if (!el) return;
+  const j = await fetch('/api/admin/metricas?d=' + MET_D, { headers: H }).then((x) => x.json()).catch(() => ({ missing: true }));
+  if (j.missing) { el.innerHTML = '<div class="card"><h2>Métricas</h2><p class="msg">Rode o <b>etapa5.sql</b> no Supabase (SQL Editor) para ligar as métricas. Até lá, nada é contado e o resto do site funciona normalmente.</p></div>'; return; }
+  const n = (v) => (v || 0).toLocaleString('pt-BR'), pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0).toString().replace('.', ',') + '%';
+  const L = j.labels || {}, F = j.funnel || [];
+  const cnt = (k, st = 0, src = MET_SRC) => F.filter((r) => r.k === k && r.s === st && (!src || r.src === src)).reduce((a, r) => a + r.n, 0);
+  const srcs = [...new Set(F.map((r) => r.src).concat((j.sources || []).map((r) => r.src)))];
+  const steps = [['Visitantes (abriram o site)', cnt('visita')], ['Tocaram em "Começar minha trilha"', cnt('cta')], ['Começaram a trilha', cnt('trilha_inicio')]]
+    .concat([1, 2, 3, 4, 5, 6, 7].map((i) => [`Responderam a pergunta ${i}`, cnt('trilha_q', i)]))
+    .concat([['Pediram o acesso (e-mail ou Google)', cnt('trilha_email')]]);
+  const max = Math.max(1, ...steps.map((x) => x[1]));
+  const fun = steps.map(([lb, v], i) => { const prev = i ? steps[i - 1][1] : 0; const drop = i && prev ? Math.max(0, prev - v) : 0;
+    return `<tr><td class="lb">${lb}<span class="bar" style="width:${Math.round((v / max) * 100)}%"></span></td><td>${n(v)}</td><td>${i && prev ? pct(v, prev) : '—'}</td><td class="drop">${drop ? '−' + n(drop) : ''}</td></tr>`; }).join('');
+  const A = j.accounts || {}, P = j.picks || {}, S = j.subs || {}, R = j.retention || {}, C = j.community, K = j.credits, Q = j.chat;
+  const seg = (vals, cur, attr) => `<div class="seg">${vals.map(([v, l]) => `<button type="button" data-${attr}="${v}" class="${String(v) === String(cur) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const tot = (arr) => `<div class="tot">${arr.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+  const per = `${new Date(j.from + 'T12:00:00').toLocaleDateString('pt-BR')} a ${new Date(j.to + 'T12:00:00').toLocaleDateString('pt-BR')}`;
+  const srcRows = srcs.map((sr) => { const a = (j.sources || []).find((x) => x.src === sr) || {};
+    return `<tr><td>${esc(L[sr] || sr)}</td><td>${n(cnt('visita', 0, sr))}</td><td>${n(cnt('trilha_inicio', 0, sr))}</td><td>${n(cnt('trilha_email', 0, sr))}</td><td>${n(a.accounts)}</td><td>${n(a.paid)}</td></tr>`; }).join('');
+  const aiR = Q ? aiCost(Q) : 0;
+  const byK = K ? Object.entries(K.byKind || {}) : [];
+  const KL = { presente: 'Presente de assinante', resenha: 'Primeira resenha', hypar: 'Resenha com HYPAR', indicacao: 'Amigo indicado', dono: 'Dados pelo dono', pix: 'Pix antigo', saldo_anterior: 'Saldo anterior' };
+  el.innerHTML = `<div class="card" style="margin-bottom:16px">${seg([[7, '7 dias'], [30, '30 dias'], [90, '90 dias']], MET_D, 'md')}<span class="msg">${per} · contas do dono fora de tudo</span></div>
+  <div class="mgrid">
+  <div class="card"><h2>Funil da trilha</h2>${srcs.length > 1 ? seg([['', 'Todas as origens']].concat(srcs.map((x) => [x, L[x] || x])), MET_SRC, 'ms') : ''}
+    <table class="dt fun"><tr><th>Etapa</th><th>Pessoas</th><th>Do passo anterior</th><th>Abandono</th></tr>${fun}</table>
+    <p class="mnote">Navegadores únicos por dia: a mesma pessoa em dois aparelhos conta duas vezes. Contagem começa no dia em que o etapa5.sql foi rodado.</p></div>
+  <div class="card"><h2>Contas novas no período</h2>
+    ${tot([[n(A.signups), 'cadastros'], [n(A.activated), 'ativaram (entraram pelo link)'], [n(P.trilha), '1ª indicação revelada (trilha)'], [n(A.paid), 'assinaram · ' + pct(A.paid, A.signups)]])}
+    <table class="dt"><tr><th>Indicações grátis usadas</th><th>Contas</th></tr><tr><td>Nenhuma</td><td>${n(A.picks0)}</td></tr><tr><td>1 de 3</td><td>${n(A.picks1)}</td></tr><tr><td>2 de 3</td><td>${n(A.picks2)}</td></tr><tr><td>As 3 (chegaram ao paywall)</td><td>${n(A.picks3)}</td></tr></table>
+    <p class="mnote">No período: ${n(P.trilha)} indicações pela trilha e ${n(P.chat)} pelo chat, para ${n(P.people)} ${P.people === 1 ? 'pessoa' : 'pessoas'}. ${n(cnt('assinar', 0, ''))} ${cnt('assinar', 0, '') === 1 ? 'pessoa abriu' : 'pessoas abriram'} a tela da assinatura.</p></div>
+  <div class="card"><h2>Origem e Instagram</h2>
+    <table class="dt"><tr><th>Origem</th><th>Visit.</th><th>Trilha</th><th>Acesso</th><th>Contas</th><th>Assin.</th></tr>${srcRows || '<tr><td colspan="6">Nada contado ainda.</td></tr>'}</table>
+    <p class="mnote">Origem = de onde a pessoa chegou na primeira visita (link com <b>?utm_source=instagram</b>, navegador do Instagram, indicação etc.). "Contas" são as que entraram no site no período; "Assin." quantas delas já pagaram a assinatura. Visualizações, retenção dos vídeos, salvamentos, comentários e visitas ao perfil ficam no Instagram (Insights): o site não tem acesso a eles. Dica: use <b>filmesforadacaixa.com.br/?utm_source=instagram</b> no link da bio.</p></div>
+  <div class="card"><h2>Retenção e assinatura</h2>
+    ${tot([[n(R.active), 'pessoas ativas no período'], [n(R.active7), 'ativas nos últimos 7 dias'], [pct(R.returning, R.active), 'voltaram em 2+ dias'], [String(R.avgDays || 0).replace('.', ','), 'dias de uso por pessoa']])}
+    <table class="dt"><tr><th></th><th>No período</th></tr><tr><td>Assinaturas novas</td><td>${n(S.new)}</td></tr><tr><td>Cancelamentos</td><td>${n(S.cancelled)}</td></tr><tr><td>Pausas</td><td>${n(S.paused)}</td></tr><tr><td>Assinantes que usaram o site</td><td>${n(R.activeSubs)}</td></tr><tr><td>Pessoas que usaram o sorteio</td><td>${n(R.roll)}</td></tr><tr><td>Assinantes pagantes agora</td><td>${n(S.paying)}${S.courtesy ? ' + ' + n(S.courtesy) + ' cortesia' + (S.courtesy > 1 ? 's' : '') : ''}</td></tr></table>
+    <p class="mnote">"Ativa" = entrou logada no site naquele dia.</p></div>
+  <div class="card"><h2>Comunidade</h2>${C ? tot([[n(C.reviews), 'resenhas'], [n(C.comments), 'comentários e respostas'], [n(C.authors), 'autores únicos'], [n(C.hypes), 'HYPAR dados']]) + `
+    <table class="dt"><tr><th></th><th>No período</th></tr><tr><td>Membros com apelido (total)</td><td>${n(C.members)} <small>(+${n(C.newMembers)})</small></td></tr><tr><td>Pessoas que participaram (publicaram ou deram HYPAR)</td><td>${n(C.participants)}</td></tr><tr><td>Autores que receberam HYPAR</td><td>${n(C.hypedPeople)}</td></tr><tr><td>Leitores únicos</td><td>${n(C.readers)}</td></tr><tr><td>Leituras (pessoa por dia)</td><td>${n(C.reads)}</td></tr><tr><td>Leitores que voltaram em 2+ dias</td><td>${n(C.returningReaders)}</td></tr></table>
+    ${C.top.length ? '<table class="dt"><tr><th>Filmes com mais interações</th><th>Publ.</th><th>HYPAR</th><th>Pessoas</th></tr>' + C.top.map((t) => `<tr><td>${esc(t.film)}</td><td>${n(t.posts)}</td><td>${n(t.hypes)}</td><td>${n(t.people)}</td></tr>`).join('') + '</table>' : ''}` : '<p class="msg">Rode o etapa2.sql para ligar a comunidade.</p>'}</div>
+  <div class="card"><h2>Créditos e chat</h2>${K ? tot([[n(K.granted), 'créditos concedidos'], [n(K.spent), 'consumidos'], [n(K.balance), 'saldo somado'], [n(K.holders), 'pessoas com saldo']]) + `
+    <table class="dt"><tr><th>Origem dos créditos</th><th>No período</th></tr>${byK.length ? byK.map(([k, v]) => `<tr><td>${esc(KL[k] || k)}</td><td>${n(v)}</td></tr>`).join('') : '<tr><td colspan="2">Nenhum crédito concedido no período.</td></tr>'}
+    <tr><td>Indicações de amigos pendentes (agora)</td><td>${n(K.pending)}</td></tr><tr><td>Recompensadas / recusadas no período</td><td>${n(K.rewarded)} / ${n(K.rejected)}</td></tr></table>` : '<p class="msg">Rode o etapa3.sql para ligar a carteira.</p>'}
+    ${Q ? `<p class="mnote">Chat no período: ${n(Q.messages)} ${Q.messages === 1 ? 'mensagem' : 'mensagens'} de ${n(Q.people)} ${Q.people === 1 ? 'pessoa' : 'pessoas'} · custo estimado da IA ${brl(aiR)} (${brl(Q.messages ? aiR / Q.messages : 0)} por mensagem).</p>` : ''}</div>
+  </div>`;
+  el.querySelectorAll('[data-md]').forEach((b) => b.onclick = () => { MET_D = +b.dataset.md; drawMet(); });
+  el.querySelectorAll('[data-ms]').forEach((b) => b.onclick = () => { MET_SRC = b.dataset.ms; drawMet(); });
+}
 // Mapa "Onde assistir" (VOD): cobertura, plataformas e fila de conferência (functions/_vod.js).
 async function drawVod() {
   const el = document.getElementById('vodCard'); if (!el) return;
@@ -413,6 +471,7 @@ async function load(openGift = false) {
   ${kpi('🎯', 'Conversão', conv.toFixed(1).replace('.', ',') + '%', 'cadastros que viraram assinantes', 'var(--rose)')}
   ${kpi('🎁', 'Cortesias ativas', gifts.length, 'acessos liberados sem cobrança', 'var(--wine2)')}
   </div></section>
+  <section class="sec" id="metricas"><div class="sech"><h2>Métricas</h2><span>funil, origem, comunidade, créditos e retenção</span></div><div id="metCard"><div class="card"><p class="msg">Carregando…</p></div></div></section>
   <div class="board"><section class="sec s-fin" id="financeiro"><div class="sech"><h2>Financeiro</h2><span>entradas, saídas e saldo</span></div>
   <div class="card" id="dashCard"></div></section>
   <section class="sec s-sub" id="assinaturas"><div class="sech"><h2>Assinaturas</h2><span>cobranças no cartão</span></div><div class="card" id="cardCard"></div></section>
@@ -434,7 +493,7 @@ async function load(openGift = false) {
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod(); drawVod(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod(); drawVod(); drawMet(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';

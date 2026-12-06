@@ -17,6 +17,8 @@ Site: https://filmesforadacaixa.com.br
 - O acervo completo só sai do servidor para quem tem assinatura ativa.
 - **Descoberta** (Etapa 4): mural "Recém-adicionados na semana" (datas em `functions/_inclusao.js`; só aparece com inclusões reais), Premissa e Sentimento em destaque e o resto em "Filtros avançados", etiqueta e filtro "📚 Adaptação literária" (`curadoria/adaptacoes.py`), e 🎬 Bastidores com ficha técnica e "também no catálogo" (`functions/_bastidores.js` + `functions/_tecnica.js`, só para assinantes; o chat usa os mesmos dados).
 - **Ícone da tela inicial**: `public/icons/` + `public/manifest.webmanifest`, gerados por `python3 scripts/icones.py` a partir de `public/icons/fonte.png`. Para trocar o ícone, substitua esse arquivo e rode o script. A imagem de compartilhamento do link (og:image, WhatsApp etc.) é `public/compartilhar.jpg`.
+- **Onde assistir** (Etapa 5A): só o nome das plataformas com ✅, sem links, preços ou tipo de acesso, e só com conferência de até 30 dias (`functions/_onde.js` + `functions/_vod.js`; como conferir em `curadoria/LEIA-ME.md`). O Painel mostra a cobertura e a fila de conferência.
+- **Métricas** (Etapa 5B): eventos anônimos de uso (`/api/track`, `functions/_metricas.js`) e a seção Métricas do Painel (funil da trilha, origem/Instagram, contas novas, comunidade, créditos, retenção). Rode `supabase/etapa5.sql`. No link da bio do Instagram, use `https://filmesforadacaixa.com.br/?utm_source=instagram`.
 - O dono (ADMIN_EMAIL) vê tudo e tem o painel em `/admin.html`.
 
 ## Estrutura
@@ -48,7 +50,7 @@ supabase/schema.sql     tabelas do banco
 
 ## Supabase
 
-1. SQL Editor > New query > cole `supabase/schema.sql` > Run. Depois rode, nesta ordem, `giros.sql`, `chat.sql`, `chat2.sql`, `claims.sql`, `etapa1.sql`, `etapa2.sql`, `etapa2b.sql` e `etapa3.sql`.
+1. SQL Editor > New query > cole `supabase/schema.sql` > Run. Depois rode, nesta ordem, `giros.sql`, `chat.sql`, `chat2.sql`, `claims.sql`, `etapa1.sql`, `etapa2.sql`, `etapa2b.sql`, `etapa3.sql` e `etapa5.sql`.
 2. Authentication > URL Configuration:
    - Site URL: `https://filmesforadacaixa.com.br`
    - Redirect URLs: `https://filmesforadacaixa.com.br/**`
