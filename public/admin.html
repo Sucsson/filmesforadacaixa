@@ -260,26 +260,19 @@ async function load(openGift = false) {
   <div class="card" id="leadsCard"></div>
   <div class="card" id="aiCard"></div>
   <div class="card" id="modCard"></div>
-  <details class="card gift"${openGift ? ' open' : ''}><summary>🎁 Dar cortesia</summary>
+  <div class="card"><h2>🎁 Dar cortesia</h2>
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
   <label for="em">E-mail</label><input id="em" type="email" placeholder="cliente@email.com">
   <label for="ut">Acesso até</label><input id="ut" type="date">
   <label for="nt">Observação (opcional)</label><input id="nt" placeholder="Ex.: sorteio do Instagram">
   <button id="go">Dar cortesia</button>
-  <h2 style="margin-top:18px">💬 Dar créditos do chat</h2><p class="msg">Para compensar uma falha ou presentear alguém.</p>
+  ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></div>
+  <div class="card"><h2>💬 Dar créditos do chat</h2><p class="msg">Para compensar uma falha ou presentear alguém.</p>
   <label for="cge">E-mail</label><input id="cge" type="email" placeholder="cliente@email.com">
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
-  <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p>
-  ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></details>
-  <div class="card"><h2>E-mail de boas-vindas</h2><p class="msg">Todo assinante novo recebe este e-mail com o botão de entrar. Mande um para você para ver como chega.</p>
-  <button id="tm">Enviar e-mail de teste para mim</button><p class="msg" id="tmm"></p></div>`;
+  <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div>`;
   drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod();
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
-  document.getElementById('tm').onclick = async () => {
-    const m = document.getElementById('tmm'); m.textContent = 'Enviando…';
-    const r = await fetch('/api/admin/test-email', { method: 'POST', headers: H }); const j = await r.json().catch(() => ({}));
-    m.textContent = j.ok ? 'Enviado para ' + j.to + '. Confira a caixa de entrada (e Promoções/spam).' : 'Erro: ' + (j.error || r.status);
-  };
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';
     const r = await fetch('/api/admin/chatgift', { method: 'POST', headers: H, body: JSON.stringify({ email: document.getElementById('cge').value, qty: document.getElementById('cgq').value }) });
