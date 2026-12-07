@@ -187,9 +187,8 @@ export function filmCard(d, cur) {
 
 // ---------- e-mail de boas-vindas ao assinante ----------
 // Precisa do segredo RESEND_API_KEY no Cloudflare. MAIL_FROM é opcional.
-// Remetente: o nome já é Pipoca com Feijão, mas o envio continua pelo domínio antigo (já verificado no Resend)
-// até o domínio novo ser verificado lá. Depois disso, troque para contato@pipocacomfeijao.com.br.
-export const MAIL_FROM_PADRAO = 'Pipoca com Feijão <contato@filmesforadacaixa.com.br>';
+// Remetente: domínio novo, verificado no Resend em 07/12/2026.
+export const MAIL_FROM_PADRAO = 'Pipoca com Feijão <contato@pipocacomfeijao.com.br>';
 async function magicLink(env, email, site) {
   try {
     const r = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/generate_link`, {
