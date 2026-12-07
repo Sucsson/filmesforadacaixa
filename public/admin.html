@@ -129,13 +129,15 @@ main{max-width:none}
 #sugCard .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
 #sugCard textarea{width:100%;box-sizing:border-box;min-height:64px;border-radius:10px;border:1px solid var(--line);padding:8px 12px;font:500 14px/1.4 Inter,sans-serif;background:var(--card);color:var(--ink);resize:vertical}
 #sugCard .hint{font-weight:400;color:var(--mute)}
+#sugCard .addf{background:var(--bg2);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin-bottom:4px}#sugCard .addf h2{margin-top:0}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap}
 </style></head><body><div class="shell">
 <aside class="side"><div class="brand"><b><span class="b1">Filmes</span><em>Fora da Caixa</em></b><span>Painel de Controle</span></div>
 <a class="back" href="/">← Voltar ao site</a>
 <nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#creditos"><i>🪙</i>Créditos</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#sugestoes"><i>🫘</i>Sugestões</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
 </aside>
 <main>
-<div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
+<div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><button type="button" class="btn" id="addFilm" style="margin:0">➕ Adicionar filme</button><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
 <div id="app"><p class="empty">Carregando…</p></div>
 </main></div>
 <script type="module">
@@ -447,7 +449,7 @@ async function drawVod() {
   document.getElementById('vodAll').onclick = () => csv(j.all || [], 'catalogo-onde-assistir.csv');
 }
 // Sugestões de filmes (functions/api/admin/sugestoes.js): a IA gera o card, o dono revisa e inclui no catálogo com um botão.
-let SUG_TAB = 'nova'; const SUG_JA = {};
+let SUG_TAB = 'nova', AF_MSG = '', AF_OPEN = 0; const SUG_JA = {};
 async function drawSug() {
   const el = document.getElementById('sugCard'); if (!el) return;
   const j = await fetch('/api/admin/sugestoes', { headers: H }).then((x) => x.json()).catch(() => null);
@@ -475,17 +477,37 @@ async function drawSug() {
     <div><label>Tipo</label><select data-o="t">${j.tipos.map((t) => `<option>${esc(t)}</option>`).join('')}</select></div></div>
     ${x.onde ? `<p class="msg">Quem sugeriu disse: ${esc(x.onde)}</p>` : ''}
     <div class="sa" style="margin-top:12px"><button type="button" data-sg="adicionar" data-id="${x.id}">➕ Adicionar ao catálogo</button><button type="button" class="sec2" data-sg="gerar" data-id="${x.id}">↻ Gerar de novo</button></div></div>`; };
-  const row = (x) => `<li><div class="e">${esc(x.title)} (${x.year})${x.pessoas > 1 ? ` <span class="chip soon">${x.pessoas} pessoas</span>` : ''}<small>${dt(x.at)} · ${esc(x.email)}${x.onde ? ' · onde: ' + esc(x.onde) : ''}${x.film ? ' · no catálogo como <b>' + esc(x.film) + '</b>' : ''}</small>${x.ja ? `<small>Já está no acervo: <b>${esc(x.ja)}</b></small>` : ''}</div>
+  const row = (x) => `<li><div class="e">${esc(x.title)} (${x.year})${x.pessoas > 1 ? ` <span class="chip soon">${x.pessoas} pessoas</span>` : ''}<small>${dt(x.at)} · ${x.dono ? 'incluído por você' : esc(x.email)}${x.onde ? ' · onde: ' + esc(x.onde) : ''}${x.film ? ' · no catálogo como <b>' + esc(x.film) + '</b>' : ''}</small>${x.ja ? `<small>Já está no acervo: <b>${esc(x.ja)}</b></small>` : ''}</div>
     <div class="sa">${x.status === 'nova' ? `${x.card ? '' : `<button type="button" data-sg="gerar" data-id="${x.id}">✨ Gerar card</button>`}<button type="button" class="sec2" data-sg="recusar" data-id="${x.id}">Recusar</button>` : x.status === 'recusada' ? `<button type="button" class="sec2" data-sg="reabrir" data-id="${x.id}">Reabrir</button>` : '<span class="chip ok">No acervo</span>'}</div>
     <p class="msg" data-m="${x.id}" style="flex:1 1 100%;margin:0"></p>${x.status === 'nova' && x.card ? editor(x) : ''}</li>`;
   const list = items.filter((x) => x.status === SUG_TAB);
-  el.innerHTML = `<h2>Sugestões de filmes</h2>
+  el.innerHTML = `<div class="addf" id="addf"><h2>➕ Adicionar um filme ao catálogo</h2>
+  <p class="msg">Escreva o nome e o ano: a IA pesquisa o filme e gera o card. Você revisa embaixo, em Novas, e toca em "Adicionar ao catálogo".</p>
+  <div class="g2"><div><label for="afT">Nome do filme</label><input id="afT" maxlength="120" placeholder="Título em português ou original"></div><div><label for="afY">Ano de lançamento</label><input id="afY" type="number" min="1888" max="2100" placeholder="Ex.: 2013"></div>
+  <div><label for="afO">Onde assistir <span class="hint">opcional, só anotação</span></label><input id="afO" maxlength="160" placeholder="Ex.: MUBI"></div></div>
+  <button type="button" id="afGo">✨ Buscar e gerar card</button><p class="msg" id="afMsg"></p></div>
+  <h2 style="margin-top:18px">Sugestões de filmes</h2>
   <div class="tot"><div><b>${cnt('nova')}</b><span>novas</span></div><div><b>${cnt('adicionada')}</b><span>adicionadas</span></div><div><b>${cnt('recusada')}</b><span>recusadas</span></div></div>
   ${warn.map((w) => `<p class="msg">⚠️ ${w}</p>`).join('')}
   <p class="msg">"Gerar card": a IA pesquisa o filme, escreve sinopse, premissa e sentimentos e diz se ele tem feijão. Revise o que quiser e toque em "Adicionar ao catálogo": o filme entra no acervo (com data de hoje, em Recém-adicionados) e o site publica sozinho em 1 ou 2 minutos.</p>
   <div class="stabs">${[['nova', 'Novas'], ['adicionada', 'Adicionadas'], ['recusada', 'Recusadas']].map(([k, t]) => `<button type="button" data-st="${k}" aria-pressed="${SUG_TAB === k}">${t} (${cnt(k)})</button>`).join('')}</div>
   ${list.length ? '<ul>' + list.map(row).join('') + '</ul>' : '<p class="msg">Nenhuma sugestão aqui.</p>'}`;
   el.querySelectorAll('[data-st]').forEach((b) => b.onclick = () => { SUG_TAB = b.dataset.st; drawSug(); });
+  document.getElementById('afGo').onclick = async () => {
+    const m = document.getElementById('afMsg'), btn = document.getElementById('afGo');
+    const body = { action: 'criar', title: document.getElementById('afT').value.trim(), year: document.getElementById('afY').value.trim(), onde: document.getElementById('afO').value.trim() };
+    if (body.title.length < 2) { m.textContent = 'Escreva o nome do filme.'; return; }
+    if (!/^\d{4}$/.test(body.year)) { m.textContent = 'Informe o ano de lançamento.'; return; }
+    btn.disabled = true; m.textContent = 'A IA está pesquisando o filme… (até 1 minuto)';
+    const r = await fetch('/api/admin/sugestoes', { method: 'POST', headers: H, body: JSON.stringify(body) });
+    const k = await r.json().catch(() => ({})); btn.disabled = false;
+    if (!k.ok) { m.textContent = k.error === 'ja' ? 'Esse filme já está no acervo: ' + k.film : k.error === 'ano' ? 'Confira o ano.' : k.error === 'tabela' ? 'Rode o supabase/sugestoes.sql no Supabase primeiro.' : 'Erro: ' + (k.error || r.status); return; }
+    if (k.ja) SUG_JA[k.id] = k.ja;
+    SUG_TAB = 'nova'; AF_MSG = k.naoAchou ? 'A IA não encontrou esse filme. Confira o nome e o ano.' + (k.duvida ? ' ' + k.duvida : '') : k.semCard ? 'Guardei o filme em Novas, mas a IA não gerou o card agora: toque em "Gerar card" nele.' : 'Card pronto! Revise logo abaixo e toque em "Adicionar ao catálogo".';
+    AF_OPEN = k.id; await drawSug();
+  };
+  if (AF_MSG) { document.getElementById('afMsg').textContent = AF_MSG; AF_MSG = ''; }
+  if (AF_OPEN) { const ed = el.querySelector(`[data-ed="${AF_OPEN}"]`) || el.querySelector(`[data-m="${AF_OPEN}"]`); AF_OPEN = 0; if (ed) ed.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   el.querySelectorAll('[data-sg]').forEach((b) => b.onclick = async () => {
     const id = +b.dataset.id, act = b.dataset.sg, m = el.querySelector(`[data-m="${id}"]`), body = { action: act, id };
     if (act === 'adicionar') {
@@ -549,7 +571,7 @@ async function load(openGift = false) {
   <section class="sec s-ai" id="chat"><div class="sech"><h2>Chat com IA</h2><span>uso e custo</span></div><div class="card" id="aiCard"></div></section>
   <section class="sec s-cred" id="creditos"><div class="sech"><h2>Créditos</h2><span>carteira, recompensas e indicações</span></div><div class="card" id="credCard"></div></section>
   <section class="sec s-vod" id="vod"><div class="sech"><h2>Onde assistir</h2><span>cobertura do mapa VOD no Brasil</span></div><div class="card" id="vodCard"><p class="msg">Carregando…</p></div></section>
-  <section class="sec s-sug" id="sugestoes"><div class="sech"><h2>Sugestões</h2><span>filmes sugeridos pelos usuários</span></div><div class="card" id="sugCard"><p class="msg">Carregando…</p></div></section>
+  <section class="sec s-sug" id="sugestoes"><div class="sech"><h2>Sugestões</h2><span>sugestões dos usuários e filmes que você inclui</span></div><div class="card" id="sugCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec s-tools" id="ferramentas"><div class="sech"><h2>Cortesias e créditos</h2><span>ações rápidas</span></div><div class="grid2">
   <div class="card"><h2>🎁 Dar cortesia</h2>
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
@@ -581,6 +603,8 @@ load();
 
 // menu: destaca a seção visível e o botão Atualizar recarrega os números
 document.getElementById('reload').onclick = () => load();
+// Atalho do topo: leva ao formulário "Adicionar um filme ao catálogo" (seção Sugestões).
+document.getElementById('addFilm').onclick = () => { const f = document.getElementById('addf'); if (!f) return; f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => document.getElementById('afT').focus({ preventScroll: true }), 400); };
 const navA = [...document.querySelectorAll('#nav a')];
 let navLock = 0;
 const mark = (cur) => navA.forEach((a) => a.classList.toggle('on', a === cur));

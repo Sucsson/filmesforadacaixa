@@ -73,7 +73,7 @@ globalThis.fetch = async (url, init = {}) => {
     if (q.get('id')) { const v = q.get('id'); rows = v.startsWith('in.') ? rows.filter((r) => v.slice(4, -1).split(',').map(Number).includes(r.id)) : rows.filter((r) => r.id === Number(v.slice(3))); }
     if (q.get('status')) rows = rows.filter((r) => r.status === q.get('status').slice(3));
     if (q.get('created_at')) rows = rows.filter((r) => r.created_at >= q.get('created_at').slice(4));
-    if (m === 'POST') { for (const r of JSON.parse(init.body)) T.push({ id: nid++, status: 'nova', card: null, catalog_title: null, created_at: new Date().toISOString(), ...r }); return J([]); }
+    if (m === 'POST') { const out = []; for (const r of JSON.parse(init.body)) { const x = { id: nid++, status: 'nova', card: null, catalog_title: null, created_at: new Date().toISOString(), ...r }; T.push(x); out.push(x); } return J(out); }
     if (m === 'PATCH') { const b = JSON.parse(init.body); rows.forEach((r) => Object.assign(r, b)); return J([]); }
     return J(rows.slice().reverse());
   }
@@ -125,11 +125,27 @@ r = await call(A, 'Post', 'tDono', { action: 'recusar', id: f1.id }); ok(r.j.ok 
 r = await call(A, 'Post', 'tDono', { action: 'reabrir', id: f1.id }); ok(r.j.ok && f1.status === 'nova', 'reabrir');
 r = await call(A, 'Post', 'tAna', { action: 'recusar', id: f1.id }); ok(r.s === 403 && f1.status === 'nova', 'só o dono trata sugestões');
 
+// o próprio dono inclui um filme
+AI = []; GH = { calls: [], tree: null, moved: false };
+r = await call(A, 'Post', 'tAna', { action: 'criar', title: 'Outro', year: 2010 }); ok(r.s === 403, 'só o dono inclui filme por conta própria');
+r = await call(A, 'Post', 'tDono', { action: 'criar', title: 'Borgman', year: 2013 }); ok(r.s === 409 && r.j.film === 'Borgman (2013)', 'dono: filme que já está no acervo é avisado');
+r = await call(A, 'Post', 'tDono', { action: 'criar', title: 'Meu Filme', year: 'x' }); ok(r.s === 400 && r.j.error === 'ano', 'dono: ano obrigatório');
+const before = T.length;
+r = await call(A, 'Post', 'tDono', { action: 'criar', title: 'Jantar de Cometas 2', year: 2013, onde: 'MUBI' });
+const mineRow = T.find((x) => x.id === r.j.id);
+ok(r.j.ok && T.length === before + 1 && mineRow.email === 'dono@site.test' && mineRow.card && r.j.card.titulo_br === 'Jantar de Cometas' && AI.length === 2, 'dono: escreve nome e ano, a IA já gera o card e ele fica em Novas');
+r = await call(A, 'Get', 'tDono'); ok(r.j.items.find((x) => x.id === mineRow.id).dono, 'painel mostra que foi incluído pelo dono');
+r = await call(A, 'Post', 'tDono', { action: 'adicionar', id: mineRow.id, card: { ...card, titulo_br: 'Filme do Dono', original: 'Owner Film', ano: 2011 } });
+const catNew = GH.tree.tree.find((x) => x.path === 'functions/_catalog.js').content;
+ok(r.j.ok && r.j.film === 'Filme do Dono (2011)' && catNew.includes('"Incluído pela curadoria"') && /curadoria, pelo Painel/.test(GH.commit.message), 'dono: entra no catálogo marcado como inclusão da curadoria');
+DBDOWN = true; r = await call(A, 'Post', 'tDono', { action: 'criar', title: 'Sem Tabela', year: 2010 }); ok(r.s === 503 && r.j.error === 'tabela', 'dono: sem a tabela, avisa para rodar o SQL'); DBDOWN = false;
+
 // ---------- telas ----------
 const IDX = fs.readFileSync(P + '/index.html', 'utf8'), ADM = fs.readFileSync(P + '/admin.html', 'utf8'), APP = fs.readFileSync(P + '/app.js', 'utf8');
 ok(/class="sugb"[\s\S]*data-sugerir[\s\S]*Sugerir um filme/.test(IDX) && /id="dSug"/.test(IDX) && /id="sgT"/.test(IDX) && /id="sgY"[^>]*required/.test(IDX) && /id="sgO"/.test(IDX) && /opcional, se souber/.test(IDX), 'site: botão "Sugerir um filme" e formulário (nome, ano e onde assistir opcional)');
 ok(/Não está no acervo\? Sugira/.test(APP) && /askLogin\('sugerir'\)/.test(APP), 'busca sem resultado oferece sugerir; sem login pede para entrar');
 ok(/href="#sugestoes"/.test(ADM) && /id="sugCard"/.test(ADM) && /Gerar card/.test(ADM) && /Adicionar ao catálogo/.test(ADM) && /drawSug\(\)/.test(ADM), 'Painel: seção Sugestões com Gerar card e Adicionar ao catálogo');
+ok(/id="addFilm"[^>]*>➕ Adicionar filme/.test(ADM) && /id="afT"/.test(ADM) && /id="afY"/.test(ADM) && /action: 'criar'/.test(ADM), 'Painel: botão "Adicionar filme" no topo e formulário para incluir por conta própria');
 ok(fs.existsSync(ROOT + '/supabase/sugestoes.sql') && /enable row level security/.test(fs.readFileSync(ROOT + '/supabase/sugestoes.sql', 'utf8')), 'SQL da tabela, fechada ao público (RLS)');
 
 fs.rmSync(TMP, { recursive: true, force: true });
