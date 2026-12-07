@@ -872,6 +872,17 @@ body.nochat .chatfab{display:none!important}
 .gbtn:hover{background:#f8f8f8}.gbtn:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}.gbtn[disabled]{opacity:.6;cursor:wait}
 .gor{display:flex;align-items:center;gap:10px;margin:12px 0 10px;font-size:12.5px;color:#7a4a3a}.gor::before,.gor::after{content:"";flex:1;height:1px;background:rgba(122,74,58,.3)}
 .trbody .gsi{max-width:420px;margin:6px auto 4px}
+/* Sugerir um filme */
+.sugb{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px max(5vw,16px) 34px;max-width:min(var(--mw,1240px),900px);padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#6c0f16,#9a1822);border:1.5px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.22);color:#fff6e6}
+.sugb .sgi{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--gold);font-size:26px;flex:none}
+.sugb .sgt{flex:1 1 220px;min-width:0}.sugb b{display:block;font:800 20px/1.1 var(--cond);letter-spacing:1px;text-transform:uppercase;color:var(--gold)}.sugb small{display:block;font:500 14px/1.35 Inter,sans-serif;opacity:.92;margin-top:3px}
+.sugb .sgb{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--gold);color:#5a1a10;font:800 16px var(--cond);letter-spacing:.6px;text-transform:uppercase;cursor:pointer;flex:none}
+.sugb .sgb:hover{filter:brightness(1.06)}.sugb .sgb:focus-visible{outline:3px solid #fff6e6;outline-offset:3px}
+.sugd .ok1{margin:0;font:700 12px Inter,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9c0f27}
+.sugd .lb small{font-weight:400;color:#6b5d60}.sugd .lb{display:block;font-size:14px}
+.sugd .sgl{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #e6d3bf;font-size:13px}.sugd .sgl li{display:flex;justify-content:space-between;gap:8px;padding:4px 0}.sugd .sgl span{color:#6b5d60;white-space:nowrap}
+.sugd .sgl .ad{color:#1f6b3a;font-weight:600}
+.empty .sgb2{display:inline-flex;margin-left:6px;min-height:36px;align-items:center;padding:0 12px;border-radius:999px;border:1.5px solid var(--red);background:transparent;color:var(--red);font:600 13px Inter,sans-serif;cursor:pointer}
 </style>
 </head>
 <body class="guest visitor"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -931,6 +942,7 @@ body.nochat .chatfab{display:none!important}
 </div>
 <main id="list"></main>
 <section class="cview" id="cview" hidden aria-live="polite"></section>
+<section class="sugb" aria-labelledby="sugT"><span class="sgi" aria-hidden="true">🫘</span><div class="sgt"><b id="sugT">Conhece um filme que leva feijão?</b><small>Aquele com uma ideia que foge do óbvio. Sugira para o acervo.</small></div><button type="button" class="sgb" data-sugerir>Sugerir um filme</button></section>
 <footer class="site"><a href="/termos.html">Termos de Uso e Privacidade</a> · <a href="mailto:contato@filmesforadacaixa.com.br">contato@filmesforadacaixa.com.br</a></footer>
 <button type="button" id="totop" class="totop" aria-label="Voltar ao topo" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
@@ -963,6 +975,14 @@ body.nochat .chatfab{display:none!important}
 <dialog class="md wal" id="dWal" aria-labelledby="wTit"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3 id="wTit">🪙 Sua carteira</h3>
 <div id="wBody" aria-live="polite"><p class="msg">Carregando…</p></div>
 <div class="mdsp" aria-hidden="true"></div></dialog>
+<dialog class="md sugd" id="dSug" aria-labelledby="sgTit"><button type="button" class="mdx" data-close aria-label="Fechar">×</button>
+<p class="ok1">🫘 Sugerir um filme</p><h3 id="sgTit">Conhece um filme que leva feijão?</h3>
+<p>Aquele com uma ideia que foge do óbvio. Conte qual é: a curadoria confere cada sugestão e, se o filme tiver feijão, ele entra no acervo.</p>
+<form id="sgForm" novalidate><label class="lb" for="sgT">Nome do filme</label><input id="sgT" maxlength="120" autocomplete="off" placeholder="Ex.: Borgman" required>
+<label class="lb" for="sgY">Ano de lançamento</label><input id="sgY" type="number" inputmode="numeric" min="1888" max="2100" placeholder="Ex.: 2013" required>
+<label class="lb" for="sgO">Onde assistir <small>(opcional, se souber)</small></label><input id="sgO" maxlength="160" autocomplete="off" placeholder="Ex.: MUBI, Claro tv+">
+<p class="msg" id="sgMsg" role="status"></p><div class="bt"><button type="submit" class="ok" id="sgBtn">Enviar sugestão</button></div></form>
+<div id="sgMine"></div></dialog>
 <dialog class="md onde" id="dOnde"><button type="button" class="mdx" data-close aria-label="Fechar">×</button>
 <p class="ok1">▶ Onde assistir</p><h3 id="oTit"></h3>
 <div id="oBody"></div>

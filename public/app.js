@@ -288,7 +288,7 @@ function render() {
   }
   html = mural + html;
   for (const [name, rs] of groups) { if (!rs.length) continue; html += (name ? `<h2>${esc(name)}${ME.admin ? ` <span class="note">· ${rs.length}</span>` : ''}</h2>` : '') + `<ul style="margin-top:${name ? 0 : 14}px">` + rs.map(item).join('') + '</ul>'; }
-  list.innerHTML = rows.length ? html : tab === 'lista' && !SV.size ? '<p class="empty">Sua lista está vazia. Toque em Salvar num filme para guardá-lo aqui.</p>' : tab === 'aval' && !nv ? '<p class="empty">Você ainda não avaliou nenhum filme.</p>' : '<p class="empty">Nenhum título com esses filtros. <button type="button" class="clr2" data-clear>Limpar filtros</button></p>';
+  list.innerHTML = rows.length ? html : tab === 'lista' && !SV.size ? '<p class="empty">Sua lista está vazia. Toque em Salvar num filme para guardá-lo aqui.</p>' : tab === 'aval' && !nv ? '<p class="empty">Você ainda não avaliou nenhum filme.</p>' : '<p class="empty">Nenhum título com esses filtros. <button type="button" class="clr2" data-clear>Limpar filtros</button>' + (q.value.trim() ? ` <button type="button" class="sgb2" data-sugerir="${esc(q.value.trim())}">Não está no acervo? Sugira</button>` : '') + '</p>';
 }
 
 function rate(t, v) {
@@ -474,8 +474,46 @@ function askLogin(then) { afterLogin = then || null; $('lgMsg').textContent = ''
   dLogin.querySelector('h3').textContent = then === 'criar' ? 'Criar uma conta' : 'Entrar';
   $('lgBtn').textContent = then === 'criar' ? 'Criar conta grátis' : 'Enviar link de acesso';
   $('lgTx').innerHTML = then === 'chat' ? 'Entre com seu e-mail para pedir indicações ao chat. Contas novas têm <b>3 indicações grátis</b>: 1 pela trilha de 7 perguntas e 2 pelo chat. Enviamos um link de acesso, sem senha.'
+    : then === 'sugerir' ? 'Entre com seu e-mail para sugerir um filme ao acervo. Enviamos um link de acesso, sem senha. Depois do login, toque de novo em Sugerir um filme.'
     : then === 'criar' ? 'Crie sua conta grátis com seu e-mail, sem senha: enviamos um link de acesso. Você ganha <b>3 indicações grátis</b>. <button type="button" class="lnk" data-trilha>Dica: comece pela trilha de 7 perguntas</button> e já receba a 1ª.'
     : GOOGLE ? 'Entre com a sua conta Google, num toque, ou com o seu e-mail (enviamos um link de acesso, sem senha).' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
+// ---------- sugerir um filme ----------
+// Quem está logado manda nome, ano e (se souber) onde assistir. O dono vê no Painel, gera o card com a IA e inclui no acervo.
+const dSug = $('dSug');
+const SGST = { nova: 'Na fila da curadoria', adicionada: '✅ Entrou no acervo', recusada: 'Não entrou desta vez' };
+async function sugMine() {
+  const el = $('sgMine'); el.innerHTML = '';
+  try {
+    const j = await api('/api/sugestoes').then((r) => r.json());
+    if (!j.items || !j.items.length) return;
+    el.innerHTML = '<ul class="sgl" aria-label="Suas sugestões">' + j.items.slice(0, 5).map((x) => `<li><b>${esc(x.film || x.title + ' (' + x.year + ')')}</b><span class="${x.status === 'adicionada' ? 'ad' : ''}">${SGST[x.status] || ''}</span></li>`).join('') + '</ul>';
+  } catch (e) {}
+}
+function openSug(pre) {
+  if (!ME.loggedIn) { askLogin('sugerir'); return; }
+  $('sgForm').reset(); $('sgMsg').textContent = ''; $('sgY').max = new Date().getFullYear() + 1;
+  if (pre) $('sgT').value = pre;
+  openD(dSug); sugMine(); setTimeout(() => $(pre ? 'sgY' : 'sgT').focus(), 50);
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-sugerir]'); if (!b) return; e.preventDefault(); openSug(b.dataset.sugerir || ''); });
+$('sgForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const m = $('sgMsg'), btn = $('sgBtn'), title = $('sgT').value.trim(), year = $('sgY').value.trim();
+  if (title.length < 2) { m.textContent = 'Escreva o nome do filme.'; $('sgT').focus(); return; }
+  if (!/^\d{4}$/.test(year)) { m.textContent = 'Informe o ano de lançamento (ex.: 2013).'; $('sgY').focus(); return; }
+  btn.disabled = true; m.textContent = 'Enviando…';
+  try {
+    const r = await api('/api/sugestoes', { method: 'POST', body: JSON.stringify({ title, year, onde: $('sgO').value.trim() }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) { dSug.close(); askLogin('sugerir'); return; }
+    if (j.ja) { m.innerHTML = `Boa escolha: esse já está no acervo, <b>${esc(j.ja)}</b>.${FULL() ? ` <button type="button" class="lnk" data-find="${esc(j.ja)}">Ver no acervo</button>` : ''}`; return; }
+    if (j.repetida) { m.textContent = 'Você já tinha sugerido esse. Ele está na fila da curadoria.'; return; }
+    if (j.ok) { $('sgForm').reset(); m.textContent = 'Recebemos! 🫘 A curadoria vai conferir se ele tem feijão.'; sugMine(); return; }
+    m.textContent = j.error === 'limite' ? `Você já mandou ${j.limite || 5} sugestões hoje. Volte amanhã!` : j.error === 'ano' ? 'Confira o ano de lançamento.' : j.error === 'titulo' ? 'Escreva o nome do filme.' : 'Não consegui enviar agora. Tente de novo em instantes.';
+  } catch (err) { m.textContent = 'Não consegui enviar agora. Tente de novo em instantes.'; }
+  finally { btn.disabled = false; }
+});
+dSug.addEventListener('click', (e) => { if (e.target.closest('[data-find]')) dSug.close(); });
 // Entrar com Google: um toque, sem abrir o e-mail. A conta é a mesma do link por e-mail quando o e-mail é igual.
 async function googleLogin(btn, redirect, mkt, msg) {
   if (!sb || !GOOGLE) return;

@@ -1,0 +1,193 @@
+// "Sugerir um filme": quem está logado sugere (nome, ano e, se souber, onde assistir).
+// O dono vê as sugestões no Painel, gera o card com a IA (identifica o filme e escreve premissa e sentimento),
+// revisa e, com um botão, o filme entra no catálogo: o servidor grava um commit no GitHub e o Cloudflare publica sozinho.
+import CATALOG from './_catalog.js';
+import { PLATAFORMAS, TIPOS } from './_vod.js';
+
+export const SUG = {
+  LIMITE_DIA: 5,            // sugestões por pessoa a cada 24 h
+  REPO: 'Sucsson/filmesforadacaixa',
+  BRANCH: 'main',
+  CUR_FILE: 'curadoria/cur_sugestoes.py', // lote de curadoria das sugestões (curadoria/build.py lê todos os cur*.py)
+};
+export const PREM = { E: 'E se…?', T: 'Tempo fora de ordem', R: 'Realidades alternativas', A: 'Amores incomuns', I: 'Jogos de identidade', X: 'O impossível acontece', S: 'Experimentos sociais', D: 'Destinos improváveis', M: 'Mundos imaginários' };
+export const EXP = { r: 'dar boas risadas', a: 'se apaixonar', i: 'sair inspirado', p: 'pensar na vida', s: 'se surpreender', g: 'ficar intrigado', e: 'se emocionar', v: 'viajar sem sair do lugar', b: 'ficar de boca aberta', c: 'assistir acompanhado' };
+export const GENEROS = ['Comédia', 'Drama', 'Ficção científica', 'Terror', 'Suspense', 'Fantasia', 'Animação', 'Romance', 'Ação', 'Mistério', 'Musical', 'Policial', 'Aventura', 'Experimental', 'Documentário', 'Faroeste', 'Curta', 'Série'];
+
+const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+export const nrm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const baseT = (t) => String(t || '').replace(/\s*\([^)]*\)\s*$/, '');
+
+// Pedido de quem sugere: nome (obrigatório), ano (obrigatório) e onde assistir (opcional).
+export function validarSugestao(b, now = Date.now()) {
+  const title = clean(b && b.title, 120), onde = clean(b && b.onde, 160);
+  const year = Number(String(b && b.year != null ? b.year : '').trim());
+  const max = new Date(now).getUTCFullYear() + 1;
+  if (title.length < 2) return { error: 'titulo' };
+  if (!Number.isInteger(year) || year < 1888 || year > max) return { error: 'ano' };
+  return { title, year, onde };
+}
+
+// O filme já está no acervo? Compara o nome (em português ou original) e o ano (aceita 1 ano de diferença).
+export function noCatalogo(title, year, cat = CATALOG) {
+  const k = nrm(title); if (!k) return null;
+  for (const d of cat) {
+    const names = [baseT(d[0]), d[10] || ''].map(nrm).filter(Boolean);
+    if (names.includes(k) && (!year || !d[4] || Math.abs(Number(d[4]) - Number(year)) <= 1)) return d[0];
+  }
+  return null;
+}
+
+// ---------- card gerado pela IA ----------
+export const CARD_PROMPT = `Você é o curador do Pipoca com Feijão, um acervo de filmes que fogem do óbvio.
+O nome é a piada: pipoca com sal todo mundo conhece; o "feijão" é o ingrediente inesperado. Um filme "tem feijão" quando a PREMISSA é inusitada:
+uma ideia extraordinária, uma história improvável, uma regra de mundo estranha, algo que desperta a curiosidade ("E se…?").
+Não basta ser bom, cult, premiado, independente ou estrangeiro. Drama realista comum, biografia convencional, comédia romântica padrão,
+ação genérica ou terror de fórmula NÃO têm feijão, por melhores que sejam.
+
+Um assinante sugeriu um filme. Pesquise na web para identificar exatamente qual é (nome, ano, país, duração, título no Brasil) e escreva o card.
+Se houver mais de um filme possível, escolha o que bate com o ano e explique a dúvida em "duvida". Se não achar, "encontrado": false.
+Nunca invente dados: o que não confirmar, deixe null. Sinopse e textos sem spoiler, em português do Brasil, frases curtas e diretas.
+
+Responda SÓ com um objeto JSON, sem texto antes ou depois:
+{
+ "encontrado": true,
+ "duvida": "" ,
+ "titulo_br": "título usado no Brasil (se não houver, o original)",
+ "original": "título original",
+ "ano": 2013,
+ "pais": "Países de produção separados por vírgula, em português (ex.: Holanda, Bélgica)",
+ "duracao": 113,
+ "generos": "1 a 3 destes, separados por vírgula: ${GENEROS.join(', ')}",
+ "imdb": 6.8,
+ "sinopse": "1 frase de até 200 caracteres que apresenta a premissa, no estilo: 'Pais mantêm os três filhos adultos presos em casa, ensinando palavras com significados trocados e mentiras sobre o mundo lá fora.'",
+ "premissas": "1 ou 2 letras, a principal primeiro: ${Object.entries(PREM).map(([k, v]) => k + ' ' + v).join(' · ')}",
+ "experiencias": "1 a 3 letras, o que a pessoa sente: ${Object.entries(EXP).map(([k, v]) => k + ' ' + v).join(' · ')}",
+ "etiqueta": "Por que leva feijão, em 2 a 5 palavras (ex.: 'Proibido ficar solteiro', 'Portal para outra cabeça')",
+ "pergunta": "Um dilema 'E se…?' para quem lê, 1 frase (ex.: 'Você escolheria alguém só para não ser punido por estar sozinho?')",
+ "premissa": "A sacada do filme em 1 ou 2 frases, sem spoiler (ex.: 'Pega as regras não ditas dos aplicativos e da pressão para casar e transforma tudo em lei, com a cara mais séria do mundo.')",
+ "feijao": { "tem": true, "nota": 8, "motivo": "1 ou 2 frases: por que tem (ou não tem) feijão" }
+}
+"duracao": minutos (null para série). "imdb": nota do IMDb com 1 casa decimal, ou null se não confirmar. "feijao.nota": 0 a 10, o quanto a premissa foge do óbvio.`;
+
+const letters = (s, ok, max) => [...new Set([...String(s || '')].filter((c) => ok[c]))].slice(0, max).join('');
+// Confere e normaliza o card (vem da IA ou da edição do dono no Painel). Devolve { card } ou { error }.
+export function normalizarCard(c, now = Date.now()) {
+  if (!c || typeof c !== 'object') return { error: 'card' };
+  const ano = Number(c.ano), max = new Date(now).getUTCFullYear() + 1;
+  const titulo = clean(c.titulo_br || c.original, 120), original = clean(c.original || c.titulo_br, 120);
+  if (!titulo) return { error: 'titulo' };
+  if (!Number.isInteger(ano) || ano < 1888 || ano > max) return { error: 'ano' };
+  const gen = String(c.generos || '').split(/\s*,\s*/).map((g) => GENEROS.find((x) => nrm(x) === nrm(g))).filter(Boolean);
+  const dur = c.duracao == null || c.duracao === '' ? null : Math.round(Number(c.duracao));
+  const imdb = c.imdb == null || c.imdb === '' ? null : Math.round(Number(String(c.imdb).replace(',', '.')) * 10) / 10;
+  const card = {
+    titulo_br: titulo, original, ano,
+    pais: clean(c.pais, 80) || 'Não identificado',
+    duracao: Number.isFinite(dur) && dur > 0 && dur < 1000 ? dur : null,
+    generos: [...new Set(gen)].slice(0, 3).join(', ') || 'Indefinido',
+    imdb: Number.isFinite(imdb) && imdb > 0 && imdb <= 10 ? imdb : null,
+    sinopse: clean(c.sinopse, 260),
+    premissas: letters(c.premissas, PREM, 2) || 'E',
+    experiencias: letters(c.experiencias, EXP, 3) || 'b',
+    etiqueta: clean(c.etiqueta, 60),
+    pergunta: clean(c.pergunta, 220),
+    premissa: clean(c.premissa, 400),
+    feijao: { tem: !!(c.feijao && c.feijao.tem), nota: Math.max(0, Math.min(10, Math.round(Number(c.feijao && c.feijao.nota) || 0))), motivo: clean(c.feijao && c.feijao.motivo, 300) },
+    duvida: clean(c.duvida, 300),
+  };
+  if (!card.sinopse) return { error: 'sinopse' };
+  return { card };
+}
+// Título como aparece no catálogo: "Título no Brasil (ano)".
+export const tituloCatalogo = (card) => `${card.titulo_br} (${card.ano})`;
+
+// Lê o JSON da resposta da IA (pode vir com texto em volta ou em bloco de código).
+export function lerJSON(text) {
+  const s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
+}
+
+// Chama a IA (com pesquisa na web) e devolve o card normalizado.
+export async function gerarCard(env, sug, fetchFn = fetch) {
+  const ask = `Sugestão: "${sug.title}" (${sug.year}).${sug.onde ? ` Quem sugeriu disse que dá para assistir em: ${sug.onde}.` : ''}`;
+  let messages = [{ role: 'user', content: ask }], text = '';
+  for (let i = 0; i < 3; i++) {
+    const r = await fetchFn('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: env.CARD_MODEL || 'claude-sonnet-5-5', max_tokens: 2000, system: CARD_PROMPT, messages,
+        tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 4 }],
+      }),
+    });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j) throw new Error('ia ' + r.status + ' ' + JSON.stringify(j && j.error || '').slice(0, 160));
+    text += (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+    if (j.stop_reason !== 'pause_turn') break;
+    messages = [...messages, { role: 'assistant', content: j.content }];
+  }
+  const raw = lerJSON(text);
+  if (!raw) throw new Error('a IA não devolveu o card');
+  if (raw.encontrado === false) return { naoAchou: true, duvida: clean(raw.duvida, 300) };
+  return normalizarCard(raw);
+}
+
+// ---------- inclusão no catálogo (edição dos arquivos) ----------
+const pj = (v) => JSON.stringify(v); // mesmo formato do Python (json.dumps, ensure_ascii=False)
+const pyRow = (a) => '[' + a.map(pj).join(', ') + ']';
+
+// Recebe o texto atual de cada arquivo e devolve os novos textos. "onde" (opcional): { s: plataforma, t: tipo } conferido pelo dono.
+export function incluirNosArquivos(files, card, { date, onde, by = 'sugestão de assinante' } = {}) {
+  const t = tituloCatalogo(card);
+  const m = /^export default (\[[\s\S]*\]);\s*$/.exec(files.catalog || '');
+  if (!m) throw new Error('formato inesperado em _catalog.js');
+  const cat = JSON.parse(m[1]);
+  if (cat.some((d) => d[0] === t)) throw new Error('já existe no catálogo: ' + t);
+  const idx = cat.length;
+  const row = [t, 'x', 0, 'Sugestão de assinante', card.ano, card.pais, '', card.sinopse, card.generos, card.imdb, card.original, card.duracao];
+  const out = {};
+  out.catalog = files.catalog.replace(/\]\s*\]\s*;\s*$/, '], ' + pyRow(row) + '];\n');
+  // curadoria: o lote das sugestões (fonte da verdade para curadoria/build.py) e o _curadoria.js já gerado
+  const tup = `(${idx},${pj(card.premissas)},${pj(card.experiencias)},${pj(card.etiqueta)},${pj(card.pergunta)},${pj(card.premissa)}),`;
+  const cur = files.cur || '# Curadoria dos filmes sugeridos pelos assinantes (gravado pelo Painel de Controle).\n# (índice, premissas, experiências, etiqueta, dilema "E se…?", "a sacada")\nL = [\n]\n';
+  if (!/\n\]\s*$/.test(cur)) throw new Error('formato inesperado em ' + SUG.CUR_FILE);
+  out.cur = cur.replace(/\n\]\s*$/, '\n' + tup + '\n]\n');
+  if (!/\}\s*;\s*$/.test(files.curadoria || '')) throw new Error('formato inesperado em _curadoria.js');
+  out.curadoria = files.curadoria.replace(/\}\s*;\s*$/, ', ' + pj(t) + ': ' + pyRow([card.experiencias, card.premissas, card.etiqueta, card.pergunta, card.premissa]) + '};\n');
+  if (!/\n\};?\s*$/.test(files.inclusao || '')) throw new Error('formato inesperado em _inclusao.js');
+  out.inclusao = files.inclusao.replace(/\n\};?\s*$/, `\n  ${pj(t)}: ${pj(date)},\n};\n`);
+  if (onde && onde.s) {
+    if (!PLATAFORMAS.includes(onde.s) || !TIPOS.includes(onde.t)) throw new Error('plataforma ou tipo inválido');
+    if (!/\n\};?\s*$/.test(files.onde || '')) throw new Error('formato inesperado em _onde.js');
+    const e = { at: date, br: [{ s: onde.s, t: onde.t, src: 'conferido pelo dono (' + by + ')' }] };
+    out.onde = files.onde.replace(/\s*\n\};?\s*$/, `,\n  ${pj(t)}: ${JSON.stringify(e)}\n};\n`);
+  }
+  return { out, title: t, idx };
+}
+
+// ---------- GitHub: um commit com todos os arquivos ----------
+export const PATHS = { catalog: 'functions/_catalog.js', curadoria: 'functions/_curadoria.js', inclusao: 'functions/_inclusao.js', onde: 'functions/_onde.js', cur: SUG.CUR_FILE };
+export async function commitGitHub(env, mutate, message, fetchFn = fetch) {
+  const repo = env.GITHUB_REPO || SUG.REPO, br = env.GITHUB_BRANCH || SUG.BRANCH;
+  const gh = async (path, init = {}, raw = false) => {
+    const r = await fetchFn(`https://api.github.com/repos/${repo}${path}`, {
+      ...init,
+      headers: { authorization: 'Bearer ' + env.GITHUB_TOKEN, accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'pipoca-com-feijao-painel', ...(init.body ? { 'content-type': 'application/json' } : {}) },
+    });
+    if (raw && r.status === 404) return null;
+    const txt = await r.text();
+    if (!r.ok) throw new Error(`github ${r.status} ${path.split('?')[0]}: ${txt.slice(0, 160)}`);
+    return raw ? txt : JSON.parse(txt);
+  };
+  const ref = await gh(`/git/ref/heads/${br}`), head = ref.object.sha;
+  const commit = await gh(`/git/commits/${head}`);
+  const files = {};
+  for (const [k, p] of Object.entries(PATHS)) files[k] = await gh(`/contents/${p}?ref=${head}`, {}, true);
+  const res = mutate(files);
+  const tree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: commit.tree.sha, tree: Object.entries(res.out).map(([k, content]) => ({ path: PATHS[k], mode: '100644', type: 'blob', content })) }) });
+  const nc = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [head] }) });
+  await gh(`/git/refs/heads/${br}`, { method: 'PATCH', body: JSON.stringify({ sha: nc.sha }) }); // sem "force": se alguém publicou no meio, falha e o dono tenta de novo
+  return { ...res, sha: nc.sha };
+}
