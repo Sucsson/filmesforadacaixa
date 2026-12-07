@@ -17,15 +17,17 @@ a{color:var(--gold2)}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--soft);text-decoration:none;font:600 14px Inter,sans-serif}
 .nav a:hover{background:var(--card2);color:var(--ink)}.nav a.on{background:rgba(240,196,60,.12);color:var(--gold2)}
-.nav a i{font-style:normal;width:22px;text-align:center}
-.side .back{margin-top:-4px;display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 13.5px Inter,sans-serif;justify-content:center}
-.side .back:hover{border-color:var(--gold)}
+.nav a i,.nav .nva i{font-style:normal;width:22px;text-align:center}
+.nav .nva{display:flex;align-items:center;gap:10px;width:100%;min-height:0;margin:0;padding:9px 10px;border-radius:10px;border:0;background:none;color:var(--soft);font:600 14px Inter,sans-serif;text-align:left;cursor:pointer}.nav .nva:hover{background:var(--card2);color:var(--ink);filter:none}
+.side .back{margin-top:-4px;display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid var(--wine2);background:var(--wine);color:#fff;text-decoration:none;font:600 13.5px Inter,sans-serif;justify-content:center}
+.side .back:hover,#backSite:hover{background:var(--wine2);border-color:var(--wine2)}
+#backSite{background:var(--wine);border-color:var(--wine2);color:#fff}
 .drawer{display:flex;flex-direction:column;gap:12px;min-height:0}
 .nav .ng{margin:12px 10px 4px;font:700 11px var(--cond);letter-spacing:2px;text-transform:uppercase;color:var(--mute)}.nav .ng:first-child{margin-top:0}
 .mbtn{display:none;place-items:center;width:44px;height:44px;margin:0;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);flex:none}
 .dhead{display:none;align-items:center;justify-content:space-between;padding:2px 2px 8px;border-bottom:1px solid var(--line)}.dhead b{font:800 18px var(--cond);letter-spacing:1.5px;text-transform:uppercase;color:var(--gold2)}
 .mclose{margin:0;width:40px;min-height:40px;padding:0;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-size:16px}
-.dadd{margin:0;min-height:40px;font-size:13.5px}
+
 .scrim{display:none;position:fixed;inset:0;z-index:15;background:rgba(8,4,5,.6)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,20px);opacity:0;max-width:min(92vw,520px);padding:12px 18px;border-radius:14px;background:#123323;border:1px solid var(--green);color:#d6f6e5;font:600 14px/1.4 Inter,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:opacity .2s,transform .2s;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
 #sugCard .sgok{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:12px 14px;border-radius:12px;background:rgba(63,179,127,.14);border:1px solid rgba(63,179,127,.5);color:#d6f6e5;margin:12px 0 4px}#sugCard .sgok b{color:#7fe0b1}#sugCard .sgok button{margin:0;min-height:32px;padding:0 10px;background:transparent;color:#d6f6e5;border:1px solid rgba(63,179,127,.5);font-size:12px;flex:none}
@@ -46,7 +48,7 @@ main{padding:26px clamp(16px,3vw,40px) 40vh;max-width:1500px;width:100%}
  .drawer.open{transform:none;visibility:visible;transition:transform .25s ease}
  .dhead{display:flex}
  .scrim:not([hidden]){display:block}
- .nav a{padding:11px 10px;font-size:15px}
+ .nav a,.nav .nva{padding:11px 10px;font-size:15px}
  body.menu-open{overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.drawer,.drawer.open{transition:none}}
@@ -151,9 +153,9 @@ main{max-width:none}
 <aside class="side"><div class="brand"><b><span class="b1">Pipoca</span><em>com Feijão</em></b><span>Painel de Controle</span></div>
 <button type="button" class="mbtn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 <div class="drawer" id="drawer"><div class="dhead"><b>Menu</b><button type="button" class="mclose" id="menuX" aria-label="Fechar menu">✕</button></div>
-<a class="back" href="/">← Voltar ao site</a><button type="button" class="dadd" data-addfilm>➕ Adicionar filme</button>
+<a class="back" href="/">← Voltar ao site</a>
 <nav class="nav" id="nav" aria-label="Seções do painel">
-<p class="ng">Geral</p><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a>
+<p class="ng">Geral</p><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
 <p class="ng">Dinheiro</p><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#creditos"><i>🪙</i>Créditos</a>
 <p class="ng">Pessoas</p><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a>
 <p class="ng">Acervo</p><a href="#sugestoes"><i>🫘</i>Sugestões</a><a href="#vod"><i>🎞️</i>Onde assistir</a>
