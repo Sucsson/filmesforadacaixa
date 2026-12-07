@@ -5,4 +5,5 @@
 // (tests/etapa4a.test.mjs falha se um título novo ficar sem data.)
 export const JANELA_DIAS = 7;
 export default {
+  "O Ensaio (2022)": "2026-12-07",
 };

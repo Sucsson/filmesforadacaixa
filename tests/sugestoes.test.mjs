@@ -58,7 +58,8 @@ const CUR3 = await imp('_curadoria.js');
 ok(JSON.stringify(CUR3['Jantar de Cometas (2013)']) === JSON.stringify(CUR2['Jantar de Cometas (2013)']) && Object.keys(CUR3).length === C2.length, 'build.py mantém a curadoria do filme sugerido');
 // um segundo filme entra depois do primeiro (o lote cresce)
 const r2 = S.incluirNosArquivos({ ...res.out, onde: files.onde }, S.normalizarCard({ ...RAW, titulo_br: 'Outro Filme', original: 'Other', ano: 2020 }, now).card, { date: '2026-12-08' });
-ok(r2.idx === CATALOG.length + 1 && (r2.out.cur.match(/^\(\d+,/gm) || []).length === 2, 'segundo filme: índice seguinte e o lote ganha outra linha');
+ok(r2.idx === CATALOG.length + 1 && (r2.out.cur.match(/^\(\d+,/gm) || []).length === ((files.cur || '').match(/^\(\d+,/gm) || []).length + 2, 'segundo filme: índice seguinte e o lote ganha outra linha');
+ok(S.paises('Estados Unidos, Reino Unido') === 'EUA, Reino Unido' && S.paises('Países Baixos e Bélgica') === 'Holanda, Bélgica' && S.normalizarCard({ ...RAW, pais: 'Estados Unidos' }, now).card.pais === 'EUA', 'país escrito como no acervo (EUA, não "Estados Unidos")');
 
 // ---------- rotas ----------
 const env = { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_KEY: 'svc', ADMIN_EMAIL: 'dono@site.test', SITE_URL: 'https://site.test', ANTHROPIC_API_KEY: 'k', GITHUB_TOKEN: 'gh' };
