@@ -418,5 +418,321 @@ export default {
 "ro": "M. Night Shyamalan, Steve Desmond e Michael Sherman",
 "el": "Dave Bautista (protagonista; Guardiões da Galáxia, Duna); Jonathan Groff; Ben Aldridge; Rupert Grint (Harry Potter)",
 "ba": "Romance O Chalé no Fim do Mundo, de Paul Tremblay"
+},
+"Holy Motors (2012)": {
+"di": "Leos Carax",
+"ro": "Leos Carax",
+"el": "Denis Lavant (protagonista em vários papéis; Os Amantes da Ponte Nova); Edith Scob (Os Olhos sem Rosto); Eva Mendes; Kylie Minogue",
+"pr": "Competiu pela Palma de Ouro em Cannes 2012"
+},
+"Swiss Army Man (2016)": {
+"di": "Daniels (Daniel Kwan e Daniel Scheinert)",
+"ro": "Daniels (Daniel Kwan e Daniel Scheinert)",
+"el": "Paul Dano (protagonista; Pequena Miss Sunshine, Sangue Negro); Daniel Radcliffe (Harry Potter); Mary Elizabeth Winstead",
+"pr": "Prêmio de direção no Sundance 2016",
+"cu": "Foi o primeiro longa da dupla Daniels, que depois fez Tudo em Todo Lugar ao Mesmo Tempo."
+},
+"Rubber (2010)": {
+"di": "Quentin Dupieux",
+"ro": "Quentin Dupieux",
+"el": "Stephen Spinella; Roxane Mesquida; Wings Hauser; Jack Plotnick",
+"cu": "Quentin Dupieux também faz música eletrônica com o nome Mr. Oizo."
+},
+"Raw (2016)": {
+"di": "Julia Ducournau",
+"ro": "Julia Ducournau",
+"el": "Garance Marillier (protagonista); Ella Rumpf; Rabah Naït Oufella",
+"pr": "Prêmio da crítica internacional (FIPRESCI) na Semana da Crítica de Cannes 2016",
+"cu": "Foi o primeiro longa de Ducournau, que depois ganhou a Palma de Ouro com Titane."
+},
+"As Vozes (2014)": {
+"di": "Marjane Satrapi",
+"ro": "Michael R. Perry",
+"el": "Ryan Reynolds (protagonista, também dubla o cachorro, o gato e outros bichos; Deadpool, Free Guy); Gemma Arterton (Quantum of Solace); Anna Kendrick (Pitch Perfect); Jacki Weaver",
+"cu": "Marjane Satrapi é a autora do quadrinho e animação Persépolis."
+},
+"Peles (2017)": {
+"di": "Eduardo Casanova",
+"ro": "Eduardo Casanova",
+"el": "Ana Polvorosa; Candela Peña; Carmen Maura; Macarena Gómez; Jon Kortajarena",
+"cf": "média"
+},
+"Personal Shopper (2016)": {
+"di": "Olivier Assayas",
+"ro": "Olivier Assayas",
+"el": "Kristen Stewart (protagonista; Crepúsculo, Clouds of Sils Maria); Lars Eidinger; Nora von Waldstätten",
+"pr": "Prêmio de melhor direção em Cannes 2016 (dividido com Cristian Mungiu)",
+"cu": "Foi a segunda parceria de Assayas com Kristen Stewart, depois de Clouds of Sils Maria."
+},
+"O Segredo da Cabana (2011)": {
+"di": "Drew Goddard",
+"ro": "Drew Goddard e Joss Whedon",
+"el": "Kristen Connolly; Chris Hemsworth (Thor); Fran Kranz; Anna Hutchison; Jesse Williams; Richard Jenkins; Bradley Whitford",
+"cu": "Foi rodado em 2009 e ficou engavetado por anos devido à falência do estúdio MGM."
+},
+"O Sacrifício do Cervo Sagrado (2017)": {
+"di": "Yorgos Lanthimos",
+"ro": "Yorgos Lanthimos e Efthimis Filippou",
+"el": "Colin Farrell (protagonista; O Lagosta); Nicole Kidman (Moulin Rouge!, Os Outros); Barry Keoghan (Dunkirk, Os Banshees de Inisherin); Raffey Cassidy; Alicia Silverstone",
+"ps": "Bill Camp",
+"pr": "Prêmio de melhor roteiro em Cannes 2017 (dividido com Você Nunca Esteve Realmente Aqui)",
+"ba": "Inspirado livremente na peça grega Ifigênia em Áulis, de Eurípides"
+},
+"Midsommar (2019)": {
+"di": "Ari Aster",
+"ro": "Ari Aster",
+"el": "Florence Pugh (protagonista; Adoráveis Mulheres, Oppenheimer); Jack Reynor; William Jackson Harper; Will Poulter; Vilhelm Blomgren",
+"cu": "Foi o segundo longa de Ari Aster, depois de Hereditário."
+},
+"Expresso do Amanhã (2013)": {
+"di": "Bong Joon-ho",
+"ro": "Bong Joon-ho e Kelly Masterson",
+"el": "Chris Evans (protagonista; Capitão América); Song Kang-ho (Parasita, Memórias de um Assassino); Tilda Swinton; Jamie Bell; Octavia Spencer; Ed Harris; John Hurt",
+"ba": "Quadrinho francês Le Transperceneige, de Jacques Lob, Benjamin Legrand e Jean-Marc Rochette",
+"cu": "Foi o primeiro filme de Bong Joon-ho rodado em inglês."
+},
+"Crash – Estranhos Prazeres (1996)": {
+"di": "David Cronenberg",
+"ro": "David Cronenberg",
+"el": "James Spader (protagonista; Sexo, Mentiras e Videotape); Holly Hunter; Elias Koteas; Deborah Kara Unger; Rosanna Arquette",
+"pr": "Prêmio especial do júri em Cannes 1996, 'pela audácia, originalidade e coragem'",
+"ba": "Romance Crash, de J. G. Ballard"
+},
+"Feitiço do Tempo (1993)": {
+"di": "Harold Ramis",
+"ro": "Danny Rubin e Harold Ramis",
+"el": "Bill Murray (protagonista; Os Caça-Fantasmas, Encontros e Desencontros); Andie MacDowell; Chris Elliott",
+"ps": "Stephen Tobolowsky",
+"pr": "BAFTA de roteiro original",
+"cu": "Foi filmado em Woodstock, Illinois, que virou ponto turístico por causa do filme."
+},
+"O Chamado (2002)": {
+"di": "Gore Verbinski",
+"ro": "Ehren Kruger",
+"el": "Naomi Watts (protagonista; Cidade dos Sonhos, King Kong); Martin Henderson; David Dorfman; Brian Cox",
+"ba": "Refilmagem do japonês Ringu, baseado no romance de Koji Suzuki"
+},
+"Celular – Um Grito de Socorro (2004)": {
+"di": "David R. Ellis",
+"ro": "Chris Morgan, a partir de história de Larry Cohen",
+"el": "Kim Basinger (protagonista; Los Angeles: Cidade Proibida); Chris Evans; Jason Statham; William H. Macy"
+},
+"Uma Noite de Crime (2013)": {
+"di": "James DeMonaco",
+"ro": "James DeMonaco",
+"el": "Ethan Hawke (protagonista; Antes do Amanhecer, Sociedade dos Poetas Mortos); Lena Headey (Game of Thrones); Max Burkholder; Adelaide Kane; Rhys Wakefield",
+"cu": "O sucesso gerou uma franquia com várias sequências e uma série."
+},
+"O Amor é Cego (2001)": {
+"di": "Peter e Bobby Farrelly",
+"ro": "Sean Moynihan e Peter Farrelly",
+"el": "Jack Black (protagonista; Escola de Rock); Gwyneth Paltrow (Homem de Ferro, Shakespeare Apaixonado); Jason Alexander; Joe Viterelli",
+"ps": "Tony Robbins, como ele mesmo"
+},
+"Serpentes a Bordo (2006)": {
+"di": "David R. Ellis",
+"ro": "John Heffernan e Sheldon Turner",
+"el": "Samuel L. Jackson (protagonista; Pulp Fiction, Os Vingadores); Julianna Margulies; Nathan Phillips; Rachel Blanchard",
+"cu": "O filme ganhou fãs na internet antes da estreia, e o estúdio refez cenas para deixá-lo mais violento e com mais palavrões, a pedido dos fãs."
+},
+"5,000 Fingers of Dr. T (1953)": {
+"di": "Roy Rowland",
+"ro": "Dr. Seuss (Theodor Geisel) e Allan Scott",
+"el": "Tommy Rettig (o menino Bart); Hans Conried (Dr. Terwilliker); Peter Lind Hayes; Mary Healy",
+"cu": "É o único longa live-action escrito por Dr. Seuss."
+},
+"Laranja Mecânica (1971)": {
+"di": "Stanley Kubrick",
+"ro": "Stanley Kubrick",
+"el": "Malcolm McDowell (protagonista; Calígula, Se...); Patrick Magee; Michael Bates; Adrienne Corri; Warren Clarke",
+"pr": "Indicado a 4 Oscars: filme, direção, roteiro adaptado e montagem",
+"ba": "Romance Laranja Mecânica, de Anthony Burgess (1962)",
+"cu": "O próprio Kubrick retirou o filme dos cinemas britânicos em 1973, e ele só voltou a ser exibido lá depois da morte do diretor."
+},
+"A Cure for Wellness (2016)": {
+"di": "Gore Verbinski",
+"ro": "Justin Haythe, a partir de história de Haythe e Verbinski",
+"el": "Dane DeHaan (protagonista; Valerian, Chronicle); Jason Isaacs; Mia Goth (X, Pearl); Celia Imrie"
+},
+"Depois de Horas (1985)": {
+"di": "Martin Scorsese",
+"ro": "Joseph Minion",
+"el": "Griffin Dunne (protagonista); Rosanna Arquette; Verna Bloom; Teri Garr; Linda Fiorentino; John Heard; Catherine O'Hara",
+"ps": "Cheech Marin e Tommy Chong como os ladrões",
+"pr": "Prêmio de melhor direção em Cannes 1986 para Scorsese",
+"cu": "Scorsese fez o filme depois que a produção de A Última Tentação de Cristo foi cancelada na época."
+},
+"Viagens Alucinantes (1980)": {
+"di": "Ken Russell",
+"ro": "Paddy Chayefsky (creditado como Sidney Aaron)",
+"el": "William Hurt (protagonista, em seu primeiro filme); Blair Brown; Bob Balaban; Charles Haid",
+"pr": "Indicado a 2 Oscars: trilha original (John Corigliano) e som",
+"ba": "Romance Altered States, de Paddy Chayefsky"
+},
+"August in the Water (1995)": {
+"di": "Sogo Ishii",
+"cf": "baixa"
+},
+"Attack of the Killer Tomatoes (1978)": {
+"di": "John De Bello",
+"cu": "Virou franquia, com sequências e uma série animada.",
+"cf": "média"
+},
+"Bad Boy Bubby (1993)": {
+"di": "Rolf de Heer",
+"ro": "Rolf de Heer",
+"el": "Nicholas Hope (protagonista); Claire Benito; Ralph Cotterill; Carmel Johnson",
+"pr": "Grande Prêmio do Júri no Festival de Veneza 1993"
+},
+"Bad Taste (1987)": {
+"di": "Peter Jackson",
+"ro": "Peter Jackson, Tony Hiles e Ken Hammon",
+"el": "Peter Jackson (interpreta dois papéis); Terry Potter; Pete O'Herne; Mike Minett",
+"cu": "Foi o primeiro longa de Peter Jackson, rodado em fins de semana ao longo de cerca de quatro anos."
+},
+"Beau Tem Medo (2023)": {
+"di": "Ari Aster",
+"ro": "Ari Aster",
+"el": "Joaquin Phoenix (protagonista; Coringa, Gladiador); Patti LuPone; Nathan Lane; Amy Ryan; Parker Posey",
+"cu": "Foi o terceiro longa de Ari Aster, depois de Hereditário e Midsommar."
+},
+"Berberian Sound Studio (2012)": {
+"di": "Peter Strickland",
+"ro": "Peter Strickland",
+"el": "Toby Jones (protagonista; Capitão América, Infiltrado); Cosimo Fusco; Fatma Mohamed; Antonio Mancino",
+"cu": "A trilha original é da banda britânica Broadcast."
+},
+"Beyond the Black Rainbow (2010)": {
+"di": "Panos Cosmatos",
+"el": "Michael Rogers; Eva Allan; Scott Hylands",
+"cu": "Foi o primeiro longa de Panos Cosmatos, filho do diretor George P. Cosmatos, de Rambo 2.",
+"cf": "média"
+},
+"Veludo Azul (1986)": {
+"di": "David Lynch",
+"ro": "David Lynch",
+"el": "Kyle MacLachlan (protagonista; Twin Peaks, Duna); Isabella Rossellini; Dennis Hopper (Sem Destino); Laura Dern (Jurassic Park, Coração Selvagem)",
+"ps": "Dean Stockwell; Hope Lange",
+"pr": "Indicado ao Oscar de direção",
+"cu": "Foi a primeira parceria de Lynch com o compositor Angelo Badalamenti."
+},
+"Brian and Charles (2022)": {
+"di": "Jim Archer",
+"ro": "David Earl e Chris Hayward",
+"el": "David Earl (protagonista; também co-roteirista); Chris Hayward (o robô Charles); Louise Brealey",
+"cu": "Nasceu de um curta-metragem da dupla.",
+"cf": "média"
+},
+"Céline e Julie Vão de Barco (1974)": {
+"di": "Jacques Rivette",
+"el": "Juliet Berto; Dominique Labourier; Bulle Ogier; Marie-France Pisier; Barbet Schroeder",
+"cu": "O roteiro foi escrito por Rivette junto com as atrizes principais, com improviso.",
+"cf": "média"
+},
+"A Cor que Caiu do Espaço (2019)": {
+"di": "Richard Stanley",
+"ro": "Richard Stanley e Scarlett Amaris",
+"el": "Nicolas Cage (protagonista; Despedida em Las Vegas, Mandy); Joely Richardson; Madeleine Arthur; Elliot Knight; Tommy Chong",
+"ba": "Conto The Colour Out of Space, de H. P. Lovecraft (1927)",
+"cu": "Marcou a volta de Richard Stanley à direção de longas depois de décadas afastado."
+},
+"As Pequenas Margaridas (1966)": {
+"di": "Věra Chytilová",
+"ro": "Věra Chytilová e Ester Krumbachová",
+"el": "Jitka Cerhová; Ivana Karbanová",
+"cu": "Foi proibido na Tchecoslováquia depois do lançamento, e Chytilová ficou anos sem conseguir filmar."
+},
+"Dave Made a Maze (2017)": {
+"di": "Bill Watterson (diretor de cinema, sem relação com o autor de Calvin e Haroldo)",
+"ro": "Steven Sears",
+"el": "Nick Thune (protagonista); Meera Rohit Kumbhani; Adam Busch; James Urbaniak; Scott Krinsky",
+"cf": "média"
+},
+"Gêmeos – Mórbida Semelhança (1988)": {
+"di": "David Cronenberg",
+"ro": "David Cronenberg e Norman Snider",
+"el": "Jeremy Irons (protagonista em papel duplo; A Mulher do Tenente Francês, Perigoso Atrativo); Geneviève Bujold",
+"ba": "Romance Twins, de Bari Wood e Jack Geasland, baseado em um caso real de dois gêmeos médicos de Nova York"
+},
+"A Jaqueta de Couro de Cervo (2019)": {
+"di": "Quentin Dupieux",
+"ro": "Quentin Dupieux",
+"el": "Jean Dujardin (protagonista; O Artista); Adèle Haenel (Retrato de uma Jovem em Chamas)",
+"pr": "Abriu a Quinzena dos Realizadores em Cannes 2019"
+},
+"Dr. Caligari (1989)": {
+"di": "Stephen Sayadian",
+"el": "Madeleine Reynal; Fox Harris; Laura Albert; John Durbin",
+"cf": "baixa"
+},
+"Earth Girls Are Easy (1988)": {
+"di": "Julien Temple",
+"ro": "Julie Brown, Charlie Coffey e Terrence E. McNally",
+"el": "Geena Davis (protagonista; Thelma & Louise, Beetlejuice); Jeff Goldblum (A Mosca, Jurassic Park); Jim Carrey; Damon Wayans; Julie Brown"
+},
+"Eating Raoul (1982)": {
+"di": "Paul Bartel",
+"ro": "Paul Bartel e Richard Blackburn",
+"el": "Paul Bartel; Mary Woronov; Robert Beltran",
+"ps": "Buck Henry",
+"cf": "média"
+},
+"O Planeta Selvagem (1973)": {
+"di": "René Laloux",
+"ro": "René Laloux e Roland Topor",
+"el": "Animação: vozes originais em francês de Jennifer Drake, Eric Baugin, Jean Valmont e Jean Topart",
+"pr": "Prêmio especial do júri em Cannes 1973",
+"ba": "Romance Oms en série, de Stefan Wul",
+"cu": "A animação foi produzida em Praga, no estúdio de Jiří Trnka.",
+"cf": "média"
+},
+"Fingers (2019)": {
+"cf": "baixa"
+},
+"Freaked (1993)": {
+"di": "Alex Winter e Tom Stern",
+"ro": "Tim Burns, Tom Stern e Alex Winter",
+"el": "Alex Winter (protagonista; o Bill de Bill & Ted); Randy Quaid; Mr. T; Megan Ward; Brooke Shields; Keanu Reeves (sem crédito)",
+"cu": "Alex Winter e Tom Stern dirigiram e escreveram o filme juntos."
+},
+"Monstros (Freaks, 1932)": {
+"di": "Tod Browning",
+"ro": "Willis Goldbeck e Leon Gordon",
+"el": "Wallace Ford; Leila Hyams; Olga Baclanova; Harry Earles; Daisy Earles; Henry Victor",
+"ba": "Conto Spurs, de Tod Robbins",
+"cu": "Boa parte do elenco era de artistas reais de circo e de espetáculos de aberrações, e o filme ficou proibido por décadas em alguns países, como o Reino Unido."
+},
+"Gentlemen Broncos (2009)": {
+"di": "Jared Hess",
+"ro": "Jared Hess e Jerusha Hess",
+"el": "Michael Angarano (protagonista); Jemaine Clement (Flight of the Conchords); Sam Rockwell; Jennifer Coolidge; Hector Jimenez",
+"cu": "Jared Hess dirigiu antes Napoleon Dynamite."
+},
+"Greener Grass (2019)": {
+"di": "Jocelyn DeBoer e Dawn Luebbe",
+"ro": "Jocelyn DeBoer e Dawn Luebbe",
+"el": "Jocelyn DeBoer e Dawn Luebbe (as protagonistas e diretoras); Beck Bennett; Neil Casey; Janicza Bravo",
+"cu": "Nasceu de um curta-metragem das duas.",
+"cf": "média"
+},
+"Ensina-me a Viver (Harold and Maude, 1971)": {
+"di": "Hal Ashby",
+"ro": "Colin Higgins",
+"el": "Bud Cort (protagonista); Ruth Gordon (O Bebê de Rosemary); Vivian Pickles; Cyril Cusack",
+"cu": "Foi mal recebido em 1971 e virou cult depois. As canções são de Cat Stevens."
+},
+"Heavy Metal (1981)": {
+"di": "Gerald Potterton",
+"el": "Animação: vozes originais de John Candy; Joe Flaherty; Eugene Levy; Harold Ramis; Richard Romanus",
+"ba": "Revista em quadrinhos Métal Hurlant (Heavy Metal)",
+"cu": "A trilha reúne bandas como Black Sabbath, Blue Öyster Cult, Devo e Cheap Trick.",
+"cf": "média"
+},
+"A Montanha Sagrada (1973)": {
+"di": "Alejandro Jodorowsky",
+"ro": "Alejandro Jodorowsky",
+"el": "Alejandro Jodorowsky (o Alquimista); Horacio Salinas; Ramona Saunders; Juan Ferrara",
+"cu": "O financiamento veio de Allen Klein, empresário dos Beatles e dos Rolling Stones.",
+"cf": "média"
 }
 };
