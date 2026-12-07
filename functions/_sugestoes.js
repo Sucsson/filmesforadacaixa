@@ -146,7 +146,7 @@ export function incluirNosArquivos(files, card, { date, onde, by = 'sugestão de
   const cat = JSON.parse(m[1]);
   if (cat.some((d) => d[0] === t)) throw new Error('já existe no catálogo: ' + t);
   const idx = cat.length;
-  const row = [t, 'x', 0, 'Sugestão de assinante', card.ano, card.pais, '', card.sinopse, card.generos, card.imdb, card.original, card.duracao];
+  const row = [t, 'x', 0, by === 'curadoria' ? 'Incluído pela curadoria' : 'Sugestão de assinante', card.ano, card.pais, '', card.sinopse, card.generos, card.imdb, card.original, card.duracao];
   const out = {};
   out.catalog = files.catalog.replace(/\]\s*\]\s*;\s*$/, '], ' + pyRow(row) + '];\n');
   // curadoria: o lote das sugestões (fonte da verdade para curadoria/build.py) e o _curadoria.js já gerado
@@ -161,7 +161,7 @@ export function incluirNosArquivos(files, card, { date, onde, by = 'sugestão de
   if (onde && onde.s) {
     if (!PLATAFORMAS.includes(onde.s) || !TIPOS.includes(onde.t)) throw new Error('plataforma ou tipo inválido');
     if (!/\n\};?\s*$/.test(files.onde || '')) throw new Error('formato inesperado em _onde.js');
-    const e = { at: date, br: [{ s: onde.s, t: onde.t, src: 'conferido pelo dono (' + by + ')' }] };
+    const e = { at: date, br: [{ s: onde.s, t: onde.t, src: 'conferido pelo dono (' + (by === 'curadoria' ? 'inclusão pelo Painel' : by) + ')' }] };
     out.onde = files.onde.replace(/\s*\n\};?\s*$/, `,\n  ${pj(t)}: ${JSON.stringify(e)}\n};\n`);
   }
   return { out, title: t, idx };

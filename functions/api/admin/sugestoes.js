@@ -1,11 +1,12 @@
-import { json, getUser, isAdmin, db } from '../../_lib.js';
+import { json, getUser, isAdmin, isAdminEmail, db } from '../../_lib.js';
 import { PLATAFORMAS, TIPOS } from '../../_vod.js';
-import { nrm, noCatalogo, gerarCard, normalizarCard, incluirNosArquivos, commitGitHub, tituloCatalogo, PREM, EXP, GENEROS } from '../../_sugestoes.js';
+import { nrm, validarSugestao, noCatalogo, gerarCard, normalizarCard, incluirNosArquivos, commitGitHub, tituloCatalogo, PREM, EXP, GENEROS } from '../../_sugestoes.js';
 // Painel: sugestões de filmes dos usuários.
 // GET: a lista (mais recentes primeiro), quantas pessoas sugeriram o mesmo filme e se ele já está no acervo.
 // POST { action: 'gerar', id } -> a IA identifica o filme e escreve o card (premissa, sentimento e se "tem feijão")
 //      { action: 'adicionar', id, card, onde?: { s, t } } -> commit no GitHub (catálogo, curadoria, data de inclusão e, se conferido, onde assistir)
 //      { action: 'recusar' | 'reabrir', id }
+//      { action: 'criar', title, year, onde? } -> o próprio dono inclui um filme: vira uma sugestão dele e a IA já gera o card
 // Segredos: ANTHROPIC_API_KEY (card) e GITHUB_TOKEN (adicionar; token "fine-grained" com Contents: Read and write só neste repositório).
 const hoje = (now = Date.now()) => new Date(now - 3 * 3600e3).toISOString().slice(0, 10); // dia em Brasília
 const key = (r) => nrm(r.title) + '|' + r.year;
@@ -17,13 +18,32 @@ export const onRequestGet = async ({ request, env }) => {
   try { rows = (await db(env, 'suggestions?select=*&order=created_at.desc&limit=500')) || []; }
   catch (e) { return json({ missing: true, ...cfg }); }
   const n = {}; for (const r of rows) if (r.status === 'nova') n[key(r)] = (n[key(r)] || 0) + 1;
-  const items = rows.map((r) => ({ id: r.id, email: r.email, title: r.title, year: r.year, onde: r.onde || '', status: r.status, card: r.card || null, film: r.catalog_title || '', at: r.created_at, pessoas: n[key(r)] || 1, ja: r.status === 'nova' ? noCatalogo(r.title, r.year) || '' : '' }));
+  const items = rows.map((r) => ({ id: r.id, email: r.email, dono: isAdminEmail(r.email, env), title: r.title, year: r.year, onde: r.onde || '', status: r.status, card: r.card || null, film: r.catalog_title || '', at: r.created_at, pessoas: n[key(r)] || 1, ja: r.status === 'nova' ? noCatalogo(r.title, r.year) || '' : '' }));
   return json({ items, ...cfg });
 };
 
 export const onRequestPost = async ({ request, env }) => {
-  if (!isAdmin(await getUser(request, env), env)) return json({ error: 'proibido' }, 403);
+  const user = await getUser(request, env);
+  if (!isAdmin(user, env)) return json({ error: 'proibido' }, 403);
   let b = {}; try { b = await request.json(); } catch (e) {}
+  if (b.action === 'criar') {
+    const v = validarSugestao(b);
+    if (v.error) return json({ error: v.error }, 400);
+    const ja = noCatalogo(v.title, v.year);
+    if (ja) return json({ error: 'ja', film: ja }, 409);
+    let row;
+    try { row = ((await db(env, 'suggestions', { method: 'POST', body: [{ email: user.email, title: v.title, year: v.year, onde: v.onde }], prefer: 'return=representation' })) || [])[0]; }
+    catch (e) { return json({ error: 'tabela' }, 503); }
+    if (!row) return json({ error: 'tabela' }, 503);
+    if (!env.ANTHROPIC_API_KEY) return json({ ok: true, id: row.id, semCard: true });
+    try {
+      const r = await gerarCard(env, row);
+      if (r.naoAchou) return json({ ok: true, id: row.id, naoAchou: true, duvida: r.duvida });
+      if (r.error) return json({ ok: true, id: row.id, semCard: true });
+      await db(env, `suggestions?id=eq.${row.id}`, { method: 'PATCH', body: { card: r.card, updated_at: new Date().toISOString() } });
+      return json({ ok: true, id: row.id, card: r.card, ja: noCatalogo(r.card.titulo_br, r.card.ano) || noCatalogo(r.card.original, r.card.ano) || '' });
+    } catch (e) { return json({ ok: true, id: row.id, semCard: true, erroIA: String(e.message || e).slice(0, 160) }); }
+  }
   const id = Number(b.id);
   if (!Number.isInteger(id) || id <= 0) return json({ error: 'id' }, 400);
   const row = ((await db(env, `suggestions?id=eq.${id}&select=*`).catch(() => [])) || [])[0];
@@ -50,7 +70,7 @@ export const onRequestPost = async ({ request, env }) => {
     if (onde && (!PLATAFORMAS.includes(onde.s) || !TIPOS.includes(onde.t))) return json({ error: 'plataforma' }, 400);
     let res;
     try {
-      res = await commitGitHub(env, (files) => incluirNosArquivos(files, card, { date: hoje(), onde }), `Acervo: inclui "${tituloCatalogo(card)}" (sugestão de assinante, pelo Painel)`);
+      res = await commitGitHub(env, (files) => incluirNosArquivos(files, card, { date: hoje(), onde, by: isAdminEmail(row.email, env) ? 'curadoria' : 'sugestão de assinante' }), `Acervo: inclui "${tituloCatalogo(card)}" (${isAdminEmail(row.email, env) ? 'curadoria' : 'sugestão de assinante'}, pelo Painel)`);
     } catch (e) { return json({ error: String(e.message || e).slice(0, 220) }, 502); }
     // A sugestão e as outras pendentes do mesmo filme passam a "adicionada".
     const k = nrm(row.title) + '|' + row.year;
