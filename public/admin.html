@@ -129,6 +129,7 @@ main{max-width:none}
 #sugCard .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
 #sugCard textarea{width:100%;box-sizing:border-box;min-height:64px;border-radius:10px;border:1px solid var(--line);padding:8px 12px;font:500 14px/1.4 Inter,sans-serif;background:var(--card);color:var(--ink);resize:vertical}
 #sugCard .hint{font-weight:400;color:var(--mute)}
+#sugCard .orow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px) 44px;gap:8px;align-items:center;margin-bottom:8px}#sugCard .orow select{min-width:0;padding:0 8px}#sugCard .orow .rmo{margin:0;min-height:44px;width:44px;padding:0;background:var(--card2);color:var(--soft);border:1px solid var(--line)}@media(max-width:520px){#sugCard .orow{grid-template-columns:minmax(0,1fr) 44px}#sugCard .orow select[data-o=s]{grid-column:1/-1}#sugCard .orow{margin-bottom:16px}}#sugCard .addo{margin:0 0 4px;min-height:36px;padding:0 13px;font-size:12.5px;background:var(--card2);color:var(--ink);border:1px solid var(--line)}
 #sugCard .addf{background:var(--bg2);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin-bottom:4px}#sugCard .addf h2{margin-top:0}
 .top .acts{display:flex;gap:8px;flex-wrap:wrap}
 </style></head><body><div class="shell">
@@ -137,7 +138,7 @@ main{max-width:none}
 <nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#creditos"><i>🪙</i>Créditos</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#sugestoes"><i>🫘</i>Sugestões</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
 </aside>
 <main>
-<div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><button type="button" class="btn" id="addFilm" style="margin:0">➕ Adicionar filme</button><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
+<div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><a class="btn" href="/" id="backSite">← Voltar ao site</a><button type="button" class="btn" id="addFilm" style="margin:0">➕ Adicionar filme</button><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
 <div id="app"><p class="empty">Carregando…</p></div>
 </main></div>
 <script type="module">
@@ -459,6 +460,7 @@ async function drawSug() {
   const dt = (a) => new Date(a).toLocaleDateString('pt-BR');
   const warn = [!j.ia ? 'Falta o segredo ANTHROPIC_API_KEY no Cloudflare: sem ele a IA não gera o card.' : '', !j.github ? 'Falta o segredo GITHUB_TOKEN no Cloudflare: sem ele o botão "Adicionar ao catálogo" não grava o filme.' : ''].filter(Boolean);
   const v = (x, k) => esc(x == null ? '' : String(x));
+  const ondeRow = () => `<div class="orow"><select data-o="s" aria-label="Plataforma"><option value="">Não conferi</option>${j.plataformas.map((p) => `<option>${esc(p)}</option>`).join('')}</select><select data-o="t" aria-label="Tipo">${j.tipos.map((t) => `<option>${esc(t)}</option>`).join('')}</select><button type="button" class="sec2 rmo" data-rmo aria-label="Tirar esta plataforma">✕</button></div>`;
   const editor = (x) => { const c = x.card; return `<div class="ed" data-ed="${x.id}">
     <div class="fj ${c.feijao.tem ? 'sim' : 'nao'}"><b>${c.feijao.tem ? '🫘 Tem feijão' : '🧂 Sem feijão'} · ${c.feijao.nota}/10</b><span>${esc(c.feijao.motivo)}</span></div>
     ${c.duvida ? `<p class="msg">⚠️ ${esc(c.duvida)}</p>` : ''}${SUG_JA[x.id] ? `<p class="msg">⚠️ Parece que já está no acervo: <b>${esc(SUG_JA[x.id])}</b></p>` : ''}
@@ -473,8 +475,9 @@ async function drawSug() {
     <label>Sinopse (sem spoiler)</label><textarea data-f="sinopse">${v(c.sinopse)}</textarea>
     <label>E se…? (dilema para quem lê)</label><textarea data-f="pergunta">${v(c.pergunta)}</textarea>
     <label>Premissa (a sacada)</label><textarea data-f="premissa">${v(c.premissa)}</textarea>
-    <div class="g2"><div><label>Onde assistir no Brasil <span class="hint">só se você conferiu</span></label><select data-o="s"><option value="">Não conferi (fica pendente)</option>${j.plataformas.map((p) => `<option>${esc(p)}</option>`).join('')}</select></div>
-    <div><label>Tipo</label><select data-o="t">${j.tipos.map((t) => `<option>${esc(t)}</option>`).join('')}</select></div></div>
+    <label>Onde assistir no Brasil <span class="hint">só o que você conferiu; sem nenhuma, o filme fica pendente no mapa</span></label>
+    <div class="ondes" data-ondes="${x.id}">${ondeRow()}</div>
+    <button type="button" class="sec2 addo" data-addo="${x.id}">＋ Outra plataforma</button>
     ${x.onde ? `<p class="msg">Quem sugeriu disse: ${esc(x.onde)}</p>` : ''}
     <div class="sa" style="margin-top:12px"><button type="button" data-sg="adicionar" data-id="${x.id}">➕ Adicionar ao catálogo</button><button type="button" class="sec2" data-sg="gerar" data-id="${x.id}">↻ Gerar de novo</button></div></div>`; };
   const row = (x) => `<li><div class="e">${esc(x.title)} (${x.year})${x.pessoas > 1 ? ` <span class="chip soon">${x.pessoas} pessoas</span>` : ''}<small>${dt(x.at)} · ${x.dono ? 'incluído por você' : esc(x.email)}${x.onde ? ' · onde: ' + esc(x.onde) : ''}${x.film ? ' · no catálogo como <b>' + esc(x.film) + '</b>' : ''}</small>${x.ja ? `<small>Já está no acervo: <b>${esc(x.ja)}</b></small>` : ''}</div>
@@ -484,7 +487,7 @@ async function drawSug() {
   el.innerHTML = `<div class="addf" id="addf"><h2>➕ Adicionar um filme ao catálogo</h2>
   <p class="msg">Escreva o nome e o ano: a IA pesquisa o filme e gera o card. Você revisa embaixo, em Novas, e toca em "Adicionar ao catálogo".</p>
   <div class="g2"><div><label for="afT">Nome do filme</label><input id="afT" maxlength="120" placeholder="Título em português ou original"></div><div><label for="afY">Ano de lançamento</label><input id="afY" type="number" min="1888" max="2100" placeholder="Ex.: 2013"></div>
-  <div><label for="afO">Onde assistir <span class="hint">opcional, só anotação</span></label><input id="afO" maxlength="160" placeholder="Ex.: MUBI"></div></div>
+</div>
   <button type="button" id="afGo">✨ Buscar e gerar card</button><p class="msg" id="afMsg"></p></div>
   <h2 style="margin-top:18px">Sugestões de filmes</h2>
   <div class="tot"><div><b>${cnt('nova')}</b><span>novas</span></div><div><b>${cnt('adicionada')}</b><span>adicionadas</span></div><div><b>${cnt('recusada')}</b><span>recusadas</span></div></div>
@@ -493,9 +496,12 @@ async function drawSug() {
   <div class="stabs">${[['nova', 'Novas'], ['adicionada', 'Adicionadas'], ['recusada', 'Recusadas']].map(([k, t]) => `<button type="button" data-st="${k}" aria-pressed="${SUG_TAB === k}">${t} (${cnt(k)})</button>`).join('')}</div>
   ${list.length ? '<ul>' + list.map(row).join('') + '</ul>' : '<p class="msg">Nenhuma sugestão aqui.</p>'}`;
   el.querySelectorAll('[data-st]').forEach((b) => b.onclick = () => { SUG_TAB = b.dataset.st; drawSug(); });
+  // Onde assistir: uma linha por plataforma (ex.: HBO Max + Prime Video)
+  el.querySelectorAll('[data-addo]').forEach((b) => b.onclick = () => { const box = el.querySelector(`[data-ondes="${b.dataset.addo}"]`); box.insertAdjacentHTML('beforeend', ondeRow()); box.lastElementChild.querySelector('select').focus(); });
+  el.onclick = (e) => { const r = e.target.closest('[data-rmo]'); if (!r) return; const box = r.closest('.ondes'); if (box.children.length > 1) r.closest('.orow').remove(); else r.closest('.orow').querySelector('[data-o=s]').value = ''; };
   document.getElementById('afGo').onclick = async () => {
     const m = document.getElementById('afMsg'), btn = document.getElementById('afGo');
-    const body = { action: 'criar', title: document.getElementById('afT').value.trim(), year: document.getElementById('afY').value.trim(), onde: document.getElementById('afO').value.trim() };
+    const body = { action: 'criar', title: document.getElementById('afT').value.trim(), year: document.getElementById('afY').value.trim() };
     if (body.title.length < 2) { m.textContent = 'Escreva o nome do filme.'; return; }
     if (!/^\d{4}$/.test(body.year)) { m.textContent = 'Informe o ano de lançamento.'; return; }
     btn.disabled = true; m.textContent = 'A IA está pesquisando o filme… (até 1 minuto)';
@@ -513,8 +519,8 @@ async function drawSug() {
     if (act === 'adicionar') {
       const ed = el.querySelector(`[data-ed="${id}"]`), card = { ...(items.find((x) => x.id === id).card || {}) };
       ed.querySelectorAll('[data-f]').forEach((f) => { card[f.dataset.f] = f.value.trim(); });
-      const s = ed.querySelector('[data-o=s]').value; body.card = card; if (s) body.onde = { s, t: ed.querySelector('[data-o=t]').value };
-      if (!confirm(`Adicionar "${card.titulo_br} (${card.ano})" ao catálogo?`)) return;
+      body.card = card; body.onde = [...ed.querySelectorAll('.orow')].map((o) => ({ s: o.querySelector('[data-o=s]').value, t: o.querySelector('[data-o=t]').value })).filter((o) => o.s);
+      if (!confirm(`Adicionar "${card.titulo_br} (${card.ano})" ao catálogo?${body.onde.length ? '\nOnde assistir: ' + body.onde.map((o) => o.s + ' (' + o.t + ')').join(', ') : '\nOnde assistir: pendente'}`)) return;
     }
     b.disabled = true; m.textContent = act === 'gerar' ? 'A IA está pesquisando o filme… (até 1 minuto)' : act === 'adicionar' ? 'Gravando no catálogo…' : 'Salvando…';
     const r = await fetch('/api/admin/sugestoes', { method: 'POST', headers: H, body: JSON.stringify(body) });
