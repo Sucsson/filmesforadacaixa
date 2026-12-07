@@ -1,0 +1,27 @@
+// Troca de nome e domínio: Filmes Fora da Caixa → Pipoca com Feijão (pipocacomfeijao.com.br).
+import fs from 'fs';
+const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+let pass = 0, fail = 0; const ok = (c, n) => { c ? pass++ : fail++; console.log(c ? '✅' : '❌', n); };
+const mw = await import(ROOT + '/functions/_middleware.js');
+const run = (url, method = 'GET') => mw.onRequest({ request: new Request(url, { method }), next: async () => new Response('site', { status: 200 }) });
+let r = await run('https://filmesforadacaixa.com.br/termos.html?x=1');
+ok(r.status === 301 && r.headers.get('location') === 'https://pipocacomfeijao.com.br/termos.html?x=1', 'endereço antigo vai para o novo, no mesmo caminho');
+r = await run('https://www.filmesforadacaixa.com.br/');
+ok(r.status === 301 && r.headers.get('location') === 'https://pipocacomfeijao.com.br/', 'www antigo também');
+r = await run('https://www.pipocacomfeijao.com.br/?utm_source=instagram');
+ok(r.status === 301 && r.headers.get('location') === 'https://pipocacomfeijao.com.br/?utm_source=instagram', 'www do novo vai para o endereço sem www');
+r = await run('https://filmesforadacaixa.com.br/api/mp-webhook', 'POST');
+ok(r.status === 200, 'aviso do Mercado Pago no endereço antigo continua funcionando');
+r = await run('https://pipocacomfeijao.com.br/');
+ok(r.status === 200, 'endereço novo abre o site');
+const files = ['public/index.html', 'public/app.js', 'public/termos.html', 'public/admin.html', 'public/manifest.webmanifest', 'functions/_fdc.js', 'functions/_lib.js', 'functions/api/subscribe.js', 'functions/api/comunidade.js', 'functions/_creditos.js'];
+const all = files.map((f) => fs.readFileSync(ROOT + '/' + f, 'utf8')).join('\n');
+ok(!/Filmes Fora da Caixa/.test(all.replace(/o antigo nome era Filmes Fora da Caixa/, '')), 'nome antigo não aparece mais no site');
+ok(!/[>"' ]FDC[<"' ?.,]/.test(all), 'sigla FDC não aparece mais para o público');
+ok(!/fora da caixa/i.test(all.replace(/filmesforadacaixa/g, '')), '"fora da caixa" saiu dos textos');
+ok(!/filmesforadacaixa\.com\.br/.test(all.replace(/MAIL_FROM_PADRAO = '[^']*'/, '')), 'domínio antigo saiu do site (só o redirecionamento e o remetente provisório dos e-mails o conhecem)');
+ok(/Por que leva feijão\?/.test(all) && /Pergunte à Pipoca/.test(all) && /Comunidade Pipoca com Feijão/.test(all), 'etiqueta, chat e comunidade com os nomes novos');
+ok(/reason: 'Acervo Completo - Pipoca com Feijão'/.test(all), 'assinaturas novas no Mercado Pago com o nome novo');
+ok(/contato@pipocacomfeijao\.com\.br/.test(all), 'e-mail de contato novo');
+console.log(`\n${pass} ok, ${fail} falharam`);
+process.exit(fail ? 1 : 0);

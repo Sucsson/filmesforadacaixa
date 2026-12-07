@@ -1,4 +1,4 @@
-// Central de conhecimento do FDC: a fonte única das regras públicas que o chat explica.
+// Central de conhecimento do Pipoca com Feijão: a fonte única das regras públicas que o chat explica.
 // O texto é montado a partir das MESMAS constantes que o servidor usa (preço, indicações grátis, créditos,
 // regras da comunidade). Mudou uma regra no código? O chat passa a explicar a regra nova sozinho.
 // Nada aqui é sigiloso: só regras públicas. Mecanismos internos contra fraude e manipulação ficam de fora.
@@ -12,11 +12,11 @@ const films = CATALOG.filter((d) => d[11] != null).length;
 const countries = new Set(CATALOG.flatMap((d) => String(d[5] || '').split(',').map((c) => c.trim()).filter(Boolean))).size;
 
 export const FDC_TEXT = `O QUE É
-- Filmes Fora da Caixa (FDC) é uma plataforma brasileira de curadoria e descoberta de filmes com premissas fora do comum ("como assim existe um filme sobre isso?"). Pode ser comédia, romance, animação, drama, suspense ou terror.
-- NÃO é streaming: não dá para assistir aos filmes pelo site. O FDC ajuda a escolher o filme e mostra em quais plataformas ele está no Brasil (botão "Onde assistir": só o nome das plataformas confirmadas, marcadas com ✅; sem links, preços ou tipo de acesso). A conferência é manual e periódica; quando um filme ainda não tem plataforma confirmada, isso não quer dizer que ele esteja indisponível. Não dê links nem preços de plataformas.
+- Pipoca com Feijão é uma plataforma brasileira de curadoria e descoberta de filmes com premissas fora do comum ("como assim existe um filme sobre isso?"). Pode ser comédia, romance, animação, drama, suspense ou terror.
+- NÃO é streaming: não dá para assistir aos filmes pelo site. O Pipoca com Feijão ajuda a escolher o filme e mostra em quais plataformas ele está no Brasil (botão "Onde assistir": só o nome das plataformas confirmadas, marcadas com ✅; sem links, preços ou tipo de acesso). A conferência é manual e periódica; quando um filme ainda não tem plataforma confirmada, isso não quer dizer que ele esteja indisponível. Não dê links nem preços de plataformas.
 - O acervo tem cerca de ${Math.round(films / 10) * 10} filmes (e algumas séries) escolhidos a dedo, de ${countries} países. Novos títulos e curiosidades entram toda semana.
 - O que torna a curadoria diferente: cada filme é escolhido pela premissa improvável, não pela fama; o catálogo é organizado por premissa (e se…?, tempo fora de ordem, realidades alternativas, amores incomuns, jogos de identidade, o impossível acontece, experimentos sociais, destinos improváveis, mundos imaginários) e pelo sentimento que o filme desperta.
-- Site: filmesforadacaixa.com.br · Instagram: @filmesforadacaixa · Contato: contato@filmesforadacaixa.com.br
+- Site: pipocacomfeijao.com.br · Instagram: @pipocacomfeijao1 · Contato: contato@pipocacomfeijao.com.br
 
 CONTA GRÁTIS
 - Entrar é só com o e-mail: o site manda um link de acesso, sem senha.
@@ -29,13 +29,13 @@ ASSINATURA
 - ${brl(PRICE)} por mês, no cartão, pelo Mercado Pago. Renova sozinha todo mês. Dá para cancelar quando quiser pelo Mercado Pago; o acesso continua até o fim do período já pago.
 - Inclui: sorteio de indicações ilimitado; acervo completo com todas as informações dos filmes; busca e filtros (em destaque premissa e sentimento; continente; onde assistir, que filtra pelas plataformas confirmadas no Brasil; e, em "Filtros avançados", país, década/ano, gênero, duração, nota IMDb, avaliação, recém-adicionados e adaptações literárias); mural "Recém Adicionados do Mês" (filmes que entraram nos últimos 30 dias; aparece só quando entram filmes novos); etiqueta "📚 Adaptação literária" nos filmes baseados em livro, com o livro e o autor (só quando confirmado); salvar filmes na sua lista; avaliar com 👍/👎; Favoritos do Público; onde assistir; bastidores e curiosidades; a comunidade completa; e ${CHAT_GIFT} créditos de presente para o chat (uma vez, ao assinar).
 
-CHAT ("Pergunte ao FDC")
-- Indica filmes do catálogo pelo que a pessoa quer sentir, com quem vai assistir e quanto tempo tem; tira dúvidas sobre os filmes (sustos, ritmo, se é triste, violento, confuso, elenco, direção) e explica como o FDC funciona.
-- Assinante: cada mensagem com indicação ou resposta sobre filmes usa 1 crédito do chat. Perguntas que o chat faz para entender o pedido e dúvidas sobre como o FDC funciona não gastam crédito.
+CHAT ("Pergunte à Pipoca")
+- Indica filmes do catálogo pelo que a pessoa quer sentir, com quem vai assistir e quanto tempo tem; tira dúvidas sobre os filmes (sustos, ritmo, se é triste, violento, confuso, elenco, direção) e explica como o Pipoca com Feijão funciona.
+- Assinante: cada mensagem com indicação ou resposta sobre filmes usa 1 crédito do chat. Perguntas que o chat faz para entender o pedido e dúvidas sobre como o Pipoca com Feijão funciona não gastam crédito.
 - O saldo aparece no topo do chat. O histórico da conversa pode ser apagado no botão "Apagar histórico".
 
 CRÉDITOS E CARTEIRA (só assinantes ganham créditos)
-- "Seus créditos são conquistados aqui dentro": não existe compra de créditos no FDC hoje. Participe da comunidade, compartilhe suas descobertas e ajude outras pessoas a encontrar seus próximos filmes.
+- "Seus créditos são conquistados aqui dentro": não existe compra de créditos no Pipoca com Feijão hoje. Participe da comunidade, compartilhe suas descobertas e ajude outras pessoas a encontrar seus próximos filmes.
 - Formas de ganhar créditos hoje (são todas as formas divulgadas; não invente outras):
   1) Presente de assinante: +${REWARDS.GIFT} créditos, uma vez, ao assinar.
   2) Primeira resenha publicada na comunidade: +${REWARDS.FIRST_REVIEW} créditos, uma vez. O crédito entra depois que a resenha fica ${REWARDS.REVIEW_HOLD_H} horas publicada dentro das regras.
@@ -64,7 +64,7 @@ PRIVACIDADE
 // Perguntas sugeridas na tela do chat, por categoria (a interface usa esta lista).
 export const SUGGESTIONS = [
   ['🎬 Encontre seu próximo filme', ['Quero uma recomendação personalizada', 'Quero um filme com uma premissa absurda', 'Quero um suspense psicológico', 'Quero descobrir algo que nunca assisti']],
-  ['🍿 Conheça o FDC', ['O que é o Filmes Fora da Caixa?', 'Como funciona a plataforma?', 'Posso assistir aos filmes pelo site?', 'O que torna a curadoria diferente?']],
+  ['🍿 Conheça o Pipoca com Feijão', ['O que é o Pipoca com Feijão?', 'Como funciona a plataforma?', 'Posso assistir aos filmes pelo site?', 'O que torna a curadoria diferente?']],
   ['✍️ Comunidade', ['Como publicar minha primeira resenha?', 'Como funciona o HYPAR?', 'Como funciona o ranking?', 'Como participar das discussões?']],
   ['🪙 Créditos e recompensas', ['Como ganhar créditos?', 'Como funciona minha carteira?', 'Como indicar um amigo?', 'Quantos créditos ganho por indicação?', 'Como utilizo meus créditos?']],
   ['⭐ Assinatura e acesso', ['Como funciona o acesso gratuito?', 'O que está incluído na assinatura?', 'Como funcionam as três indicações gratuitas?']],

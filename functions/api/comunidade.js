@@ -3,7 +3,7 @@ import CUR from '../_curadoria.js';
 import { json, getUser, db, rpc, canSeeCatalog, isAdmin, filmCard, notify } from '../_lib.js';
 import { CFG, RULES, validNick, validBody, validTitle, normText, topFilms, writers, commented, relevant } from '../_comunidade.js';
 
-// Comunidade FDC: só para assinantes (e o dono). A conta grátis vê apenas a vitrine bloqueada do site;
+// Comunidade Pipoca com Feijão: só para assinantes (e o dono). A conta grátis vê apenas a vitrine bloqueada do site;
 // aqui o servidor recusa qualquer leitura ou escrita de quem não assina.
 // GET                -> página inicial da comunidade (resenhas recentes, destaques e rankings com dados reais)
 // GET ?film=título   -> página do filme (resenhas, respostas e discussão)
@@ -42,7 +42,7 @@ async function profiles(env) {
 }
 // Publicação no formato público (sem e-mail).
 const pub = (p, me, hyped, nicks, replies = 0) => ({
-  id: p.id, nick: nicks[p.email] || 'Membro FDC', film: p.film || null, title: p.title || null, kind: p.kind, parent: p.parent_id || null,
+  id: p.id, nick: nicks[p.email] || 'Membro', film: p.film || null, title: p.title || null, kind: p.kind, parent: p.parent_id || null,
   body: p.body, spoiler: !!p.spoiler, hypes: p.hypes || 0, at: p.created_at, edited: !!p.edited_at,
   mine: p.email === me, hyped: hyped.has(p.id), replies,
 });
@@ -140,7 +140,7 @@ export const onRequestPost = async ({ request, env }) => {
     }
 
     if (!prof) return json({ error: 'perfil', msg: 'Escolha um apelido público antes de participar.' }, 400);
-    if (prof.banned && b.action !== 'delete') return json({ error: 'suspenso', msg: 'Sua participação na comunidade está suspensa. Fale com contato@filmesforadacaixa.com.br.' }, 403);
+    if (prof.banned && b.action !== 'delete') return json({ error: 'suspenso', msg: 'Sua participação na comunidade está suspensa. Fale com contato@pipocacomfeijao.com.br.' }, 403);
     const id = Number(b.id);
     const getPost = async () => (Number.isInteger(id) && id > 0 ? ((await db(env, `posts?id=eq.${id}&select=${COLS}`)) || [])[0] : null);
 

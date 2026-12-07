@@ -4,7 +4,7 @@ import INCL from '../_inclusao.js';
 import ADAPT from '../_adaptacoes.js';
 import BAST from '../_bastidores.js';
 import TEC from '../_tecnica.js';
-// Cada filme ganha, no fim, a curadoria (veja _curadoria.js): 12 experiências, 13 premissas, 14 "por que está no FDC", 15 "E se…?", 16 premissa.
+// Cada filme ganha, no fim, a curadoria (veja _curadoria.js): 12 experiências, 13 premissas, 14 "por que leva feijão", 15 "E se…?", 16 premissa.
 // Etapa 4: 17 data de inclusão ('' = acervo inicial, nunca é novidade) · 18 adaptação literária confirmada ([tipo, obra, autor] ou '')
 // · 19 bastidores (curiosidade curta, '' se não houver) · 20 ficha técnica ({di, ro, el, ps, pr, ba, cu, cf} ou '').
 const tec = (t) => { const f = TEC[t]; if (!f) return ''; const o = {}; for (const k of ['di', 'ro', 'el', 'ps', 'pr', 'ba', 'cu', 'cf']) if (f[k]) o[k] = f[k]; return o; };

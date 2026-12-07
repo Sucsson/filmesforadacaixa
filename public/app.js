@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 // ---------- utilidades ----------
-if (location.hostname.endsWith('.pages.dev')) location.replace('https://filmesforadacaixa.com.br' + location.pathname + location.search + location.hash);
+if (location.hostname.endsWith('.pages.dev')) location.replace('https://pipocacomfeijao.com.br' + location.pathname + location.search + location.hash);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -32,7 +32,7 @@ const URL_LOGIN = /access_token=|[?&]code=|token_hash=/.test(location.hash + loc
 const UA = navigator.userAgent || '';
 const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Threads|TikTok|musical_ly|Bytedance|Snapchat|Pinterest|LinkedInApp|Line\//i.test(UA) || /; wv\)/.test(UA) || (/iPhone|iPad|iPod/.test(UA) && !/Safari\//.test(UA));
 const GSVG = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
-let GCID = ''; // ID do cliente Google (público). Com ele, o Google volta direto para filmesforadacaixa.com.br
+let GCID = ''; // ID do cliente Google (público). Com ele, o Google volta direto para pipocacomfeijao.com.br
 let GOOGLE = false; // login com Google ligado no Supabase e navegador comum (Safari, Chrome…)
 { const t0 = new URLSearchParams(location.search).get('trilha'); if (t0) { if (/^[A-Za-z*]{7}$/.test(t0)) { try { localStorage.setItem('fdc:trilha', JSON.stringify({ a: t0, at: Date.now() })); } catch (e) {} } const u = new URL(location.href); u.searchParams.delete('trilha'); history.replaceState(null, '', u.pathname + u.search + u.hash); } }
 { const v0 = new URLSearchParams(location.search).get('v'); if (v0) { try { localStorage.setItem('fdc:v', JSON.stringify(v0)); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); } }
@@ -124,7 +124,7 @@ async function loadUserState() {
 const TL = [['di', 'Direção'], ['ro', 'Roteiro'], ['el', 'Elenco principal'], ['ps', 'Participações'], ['pr', 'Prêmios e indicações'], ['ba', 'Baseado em'], ['cu', 'Curiosidade de produção']];
 const pplOf = (f) => [...String(f.di || '').split(/,| e /), ...String(f.el || '').replace(/\([^)]*\)/g, '').split(';')]
   .map((x) => x.replace(/^\s*(animação:.*|vozes.*)$/i, '').trim()).filter((x) => /\S+\s+\S+/.test(x) && x.length <= 40);
-let PPL = null, PPL_D = null; // pessoa da ficha (direção/elenco) -> filmes do catálogo: a "filmografia" dentro do FDC
+let PPL = null, PPL_D = null; // pessoa da ficha (direção/elenco) -> filmes do catálogo: a "filmografia" dentro do Pipoca com Feijão
 function people() {
   if (PPL && PPL_D === D) return PPL;
   PPL = new Map(); PPL_D = D;
@@ -345,7 +345,7 @@ const PK = () => (ME && ME.picks) || {};
 const extraPicks = () => (PK().paid || 0) + (PK().chat_credits || 0); // compradas antes da Etapa 1: valem no chat
 const BENEFITS = ['Acesso ao catálogo e às informações completas dos filmes.', 'Atendimento personalizado pelo chat, com 10 créditos de presente.', 'Bastidores e curiosidades cinematográficas.', 'Possibilidade de salvar filmes na sua lista.', 'Funcionalidades de avaliação.', 'Acesso à comunidade.', 'Publicação de resenhas e interação com outros cinéfilos.', 'HYPAR e reconhecimento pelas suas contribuições.', 'Créditos para o chat ao publicar sua primeira resenha e ao indicar amigos que assinam.'];
 const SOON = []; // recompensas e créditos entraram na Etapa 3B (estão em BENEFITS)
-const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três filmes fora da caixa. E essa é só a primeira parte da experiência!</b></p><p>Com a assinatura do Filmes Fora da Caixa, você desbloqueia um universo de descobertas:</p><ul>${BENEFITS.map((b) => `<li>${esc(b)}</li>`).join('')}${SOON.map((b) => `<li class="soon">${esc(b)} <small>(em breve)</small></li>`).join('')}</ul><p><b>Continue explorando. Seu próximo filme fora da caixa está esperando por você.</b></p><button type="button" class="ok" data-paywall>Assinar agora</button></div>`;
+const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três filmes fora do óbvio. E essa é só a primeira parte da experiência!</b></p><p>Com a assinatura do Pipoca com Feijão, você desbloqueia um universo de descobertas:</p><ul>${BENEFITS.map((b) => `<li>${esc(b)}</li>`).join('')}${SOON.map((b) => `<li class="soon">${esc(b)} <small>(em breve)</small></li>`).join('')}</ul><p><b>Continue explorando. Seu próximo filme fora do óbvio está esperando por você.</b></p><button type="button" class="ok" data-paywall>Assinar agora</button></div>`;
 function showQuota() {
   quotaEl.classList.remove('fb');
   if (FULL()) { quotaEl.hidden = !ME.active || ME.admin; rollB.disabled = false;
@@ -386,7 +386,7 @@ async function roll() {
   rollB.disabled = false; showQuota();
 }
 // ---------- arte própria de cada filme ----------
-// A faixa conta "por que este filme está no FDC": o tipo de premissa vira um símbolo e uma cor; o ano vira um número de revista.
+// A faixa conta "por que este filme leva feijão": o tipo de premissa vira um símbolo e uma cor; o ano vira um número de revista.
 const PREM = {
   E: ['#a93424', 'E se…?'], T: ['#284f55', 'Tempo fora de ordem'], R: ['#c99a1c', 'Realidades alternativas'], A: ['#c8607e', 'Amores incomuns'],
   I: ['#6c5aa8', 'Jogos de identidade'], X: ['#d9682b', 'O impossível acontece'], S: ['#4f7a3a', 'Experimentos sociais'], D: ['#2f6f8f', 'Destinos improváveis'], M: ['#3e8a7e', 'Mundos imaginários'],
@@ -415,7 +415,7 @@ function filmArt(t, prem, y, lab, big, fav) {
   const tilt = (h % 13) - 6;
   const html = `<div class="fa${fav ? ' fav' : ''}" style="--c1:${c1};--c2:${c2}" title="${esc(ps.map((c) => PREM[c][1]).join(' · '))}">`
     + (y ? `<span class="fyr" title="${y}">’${String(y).slice(2)}</span>` : '')
-    + `<span class="fwhy">${big ? '<small>Por que está no FDC?</small>' : ''}${esc(label)}</span>`
+    + `<span class="fwhy">${big ? '<small>Por que leva feijão?</small>' : ''}${esc(label)}</span>`
     + `<svg class="fic" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c1);transform:rotate(${tilt}deg)">${ICON[ps[0]]}</svg>`
     + (ps[1] && ps[1] !== ps[0] ? `<svg class="fic2" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c2)">${ICON[ps[1]]}</svg>` : '')
     + (fav ? `<span class="fstar" title="Favorito do Público" aria-label="Favorito do Público">${STAR(18)}</span>` : '')
@@ -519,7 +519,7 @@ async function googleLogin(btn, redirect, mkt, msg) {
   if (!sb || !GOOGLE) return;
   btn.disabled = true; if (msg) msg.textContent = 'Abrindo o Google…';
   if (mkt) LS.set('fdc:mkt', Date.now()); // opt-in de novidades: gravado na conta quando ela volta do Google
-  if (GCID) { // o Google mostra "filmesforadacaixa.com.br" (e não o endereço técnico do Supabase) e devolve o login direto aqui
+  if (GCID) { // o Google mostra "pipocacomfeijao.com.br" (e não o endereço técnico do Supabase) e devolve o login direto aqui
     try {
       const nonce = rnd(), state = rnd();
       LS.set('fdc:gid', { nonce, state, at: Date.now() });
@@ -878,7 +878,7 @@ $('chForm').addEventListener('submit', async (e) => {
       CHQ = !!j.clarify; $('chClr').hidden = false;
       CHM = CHM.slice(-60); LS.set('fdc:chat', CHM.slice(-30));
       if (j.clarify) $('chMsg').textContent = FREECHAT() ? 'Essa pergunta para entender seu pedido não gasta indicação.' : 'Não descontamos crédito por essa pergunta para entender seu pedido.';
-      else if (j.fdc && !FREECHAT() && j.chat >= 0) $('chMsg').textContent = 'Dúvidas sobre o funcionamento do FDC não gastam crédito.';
+      else if (j.fdc && !FREECHAT() && j.chat >= 0) $('chMsg').textContent = 'Dúvidas sobre o funcionamento do Pipoca com Feijão não gastam crédito.';
       if (j.picked) $('chMsg').textContent = '🎟️ Indicação registrada. Pode tirar dúvidas sobre o filme nesta conversa, sem gastar nada.';
       if (j.warn) $('chMsg').textContent = j.warn >= 3 ? '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras.' : `⚠️ Aviso ${j.warn} de 3.`;
     }
@@ -903,7 +903,7 @@ async function openWallet() {
   const sign = (v) => (v > 0 ? '+' : '−') + Math.abs(v);
   let h = j.notices.length ? `<div class="wnew">🎉 ${j.notices.map((x) => `<b>${sign(x.delta)} ${pl(Math.abs(x.delta), 'crédito', 'créditos')}</b> · ${esc(x.note || '')}`).join('<br>')}</div>` : '';
   h += `<div class="wtot"><div><b>${j.balance}</b><span>saldo</span></div><div><b>${j.earned}</b><span>ganhos</span></div><div><b>${j.spent}</b><span>usados</span></div></div>`;
-  h += `<p class="msg" style="margin:0">Seus créditos são conquistados aqui dentro. Cada mensagem ao chat usa 1 crédito; dúvidas sobre o FDC não gastam. Os créditos não expiram.</p>`;
+  h += `<p class="msg" style="margin:0">Seus créditos são conquistados aqui dentro. Cada mensagem ao chat usa 1 crédito; dúvidas sobre o Pipoca com Feijão não gastam. Os créditos não expiram.</p>`;
   if (!j.sub) h += `<div class="wref"><p><b>Ganhar créditos é um benefício de assinante.</b> Assinando, você recebe ${RWD.gift} créditos de presente e passa a ganhar mais participando.</p><button type="button" class="ok wide" data-paywall>⭐ Conhecer a assinatura</button></div>`;
   h += `<h4>Como ganhar créditos</h4><ul>${j.rules.map((r) => `<li><span>${esc(r.t)}</span></li>`).join('')}<li class="wsoon"><span>✨ <b>Em breve, novidades:</b> novas formas de ganhar créditos serão divulgadas aqui. Fique de olho!</span></li></ul>`;
   if (j.ref) {
@@ -915,13 +915,13 @@ async function openWallet() {
   $('wBody').innerHTML = h;
   const pw = $('wBody').querySelector('[data-paywall]'); if (pw) pw.addEventListener('click', () => dWal.close());
   const cp = $('wCopy'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(j.ref.link); cp.textContent = 'Copiado!'; } catch (e) { $('wLink').select(); } };
-  const sh = $('wShare'); if (sh) sh.onclick = () => navigator.share({ title: 'Filmes Fora da Caixa', text: 'Descubra filmes com premissas fora do comum. Entra pelo meu link:', url: j.ref.link }).catch(() => {});
+  const sh = $('wShare'); if (sh) sh.onclick = () => navigator.share({ title: 'Pipoca com Feijão', text: 'Descubra filmes com premissas fora do comum. Entra pelo meu link:', url: j.ref.link }).catch(() => {});
   if (j.notices.length && CH.chat != null) { CH.chat = j.balance; chDraw(); }
 }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-wallet]')) { e.preventDefault(); openWallet(); } });
 $('chSubB').addEventListener('click', () => { dChat.close(); openApoio(); });
 
-// ---------- Comunidade FDC (assinantes) ----------
+// ---------- Comunidade Pipoca com Feijão (assinantes) ----------
 // Duas áreas: "Resenhas" (textos sobre um filme do catálogo) e "Discussões e pontos de vista" (fórum).
 // Rotas: #comunidade · #comunidade/discussoes[/<filme>] · #comunidade/topico/<id> · #comunidade/filme/<título> · #comunidade/autor/<apelido>
 // A conta grátis só vê a vitrine bloqueada.
@@ -970,7 +970,7 @@ function editorHTML(kind, o = {}) {
 const rulesHTML = (r) => `<details class="crules"><summary>Regras de convivência</summary><ul>${r.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
 const canWrite = (j) => j.me.nick && !j.me.banned;
 function onboardHTML(j) {
-  if (j.me.banned) return '<div class="cme ban">Sua participação na comunidade está suspensa. Você ainda pode ler. Dúvidas: contato@filmesforadacaixa.com.br.</div>';
+  if (j.me.banned) return '<div class="cme ban">Sua participação na comunidade está suspensa. Você ainda pode ler. Dúvidas: contato@pipocacomfeijao.com.br.</div>';
   if (j.me.nick) return '';
   return `<form class="cme onb" id="cNick"><h3>Escolha seu apelido público</h3><p>É assim que você vai aparecer nas resenhas e discussões. Seu e-mail nunca é mostrado.</p><input name="nick" maxlength="24" placeholder="Ex.: cinefilo_curioso" aria-label="Apelido público" autocomplete="off"><ul>${j.rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><label class="optin"><input type="checkbox" name="rules"> <span>Li e aceito as regras de convivência</span></label><button type="submit" class="ok">Entrar na comunidade</button><p class="cmsg" role="status"></p></form>`;
 }
@@ -1033,7 +1033,7 @@ function cDraw() {
     return;
   }
   if (k === 'discussoes') {
-    cview.innerHTML = `<div class="chead">${out}</div><div class="chero"><h2>Comunidade FDC</h2></div>${tabsHTML('dis')}`
+    cview.innerHTML = `<div class="chead">${out}</div><div class="chero"><h2>Comunidade Pipoca com Feijão</h2></div>${tabsHTML('dis')}`
       + '<p class="cintro">O fórum da comunidade: teorias, perguntas, listas, interpretações e opiniões. Pode ser sobre um filme do catálogo ou sobre cinema em geral. Responda, concorde, discorde com respeito.</p>'
       + onboardHTML(j)
       + (j.film ? `<p class="cfilter">Mostrando discussões sobre <a href="${fhash(j.film)}">${esc(ctitle(j.film))}</a> · <a href="${dhash()}">ver todas</a></p>` : '')
@@ -1044,7 +1044,7 @@ function cDraw() {
   }
   // Área de Resenhas (página inicial da comunidade)
   const filmRow = (x, extra) => `<li><a href="${fhash(x.film)}">${esc(ctitle(x.film))}</a><small>${extra(x)}</small></li>`;
-  cview.innerHTML = `<div class="chead">${out}</div><div class="chero"><h2>Comunidade FDC</h2><p>A experiência continua depois dos créditos.</p>`
+  cview.innerHTML = `<div class="chead">${out}</div><div class="chero"><h2>Comunidade Pipoca com Feijão</h2><p>A experiência continua depois dos créditos.</p>`
     + (j.me.nick ? `<p class="cmeL">Você participa como <a href="${ahash(j.me.nick)}">@${esc(j.me.nick)}</a> · ${j.me.reviews} ${pl(j.me.reviews, 'resenha', 'resenhas')} · 🔥 ${j.me.hypes} HYPAR ${pl(j.me.hypes, 'recebido', 'recebidos')}</p>` : '') + '</div>'
     + tabsHTML('res') + onboardHTML(j)
     + (canWrite(j) ? `<section class="cbox cwrite"><h3>✍️ Escreva sua resenha</h3><p class="cnote">Escolha um filme do catálogo e conte o que ele despertou em você: interpretações, sensações, cenas marcantes. Mínimo de ${j.cfg.REVIEW_MIN || 80} caracteres.</p>${editorHTML('review', { pick: true, ph: 'Comece sua resenha aqui…' })}${filmList()}</section>` : '')
@@ -1130,13 +1130,13 @@ const TQ = [
   { k: 'Intensidade', q: 'Quanta tensão você topa hoje?', o: [['l', '🌤️', 'Leve, por favor'], ['m', '🌗', 'Um pouco de tensão'], ['f', '🌑', 'Pode pegar pesado']],
     br: () => 'Cada um tem seu limite, e a gente respeita.', b: { k: 'Atendimento cinematográfico', h: 'Ficou na dúvida? Pergunte.', p: 'Quer saber se um filme tem jump scares, se é perturbador ou se combina com seu estado de espírito? Converse com nosso assistente cinematográfico.', v: '<span class="bub me">Dá para ver sozinho sem medo?</span><span class="bub">Dá sim: é mais tensão do que susto, e nada de cenas pesadas.</span>' } },
   { k: 'Companhia', q: 'Com quem você vai assistir?', o: [['s', '🙋', 'Sozinho'], ['d', '💑', 'A dois'], ['a', '🍕', 'Com amigos'], ['f', '👨‍👩‍👧', 'Em família']],
-    br: () => 'Filme bom rende conversa depois.', b: { k: 'Comunidade e resenhas', h: 'A experiência continua depois dos créditos.', p: 'Terminou um filme e ficou pensando no significado daquela cena? Na comunidade do FDC, você encontra pessoas interessadas em interpretar, discutir e compartilhar diferentes perspectivas.', v: '<span>✍️ Resenhas</span> · <span>💬 Discussões e pontos de vista</span> · <span>🏆 Top 10 da comunidade</span>' } },
+    br: () => 'Filme bom rende conversa depois.', b: { k: 'Comunidade e resenhas', h: 'A experiência continua depois dos créditos.', p: 'Terminou um filme e ficou pensando no significado daquela cena? Na comunidade do Pipoca com Feijão, você encontra pessoas interessadas em interpretar, discutir e compartilhar diferentes perspectivas.', v: '<span>✍️ Resenhas</span> · <span>💬 Discussões e pontos de vista</span> · <span>🏆 Top 10 da comunidade</span>' } },
   { k: 'Época', q: 'Clássicos ou novidades?', o: [['c', '🎞️', 'Clássicos', 'antes de 2000'], ['m', '📀', 'Dos anos 2000 a 2015'], ['n', '✨', 'Recentes', 'de 2016 para cá'], ['x', '🎬', 'Tanto faz']],
     br: () => 'Toda época tem suas histórias.', b: { k: 'Bastidores e curiosidades', h: 'E por trás de cada filme também.', p: 'Curiosidades de produção, elenco e direção para você conhecer o filme por outro ângulo. Sempre sem spoilers.', v: '🎬 <b>Bastidores</b> · uma curiosidade por filme, direto ao ponto' } },
   { k: 'Origem', q: 'De onde vem seu próximo filme?', o: [['b', '🌎', 'Brasil e América Latina'], ['u', '🇺🇸', 'Estados Unidos'], ['o', '🌍', 'Outros países'], ['x', '🗺️', 'Tanto faz']],
     br: () => 'Cada país tem um jeito de contar uma história.', b: { k: 'Reconhecimento e participação', h: 'Suas interpretações também têm valor.', p: 'Compartilhe suas resenhas e receba o reconhecimento da comunidade com o HYPAR. Participar também rende créditos para o chat.', v: '<span>🔥 HYPAR</span> · <span>📈 Ranking de escritores</span> · <span>🪙 Créditos por participar</span>' } },
   { k: 'Tempo', q: 'Quanto tempo você tem?', o: [['c', '⏱️', 'Até 1h30'], ['m', '🕑', 'Até 2h'], ['l', '🌙', 'A noite toda']],
-    br: () => 'Pronto: seu filme já foi escolhido.', b: { k: 'Um universo para explorar', h: 'Encontrar um bom filme é só o começo.', p: 'No FDC, você descobre novas histórias, conhece outras perspectivas e encontra motivos para continuar explorando o cinema.', v: '🎟️ 1ª indicação agora · 💬 mais 2 pelo chat' } },
+    br: () => 'Pronto: seu filme já foi escolhido.', b: { k: 'Um universo para explorar', h: 'Encontrar um bom filme é só o começo.', p: 'No Pipoca com Feijão, você descobre novas histórias, conhece outras perspectivas e encontra motivos para continuar explorando o cinema.', v: '🎟️ 1ª indicação agora · 💬 mais 2 pelo chat' } },
 ];
 const dTrilha = $('dTrilha'), trBody = $('trBody');
 const TRV = (a) => typeof a === 'string' && a.length === 7 && [...a].every((c, i) => TQ[i].o.some((o) => o[0] === c));
@@ -1182,7 +1182,7 @@ function ticketHTML(f, why, full) {
   return `<div class="tkc pop-in"><div class="tkm">${filmArt(f.t, f.p, f.y, f.l, false, false)}<p class="tkk">${full ? 'Sua indicação' : 'Sua 1ª indicação grátis'}</p><h4>${esc(base(f.t))}${f.y ? ` <small>(${f.y})</small>` : ''}</h4><p class="m">${esc(m)}</p>`
     + (why && why.length ? `<div class="why">${why.map((w) => `<span>✓ ${esc(w)}</span>`).join('')}</div>` : '')
     + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.b ? bastHTML(f.t, f.b) : ''}<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div></div>`
-    + `<div class="tks" aria-hidden="true"><small>FDC</small><b>${full ? 'Admit one' : 'Indicação 1 de 3'}</b><small>Nº ${n}</small></div></div>`;
+    + `<div class="tks" aria-hidden="true"><small>🍿🫘</small><b>${full ? 'Admit one' : 'Indicação 1 de 3'}</b><small>Nº ${n}</small></div></div>`;
 }
 function trNextHTML() {
   if (TR.full) return '<div class="trnext">Você tem o acervo completo: sorteie, filtre e converse com o chat à vontade.<button type="button" class="ok" data-close-tr>Explorar o acervo</button></div>';

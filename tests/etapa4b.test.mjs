@@ -46,13 +46,13 @@ ok(/apple-mobile-web-app-title/.test(html), 'iOS: nome curto na tela de início'
 ok(man.icons.some((i) => i.sizes === '192x192') && man.icons.some((i) => i.sizes === '512x512' && i.purpose === 'any') && man.icons.some((i) => i.purpose === 'maskable'), 'Android: ícones 192, 512 e maskable');
 ok(man.display === 'browser' && man.start_url === '/', 'abre no navegador (o login por link continua funcionando no celular)');
 ok(man.icons.every((i) => fs.existsSync(P + i.src)) && fs.existsSync(P + '/icons/apple-touch-icon.png') && fs.existsSync(P + '/favicon.ico'), 'arquivos dos ícones existem');
-ok(html.includes('og:image" content="https://filmesforadacaixa.com.br/compartilhar.jpg"') && fs.existsSync(P + '/compartilhar.jpg') && fs.statSync(P + '/compartilhar.jpg').size < 300000, 'imagem de compartilhamento: pipoca, endereço completo e arquivo leve (WhatsApp)');
+ok(html.includes('og:image" content="https://pipocacomfeijao.com.br/compartilhar.jpg"') && fs.existsSync(P + '/compartilhar.jpg') && fs.statSync(P + '/compartilhar.jpg').size < 300000, 'imagem de compartilhamento: pipoca, endereço completo e arquivo leve (WhatsApp)');
 for (const f of ['admin.html', 'termos.html']) ok(/favicon/.test(fs.readFileSync(P + '/' + f, 'utf8')), `favicon também em ${f}`);
 
 // ---------- interface ----------
 const page = fs.readFileSync(P + '/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '');
 const app = fs.readFileSync(P + '/app.js', 'utf8').replace(/^import \{ createClient \}.*$/m, 'const createClient = () => window.__sb;');
-const dom = new JSDOM(page, { url: 'https://filmesforadacaixa.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
+const dom = new JSDOM(page, { url: 'https://pipocacomfeijao.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
 const w = dom.window;
 w.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'tok', user: { id: 'u1', email: 'sub@ex.com' } } } }), onAuthStateChange() {}, signOut: async () => {} }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }), upsert: async () => ({}) }) };
 const R = (b) => ({ ok: true, status: 200, json: async () => b });

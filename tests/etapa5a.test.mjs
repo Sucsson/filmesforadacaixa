@@ -97,7 +97,7 @@ ok(/<select id="cont"[^>]*><\/select>\s*<select id="onde"/.test(page2), 'filtro 
 
 const page = html.replace(/<script type="module"[^>]*><\/script>/, '');
 const appJs = app.replace(/^import \{ createClient \}.*$/m, 'const createClient = () => window.__sb;');
-const dom = new JSDOM(page, { url: 'https://filmesforadacaixa.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
+const dom = new JSDOM(page, { url: 'https://pipocacomfeijao.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
 const w = dom.window;
 w.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'tok', user: { id: 'u1', email: 'sub@ex.com' } } } }), onAuthStateChange() {}, signOut: async () => {} }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }), upsert: async () => ({}) }) };
 const Rs = (b) => ({ ok: true, status: 200, json: async () => b });

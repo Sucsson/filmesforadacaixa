@@ -2,7 +2,7 @@
 // Variáveis de ambiente (configuradas no Cloudflare Pages):
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY
 //   MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET
-//   ADMIN_EMAIL, SITE_URL (ex.: https://filmesforadacaixa.com.br)
+//   ADMIN_EMAIL, SITE_URL (ex.: https://pipocacomfeijao.com.br)
 
 import ADAPT from './_adaptacoes.js';
 import BAST from './_bastidores.js';
@@ -187,6 +187,9 @@ export function filmCard(d, cur) {
 
 // ---------- e-mail de boas-vindas ao assinante ----------
 // Precisa do segredo RESEND_API_KEY no Cloudflare. MAIL_FROM é opcional.
+// Remetente: o nome já é Pipoca com Feijão, mas o envio continua pelo domínio antigo (já verificado no Resend)
+// até o domínio novo ser verificado lá. Depois disso, troque para contato@pipocacomfeijao.com.br.
+export const MAIL_FROM_PADRAO = 'Pipoca com Feijão <contato@filmesforadacaixa.com.br>';
 async function magicLink(env, email, site) {
   try {
     const r = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/generate_link`, {
@@ -202,7 +205,7 @@ async function magicLink(env, email, site) {
 
 export async function sendWelcome(env, email, opts = {}) {
   if (!env.RESEND_API_KEY || !email || !email.includes('@')) return false;
-  const site = (env.SITE_URL || 'https://filmesforadacaixa.com.br').replace(/\/$/, '');
+  const site = (env.SITE_URL || 'https://pipocacomfeijao.com.br').replace(/\/$/, '');
   // opts.verify: assinatura feita sem login. O botão confirma que o e-mail é seu (sem link mágico,
   // para não invalidar a entrada automática que acabou de acontecer no navegador de quem pagou).
   const link = opts.verify ? `${site}/?v=${encodeURIComponent(opts.verify)}` : (await magicLink(env, email, site)) || site + '/';
@@ -210,7 +213,7 @@ export async function sendWelcome(env, email, opts = {}) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#17070b" style="background:#17070b;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#fff6e6" style="max-width:520px;background:#fff6e6;border-radius:18px;overflow:hidden">
 <tr><td bgcolor="#b3122e" style="background:#b3122e;background-image:linear-gradient(180deg,#d01f3a,#8e0b22);padding:28px 28px 22px;color:#ffffff">
-<div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#ffd76a;font-weight:bold">Filmes Fora da Caixa</div>
+<div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#ffd76a;font-weight:bold">Pipoca com Feijão</div>
 <div style="font-size:28px;font-weight:bold;line-height:1.2;margin-top:8px;color:#ffffff">Bem-vindo ao acervo completo! 🍿</div></td></tr>
 <tr><td style="padding:26px 28px 8px;font-size:16px;line-height:1.55;color:#2a1216"><p style="margin:0 0 14px">Sua assinatura está ativa. A partir de agora você tem:</p>
 <p style="margin:0 0 6px">🎲 <b>Indicações ilimitadas</b> para sortear filmes</p>
@@ -230,13 +233,13 @@ Você pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder 
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
       body: JSON.stringify({
-        from: env.MAIL_FROM || 'Filmes Fora da Caixa <contato@filmesforadacaixa.com.br>',
-        reply_to: env.MAIL_REPLY_TO || 'contato@filmesforadacaixa.com.br',
+        from: env.MAIL_FROM || MAIL_FROM_PADRAO,
+        reply_to: env.MAIL_REPLY_TO || 'contato@pipocacomfeijao.com.br',
         to: [email],
-        subject: 'Sua assinatura está ativa · Filmes Fora da Caixa',
+        subject: 'Sua assinatura está ativa · Pipoca com Feijão',
         html,
         // Versão em texto simples: provedores de e-mail confiam mais em mensagens que trazem as duas versões.
-        text: `Bem-vindo ao acervo completo do Filmes Fora da Caixa!\n\nSua assinatura está ativa. A partir de agora você tem:\n- Indicações ilimitadas para sortear filmes\n- Mais de 500 filmes inusitados de mais de 40 países\n- Curiosidades de bastidores dos filmes\n- Busca personalizada e filtros exclusivos\n- Comunidade com resenhas, discussões e HYPAR\n- Novos títulos e curiosidades toda semana\n\nEntrar no acervo: ${link}\n\nO link já entra na sua conta e vale por 1 hora. Depois, é só abrir ${site} e entrar com este e-mail (${email}).\n\nVocê pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder este e-mail.`,
+        text: `Bem-vindo ao acervo completo do Pipoca com Feijão!\n\nSua assinatura está ativa. A partir de agora você tem:\n- Indicações ilimitadas para sortear filmes\n- Mais de 500 filmes inusitados de mais de 40 países\n- Curiosidades de bastidores dos filmes\n- Busca personalizada e filtros exclusivos\n- Comunidade com resenhas, discussões e HYPAR\n- Novos títulos e curiosidades toda semana\n\nEntrar no acervo: ${link}\n\nO link já entra na sua conta e vale por 1 hora. Depois, é só abrir ${site} e entrar com este e-mail (${email}).\n\nVocê pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder este e-mail.`,
       }),
     });
     if (!r.ok) console.log('resend', r.status, (await r.text()).slice(0, 200));
@@ -257,7 +260,7 @@ export async function notify(env, kind, subject, lines = [], level = 'info') {
     }
     await db(env, 'events', { method: 'POST', body: [{ kind, level, detail: lines.join(' | ').slice(0, 1000) }] }).catch(() => {});
     if (recent.length || !env.RESEND_API_KEY || !env.ADMIN_EMAIL) return;
-    const site = (env.SITE_URL || 'https://filmesforadacaixa.com.br').replace(/\/$/, '');
+    const site = (env.SITE_URL || 'https://pipocacomfeijao.com.br').replace(/\/$/, '');
     const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#2a1216;max-width:520px">
 <p style="font-size:18px;font-weight:bold;margin:0 0 10px">${esc(subject)}</p>
 ${lines.map((l) => `<p style="margin:0 0 6px">${esc(l)}</p>`).join('')}
@@ -265,7 +268,7 @@ ${lines.map((l) => `<p style="margin:0 0 6px">${esc(l)}</p>`).join('')}
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: env.MAIL_FROM || 'Filmes Fora da Caixa <contato@filmesforadacaixa.com.br>', to: [adminEmails(env)[0]], reply_to: env.MAIL_REPLY_TO || 'contato@filmesforadacaixa.com.br', subject: `${level === 'erro' ? '[Alerta]' : '[Painel de Controle]'} ${subject}`, html, text: [subject, '', ...lines, '', `Abrir o Painel de Controle: ${site}/admin.html`].join('\n') }),
+      body: JSON.stringify({ from: env.MAIL_FROM || MAIL_FROM_PADRAO, to: [adminEmails(env)[0]], reply_to: env.MAIL_REPLY_TO || 'contato@pipocacomfeijao.com.br', subject: `${level === 'erro' ? '[Alerta]' : '[Painel de Controle]'} ${subject}`, html, text: [subject, '', ...lines, '', `Abrir o Painel de Controle: ${site}/admin.html`].join('\n') }),
     });
   } catch (e) { console.log('notify', String(e)); }
 }

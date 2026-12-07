@@ -1,7 +1,7 @@
 import { json, mp, db, hmacHex, lower, creditPixPayment, notify, syncPreapproval } from '../_lib.js';
 import { rewardReferral } from '../_creditos.js';
 // Recebe os avisos do Mercado Pago e atualiza a assinatura no banco.
-// Cadastre no Mercado Pago: https://filmesforadacaixa.com.br/api/mp-webhook
+// Cadastre no Mercado Pago: https://pipocacomfeijao.com.br/api/mp-webhook
 // com os eventos "Planos e assinaturas". Os Pix de giros avulsos avisam
 // este mesmo endereço (notification_url de cada pagamento).
 

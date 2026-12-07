@@ -1,4 +1,4 @@
-// Regras da Comunidade FDC: limites, validações e rankings.
+// Regras da Comunidade Pipoca com Feijão: limites, validações e rankings.
 // Os rankings só aparecem com participação real suficiente (nada de resultados inventados);
 // abaixo do mínimo a função devolve null e o site mostra "ainda reunindo participação".
 
