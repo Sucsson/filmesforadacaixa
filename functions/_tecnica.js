@@ -1540,5 +1540,325 @@ export default {
 "ro": "Jon Ronson e Peter Straughan",
 "el": "Michael Fassbender; Domhnall Gleeson; Maggie Gyllenhaal; Scoot McNairy",
 "cu": "O personagem foi inspirado em Chris Sievey, que atuava como Frank Sidebottom."
+},
+"Ela (2013)": {
+"di": "Spike Jonze",
+"ro": "Spike Jonze",
+"el": "Joaquin Phoenix (protagonista; Gladiador, Coringa); Scarlett Johansson (voz de Samantha; Encontros e Desencontros); Amy Adams; Rooney Mara; Olivia Wilde",
+"ps": "Chris Pratt",
+"pr": "Oscar de roteiro original; indicado a melhor filme",
+"cu": "Samantha Morton gravou a voz de Samantha durante as filmagens e foi substituída por Scarlett Johansson na finalização."
+},
+"Ilha dos Cachorros (2018)": {
+"di": "Wes Anderson",
+"el": "Animação: vozes originais de Bryan Cranston, Koyu Rankin, Edward Norton, Bill Murray, Jeff Goldblum, Scarlett Johansson, Greta Gerwig, Frances McDormand, Tilda Swinton, Harvey Keitel, Liev Schreiber",
+"pr": "Urso de Prata de direção em Berlim 2018; indicado ao Oscar de animação e de trilha original",
+"cu": "Feito em stop-motion, a segunda animação de Wes Anderson depois de O Fantástico Sr. Raposo."
+},
+"Borgman (2013)": {
+"di": "Alex van Warmerdam",
+"ro": "Alex van Warmerdam",
+"el": "Jan Bijvoet; Hadewych Minis; Jeroen Perceval; Alex van Warmerdam; Sara Hjort Ditlevsen",
+"pr": "Disputou a Palma de Ouro em Cannes 2013"
+},
+"Adeus, Lenin! (2003)": {
+"di": "Wolfgang Becker",
+"ro": "Bernd Lichtenberg e Wolfgang Becker",
+"el": "Daniel Brühl (protagonista; Bastardos Inglórios, Rush); Katrin Sass; Chulpan Khamatova; Maria Simon",
+"pr": "Prêmio de melhor filme europeu em 2003"
+},
+"Oldboy (2003)": {
+"di": "Park Chan-wook",
+"ro": "Hwang Jo-yun, Im Joon-hyeong e Park Chan-wook",
+"el": "Choi Min-sik (protagonista; Eu Vi o Diabo); Yoo Ji-tae; Kang Hye-jung",
+"pr": "Grande Prêmio do Júri em Cannes 2004",
+"ba": "Mangá Old Boy, de Garon Tsuchiya e Nobuaki Minegishi",
+"cu": "A famosa cena da luta no corredor foi filmada em plano único."
+},
+"Parasita (2019)": {
+"di": "Bong Joon-ho",
+"ro": "Bong Joon-ho e Han Jin-won",
+"el": "Song Kang-ho (protagonista; O Hospedeiro, Memórias de um Assassino); Lee Sun-kyun; Cho Yeo-jeong; Choi Woo-shik; Park So-dam",
+"pr": "Palma de Ouro em Cannes 2019; 4 Oscars (filme, direção, roteiro original e filme internacional); foi o primeiro filme em língua não inglesa a vencer o Oscar de melhor filme"
+},
+"Plano-Sequência dos Mortos (2017)": {
+"di": "Shin'ichiro Ueda",
+"ro": "Shin'ichiro Ueda",
+"el": "Takayuki Hamatsu; Yuzuki Akiyama; Harumi Shuhama; Kazuaki Nagaya",
+"cu": "Feito com orçamento minúsculo, virou fenômeno de bilheteria no Japão.",
+"cf": "média"
+},
+"Além dos Dois Minutos Infinitos (2020)": {
+"di": "Junta Yamaguchi",
+"el": "Kazunari Tosa; Riko Fujitani; Aki Asakura",
+"cu": "Foi filmado em um único plano contínuo.",
+"cf": "média"
+},
+"Durante a Tormenta (2018)": {
+"di": "Oriol Paulo",
+"ro": "Oriol Paulo e Lara Sendim",
+"el": "Adriana Ugarte; Chino Darín; Álvaro Morte (La Casa de Papel); Javier Gutiérrez",
+"cf": "média"
+},
+"Perfeitos Desconhecidos (2016)": {
+"di": "Paolo Genovese",
+"el": "Giuseppe Battiston; Anna Foglietta; Marco Giallini; Edoardo Leo; Valerio Mastandrea; Alba Rohrwacher; Kasia Smutniak",
+"pr": "Prêmio David di Donatello de melhor filme em 2016",
+"cu": "É uma das comédias mais refeitas do mundo, com dezenas de versões em vários países."
+},
+"Incrível Mas Verdade (2022)": {
+"di": "Quentin Dupieux",
+"ro": "Quentin Dupieux",
+"el": "Alain Chabat; Léa Drucker; Benoît Magimel; Anaïs Demoustier"
+},
+"Alpes (2011)": {
+"di": "Yorgos Lanthimos",
+"ro": "Yorgos Lanthimos e Efthimis Filippou",
+"el": "Aggeliki Papoulia; Aris Servetalis; Johnny Vekris; Ariane Labed",
+"pr": "Prêmio de melhor roteiro no Festival de Veneza 2011"
+},
+"Druk: Mais uma Rodada (2020)": {
+"di": "Thomas Vinterberg",
+"ro": "Thomas Vinterberg e Tobias Lindholm",
+"el": "Mads Mikkelsen (protagonista; A Caça, Casino Royale); Thomas Bo Larsen; Magnus Millang; Lars Ranthe; Maria Bonnevie",
+"pr": "Oscar de filme internacional; indicado a melhor direção"
+},
+"Força Maior (2014)": {
+"di": "Ruben Östlund",
+"ro": "Ruben Östlund",
+"el": "Johannes Kuhnke; Lisa Loven Kongsli; Kristofer Hivju (Game of Thrones); Clara Wettergren; Vincent Wettergren",
+"pr": "Prêmio do Júri na mostra Un Certain Regard de Cannes 2014"
+},
+"Triângulo da Tristeza (2022)": {
+"di": "Ruben Östlund",
+"ro": "Ruben Östlund",
+"el": "Harris Dickinson; Woody Harrelson; Dolly de Leon; Zlatko Burić; Vicki Berlin",
+"pr": "Palma de Ouro em Cannes 2022; indicado a 3 Oscars (filme, direção e roteiro original)",
+"cu": "Foi a segunda Palma de Ouro de Östlund, depois de The Square."
+},
+"O Dia da Besta (1995)": {
+"di": "Álex de la Iglesia",
+"ro": "Álex de la Iglesia e Jorge Guerricaechevarría",
+"el": "Álex Angulo; Santiago Segura; Armando De Razza; Terele Pávez",
+"pr": "Vários prêmios Goya, incluindo direção",
+"cf": "média"
+},
+"Loucos por Justiça (2020)": {
+"di": "Anders Thomas Jensen",
+"ro": "Anders Thomas Jensen",
+"el": "Mads Mikkelsen; Nikolaj Lie Kaas; Andrea Heick Gadeberg; Lars Brygmann; Nicolas Bro"
+},
+"Estômago (2007)": {
+"di": "Marcos Jorge",
+"ro": "Lusa Silvestre, Marcos Jorge e Cláudia da Natividade",
+"el": "João Miguel (protagonista; Cão sem Dono, Céu de Suely); Fabio Assunção; Babu Santana; Carlos Meceni; Giulia Gam",
+"ba": "Conto 'Presos pelo Estômago', de Lusa Silvestre",
+"cf": "média"
+},
+"O Cheiro do Ralo (2006)": {
+"di": "Heitor Dhalia",
+"el": "Selton Mello (protagonista; O Auto da Compadecida, Meu Nome Não É Johnny); Paula Braun; Dira Paes",
+"ba": "Romance O Cheiro do Ralo, de Lourenço Mutarelli",
+"cf": "média"
+},
+"O Homem que Copiava (2003)": {
+"di": "Jorge Furtado",
+"ro": "Jorge Furtado",
+"el": "Lázaro Ramos (protagonista; Madame Satã, Ó Paí, Ó); Leandra Leal; Luana Piovani; Pedro Cardoso; Carlos Cunha Filho"
+},
+"Saneamento Básico, o Filme (2007)": {
+"di": "Jorge Furtado",
+"ro": "Jorge Furtado",
+"el": "Fernanda Torres; Wagner Moura; Camila Pitanga; Lázaro Ramos; Bruno Garcia"
+},
+"Bacurau (2019)": {
+"di": "Kleber Mendonça Filho e Juliano Dornelles",
+"ro": "Kleber Mendonça Filho e Juliano Dornelles",
+"el": "Sônia Braga (Dona Flor e Seus Dois Maridos, Aquarius); Udo Kier; Bárbara Colen; Thomas Aquino; Silvero Pereira; Karine Teles",
+"pr": "Prêmio do Júri em Cannes 2019, dividido com Os Miseráveis"
+},
+"Close-Up (1990)": {
+"di": "Abbas Kiarostami",
+"ro": "Abbas Kiarostami",
+"el": "Hossain Sabzian; Mohsen Makhmalbaf; Abolfazl Ahankhah; Mehrdad Ahankhah (todos interpretam a si mesmos)",
+"cu": "O caso é real, e as pessoas envolvidas aparecem no filme como elas mesmas."
+},
+"A Experiência (2001)": {
+"di": "Oliver Hirschbiegel",
+"el": "Moritz Bleibtreu (protagonista; Corra, Lola, Corra); Christian Berkel; Oliver Stokowski; Andrea Sawatzki; Maren Eggert",
+"ba": "Romance Black Box, de Mario Giordano, inspirado no experimento da prisão de Stanford, de 1971",
+"cu": "Hirschbiegel dirigiu depois A Queda, sobre os últimos dias de Hitler."
+},
+"A Onda (2008)": {
+"di": "Dennis Gansel",
+"ro": "Dennis Gansel e Peter Thorwarth",
+"el": "Jürgen Vogel; Frederick Lau; Max Riemelt; Jennifer Ulrich; Christiane Paul",
+"ba": "Romance A Onda, de Todd Strasser (Morton Rhue), inspirado num experimento real feito numa escola americana em 1967",
+"cf": "média"
+},
+"Okja (2017)": {
+"di": "Bong Joon-ho",
+"ro": "Bong Joon-ho e Jon Ronson",
+"el": "Ahn Seo-hyun; Tilda Swinton; Paul Dano; Jake Gyllenhaal; Steven Yeun; Lily Collins; Giancarlo Esposito",
+"pr": "Disputou a Palma de Ouro em Cannes 2017",
+"cu": "Produção da Netflix; a exibição em Cannes gerou polêmica por ser um filme feito para streaming."
+},
+"Bugonia (2025)": {
+"di": "Yorgos Lanthimos",
+"ro": "Will Tracy",
+"el": "Emma Stone; Jesse Plemons; Aidan Delbis; Stavros Halkias; Alicia Silverstone",
+"ba": "Refilmagem do filme sul-coreano Salve o Planeta Verde! (2003), de Jang Joon-hwan",
+"cu": "Mais um filme de Lanthimos com Emma Stone."
+},
+"Pobres Criaturas (2023)": {
+"di": "Yorgos Lanthimos",
+"ro": "Tony McNamara",
+"el": "Emma Stone (protagonista; La La Land, A Favorita); Mark Ruffalo; Willem Dafoe; Ramy Youssef; Christopher Abbott; Kathryn Hunter",
+"pr": "Leão de Ouro em Veneza 2023; Oscar de melhor atriz (Emma Stone) e mais três; indicado a 11 Oscars",
+"ba": "Romance Poor Things, de Alasdair Gray (1992)"
+},
+"Sinédoque, Nova York (2008)": {
+"di": "Charlie Kaufman",
+"ro": "Charlie Kaufman",
+"el": "Philip Seymour Hoffman (protagonista; Capote, O Mestre); Samantha Morton; Michelle Williams; Catherine Keener; Emily Watson; Dianne Wiest; Hope Davis",
+"cu": "Foi a estreia de Charlie Kaufman como diretor."
+},
+"Amnésia (2000)": {
+"di": "Christopher Nolan",
+"ro": "Christopher Nolan",
+"el": "Guy Pearce (protagonista; Los Angeles: Cidade Proibida); Carrie-Anne Moss (Matrix); Joe Pantoliano",
+"pr": "Indicado a 2 Oscars (roteiro original e montagem)",
+"ba": "Conto 'Memento Mori', de Jonathan Nolan, irmão do diretor"
+},
+"O Homem Duplicado (2013)": {
+"di": "Denis Villeneuve",
+"ro": "Javier Gullón",
+"el": "Jake Gyllenhaal (duplo papel; O Segredo de Brokeback Mountain, Zodíaco); Mélanie Laurent; Sarah Gadon; Isabella Rossellini",
+"ba": "Romance O Homem Duplicado, de José Saramago"
+},
+"Dogville (2003)": {
+"di": "Lars von Trier",
+"ro": "Lars von Trier",
+"el": "Nicole Kidman (protagonista; Moulin Rouge!, As Horas); Paul Bettany; Lauren Bacall; James Caan; Stellan Skarsgård; Chloë Sevigny; Ben Gazzara; Patricia Clarkson; Udo Kier; narração de John Hurt",
+"pr": "Disputou a Palma de Ouro em Cannes 2003",
+"cu": "Foi filmado num galpão, com o cenário riscado a giz no chão. É o primeiro filme da trilogia 'EUA: Terra de Oportunidades', que continuou em Manderlay."
+},
+"Mais Estranho que a Ficção (2006)": {
+"di": "Marc Forster",
+"ro": "Zach Helm",
+"el": "Will Ferrell (protagonista; Quase Irmãos); Emma Thompson; Maggie Gyllenhaal; Dustin Hoffman; Queen Latifah",
+"cu": "Foi um dos primeiros papéis dramáticos de Will Ferrell."
+},
+"Muito Além do Jardim (1979)": {
+"di": "Hal Ashby",
+"ro": "Jerzy Kosinski",
+"el": "Peter Sellers (protagonista; A Pantera Cor-de-Rosa, Dr. Fantástico); Shirley MacLaine; Melvyn Douglas; Jack Warden; Richard Dysart",
+"pr": "Oscar de ator coadjuvante para Melvyn Douglas; Peter Sellers foi indicado a melhor ator",
+"ba": "Romance Being There, de Jerzy Kosinski, também autor do roteiro"
+},
+"O Show de Truman (1998)": {
+"di": "Peter Weir",
+"ro": "Andrew Niccol",
+"el": "Jim Carrey (protagonista; O Máskara, Show de Truman); Laura Linney; Noah Emmerich; Ed Harris; Natascha McElhone; Holland Taylor",
+"pr": "Globo de Ouro de melhor ator em drama (Carrey) e de ator coadjuvante (Ed Harris); indicado a 3 Oscars (direção, roteiro original e ator coadjuvante)"
+},
+"Brigsby Bear (2017)": {
+"di": "Dave McCary",
+"ro": "Kevin Costello e Kyle Mooney",
+"el": "Kyle Mooney (protagonista, do Saturday Night Live); Mark Hamill; Greg Kinnear; Matt Walsh; Jane Adams; Claire Danes",
+"cu": "Produzido por parceiros do grupo The Lonely Island."
+},
+"A Vida em Preto e Branco (Pleasantville, 1998)": {
+"di": "Gary Ross",
+"ro": "Gary Ross",
+"el": "Tobey Maguire (Homem-Aranha); Reese Witherspoon (Legalmente Loira); William H. Macy; Joan Allen; Jeff Daniels; J.T. Walsh",
+"ps": "Don Knotts; Paul Walker",
+"pr": "Indicado a 3 Oscars (direção de arte, figurino e trilha original)",
+"cu": "Foi a estreia de Gary Ross na direção."
+},
+"O Homem da Terra (2007)": {
+"di": "Richard Schenkman",
+"ro": "Jerome Bixby",
+"el": "David Lee Smith (protagonista); John Billingsley; Tony Todd; Annika Peterson; William Katt; Richard Riehle",
+"cu": "O roteiro foi o último trabalho do escritor Jerome Bixby, que morreu em 1998. O filme ganhou fama por circular pela internet."
+},
+"Ensaio sobre a Cegueira (2008)": {
+"di": "Fernando Meirelles",
+"ro": "Don McKellar",
+"el": "Julianne Moore (protagonista; Longe do Paraíso, Para Sempre Alice); Mark Ruffalo; Danny Glover; Gael García Bernal; Alice Braga; Yusuke Iseya; Yoshino Kimura",
+"ba": "Romance Ensaio sobre a Cegueira, de José Saramago",
+"cu": "Foi o filme de abertura do Festival de Cannes 2008."
+},
+"El Bar (2017)": {
+"di": "Álex de la Iglesia",
+"ro": "Jorge Guerricaechevarría e Álex de la Iglesia",
+"el": "Mario Casas; Blanca Suárez; Carmen Machi; Secun de la Rosa; Terele Pávez; Alejandro Awada"
+},
+"Nothing (2003)": {
+"di": "Vincenzo Natali",
+"el": "David Hewlett (Stargate Atlantis); Andrew Miller; Marie-Josée Croze; Gordon Pinsent",
+"cu": "O diretor também fez Cubo (1997)."
+},
+"O Segundo Rosto (Seconds, 1966)": {
+"di": "John Frankenheimer",
+"ro": "Lewis John Carlino",
+"el": "Rock Hudson (protagonista); Salome Jens; John Randolph; Will Geer; Jeff Corey",
+"pr": "Indicado ao Oscar de fotografia (James Wong Howe)",
+"ba": "Romance Seconds, de David Ely",
+"cu": "Foi mal recebido no lançamento e depois virou filme de culto."
+},
+"La Jetée (1962)": {
+"di": "Chris Marker",
+"ro": "Chris Marker",
+"el": "Davos Hanich; Hélène Chatelain; Jacques Ledoux; narração de Jean Négroni",
+"cu": "Inspirou 12 Macacos (1995), de Terry Gilliam."
+},
+"Um Pombo Pousou num Galho Refletindo sobre a Existência (2014)": {
+"di": "Roy Andersson",
+"ro": "Roy Andersson",
+"el": "Holger Andersson; Nils Westblom; Charlotta Larsson; Viktor Gyllenberg",
+"pr": "Leão de Ouro em Veneza 2014",
+"cu": "Fecha a 'trilogia sobre ser humano', que inclui Canções do Segundo Andar e Você, o Vivo. Foi filmado em estúdio, em planos fixos."
+},
+"Anomalisa (2015)": {
+"di": "Charlie Kaufman e Duke Johnson",
+"ro": "Charlie Kaufman",
+"el": "Animação: vozes originais de David Thewlis, Jennifer Jason Leigh e Tom Noonan (que dubla todos os outros personagens)",
+"pr": "Grande Prêmio do Júri em Veneza 2015; indicado ao Oscar de animação",
+"ba": "Peça sonora de Charlie Kaufman, encenada em 2005",
+"cu": "Foi financiado em parte por crowdfunding."
+},
+"Palm Springs (2020)": {
+"di": "Max Barbakow",
+"ro": "Andy Siara",
+"el": "Andy Samberg (protagonista; Brooklyn Nine-Nine); Cristin Milioti; J.K. Simmons; Peter Gallagher; Meredith Hagner; Camila Mendes; Tyler Hoechlin",
+"cu": "Foi vendido em Sundance 2020 por valor recorde."
+},
+"O Duplo (The Double, 2013)": {
+"di": "Richard Ayoade",
+"ro": "Richard Ayoade e Avi Korine",
+"el": "Jesse Eisenberg (protagonista; A Rede Social); Mia Wasikowska (Alice no País das Maravilhas); Wallace Shawn; Noah Taylor; Cathy Moriarty",
+"ba": "Novela O Duplo, de Fiódor Dostoiévski"
+},
+"A Mulher das Dunas (1964)": {
+"di": "Hiroshi Teshigahara",
+"ro": "Kōbō Abe",
+"el": "Eiji Okada; Kyōko Kishida",
+"pr": "Prêmio especial do júri em Cannes 1964; indicado ao Oscar de direção",
+"ba": "Romance A Mulher das Dunas, de Kōbō Abe, que também escreveu o roteiro"
+},
+"O Rosto de Outro (1966)": {
+"di": "Hiroshi Teshigahara",
+"ro": "Kōbō Abe",
+"el": "Tatsuya Nakadai; Machiko Kyō; Mikijirō Hira; Kyōko Kishida",
+"ba": "Romance O Rosto do Outro, de Kōbō Abe",
+"cu": "Mesma dupla de A Mulher das Dunas, diretor e roteirista."
+},
+"Air Doll (2009)": {
+"di": "Hirokazu Kore-eda",
+"ro": "Hirokazu Kore-eda",
+"el": "Bae Doona (protagonista; Cloud Atlas, Sense8); Arata Iura; Itsuji Itao; Joe Odagiri; Yo Oizumi",
+"ba": "Mangá de Yoshiie Gōda",
+"cu": "A fotografia é de Christopher Doyle, parceiro habitual de Wong Kar-wai."
 }
 };

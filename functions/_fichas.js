@@ -4378,5 +4378,484 @@ export default {
 "nq": "quem não curte violência",
 "pa": "Clube da Luta lembra Beleza Americana e Psicopata Americano",
 "fi": "muito comentado, e quem não viu deve evitar spoiler"
+},
+"A Criada (2016)": {
+"cl": "thriller erótico de golpes e reviravoltas, contado em três partes",
+"ri": "moderado",
+"av": "sexo explícito, violência, tortura",
+"su": "nenhum susto, mas muita tensão",
+"co": "sozinho ou a dois, só adultos",
+"pq": "fãs de Park Chan-wook e de histórias cheias de viradas",
+"nq": "quem é sensível a cenas de sexo e violência",
+"pa": "Oldboy, Parasita"
+},
+"Mother: A Busca pela Verdade (2009)": {
+"cl": "drama policial sombrio e perturbador sobre amor de mãe",
+"ri": "lento",
+"av": "violência, sexualidade, abuso de pessoa vulnerável",
+"su": "nenhum susto, clima pesado",
+"co": "sozinho",
+"pq": "fãs de Bong Joon-ho e de suspense psicológico",
+"nq": "quem quer leveza",
+"pa": "Memórias de um Assassino, Parasita"
+},
+"Gosto de Cereja (1997)": {
+"cl": "drama iraniano minimalista e contemplativo",
+"ri": "lento",
+"av": "tema de suicídio, sem cenas gráficas",
+"co": "sozinho",
+"pq": "quem gosta de cinema de autor e de conversas longas dentro de um carro",
+"nq": "quem quer ação ou trama movimentada",
+"pa": "Close-Up"
+},
+"O Abutre (Nightcrawler, 2014)": {
+"cl": "thriller sombrio e satírico sobre ambição e mídia",
+"ri": "moderado",
+"av": "violência, imagens de acidentes e crimes",
+"su": "alguns choques de tensão",
+"co": "sozinho ou com amigos",
+"pq": "quem gosta de personagens obsessivos e de crítica à TV sensacionalista",
+"nq": "quem não suporta protagonistas amorais",
+"pa": "Taxi Driver, Drive"
+},
+"Incêndios (2010)": {
+"cl": "drama de mistério intenso, de guerra e família",
+"ri": "moderado, com saltos no tempo",
+"av": "guerra, tortura, violência sexual",
+"co": "sozinho",
+"pq": "quem gosta de drama pesado e bem construído",
+"nq": "quem está sensível ou procura algo leve",
+"pa": "Prisioneiros, Oldboy"
+},
+"Pulp Fiction (1994)": {
+"cl": "crime cômico e cult, de diálogos famosos e estrutura embaralhada",
+"ri": "moderado",
+"av": "violência, drogas, palavrões",
+"co": "com amigos adultos",
+"pq": "quem gosta de diálogos afiados e narrativa fora de ordem",
+"nq": "quem não suporta violência",
+"pa": "Cães de Aluguel, Jackie Brown",
+"tr": "trilha de sucessos de surf rock e soul",
+"mf": "'Misirlou', de Dick Dale"
+},
+"Conflitos Internos (2002)": {
+"cl": "thriller policial de Hong Kong, tenso e elegante",
+"ri": "ágil",
+"av": "violência, tiroteios",
+"su": "nenhum",
+"co": "sozinho ou com amigos",
+"pq": "quem gosta de policial com jogo de gato e rato",
+"nq": "quem quer humor",
+"pa": "Os Infiltrados (refilmagem americana)"
+},
+"Em Chamas (2018)": {
+"cl": "mistério lento e hipnótico sobre classe social e obsessão",
+"ri": "lento",
+"av": "tensão, violência sugerida, sexo",
+"su": "poucos, o clima é de angústia",
+"co": "sozinho",
+"pq": "quem tem paciência para suspense sem pressa",
+"nq": "quem quer respostas claras",
+"pa": "Parasita, Oldboy",
+"fi": "aberto, deixa espaço para dúvida"
+},
+"Felicidade (Happiness, 1998)": {
+"cl": "comédia negra desconfortável sobre os segredos de gente comum",
+"ri": "moderado",
+"av": "crimes sexuais contra crianças, assédio, humilhação",
+"co": "sozinho",
+"pq": "quem aguenta sátira perversa e ousada",
+"nq": "quase todo mundo; é um filme difícil",
+"pa": "Bem-Vindo à Casa de Bonecas",
+"cf": "média"
+},
+"Mind Game (2004)": {
+"cl": "animação psicodélica e frenética sobre segunda chance",
+"ri": "ágil",
+"av": "violência, nudez, cenas caóticas",
+"co": "com amigos",
+"pq": "quem gosta de animação experimental e cheia de energia",
+"nq": "quem prefere narrativa linear",
+"pa": "A Noite É Breve, Ande Logo, Garota"
+},
+"Millennium Actress (2001)": {
+"cl": "animação romântica e nostálgica que mistura vida e cinema",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "sozinho ou a dois",
+"pq": "quem ama cinema e histórias de amor ao longo do tempo",
+"nq": "quem quer trama simples",
+"pa": "Paprika, Perfect Blue",
+"tr": "trilha de Susumu Hirasawa"
+},
+"A Noite É Breve, Ande Logo, Garota (2017)": {
+"cl": "comédia romântica psicodélica e acelerada, numa noite só",
+"ri": "ágil",
+"av": "leves",
+"co": "com amigos ou a dois",
+"pq": "quem curte anime cheio de invenção visual",
+"nq": "quem quer narrativa tranquila",
+"pa": "Mind Game"
+},
+"Akira (1988)": {
+"cl": "ficção científica cyberpunk, explosiva e visualmente icônica",
+"ri": "ágil",
+"av": "violência intensa, body horror, drogas",
+"co": "sozinho ou com amigos",
+"pq": "quem quer um clássico da animação adulta",
+"nq": "quem não curte violência gráfica",
+"pa": "O Fantasma do Futuro",
+"tr": "percussão e canto coral do coletivo Geinoh Yamashirogumi"
+},
+"O Fantasma do Futuro (1995)": {
+"cl": "ficção científica cyberpunk e filosófica",
+"ri": "moderado, com pausas contemplativas",
+"av": "violência, nudez",
+"co": "sozinho",
+"pq": "quem gosta de ideias sobre identidade e tecnologia",
+"nq": "quem quer só ação",
+"pa": "Akira, Matrix",
+"tr": "trilha de Kenji Kawai"
+},
+"Angel's Egg (1985)": {
+"cl": "animação sombria, poética e quase sem diálogos",
+"ri": "lento",
+"av": "imagens perturbadoras, violência pontual",
+"co": "sozinho",
+"pq": "quem aprecia cinema contemplativo e simbólico",
+"nq": "quem quer trama clara",
+"cf": "média"
+},
+"Porco Rosso (1992)": {
+"cl": "aventura leve e charmosa do Studio Ghibli, com sabor de nostalgia",
+"ri": "moderado",
+"av": "nada pesado; combates aéreos de brincadeira",
+"co": "família ou a dois",
+"pq": "fãs de Miyazaki e de aviões",
+"nq": "quem quer ação intensa",
+"pa": "O Castelo Animado",
+"tr": "trilha de Joe Hisaishi"
+},
+"Mirai (2018)": {
+"cl": "drama familiar fantástico, delicado e afetuoso",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "família",
+"pq": "quem gosta de histórias sobre crescer e ter irmãos",
+"nq": "quem quer aventura frenética",
+"pa": "Meninos Lobo"
+},
+"O Menino e a Garça (2023)": {
+"cl": "fantasia melancólica e enigmática de Miyazaki",
+"ri": "moderado",
+"av": "luto, imagens estranhas, violência fantasiosa",
+"co": "sozinho ou a dois",
+"pq": "fãs de Ghibli e de fantasia simbólica",
+"nq": "quem prefere histórias diretas",
+"pa": "A Viagem de Chihiro",
+"tr": "trilha de Joe Hisaishi",
+"mf": "'Spinning Globe', de Kenshi Yonezu"
+},
+"Mary e Max: Uma Amizade Diferente (2009)": {
+"cl": "animação em stop-motion agridoce, engraçada e triste",
+"ri": "moderado",
+"av": "depressão, solidão, alcoolismo, suicídio; não é para crianças",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de humor melancólico e de histórias de amizade improváveis",
+"nq": "quem procura algo leve",
+"pa": "Anomalisa"
+},
+"Valsa com Bashir (2008)": {
+"cl": "documentário animado sobre memória e guerra",
+"ri": "moderado",
+"av": "violência de guerra, massacre, imagens fortes",
+"co": "sozinho",
+"pq": "quem se interessa por história e memória",
+"nq": "quem está sensível a cenas de guerra",
+"pa": "Persépolis"
+},
+"As Bicicletas de Belleville (2003)": {
+"cl": "animação francesa excêntrica, quase muda, de humor delicado",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de estilo visual único e jazz",
+"nq": "quem quer diálogos e trama convencional",
+"tr": "trilha de jazz de Benoît Charest",
+"mf": "'Belleville Rendez-vous'"
+},
+"Coraline e o Mundo Secreto (2009)": {
+"cl": "fantasia sombria de stop-motion, bela e assustadora",
+"ri": "moderado",
+"av": "cenas assustadoras para crianças pequenas, ameaça",
+"su": "alguns sustos leves",
+"co": "família com crianças maiores",
+"pq": "quem gosta de fantasia com toque de terror",
+"nq": "crianças pequenas ou muito sensíveis",
+"pa": "O Estranho Mundo de Jack"
+},
+"O Estranho Mundo de Jack (1993)": {
+"cl": "musical de stop-motion, sombrio e divertido",
+"ri": "ágil",
+"av": "leves",
+"co": "família ou com amigos",
+"pq": "quem gosta de Halloween e de musicais",
+"nq": "quem não curte musical",
+"pa": "Coraline",
+"tr": "trilha de Danny Elfman",
+"mf": "'This Is Halloween'"
+},
+"Divertida Mente (2015)": {
+"cl": "animação emotiva e criativa sobre sentimentos",
+"ri": "ágil",
+"av": "tristeza e mudança de cidade, nada pesado",
+"co": "família",
+"pq": "quem gosta de histórias que falam sobre emoções",
+"nq": "quem prefere cinema mais ácido",
+"pa": "Soul",
+"tr": "trilha de Michael Giacchino"
+},
+"Soul (2020)": {
+"cl": "animação filosófica e emotiva sobre propósito de vida",
+"ri": "moderado",
+"av": "morte, sem cenas fortes",
+"co": "família ou a dois",
+"pq": "quem gosta de refletir sobre sentido da vida e música",
+"nq": "quem quer só diversão",
+"pa": "Divertida Mente",
+"tr": "jazz de Jon Batiste e música eletrônica de Trent Reznor e Atticus Ross"
+},
+"WALL·E (2008)": {
+"cl": "ficção científica romântica e afetuosa, quase muda na primeira metade",
+"ri": "lento no começo, depois moderado",
+"av": "nada pesado",
+"co": "família ou a dois",
+"pq": "quem gosta de romance e crítica ambiental",
+"nq": "quem quer humor rápido",
+"pa": "Meu Amigo Robô",
+"tr": "trilha de Thomas Newman"
+},
+"Flow (2024)": {
+"cl": "aventura contemplativa e comovente, sem nenhum diálogo",
+"ri": "moderado",
+"av": "tensão com água e perigo, nada gráfico",
+"co": "família ou sozinho",
+"pq": "quem gosta de animação artística e de bichos",
+"nq": "quem precisa de falas e explicações",
+"pa": "A Tartaruga Vermelha"
+},
+"Perdi Meu Corpo (2019)": {
+"cl": "drama animado melancólico e estranho",
+"ri": "lento",
+"av": "cenas de corpo mutilado, solidão, tensão",
+"co": "sozinho",
+"pq": "quem gosta de animação adulta e poética",
+"nq": "quem tem aversão a imagens de corpo mutilado",
+"pa": "A Tartaruga Vermelha"
+},
+"A Tartaruga Vermelha (2016)": {
+"cl": "fábula poética, mudo, sobre vida e natureza",
+"ri": "lento",
+"av": "nada pesado",
+"co": "sozinho ou a dois",
+"pq": "quem aprecia cinema contemplativo",
+"nq": "quem quer ritmo e diálogos",
+"pa": "Flow"
+},
+"O Congresso Futurista (2013)": {
+"cl": "ficção científica psicodélica e melancólica, meio live-action e meio animação",
+"ri": "lento",
+"av": "drogas, temas pesados, imagens bizarras",
+"co": "sozinho",
+"pq": "quem gosta de ideias sobre identidade e cinema",
+"nq": "quem quer trama simples",
+"pa": "Waking Life, O Homem Duplo",
+"cf": "média"
+},
+"Marcel the Shell (2021)": {
+"cl": "comédia doce e triste, em stop-motion, sobre família e saudade",
+"ri": "leve",
+"av": "luto, sem nada pesado",
+"co": "sozinho, a dois ou em família",
+"pq": "quem gosta de humor delicado",
+"nq": "quem quer humor ágil",
+"pa": "Mary e Max"
+},
+"Meu Amigo Robô (2023)": {
+"cl": "drama animado sobre amizade, solidão e saudade",
+"ri": "moderado",
+"av": "tristeza, sem cenas fortes",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de histórias sem palavras e de nostalgia",
+"nq": "quem não gosta de filmes tristes",
+"pa": "WALL·E",
+"tr": "trilha com 'September', do Earth, Wind & Fire",
+"mf": "'September'"
+},
+"O Menino e o Mundo (2013)": {
+"cl": "animação brasileira poética, colorida e sem diálogos",
+"ri": "moderado",
+"av": "críticas sociais, repressão",
+"co": "família ou sozinho",
+"pq": "quem gosta de animação artística",
+"nq": "quem quer trama de aventura",
+"pa": "A Tartaruga Vermelha",
+"tr": "trilha de Naná Vasconcelos"
+},
+"Uma História de Amor e Fúria (2013)": {
+"cl": "animação brasileira adulta, épica e poética",
+"ri": "moderado",
+"av": "violência, sexo, nudez",
+"co": "sozinho ou com amigos",
+"pq": "quem gosta de história do Brasil e de animação autoral",
+"nq": "crianças e quem é sensível a violência",
+"pa": "O Menino e o Mundo"
+},
+"Festa da Salsicha (2016)": {
+"cl": "comédia adulta, absurda e provocadora em animação",
+"ri": "ágil",
+"av": "sexo explícito, palavrões, violência cômica, drogas; não é para crianças",
+"co": "com amigos adultos",
+"pq": "quem curte humor ofensivo e piadas sobre religião",
+"nq": "quem se ofende fácil",
+"pa": "South Park: Mais Longo, Maior e sem Cortes"
+},
+"O Homem Duplo (2006)": {
+"cl": "ficção científica paranoica, em animação sobre imagens reais",
+"ri": "moderado",
+"av": "uso de drogas, paranoia",
+"co": "sozinho",
+"pq": "fãs de Philip K. Dick e de visual diferente",
+"nq": "quem quer ação",
+"pa": "Waking Life, Blade Runner"
+},
+"Waking Life (2001)": {
+"cl": "filme filosófico, em animação onírica, feito de conversas",
+"ri": "lento",
+"av": "nada pesado",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de refletir sobre sonho, livre-arbítrio e existência",
+"nq": "quem quer trama convencional",
+"pa": "O Homem Duplo"
+},
+"Monstros S.A. (2001)": {
+"cl": "comédia animada leve e criativa, com amizade e emoção",
+"ri": "ágil",
+"av": "leves, só sustos de brincadeira",
+"co": "família",
+"pq": "quem quer diversão para todas as idades",
+"nq": "quem busca estranheza",
+"pa": "Divertida Mente",
+"tr": "trilha de Randy Newman",
+"mf": "'If I Didn't Have You'"
+},
+"Bee Movie: A História de uma Abelha (2007)": {
+"cl": "comédia animada absurda, bem boba",
+"ri": "ágil",
+"av": "nada pesado",
+"co": "família ou com amigos",
+"pq": "quem curte humor sem sentido, inclusive o dos memes",
+"nq": "quem quer enredo coerente"
+},
+"Ratatouille (2007)": {
+"cl": "comédia animada gostosa e calorosa sobre cozinha e sonho",
+"ri": "moderado",
+"av": "nada pesado; ratos podem incomodar",
+"co": "família ou a dois",
+"pq": "quem gosta de comida e de histórias de superação",
+"nq": "quem tem nojo de ratos",
+"tr": "trilha de Michael Giacchino"
+},
+"Como Se Fosse a Primeira Vez (2004)": {
+"cl": "comédia romântica leve, doce e engraçada",
+"ri": "leve",
+"av": "humor adulto leve",
+"co": "a dois",
+"pq": "quem gosta de comédia romântica com um toque de ficção",
+"nq": "quem quer realismo",
+"pa": "Click"
+},
+"Click (2006)": {
+"cl": "comédia com drama emocional sobre tempo e família",
+"ri": "moderado",
+"av": "humor adulto leve, doença e morte",
+"co": "a dois ou em família adulta",
+"pq": "quem aprecia comédias que terminam em lágrimas",
+"nq": "quem quer só humor",
+"pa": "Como Se Fosse a Primeira Vez"
+},
+"Fumar Provoca Tosse (2022)": {
+"cl": "comédia absurda e curta de Quentin Dupieux, com super-heróis fracassados",
+"ri": "ágil",
+"av": "gore cômico, humor negro",
+"co": "com amigos",
+"pq": "fãs de humor absurdo e de Dupieux",
+"nq": "quem espera filme de super-herói tradicional",
+"pa": "Yannick, Réalité"
+},
+"Yannick (2023)": {
+"cl": "comédia curta e seca sobre um espectador que perde a paciência no teatro",
+"ri": "ágil",
+"av": "ameaça com arma, sem violência gráfica",
+"co": "a dois ou com amigos",
+"pq": "quem gosta de humor seco e absurdo",
+"nq": "quem quer enredo longo",
+"pa": "Fumar Provoca Tosse"
+},
+"Réalité (2014)": {
+"cl": "comédia surreal sobre cinema, sonho e obsessão",
+"ri": "moderado",
+"av": "violência leve e estranheza",
+"co": "sozinho ou com amigos",
+"pq": "fãs de Dupieux e de metalinguagem",
+"nq": "quem quer lógica",
+"pa": "Daaaaaalí!",
+"cf": "média"
+},
+"Daaaaaalí! (2023)": {
+"cl": "comédia surreal de sonhos dentro de sonhos, sobre Salvador Dalí",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "sozinho ou com amigos",
+"pq": "quem ama surrealismo e humor absurdo",
+"nq": "quem quer biografia convencional",
+"pa": "Réalité",
+"cf": "média"
+},
+"Tampopo (1985)": {
+"cl": "comédia japonesa deliciosa sobre comida, com episódios soltos",
+"ri": "moderado",
+"av": "cenas sensuais com comida",
+"co": "a dois ou com amigos",
+"pq": "quem ama comida e humor sutil",
+"nq": "quem não gosta de cenas fragmentadas",
+"pa": "O Sabor do Chá"
+},
+"O Sabor do Chá (2004)": {
+"cl": "comédia familiar excêntrica, doce e contemplativa",
+"ri": "lento",
+"av": "nada pesado",
+"co": "família ou a dois",
+"pq": "quem gosta de humor suave e imagens poéticas",
+"nq": "quem quer ritmo",
+"pa": "Tampopo"
+},
+"Big Man Japan (2007)": {
+"cl": "comédia de monstros em estilo falso documentário, melancólica",
+"ri": "lento",
+"av": "violência cômica",
+"co": "sozinho ou com amigos",
+"pq": "quem curte humor japonês estranho e paródia de super-heróis",
+"nq": "quem quer ação de verdade",
+"pa": "Symbol"
+},
+"Survive Style 5+ (2004)": {
+"cl": "comédia japonesa colorida e caótica, de várias histórias que se cruzam",
+"ri": "ágil",
+"av": "violência cômica, sexo",
+"co": "com amigos",
+"pq": "quem gosta de humor japonês absurdo e cult",
+"nq": "quem quer trama linear",
+"cf": "média"
 }
 };
