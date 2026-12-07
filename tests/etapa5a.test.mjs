@@ -67,7 +67,12 @@ ok((await call('tSub')).status === 403 && (await call()).status === 403, 'relat�
 const R1 = await (await call('tDono')).json();
 ok(R1.all.length === CATALOG.length && new Set(R1.all.map((x) => x.t)).size === CATALOG.length, 'CSV do catálogo inteiro tem todos os filmes, uma vez cada');
 ok(R1.total === CATALOG.length && Object.values(R1.counts).reduce((a, b) => a + b, 0) === CATALOG.length, 'relatório cobre o catálogo inteiro (cada filme em um estado)');
-ok(R1.queue[0].t === PEND && R1.queue[0].rec === 2 && R1.queue[0].sav === 1, 'fila começa pelo filme mais indicado/salvo ainda sem conferência');
+if (PEND) ok(R1.queue[0].t === PEND && R1.queue[0].rec === 2 && R1.queue[0].sav === 1, 'fila começa pelo filme mais indicado/salvo ainda sem conferência');
+else ok(R1.counts.pendente === 0 && R1.queue.every((x) => x.st !== 'confirmado'), 'catálogo todo conferido: fila só com o que precisa reconferir');
+{ // a ordem da fila pela procura, com dados de teste (não depende do estado real do _onde.js)
+  const rq = vodReport(Date.parse('2026-12-10T12:00:00-03:00'), {}, { [titles[3]]: { rec: 2, sav: 1 } }, titles.slice(0, 10));
+  ok(rq.queue[0].t === titles[3] && rq.queue.length === 10, 'fila começa pelo filme mais indicado/salvo ainda sem conferência (dados de teste)');
+}
 ok(!R1.queue.some((x) => x.t === titles[499] && x.rec), 'indicações do próprio dono não contam como procura');
 DBFAIL = true; const R2 = await (await call('tDono')).json(); DBFAIL = false;
 ok(R2.partial === true && R2.total === CATALOG.length, 'sem banco: relatório sai mesmo assim (avisa que ignorou a procura)');
