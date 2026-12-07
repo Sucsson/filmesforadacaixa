@@ -1,7 +1,7 @@
 import { json, getUser, isAdmin, isAdminEmail, db } from '../../_lib.js';
 import { vodReport } from '../../_vod.js';
 // Painel do dono: relatório de cobertura do mapa "Onde assistir" (VOD).
-// A fila de conferência põe na frente os filmes que o FDC mais indicou (trilha e chat) e que as pessoas mais salvaram.
+// A fila de conferência põe na frente os filmes que o Pipoca com Feijão mais indicou (trilha e chat) e que as pessoas mais salvaram.
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!isAdmin(user, env)) return json({ error: 'proibido' }, 403);

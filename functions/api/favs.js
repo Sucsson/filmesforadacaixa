@@ -3,7 +3,7 @@ import { json, db } from '../_lib.js';
 // Favoritos do Público: os títulos mais bem avaliados pelos usuários (o 👍 e o 👎 que cada pessoa marca nos filmes).
 // Só entram títulos com votos suficientes de pessoas diferentes e maioria de 👍. A ordem usa o limite inferior de Wilson:
 // 9 de 10 positivos fica à frente de 3 de 3, porque tem mais gente confirmando.
-// Antes era a lista "Favoritos do FDC", marcada à mão pelo dono (site_config.owner_favs), que deixou de existir.
+// Antes era a lista "Favoritos do Pipoca com Feijão", marcada à mão pelo dono (site_config.owner_favs), que deixou de existir.
 export const FAV_CFG = { MIN_VOTES: 3, MIN_RATIO: 0.7, MAX: 30 };
 const TITLES = new Set(CATALOG.map((d) => d[0]));
 

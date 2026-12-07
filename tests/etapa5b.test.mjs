@@ -92,7 +92,7 @@ async function site(url, sess, ua) {
   await new Promise((r) => setTimeout(r, 400));
   return { w, d: w.document, sent };
 }
-let S = await site('https://filmesforadacaixa.com.br/?utm_source=instagram', null);
+let S = await site('https://pipocacomfeijao.com.br/?utm_source=instagram', null);
 ok(S.sent.length === 1 && S.sent[0].k === 'visita' && S.sent[0].src === 'instagram' && /^[A-Za-z0-9]{16,40}$/.test(S.sent[0].sid) && !S.sent[0].auth, 'visitante: visita anônima com a origem (Instagram)');
 S.d.querySelector('#hero [data-trilha]').click(); await new Promise((r) => setTimeout(r, 30));
 ok(S.sent.some((e) => e.k === 'cta') && S.sent.some((e) => e.k === 'trilha_inicio'), 'chamada principal e início da trilha contados');
@@ -104,9 +104,9 @@ S.d.querySelector('#trBack').click(); await new Promise((r) => setTimeout(r, 20)
 S.d.querySelector('#trBody [data-a]').click(); await new Promise((r) => setTimeout(r, 20));
 ok(S.sent.filter((e) => e.k === 'trilha_q' && e.s === 1).length === 1, 'voltar e responder de novo não conta duas vezes');
 const sid1 = S.sent[0].sid;
-S = await site('https://filmesforadacaixa.com.br/', null, 'Mozilla/5.0 (iPhone) Instagram 300.0');
+S = await site('https://pipocacomfeijao.com.br/', null, 'Mozilla/5.0 (iPhone) Instagram 300.0');
 ok(S.sent[0].src === 'instagram', 'navegador do app do Instagram reconhecido como origem');
-S = await site('https://filmesforadacaixa.com.br/?ref=abc123', { access_token: 'tok', user: { id: 'u1', email: 'gr@ex.com' } });
+S = await site('https://pipocacomfeijao.com.br/?ref=abc123', { access_token: 'tok', user: { id: 'u1', email: 'gr@ex.com' } });
 const at = S.sent.find((e) => e.k === 'ativo'), vi = S.sent.find((e) => e.k === 'visita');
 ok(S.sent[0].src === 'indicacao', 'link de indicação vira a origem "indicação"');
 ok(at && at.auth === 'Bearer tok' && vi && !vi.auth, 'logado: "ativo" vai com o login (para retenção), a visita segue anônima');

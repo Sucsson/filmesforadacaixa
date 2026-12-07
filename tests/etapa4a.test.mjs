@@ -69,7 +69,7 @@ const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8').replace(/^import \{
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const day = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
 async function page(catRows, me = { loggedIn: true, active: true, email: 'sub@ex.com' }) {
-  const dom = new JSDOM(html, { url: 'https://filmesforadacaixa.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
+  const dom = new JSDOM(html, { url: 'https://pipocacomfeijao.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   w.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'tok', user: { id: 'u1', email: me.email } } } }), onAuthStateChange() {}, signOut: async () => {} }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }), upsert: async () => ({}) }) };
   const R = (b) => ({ ok: true, status: 200, json: async () => b });

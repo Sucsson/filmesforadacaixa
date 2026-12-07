@@ -7,6 +7,6 @@ export const onRequestPost = async ({ request, env }) => {
   const e = lower(email), n = Math.floor(Number(qty));
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return json({ error: 'e-mail inválido' }, 400);
   if (!(n >= 1 && n <= 100)) return json({ error: 'quantidade de 1 a 100' }, 400);
-  const balance = await addChatCredits(env, e, n, 'dono', 'Cortesia do FDC');
+  const balance = await addChatCredits(env, e, n, 'dono', 'Cortesia do Pipoca com Feijão');
   return json({ ok: true, balance });
 };

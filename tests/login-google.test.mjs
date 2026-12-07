@@ -30,7 +30,7 @@ const UAS = {
   facebook: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/490.0]',
   webviewAndroid: 'Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36',
 };
-async function page(ua, { google = true, session = false, ls = {}, gcid = '', url = 'https://filmesforadacaixa.com.br/', dead = false } = {}) {
+async function page(ua, { google = true, session = false, ls = {}, gcid = '', url = 'https://pipocacomfeijao.com.br/', dead = false } = {}) {
   const dom = new JSDOM(html, { url, runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   Object.defineProperty(w.navigator, 'userAgent', { value: ua });
@@ -73,7 +73,7 @@ for (const k of ['instaIphone', 'instaAndroid', 'facebook', 'webviewAndroid']) {
   w.eval("askLogin('chat')"); d.getElementById('lgNews').checked = true;
   d.querySelector('#dLogin [data-google]').click(); await sleep(20);
   const o = calls.oauth[0];
-  ok(o && o.provider === 'google' && o.options.redirectTo === 'https://filmesforadacaixa.com.br/', 'toque no botão abre o Google e volta para o site');
+  ok(o && o.provider === 'google' && o.options.redirectTo === 'https://pipocacomfeijao.com.br/', 'toque no botão abre o Google e volta para o site');
   ok(JSON.parse(w.localStorage.getItem('filmes-apos-login')) === 'chat', 'depois de entrar, segue para onde a pessoa ia (ex.: chat)');
   ok(!!JSON.parse(w.localStorage.getItem('fdc:mkt')), 'opt-in de novidades guardado para gravar na volta'); }
 // Trilha
@@ -91,18 +91,18 @@ for (const k of ['instaIphone', 'instaAndroid', 'facebook', 'webviewAndroid']) {
   ok(calls.update.length === 1 && calls.update[0].data.marketing === true && !JSON.parse(w.localStorage.getItem('fdc:mkt')), 'volta do Google: "quero novidades" gravado na conta'); }
 { const { calls } = await page(UAS.desktop, { session: true }); ok(calls.update.length === 0, 'sem opt-in, nada é alterado na conta'); }
 
-// Google voltando direto para o site (com GOOGLE_CLIENT_ID): a tela do Google mostra filmesforadacaixa.com.br
+// Google voltando direto para o site (com GOOGLE_CLIENT_ID): a tela do Google mostra pipocacomfeijao.com.br
 { const { d, calls, w } = await page(UAS.safariIphone, { gcid: 'cid.apps.googleusercontent.com' });
   d.querySelector('#dLogin [data-google]').click(); await sleep(50);
   const u = calls.go[0] ? new URL(calls.go[0]) : null, g = JSON.parse(w.localStorage.getItem('fdc:gid') || 'null');
-  ok(u && u.host === 'accounts.google.com' && u.searchParams.get('client_id') === 'cid.apps.googleusercontent.com' && u.searchParams.get('redirect_uri') === 'https://filmesforadacaixa.com.br/' && calls.oauth.length === 0, 'com o ID do cliente: Google volta direto para filmesforadacaixa.com.br (sem o endereço do Supabase)');
+  ok(u && u.host === 'accounts.google.com' && u.searchParams.get('client_id') === 'cid.apps.googleusercontent.com' && u.searchParams.get('redirect_uri') === 'https://pipocacomfeijao.com.br/' && calls.oauth.length === 0, 'com o ID do cliente: Google volta direto para pipocacomfeijao.com.br (sem o endereço do Supabase)');
   ok(g && u.searchParams.get('state') === g.state && /^[0-9a-f]{64}$/.test(u.searchParams.get('nonce')) && u.searchParams.get('nonce') !== g.nonce, 'state e nonce (com hash) protegem a volta'); }
-{ const { calls, w } = await page(UAS.safariIphone, { gcid: 'cid', url: 'https://filmesforadacaixa.com.br/#id_token=TOKEN123&state=S1', ls: { 'fdc:gid': { nonce: 'N1', state: 'S1', at: Date.now() } } });
+{ const { calls, w } = await page(UAS.safariIphone, { gcid: 'cid', url: 'https://pipocacomfeijao.com.br/#id_token=TOKEN123&state=S1', ls: { 'fdc:gid': { nonce: 'N1', state: 'S1', at: Date.now() } } });
   ok(calls.idt[0] && calls.idt[0].provider === 'google' && calls.idt[0].token === 'TOKEN123' && calls.idt[0].nonce === 'N1', 'volta do Google: entra no Supabase com o token');
   ok(!w.location.hash.includes('id_token'), 'o token some do endereço'); }
-{ const { calls } = await page(UAS.safariIphone, { gcid: 'cid', url: 'https://filmesforadacaixa.com.br/#id_token=TOKEN123&state=OUTRO', ls: { 'fdc:gid': { nonce: 'N1', state: 'S1', at: Date.now() } } });
+{ const { calls } = await page(UAS.safariIphone, { gcid: 'cid', url: 'https://pipocacomfeijao.com.br/#id_token=TOKEN123&state=OUTRO', ls: { 'fdc:gid': { nonce: 'N1', state: 'S1', at: Date.now() } } });
   ok(calls.idt.length === 0, 'state diferente (link forjado): não entra'); }
-{ const { calls, d } = await page(UAS.safariIphone, { gcid: 'cid', url: 'https://filmesforadacaixa.com.br/#error=access_denied&state=S1', ls: { 'fdc:gid': { nonce: 'N1', state: 'S1', at: Date.now() } } });
+{ const { calls, d } = await page(UAS.safariIphone, { gcid: 'cid', url: 'https://pipocacomfeijao.com.br/#error=access_denied&state=S1', ls: { 'fdc:gid': { nonce: 'N1', state: 'S1', at: Date.now() } } });
   ok(calls.idt.length === 0 && !d.getElementById('dLogin').open, 'cancelou no Google: volta ao site sem erro'); }
 
 // Sessão encerrada em outro aparelho: o site percebe, sai só daqui e mostra "Entrar" (antes ficava "Conta grátis" travada)

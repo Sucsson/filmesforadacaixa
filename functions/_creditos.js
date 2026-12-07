@@ -23,7 +23,7 @@ export const PUBLIC_RULES = [
 
 export const LABELS = {
   saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
-  indicacao: 'Amigo indicado assinou', dono: 'Cortesia do FDC', pix: 'Compra no Pix (antiga)', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
+  indicacao: 'Amigo indicado assinou', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix (antiga)', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
 };
 
 const E = encodeURIComponent;

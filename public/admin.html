@@ -1,8 +1,8 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel de Controle · Filmes Fora da Caixa</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png"><meta name="robots" content="noindex">
+<title>Painel de Controle · Pipoca com Feijão</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
-/* Painel de Controle · Filmes Fora da Caixa
+/* Painel de Controle · Pipoca com Feijão
    Tema escuro de sala de cinema, com o vinho, o dourado e o creme da marca. */
 :root{color-scheme:dark;--bg:#110c0d;--bg2:#181113;--card:#1c1517;--card2:#241b1e;--line:#33262a;--ink:#f6ece0;--soft:#b5a49c;--mute:#8a7a74;--gold:#f0c43c;--gold2:#ffd76a;--wine:#a51d26;--wine2:#c8283a;--teal:#4fa3a8;--green:#3fb37f;--rose:#ff8fa3;--cond:'Barlow Condensed','Arial Narrow',sans-serif;--serif:Fraunces,Georgia,serif}
 *{box-sizing:border-box}
@@ -122,7 +122,7 @@ main{max-width:none}
 .fun td.lb{text-align:left;width:46%}.fun tr.sep td{border-top:2px solid var(--line);padding-top:12px}
 .drop{color:var(--rose)}.mnote{font-size:12.3px;color:var(--mute);line-height:1.5;margin:8px 0 0}
 </style></head><body><div class="shell">
-<aside class="side"><div class="brand"><b><span class="b1">Filmes</span><em>Fora da Caixa</em></b><span>Painel de Controle</span></div>
+<aside class="side"><div class="brand"><b><span class="b1">Pipoca</span><em>com Feijão</em></b><span>Painel de Controle</span></div>
 <a class="back" href="/">← Voltar ao site</a>
 <nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#creditos"><i>🪙</i>Créditos</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
 </aside>
@@ -392,7 +392,7 @@ async function drawMet() {
     <p class="mnote">No período: ${n(P.trilha)} indicações pela trilha e ${n(P.chat)} pelo chat, para ${n(P.people)} ${P.people === 1 ? 'pessoa' : 'pessoas'}. ${n(cnt('assinar', 0, ''))} ${cnt('assinar', 0, '') === 1 ? 'pessoa abriu' : 'pessoas abriram'} a tela da assinatura.</p></div>
   <div class="card"><h2>Origem e Instagram</h2>
     <table class="dt"><tr><th>Origem</th><th>Visit.</th><th>Trilha</th><th>Acesso</th><th>Contas</th><th>Assin.</th></tr>${srcRows || '<tr><td colspan="6">Nada contado ainda.</td></tr>'}</table>
-    <p class="mnote">Origem = de onde a pessoa chegou na primeira visita (link com <b>?utm_source=instagram</b>, navegador do Instagram, indicação etc.). "Contas" são as que entraram no site no período; "Assin." quantas delas já pagaram a assinatura. Visualizações, retenção dos vídeos, salvamentos, comentários e visitas ao perfil ficam no Instagram (Insights): o site não tem acesso a eles. Dica: use <b>filmesforadacaixa.com.br/?utm_source=instagram</b> no link da bio.</p></div>
+    <p class="mnote">Origem = de onde a pessoa chegou na primeira visita (link com <b>?utm_source=instagram</b>, navegador do Instagram, indicação etc.). "Contas" são as que entraram no site no período; "Assin." quantas delas já pagaram a assinatura. Visualizações, retenção dos vídeos, salvamentos, comentários e visitas ao perfil ficam no Instagram (Insights): o site não tem acesso a eles. Dica: use <b>pipocacomfeijao.com.br/?utm_source=instagram</b> no link da bio.</p></div>
   <div class="card"><h2>Retenção e assinatura</h2>
     ${tot([[n(R.active), 'pessoas ativas no período'], [n(R.active7), 'ativas nos últimos 7 dias'], [pct(R.returning, R.active), 'voltaram em 2+ dias'], [String(R.avgDays || 0).replace('.', ','), 'dias de uso por pessoa']])}
     <table class="dt"><tr><th></th><th>No período</th></tr><tr><td>Assinaturas novas</td><td>${n(S.new)}</td></tr><tr><td>Cancelamentos</td><td>${n(S.cancelled)}</td></tr><tr><td>Pausas</td><td>${n(S.paused)}</td></tr><tr><td>Assinantes que usaram o site</td><td>${n(R.activeSubs)}</td></tr><tr><td>Pessoas que usaram o sorteio</td><td>${n(R.roll)}</td></tr><tr><td>Assinantes pagantes agora</td><td>${n(S.paying)}${S.courtesy ? ' + ' + n(S.courtesy) + ' cortesia' + (S.courtesy > 1 ? 's' : '') : ''}</td></tr></table>
@@ -423,7 +423,7 @@ async function drawVod() {
   <p class="msg">Conferência em dia (até ${j.validity} dias) em ${pc(j.checked)} do catálogo. "Sem confirmação" não é indisponibilidade comprovada: só que nenhuma plataforma foi confirmada na última conferência. No site aparece só o nome das plataformas confirmadas, com ✅, sem links, preços ou tipo de acesso.</p>
   ${j.platforms.length ? '<table class="dt"><tr><th>Plataforma</th><th>Filmes confirmados</th></tr>' + j.platforms.map((p) => `<tr><td>✅ ${esc(p.s)}</td><td>${n(p.n)}</td></tr>`).join('') + '</table>' : ''}
   <h2 style="font-size:15px;margin-top:14px">Próximos a conferir (${n(j.queue.length)})</h2>
-  <p class="msg">Na frente, os filmes que o FDC mais indicou (trilha e chat) e que mais gente salvou; depois divergentes, vencidos e pendentes.${j.partial ? ' (Não consegui ler indicações/listas agora; a ordem ignora a procura.)' : ''}</p>
+  <p class="msg">Na frente, os filmes que o Pipoca com Feijão mais indicou (trilha e chat) e que mais gente salvou; depois divergentes, vencidos e pendentes.${j.partial ? ' (Não consegui ler indicações/listas agora; a ordem ignora a procura.)' : ''}</p>
   ${j.queue.length ? '<ul>' + j.queue.slice(0, 40).map(row).join('') + '</ul>' : '<p class="msg">Nada na fila. 🎉</p>'}
   <div class="lbtns"><button type="button" id="vodCsv">⬇️ Baixar fila completa (CSV)</button></div>
   <p class="msg" style="margin-top:10px">Referência de mercado: levantamento da ANCINE (${esc(j.ancine.data)}) com ${j.ancine.plataformas} plataformas e mais de ${esc(j.ancine.obras)} obras. É um inventário, não disponibilidade em tempo real: cada filme continua sendo conferido na página da plataforma. Dados em functions/_onde.js (data e página de origem de cada confirmação).</p>`;

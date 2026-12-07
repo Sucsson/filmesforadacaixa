@@ -81,7 +81,7 @@ AI.push('O FDC é uma plataforma de curadoria, não um streaming.\nTIPO: fdc\nSU
 let r = await call(Q('Posso assistir aos filmes pelo site?'), 'tS');
 ok(r.s === 200 && r.j.fdc === true && bal('sub@ex.com') === 5 && r.j.chat === 5, 'dúvida sobre o FDC não desconta crédito');
 ok(r.j.reply === 'O FDC é uma plataforma de curadoria, não um streaming.' && r.j.next.length === 2 && r.j.next[0] === 'Como funciona o HYPAR?', 'linhas de controle saem da resposta; sugestões vêm separadas');
-ok(sys().includes('BASE DO FDC') && LAST.system.some((b) => b.cache_control && b.text.startsWith('CATÁLOGO')) && LAST.system[0].text.includes('NÃO é streaming'), 'IA recebe a base do FDC antes do catálogo (que fica em cache)');
+ok(sys().includes('BASE DO PIPOCA COM FEIJÃO') && LAST.system.some((b) => b.cache_control && b.text.startsWith('CATÁLOGO')) && LAST.system[0].text.includes('NÃO é streaming'), 'IA recebe a base do FDC antes do catálogo (que fica em cache)');
 ok(!sys().includes('(privados, só desta pessoa)'), 'pergunta geral não busca dados da conta');
 ok(T.events.filter((e) => e.kind === 'chat_fdc').length === 1, 'dúvida sobre o FDC registrada (para o limite diário)');
 
@@ -124,7 +124,7 @@ ok(!sys().includes('bia@ex.com') && !d8.includes('77') && !d8.includes('@bia') &
 AI.push('Na conta grátis você tem 3 indicações.\nTIPO: fdc\nSUGESTÕES: Como funciona a assinatura?\nFILMES: nenhum');
 r = await call({ messages: [{ role: 'user', content: 'como funcionam minhas indicações grátis?' }], conv: 'convana00001' }, 'tA');
 ok(r.s === 200 && r.j.picks.used === 0 && r.j.fdc && r.j.next.length === 1, 'conta grátis: dúvida sobre o FDC não gasta indicação');
-ok(sys().includes('Indicações grátis usadas: 0 de 3') && sys().includes('Se a pessoa só perguntar sobre o FDC'), 'conta grátis: IA vê as indicações da pessoa');
+ok(sys().includes('Indicações grátis usadas: 0 de 3') && sys().includes('Se a pessoa só perguntar sobre o Pipoca com Feijão'), 'conta grátis: IA vê as indicações da pessoa');
 
 // 10. GET entrega os botões sugeridos
 r = await call(null, 'tS', 'GET');

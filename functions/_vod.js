@@ -62,7 +62,7 @@ export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATA
     if (v.st === 'confirmado') for (const s of v.p) plat[s] = (plat[s] || 0) + 1;
   }
   const total = titles.length, conf = by.confirmado.length;
-  // Fila de conferência: primeiro o que o FDC mais indicou/salvou; depois vencidos e divergentes, depois pendentes.
+  // Fila de conferência: primeiro o que o Pipoca com Feijão mais indicou/salvou; depois vencidos e divergentes, depois pendentes.
   const W = { divergente: 3, vencido: 2, pendente: 1, nao_confirmado: 0 };
   const queue = [...by.divergente, ...by.vencido, ...by.pendente, ...by.nao_confirmado.filter((x) => x.age >= 14)]
     .sort((a, b) => (b.rec * 2 + b.sav) - (a.rec * 2 + a.sav) || W[b.st] - W[a.st] || a.t.localeCompare(b.t, 'pt'));
