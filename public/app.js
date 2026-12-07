@@ -73,6 +73,18 @@ async function initSupabase() {
     SESSION = session;
     if (changed) refreshMe();
   });
+  // Entrou (ou saiu) em outra aba, por exemplo pelo link do e-mail: esta aba percebe e se atualiza sozinha.
+  addEventListener('storage', (e) => { if (!e.key || /^sb-.*-auth-token/.test(e.key)) syncAuth(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncAuth(); });
+  addEventListener('focus', syncAuth);
+}
+async function syncAuth() {
+  if (!sb) return;
+  try {
+    const { data } = await sb.auth.getSession(), s = data && data.session;
+    if ((s && s.user && s.user.id) === (SESSION && SESSION.user && SESSION.user.id)) return;
+    SESSION = s; await refreshMe();
+  } catch (e) {}
 }
 const authHeaders = () => (SESSION && SESSION.access_token ? { authorization: `Bearer ${SESSION.access_token}` } : {});
 const api = (path, opts = {}) => fetch(path, { ...opts, headers: { 'content-type': 'application/json', ...authHeaders(), ...(opts.headers || {}) } });
@@ -94,6 +106,8 @@ async function refreshMe() {
   if (ME.loggedIn) await loadUserState();
   if (ME.loggedIn) bindRef();
   setMode();
+  // Já entrou: a janela "Entrar" (esperando o link do e-mail) não faz mais sentido nesta aba.
+  const dl = document.getElementById('dLogin'); if (ME.loggedIn && dl && dl.open) dl.close();
 }
 
 // ---------- avaliações e lista sincronizadas ----------
