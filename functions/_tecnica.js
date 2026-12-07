@@ -734,5 +734,281 @@ export default {
 "el": "Alejandro Jodorowsky (o Alquimista); Horacio Salinas; Ramona Saunders; Juan Ferrara",
 "cu": "O financiamento veio de Allen Klein, empresário dos Beatles e dos Rolling Stones.",
 "cf": "média"
+},
+"House (Hausu, 1977)": {
+"di": "Nobuhiko Obayashi",
+"ro": "Chiho Katsura",
+"el": "Kimiko Ikegami (protagonista); Yoko Minamida; Kumiko Ohba",
+"cu": "A história partiu de ideias da filha do diretor, ainda criança.",
+"cf": "média"
+},
+"Hundreds of Beavers (2022)": {
+"di": "Mike Cheslik",
+"ro": "Mike Cheslik e Ryland Tews",
+"el": "Ryland Tews (protagonista); Olivia Graves; Doug Mancheski",
+"cf": "média"
+},
+"I Sell the Dead (2008)": {
+"di": "Glenn McQuaid",
+"ro": "Glenn McQuaid",
+"el": "Dominic Monaghan (Lost, O Senhor dos Anéis); Larry Fessenden; Ron Perlman (Hellboy); Angus Scrimm"
+},
+"Eu Sou um Cyborg, e Daí? (2006)": {
+"di": "Park Chan-wook",
+"ro": "Park Chan-wook e Chung Seo-kyung",
+"el": "Im Soo-jung; Rain (Jung Ji-hoon)"
+},
+"Estou Pensando em Acabar com Tudo (2020)": {
+"di": "Charlie Kaufman",
+"ro": "Charlie Kaufman",
+"el": "Jessie Buckley; Jesse Plemons; Toni Collette; David Thewlis",
+"ba": "romance de Iain Reid"
+},
+"Infinity Pool (2023)": {
+"di": "Brandon Cronenberg",
+"ro": "Brandon Cronenberg",
+"el": "Alexander Skarsgård (protagonista); Mia Goth; Cleopatra Coleman"
+},
+"John Dies at the End (2012)": {
+"di": "Don Coscarelli (Fantasma)",
+"ro": "Don Coscarelli",
+"el": "Chase Williamson; Rob Mayes; Paul Giamatti; Clancy Brown",
+"ba": "romance de David Wong (Jason Pargin)"
+},
+"Tipos de Gentileza (2024)": {
+"di": "Yorgos Lanthimos",
+"ro": "Yorgos Lanthimos e Efthimis Filippou",
+"el": "Jesse Plemons; Emma Stone; Willem Dafoe; Margaret Qualley; Hong Chau",
+"pr": "Jesse Plemons ganhou o prêmio de melhor ator em Cannes 2024"
+},
+"Kung-Fusão (2004)": {
+"di": "Stephen Chow",
+"ro": "Stephen Chow (com outros roteiristas)",
+"el": "Stephen Chow (protagonista e diretor); Yuen Wah; Yuen Qiu"
+},
+"Kung Fury (2015)": {
+"di": "David Sandberg",
+"ro": "David Sandberg",
+"el": "David Sandberg (protagonista); Jorma Taccone; David Hasselhoff",
+"cu": "Foi financiado por crowdfunding."
+},
+"Life After Beth (2014)": {
+"di": "Jeff Baena",
+"ro": "Jeff Baena",
+"el": "Aubrey Plaza (protagonista); Dane DeHaan; John C. Reilly; Molly Shannon; Anna Kendrick"
+},
+"Little Otik (2000)": {
+"di": "Jan Švankmajer",
+"ro": "Jan Švankmajer",
+"el": "Veronika Žilková; Jan Hartl; Kristina Adamcová",
+"ba": "conto popular tcheco recolhido por Karel Jaromír Erben"
+},
+"A Pequena Loja dos Horrores (1986)": {
+"di": "Frank Oz",
+"ro": "Howard Ashman",
+"el": "Rick Moranis (protagonista); Ellen Greene; Vincent Gardenia; Steve Martin",
+"ba": "musical de Howard Ashman e Alan Menken, que por sua vez é baseado no filme de 1960 de Roger Corman"
+},
+"Liquid Sky (1982)": {
+"di": "Slava Tsukerman",
+"el": "Anne Carlisle (protagonista); Paula E. Sheppard; Bob Brady",
+"cf": "média"
+},
+"A Estrada Perdida (1997)": {
+"di": "David Lynch",
+"ro": "David Lynch e Barry Gifford",
+"el": "Bill Pullman; Patricia Arquette; Balthazar Getty; Robert Blake"
+},
+"Léolo (1992)": {
+"di": "Jean-Claude Lauzon",
+"ro": "Jean-Claude Lauzon",
+"el": "Maxime Collin (protagonista); Ginette Reno; Julien Guiomar"
+},
+"Man Bites Dog (1992)": {
+"di": "Rémy Belvaux, André Bonzel e Benoît Poelvoorde",
+"el": "Benoît Poelvoorde (protagonista)"
+},
+"Os Homens que Encaravam Cabras (2009)": {
+"di": "Grant Heslov",
+"ro": "Peter Straughan",
+"el": "George Clooney; Ewan McGregor; Jeff Bridges; Kevin Spacey",
+"ba": "livro de não ficção de Jon Ronson"
+},
+"Meet the Feebles (1989)": {
+"di": "Peter Jackson",
+"ro": "Peter Jackson, Fran Walsh, Danny Mulheron e Stephen Sinclair",
+"cu": "Peter Jackson dirigiu depois a trilogia O Senhor dos Anéis."
+},
+"Meet the Hollowheads (1989)": {
+"el": "John Glover; Nancy Mette; Anne Ramsey (Os Goonies)",
+"cf": "baixa"
+},
+"Michigan Lake Monster": {
+"di": "Mike Cheslik",
+"ro": "Mike Cheslik e Ryland Tews",
+"el": "Ryland Tews (protagonista)",
+"cu": "É da mesma dupla de Hundreds of Beavers.",
+"cf": "média"
+},
+"MirrorMask (2005)": {
+"di": "Dave McKean",
+"ro": "Neil Gaiman",
+"el": "Stephanie Leonidas (protagonista); Jason Barry; Rob Brydon; Gina McKee"
+},
+"Mumsy, Nanny, Sonny and Girly (1970)": {
+"di": "Peter Collinson",
+"el": "Pat Heywood; Vanessa Howard; Imogen Hassall",
+"cf": "média"
+},
+"Mistérios e Paixões (Naked Lunch, 1991)": {
+"di": "David Cronenberg",
+"ro": "David Cronenberg",
+"el": "Peter Weller (protagonista; RoboCop); Judy Davis; Ian Holm; Roy Scheider",
+"ba": "romance de William S. Burroughs"
+},
+"Demônio de Neon (2016)": {
+"di": "Nicolas Winding Refn",
+"ro": "Nicolas Winding Refn, Mary Laws e Polly Stenham",
+"el": "Elle Fanning (protagonista); Jena Malone; Bella Heathcote; Keanu Reeves; Abbey Lee",
+"pr": "Competiu pela Palma de Ouro em Cannes 2016"
+},
+"Nothing But Trouble (1991)": {
+"di": "Dan Aykroyd",
+"ro": "Dan Aykroyd",
+"el": "Chevy Chase; Dan Aykroyd; John Candy; Demi Moore",
+"cu": "Foi a estreia de Dan Aykroyd como diretor."
+},
+"November (2017)": {
+"di": "Rainer Sarnet",
+"el": "Rea Lest (protagonista); Jörgen Liik",
+"ba": "romance Rehepapp, de Andrus Kivirähk",
+"cf": "média"
+},
+"Paradise Hills (2019)": {
+"di": "Alice Waddington",
+"el": "Emma Roberts (protagonista); Danielle Macdonald; Awkwafina; Milla Jovovich; Eiza González"
+},
+"O Fantasma do Paraíso (1974)": {
+"di": "Brian De Palma",
+"ro": "Brian De Palma",
+"el": "Paul Williams (também compôs as músicas); William Finley; Jessica Harper; Gerrit Graham"
+},
+"Possessão (1981)": {
+"di": "Andrzej Żuławski",
+"ro": "Andrzej Żuławski e Frederic Tuten",
+"el": "Isabelle Adjani; Sam Neill; Heinz Bennent",
+"pr": "Isabelle Adjani ganhou o prêmio de melhor atriz em Cannes 1981"
+},
+"Repo Man (1984)": {
+"di": "Alex Cox",
+"ro": "Alex Cox",
+"el": "Emilio Estevez (protagonista); Harry Dean Stanton; Tracey Walter; Olivia Barash"
+},
+"The Rocky Horror Picture Show (1975)": {
+"di": "Jim Sharman",
+"ro": "Jim Sharman e Richard O'Brien",
+"el": "Tim Curry; Susan Sarandon; Barry Bostwick; Richard O'Brien; Meat Loaf",
+"ba": "musical de teatro de Richard O'Brien",
+"cu": "Virou clássico das sessões da meia-noite, com a plateia participando."
+},
+"Scanners (1981)": {
+"di": "David Cronenberg",
+"ro": "David Cronenberg",
+"el": "Stephen Lack; Jennifer O'Neill; Patrick McGoohan; Michael Ironside"
+},
+"Schizopolis (1996)": {
+"di": "Steven Soderbergh",
+"ro": "Steven Soderbergh",
+"el": "Steven Soderbergh (também atua, em dois papéis); Betsy Brantley; David Jensen",
+"cf": "média"
+},
+"Mamãe é de Morte (Serial Mom, 1994)": {
+"di": "John Waters",
+"ro": "John Waters",
+"el": "Kathleen Turner (protagonista); Sam Waterston; Ricki Lake; Matthew Lillard"
+},
+"Sasquatch Sunset (2024)": {
+"di": "David Zellner e Nathan Zellner",
+"ro": "David Zellner",
+"el": "Riley Keough; Jesse Eisenberg; Nathan Zellner; Christophe Zajac-Denek"
+},
+"Matadouro 5 (1972)": {
+"di": "George Roy Hill",
+"ro": "Stephen Geller",
+"el": "Michael Sacks (protagonista); Ron Leibman; Valerie Perrine",
+"pr": "Prêmio do Júri em Cannes 1972",
+"ba": "romance de Kurt Vonnegut"
+},
+"Solaris (1972)": {
+"di": "Andrei Tarkóvski",
+"ro": "Andrei Tarkóvski e Friedrich Gorenstein",
+"el": "Natalya Bondarchuk; Donatas Banionis; Jüri Järvet",
+"pr": "Grande Prêmio do Júri em Cannes 1972",
+"ba": "romance de Stanisław Lem"
+},
+"Southland Tales (2006)": {
+"di": "Richard Kelly",
+"ro": "Richard Kelly",
+"el": "Dwayne Johnson; Seann William Scott; Sarah Michelle Gellar; Justin Timberlake; Mandy Moore",
+"pr": "Competiu pela Palma de Ouro em Cannes 2006"
+},
+"Spring (2014)": {
+"di": "Justin Benson e Aaron Moorhead",
+"ro": "Justin Benson",
+"el": "Lou Taylor Pucci (protagonista); Nadia Hilker"
+},
+"Splice (2009)": {
+"di": "Vincenzo Natali",
+"el": "Adrien Brody; Sarah Polley; Delphine Chanéac",
+"cu": "O diretor também fez Cubo."
+},
+"Suspiria (2018)": {
+"di": "Luca Guadagnino",
+"ro": "David Kajganich",
+"el": "Dakota Johnson (protagonista); Tilda Swinton; Mia Goth; Chloë Grace Moretz",
+"ba": "refilmagem do filme de Dario Argento, de 1977",
+"cu": "A trilha é de Thom Yorke, do Radiohead."
+},
+"Taxidermia (2006)": {
+"di": "György Pálfi",
+"el": "Csaba Czene; Gergő Trócsányi",
+"cf": "média"
+},
+"Tetsuo: The Iron Man (1989)": {
+"di": "Shinya Tsukamoto",
+"ro": "Shinya Tsukamoto",
+"el": "Tomorowo Taguchi; Shinya Tsukamoto (também atua); Kei Fujiwara"
+},
+"O Abominável Dr. Phibes (1971)": {
+"di": "Robert Fuest",
+"el": "Vincent Price (protagonista); Joseph Cotten; Terry-Thomas"
+},
+"Meus Vizinhos São um Terror (The 'Burbs, 1989)": {
+"di": "Joe Dante (Gremlins)",
+"ro": "Dana Olsen",
+"el": "Tom Hanks (protagonista); Bruce Dern; Carrie Fisher; Rick Ducommun; Corey Feldman"
+},
+"The Endless (2017)": {
+"di": "Justin Benson e Aaron Moorhead",
+"ro": "Justin Benson",
+"el": "Justin Benson e Aaron Moorhead (também atuam, como os irmãos); Callie Hernandez; Tate Ellington"
+},
+"A Mosca (1986)": {
+"di": "David Cronenberg",
+"ro": "Charles Edward Pogue e David Cronenberg",
+"el": "Jeff Goldblum (protagonista); Geena Davis; John Getz",
+"pr": "Oscar de melhor maquiagem",
+"ba": "conto de George Langelaan; refilmagem do filme de 1958"
+},
+"The Forbidden Zone (1980)": {
+"di": "Richard Elfman",
+"ro": "Richard Elfman e Matthew Bright",
+"el": "Hervé Villechaize; Susan Tyrrell; Gisele Lindley",
+"cu": "A trilha é de Danny Elfman, irmão do diretor, que depois fez música para Tim Burton."
+},
+"The Greasy Strangler (2016)": {
+"di": "Jim Hosking",
+"ro": "Jim Hosking e Toby Harvard",
+"el": "Michael St. Michaels (protagonista); Sky Elobar; Elizabeth De Razzo; Gil Gex"
 }
 };

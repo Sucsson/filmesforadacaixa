@@ -512,5 +512,6 @@ export default {
   "Kumiko, a Caçadora de Tesouros (2014)": {"at":"2026-12-07","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Sombras da Vida (2017)": {"at":"2026-12-07","br":[{"s":"Claro tv+","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Prime Video","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Mad God (2021)": {"at":"2026-12-07","br":[{"s":"Reserva Imovision","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
-  "O Ensaio (2022)": {"at":"2026-12-07","br":[{"s":"HBO Max","t":"assinatura","src":"conferido pelo dono (inclusão pelo Painel)"}]}
+  "O Ensaio (2022)": {"at":"2026-12-07","br":[{"s":"HBO Max","t":"assinatura","src":"conferido pelo dono (inclusão pelo Painel)"}]},
+  "American Vandal (2017)": {"at":"2026-12-07","br":[{"s":"Netflix","t":"assinatura","src":"conferido pelo dono (inclusão pelo Painel)"}]}
 };

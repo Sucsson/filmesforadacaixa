@@ -2910,5 +2910,482 @@ export default {
 "pq": "quem gosta de Will Ferrell sério e de ideias criativas",
 "nq": "quem quer humor escrachado",
 "pa": "O Show de Truman, Adaptação"
+},
+"Muito Além do Jardim (1979)": {
+"cl": "comédia sutil e melancólica sobre um homem que só conhece a TV",
+"ri": "lento",
+"av": "nada pesado",
+"co": "a dois",
+"pq": "quem gosta de sátira política discreta",
+"nq": "quem quer piada rápida",
+"pa": "Forrest Gump",
+"tr": "piano suave de Satie",
+"mf": "a versão de Eumir Deodato para 'Also Sprach Zarathustra'"
+},
+"O Show de Truman (1998)": {
+"cl": "comédia dramática sobre uma vida inteira vigiada",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "família",
+"pq": "quem gosta de ideia grande e de reflexão",
+"nq": "quem quer ação",
+"pa": "Pleasantville, Ed TV",
+"tr": "música de Philip Glass e Burkhard Dallwitz"
+},
+"Brigsby Bear (2017)": {
+"cl": "comédia dramática doce e estranha sobre o poder de contar histórias",
+"ri": "moderado",
+"av": "tema de sequestro tratado com delicadeza",
+"co": "a dois",
+"pq": "quem gosta de filmes afetuosos e esquisitos",
+"nq": "quem quer humor ácido",
+"pa": "Ed Wood, Be Kind Rewind"
+},
+"A Vida em Preto e Branco (Pleasantville, 1998)": {
+"cl": "fantasia leve com recado sobre mudança e preconceito",
+"ri": "moderado",
+"av": "preconceito e censura retratados",
+"co": "família",
+"pq": "quem gosta de fábulas bem-humoradas",
+"nq": "quem quer algo sombrio",
+"pa": "O Show de Truman"
+},
+"O Homem da Terra (2007)": {
+"cl": "filme de conversa, filosófico, quase todo numa sala",
+"ri": "lento, só diálogos",
+"av": "nada pesado",
+"co": "a dois, bom para debater depois",
+"pq": "quem gosta de ideias e de ficção científica sem efeitos",
+"nq": "quem quer ação ou imagens",
+"pa": "Meu Jantar com André, Antes do Amanhecer"
+},
+"Ensaio sobre a Cegueira (2008)": {
+"cl": "angustiante e sombrio, fábula sobre o colapso da ordem",
+"ri": "moderado",
+"av": "violência sexual, sujeira, desespero",
+"su": "tensão constante, poucos sustos",
+"co": "sozinho",
+"pq": "quem aguenta drama pesado e alegórico",
+"nq": "estômago fraco",
+"pa": "Filhos da Esperança, A Estrada",
+"nota": "Baseado no romance de José Saramago."
+},
+"El Bar (2017)": {
+"cl": "comédia de suspense claustrofóbica e caótica",
+"ri": "rápido",
+"av": "violência, humor escatológico, nudez",
+"su": "tensão, poucos sustos",
+"co": "amigos",
+"pq": "quem gosta do humor exagerado de Álex de la Iglesia",
+"nq": "quem quer um suspense sério",
+"cf": "média"
+},
+"Nothing (2003)": {
+"cl": "comédia absurda e minimalista, de baixo orçamento",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "amigos",
+"pq": "quem curte absurdo e filme de ideia única",
+"nq": "quem quer trama elaborada",
+"pa": "Cubo (mesmo diretor)"
+},
+"O Segundo Rosto (Seconds, 1966)": {
+"cl": "suspense paranoico em preto e branco, ficção científica sombria",
+"ri": "lento",
+"av": "cenas perturbadoras",
+"su": "poucos sustos; mal-estar crescente",
+"co": "sozinho",
+"pq": "fãs de Além da Imaginação e de John Frankenheimer",
+"nq": "quem quer final reconfortante",
+"pa": "Além da Imaginação",
+"tr": "trilha de Jerry Goldsmith"
+},
+"La Jetée (1962)": {
+"cl": "curta poético e melancólico, contado com fotografias",
+"ri": "lento, contemplativo; cerca de 28 minutos",
+"av": "nada pesado",
+"co": "sozinho",
+"pq": "quem quer cinema experimental curto e influente",
+"nq": "quem quer movimento e ação",
+"pa": "12 Macacos (foi inspirado nele)"
+},
+"Um Pombo Pousou num Galho Refletindo sobre a Existência (2014)": {
+"cl": "comédia absurda e melancólica em quadros fixos",
+"ri": "lento",
+"av": "cenas de crueldade (experimento com animais, violência histórica)",
+"co": "sozinho",
+"pq": "quem gosta de humor seco e cinema de autor",
+"nq": "quem quer história contínua",
+"pa": "Songs from the Second Floor, Você, os Vivos"
+},
+"Anomalisa (2015)": {
+"cl": "drama melancólico e estranho em stop-motion para adultos",
+"ri": "lento",
+"av": "cena de sexo, crise existencial",
+"co": "a dois",
+"pq": "fãs de Charlie Kaufman",
+"nq": "quem acha que animação é para crianças",
+"pa": "Quero Ser John Malkovich, Sinédoque, Nova York"
+},
+"Palm Springs (2020)": {
+"cl": "comédia romântica leve com loop temporal",
+"ri": "rápido",
+"av": "palavrões, sexo leve",
+"co": "a dois, amigos",
+"pq": "quem gosta de comédia romântica diferente",
+"nq": "quem quer drama sério",
+"pa": "Feitiço do Tempo"
+},
+"O Duplo (The Double, 2013)": {
+"cl": "comédia sombria e kafkiana sobre identidade",
+"ri": "moderado",
+"av": "humilhação, menção a suicídio",
+"su": "poucos",
+"co": "a dois",
+"pq": "quem gosta de humor sombrio e visual retrô",
+"nq": "quem quer leveza",
+"pa": "Brazil, Submarine"
+},
+"A Mulher das Dunas (1964)": {
+"cl": "suspense existencial claustrofóbico",
+"ri": "lento",
+"av": "nudez, sensação de sufoco",
+"co": "sozinho",
+"pq": "quem gosta de cinema clássico japonês",
+"nq": "quem quer ação",
+"pa": "O Rosto de Outro (mesmo diretor)",
+"tr": "música de Toru Takemitsu"
+},
+"O Rosto de Outro (1966)": {
+"cl": "drama psicológico estranho sobre rosto e identidade",
+"ri": "lento",
+"av": "cenas perturbadoras de desfiguramento",
+"co": "sozinho",
+"pq": "quem gosta de cinema de arte japonês",
+"nq": "quem quer ritmo",
+"pa": "A Mulher das Dunas, Os Olhos sem Rosto",
+"tr": "música de Toru Takemitsu"
+},
+"Air Doll (2009)": {
+"cl": "fábula delicada e melancólica sobre solidão",
+"ri": "lento",
+"av": "cenas de sexo e nudez, solidão",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de filmes sensíveis e contemplativos",
+"nq": "quem quer humor",
+"pa": "Ela, Lars e a Garota Real"
+},
+"Fish Story (2009)": {
+"cl": "comédia musical em histórias que se encaixam",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "amigos",
+"pq": "quem gosta de histórias entrelaçadas e de rock",
+"nq": "quem quer trama linear",
+"cf": "média"
+},
+"Summer Time Machine Blues (2005)": {
+"cl": "comédia leve e boba de estudantes com máquina do tempo",
+"ri": "rápido",
+"av": "nada pesado",
+"co": "amigos",
+"pq": "quem quer rir sem pensar muito",
+"nq": "quem quer ficção científica séria",
+"cf": "média"
+},
+"Key of Life (2012)": {
+"cl": "comédia de identidades trocadas",
+"ri": "moderado",
+"av": "violência leve",
+"co": "a dois, amigos",
+"pq": "quem gosta de comédia de erros com coração",
+"nq": "quem quer algo sombrio",
+"cf": "média"
+},
+"Symbol (2009)": {
+"cl": "comédia surreal e absurda, do humorista Hitoshi Matsumoto",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "amigos",
+"pq": "quem curte absurdo e filme de ideia estranha",
+"nq": "quem quer lógica",
+"pa": "Big Man Japan, Cubo"
+},
+"Cure (1997)": {
+"cl": "suspense hipnótico e sinistro",
+"ri": "lento",
+"av": "mortes violentas, tema perturbador",
+"su": "poucos sustos; tensão constante",
+"co": "sozinho",
+"pq": "quem gosta de suspense psicológico japonês",
+"nq": "quem quer explicações claras",
+"pa": "Se7en, Pulse"
+},
+"Náufrago na Lua (2009)": {
+"cl": "comédia romântica doce com melancolia",
+"ri": "moderado",
+"av": "tentativa de suicídio no início, solidão",
+"co": "a dois",
+"pq": "quem quer um filme terno e original",
+"nq": "quem quer humor ácido",
+"pa": "Náufrago"
+},
+"Casa Vazia (3-Iron, 2004)": {
+"cl": "romance silencioso e poético, quase sem diálogos",
+"ri": "lento",
+"av": "violência doméstica",
+"co": "a dois",
+"pq": "quem gosta de cinema coreano de autor",
+"nq": "quem quer falas e ação",
+"pa": "Primavera, Verão, Outono, Inverno… e Primavera"
+},
+"Um Dia Difícil (2014)": {
+"cl": "thriller de ação com humor negro e muita tensão",
+"ri": "rápido",
+"av": "violência, morte",
+"su": "sustos de tensão",
+"co": "amigos",
+"pq": "quem gosta de thrillers coreanos bem armados",
+"nq": "quem quer calma",
+"pa": "Fargo"
+},
+"Sede de Sangue (2009)": {
+"cl": "vampiro dramático, erótico e sombrio",
+"ri": "moderado",
+"av": "sexo, violência gráfica",
+"su": "alguns",
+"co": "a dois (adultos)",
+"pq": "fãs de Park Chan-wook",
+"nq": "quem quer terror clássico",
+"pa": "A Criada, Deixa Ela Entrar"
+},
+"Andhadhun (2018)": {
+"cl": "thriller de humor negro cheio de reviravoltas",
+"ri": "rápido",
+"av": "violência, humor negro",
+"su": "poucos",
+"co": "amigos",
+"pq": "quem gosta de thriller com surpresa",
+"nq": "quem quer drama calmo",
+"pa": "Parasita, Fargo"
+},
+"Eega (2012)": {
+"cl": "fantasia de ação com humor e vingança",
+"ri": "rápido",
+"av": "violência leve",
+"co": "família, amigos",
+"pq": "quem curte exagero e criatividade",
+"nq": "quem quer realismo",
+"pa": "Baahubali (mesmo diretor)"
+},
+"Tumbbad (2018)": {
+"cl": "terror gótico e fantástico, atmosfera pesada",
+"ri": "moderado",
+"av": "violência, criaturas, tema de ganância",
+"su": "vários sustos",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de terror com mitologia e visual forte",
+"nq": "quem se assusta fácil",
+"pa": "O Labirinto do Fauno"
+},
+"Mad Detective (2007)": {
+"cl": "policial psicológico estranho",
+"ri": "moderado",
+"av": "violência, saúde mental",
+"su": "poucos",
+"co": "a dois",
+"pq": "quem gosta de policial diferente de Hong Kong",
+"nq": "quem quer história simples",
+"cf": "média"
+},
+"Dumplings (2004)": {
+"cl": "terror perturbador e moralista",
+"ri": "lento",
+"av": "aborto, canibalismo, imagens fortes",
+"su": "poucos; mal-estar",
+"co": "sozinho",
+"pq": "quem aguenta terror asiático extremo",
+"nq": "estômago fraco",
+"pa": "Três Extremos"
+},
+"O Buraco (1998)": {
+"cl": "melancólico e minimalista, com números musicais",
+"ri": "lento",
+"av": "doença, solidão",
+"co": "sozinho",
+"pq": "quem gosta de cinema de arte asiático",
+"nq": "quem quer ritmo",
+"pa": "Tsai Ming-liang: O Sabor da Melancia",
+"cf": "média"
+},
+"Tio Boonmee, que Pode Recordar suas Vidas Passadas (2010)": {
+"cl": "contemplativo, espiritual e hipnótico",
+"ri": "lento",
+"av": "nada pesado",
+"co": "sozinho",
+"pq": "quem gosta de cinema de arte (Palma de Ouro 2010)",
+"nq": "quem quer trama",
+"pa": "Cemitério do Esplendor"
+},
+"Your Name (2016)": {
+"cl": "romance fantástico, emocionante e visualmente lindo",
+"ri": "moderado",
+"av": "catástrofe retratada",
+"co": "a dois, família com adolescentes",
+"pq": "quem gosta de animação japonesa e romance",
+"nq": "quem não curte animação",
+"pa": "O Tempo com Você",
+"tr": "trilha da banda RADWIMPS",
+"mf": "'Zen Zen Zense' e 'Sparkle'"
+},
+"Confissões (2010)": {
+"cl": "suspense de vingança frio e perturbador",
+"ri": "moderado",
+"av": "violência com crianças, bullying, mortes",
+"su": "sem sustos, mal-estar",
+"co": "sozinho",
+"pq": "quem gosta de suspense sombrio",
+"nq": "quem quer leveza",
+"pa": "Battle Royale"
+},
+"Battle Royale (2000)": {
+"cl": "ação brutal e satírica",
+"ri": "rápido",
+"av": "violência extrema envolvendo adolescentes",
+"co": "amigos (adultos)",
+"pq": "quem gosta de cult violento e sátira",
+"nq": "quem não aguenta violência",
+"pa": "Jogos Vorazes, Round 6"
+},
+"O Hospedeiro (2006)": {
+"cl": "filme de monstro com humor e drama familiar",
+"ri": "rápido",
+"av": "violência, morte",
+"su": "alguns",
+"co": "amigos, família com adolescentes",
+"pq": "quem gosta de monstro com crítica social",
+"nq": "quem quer terror sério",
+"pa": "Parasita, Expresso do Amanhã (mesmo diretor)"
+},
+"Tokyo Sonata (2008)": {
+"cl": "drama familiar melancólico",
+"ri": "lento",
+"av": "desemprego, humilhação",
+"co": "a dois",
+"pq": "quem gosta de dramas realistas sobre família",
+"nq": "quem quer ação",
+"pa": "Pais e Filhos"
+},
+"Rashomon (1950)": {
+"cl": "clássico em preto e branco sobre verdades contraditórias",
+"ri": "moderado",
+"av": "tema de violência sexual, mortes",
+"co": "sozinho",
+"pq": "quem quer ver um marco do cinema",
+"nq": "quem não curte filme antigo",
+"pa": "Os Sete Samurais (mesmo diretor)"
+},
+"O Lamento (2016)": {
+"cl": "terror e mistério longo, opressivo",
+"ri": "moderado, longo (mais de 2 horas)",
+"av": "violência, cenas de possessão",
+"su": "vários sustos",
+"co": "a dois",
+"pq": "quem gosta de terror com atmosfera e ambiguidade",
+"nq": "quem quer respostas simples",
+"pa": "Hereditário"
+},
+"Peppermint Candy (1999)": {
+"cl": "drama sombrio e triste",
+"ri": "moderado",
+"av": "violência, suicídio no começo",
+"co": "sozinho",
+"pq": "quem gosta de dramas coreanos densos",
+"nq": "quem quer leveza",
+"pa": "Oasis, Poesia"
+},
+"O Auto da Compadecida (2000)": {
+"cl": "comédia nordestina, popular e querida",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "família",
+"pq": "quem quer um clássico do cinema brasileiro",
+"nq": "quem não curte humor regional",
+"pa": "Lisbela e o Prisioneiro",
+"nota": "Baseado na peça de Ariano Suassuna."
+},
+"Ilha das Flores (1989)": {
+"cl": "curta documental irônico e duro",
+"ri": "rápido; cerca de 13 minutos",
+"av": "imagens fortes de miséria",
+"co": "sozinho, bom em sala de aula",
+"pq": "quem quer um clássico curto do cinema brasileiro",
+"nq": "quem não quer imagens fortes"
+},
+"As Boas Maneiras (2017)": {
+"cl": "fantasia de terror com melodrama e musical",
+"ri": "lento no início, depois moderado",
+"av": "violência, gore, nudez",
+"su": "alguns",
+"co": "a dois (adultos)",
+"pq": "quem gosta de terror brasileiro com ousadia",
+"nq": "quem quer terror convencional",
+"pa": "Trabalhar Cansa (mesmos diretores)"
+},
+"Trabalhar Cansa (2011)": {
+"cl": "terror social e sutil",
+"ri": "lento",
+"av": "pouco gráfico",
+"su": "poucos",
+"co": "sozinho",
+"pq": "quem gosta de terror lento com crítica social",
+"nq": "quem quer sustos",
+"pa": "As Boas Maneiras"
+},
+"Branco Sai, Preto Fica (2014)": {
+"cl": "ficção científica de periferia misturada com documentário",
+"ri": "moderado",
+"av": "violência policial relatada",
+"co": "sozinho",
+"pq": "quem gosta de cinema brasileiro experimental e político",
+"nq": "quem quer filme comercial",
+"pa": "Era uma Vez Brasília (mesmo diretor)"
+},
+"O Homem do Futuro (2011)": {
+"cl": "comédia romântica de viagem no tempo",
+"ri": "rápido",
+"av": "nada pesado",
+"co": "família, amigos",
+"pq": "quem quer diversão leve",
+"nq": "quem quer ficção científica séria",
+"pa": "De Volta para o Futuro"
+},
+"Quanto Vale ou É por Quilo? (2005)": {
+"cl": "drama satírico duro e crítico",
+"ri": "moderado",
+"av": "violência, crítica social pesada",
+"co": "sozinho",
+"pq": "quem gosta de cinema brasileiro crítico",
+"nq": "quem quer leveza",
+"pa": "Ilha das Flores"
+},
+"Durval Discos (2002)": {
+"cl": "comédia dramática de humor negro, nostálgica",
+"ri": "moderado",
+"av": "humor mórbido",
+"co": "a dois",
+"pq": "quem gosta de música e de filme brasileiro de autor",
+"nq": "quem quer ação",
+"pa": "Que Horas Ela Volta? (mesma diretora)"
+},
+"Morto Não Fala (2018)": {
+"cl": "terror com humor negro e crítica social",
+"ri": "moderado",
+"av": "violência gráfica",
+"su": "vários sustos",
+"co": "amigos (adultos)",
+"pq": "quem gosta de terror brasileiro",
+"nq": "quem se assusta fácil",
+"pa": "As Boas Maneiras"
 }
 };
