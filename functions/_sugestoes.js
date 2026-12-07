@@ -138,7 +138,13 @@ export async function gerarCard(env, sug, fetchFn = fetch) {
 const pj = (v) => JSON.stringify(v); // mesmo formato do Python (json.dumps, ensure_ascii=False)
 const pyRow = (a) => '[' + a.map(pj).join(', ') + ']';
 
-// Recebe o texto atual de cada arquivo e devolve os novos textos. "onde" (opcional): { s: plataforma, t: tipo } conferido pelo dono.
+// Lista de plataformas conferidas pelo dono: aceita { s, t } ou [{ s, t }, …]; tira repetições. Devolve null se alguma for inválida.
+export function listaOnde(onde) {
+  const L = (Array.isArray(onde) ? onde : onde ? [onde] : []).filter((o) => o && o.s).map((o) => ({ s: String(o.s), t: String(o.t || 'assinatura') }));
+  if (L.some((o) => !PLATAFORMAS.includes(o.s) || !TIPOS.includes(o.t))) return null;
+  const seen = new Set(); return L.filter((o) => { const k = o.s + '|' + o.t; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+// Recebe o texto atual de cada arquivo e devolve os novos textos. "onde" (opcional): plataformas conferidas pelo dono ({ s, t } ou lista).
 export function incluirNosArquivos(files, card, { date, onde, by = 'sugestão de assinante' } = {}) {
   const t = tituloCatalogo(card);
   const m = /^export default (\[[\s\S]*\]);\s*$/.exec(files.catalog || '');
@@ -158,10 +164,12 @@ export function incluirNosArquivos(files, card, { date, onde, by = 'sugestão de
   out.curadoria = files.curadoria.replace(/\}\s*;\s*$/, ', ' + pj(t) + ': ' + pyRow([card.experiencias, card.premissas, card.etiqueta, card.pergunta, card.premissa]) + '};\n');
   if (!/\n\};?\s*$/.test(files.inclusao || '')) throw new Error('formato inesperado em _inclusao.js');
   out.inclusao = files.inclusao.replace(/\n\};?\s*$/, `\n  ${pj(t)}: ${pj(date)},\n};\n`);
-  if (onde && onde.s) {
-    if (!PLATAFORMAS.includes(onde.s) || !TIPOS.includes(onde.t)) throw new Error('plataforma ou tipo inválido');
+  const L = listaOnde(onde);
+  if (!L) throw new Error('plataforma ou tipo inválido');
+  if (L.length) {
     if (!/\n\};?\s*$/.test(files.onde || '')) throw new Error('formato inesperado em _onde.js');
-    const e = { at: date, br: [{ s: onde.s, t: onde.t, src: 'conferido pelo dono (' + (by === 'curadoria' ? 'inclusão pelo Painel' : by) + ')' }] };
+    const src = 'conferido pelo dono (' + (by === 'curadoria' ? 'inclusão pelo Painel' : by) + ')';
+    const e = { at: date, br: L.map((o) => ({ s: o.s, t: o.t, src })) };
     out.onde = files.onde.replace(/\s*\n\};?\s*$/, `,\n  ${pj(t)}: ${JSON.stringify(e)}\n};\n`);
   }
   return { out, title: t, idx };

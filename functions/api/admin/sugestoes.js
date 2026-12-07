@@ -1,10 +1,10 @@
 import { json, getUser, isAdmin, isAdminEmail, db } from '../../_lib.js';
 import { PLATAFORMAS, TIPOS } from '../../_vod.js';
-import { nrm, validarSugestao, noCatalogo, gerarCard, normalizarCard, incluirNosArquivos, commitGitHub, tituloCatalogo, PREM, EXP, GENEROS } from '../../_sugestoes.js';
+import { nrm, validarSugestao, listaOnde, noCatalogo, gerarCard, normalizarCard, incluirNosArquivos, commitGitHub, tituloCatalogo, PREM, EXP, GENEROS } from '../../_sugestoes.js';
 // Painel: sugestões de filmes dos usuários.
 // GET: a lista (mais recentes primeiro), quantas pessoas sugeriram o mesmo filme e se ele já está no acervo.
 // POST { action: 'gerar', id } -> a IA identifica o filme e escreve o card (premissa, sentimento e se "tem feijão")
-//      { action: 'adicionar', id, card, onde?: { s, t } } -> commit no GitHub (catálogo, curadoria, data de inclusão e, se conferido, onde assistir)
+//      { action: 'adicionar', id, card, onde?: [{ s, t }, …] } -> commit no GitHub (catálogo, curadoria, data de inclusão e, se conferido, onde assistir)
 //      { action: 'recusar' | 'reabrir', id }
 //      { action: 'criar', title, year, onde? } -> o próprio dono inclui um filme: vira uma sugestão dele e a IA já gera o card
 // Segredos: ANTHROPIC_API_KEY (card) e GITHUB_TOKEN (adicionar; token "fine-grained" com Contents: Read and write só neste repositório).
@@ -66,8 +66,8 @@ export const onRequestPost = async ({ request, env }) => {
     if (error) return json({ error: 'card: ' + error }, 400);
     const ja = noCatalogo(card.titulo_br, card.ano) || noCatalogo(card.original, card.ano);
     if (ja) return json({ error: 'ja', film: ja }, 409);
-    const onde = b.onde && b.onde.s ? { s: String(b.onde.s), t: String(b.onde.t || 'assinatura') } : null;
-    if (onde && (!PLATAFORMAS.includes(onde.s) || !TIPOS.includes(onde.t))) return json({ error: 'plataforma' }, 400);
+    const onde = listaOnde(b.onde); // uma ou mais plataformas (ex.: HBO Max + Prime Video)
+    if (!onde) return json({ error: 'plataforma' }, 400);
     let res;
     try {
       res = await commitGitHub(env, (files) => incluirNosArquivos(files, card, { date: hoje(), onde, by: isAdminEmail(row.email, env) ? 'curadoria' : 'sugestão de assinante' }), `Acervo: inclui "${tituloCatalogo(card)}" (${isAdminEmail(row.email, env) ? 'curadoria' : 'sugestão de assinante'}, pelo Painel)`);
