@@ -77,5 +77,7 @@ export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATA
     confirmed: by.confirmado.sort((a, b) => a.t.localeCompare(b.t, 'pt')),
     stale: [...by.vencido, ...by.divergente],
     queue,
+    // catálogo inteiro (para o CSV completo do Painel), em ordem alfabética
+    all: Object.values(by).flat().sort((a, b) => a.t.localeCompare(b.t, 'pt')).map(({ t, st, at, p, rec, sav, div }) => ({ t, st, at, p, rec, sav, div })),
   };
 }
