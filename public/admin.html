@@ -102,12 +102,12 @@ main{max-width:none}
 @media(min-width:1000px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* celular: uma seção embaixo da outra (sem as áreas nomeadas, que sobrepunham as seções) */
 @media(max-width:999px){.board>.sec{grid-area:auto}}
-.s-vod{grid-area:vod}.s-cred{grid-area:cred}.s-fin{grid-area:fin}.s-sub{grid-area:sub}.s-lead{grid-area:lead}.s-com{grid-area:com}.s-ai{grid-area:ai}.s-tools{grid-area:tools}
-@media(min-width:1000px){.board{grid-template-areas:"fin fin" "sub lead" "com ai" "cred cred" "vod vod" "tools tools"}}
-@media(min-width:1700px){.board{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"fin fin sub" "lead com ai" "cred vod vod" "tools tools tools"}.s-tools .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.s-vod{grid-area:vod}.s-cred{grid-area:cred}.s-fin{grid-area:fin}.s-sub{grid-area:sub}.s-lead{grid-area:lead}.s-com{grid-area:com}.s-ai{grid-area:ai}.s-tools{grid-area:tools}.s-sug{grid-area:sug}
+@media(min-width:1000px){.board{grid-template-areas:"fin fin" "sub lead" "com ai" "cred cred" "vod vod" "sug sug" "tools tools"}}
+@media(min-width:1700px){.board{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"fin fin sub" "lead com ai" "cred vod vod" "sug sug sug" "tools tools tools"}.s-tools .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* monitor grande: quase tudo cabe numa tela só */
 @media(min-width:2200px){
- .board{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"fin fin sub lead" "com ai tools lead" "cred vod vod vod"}
+ .board{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"fin fin sub lead" "com ai tools lead" "cred vod vod vod" "sug sug sug sug"}
  .s-tools .grid2{grid-template-columns:minmax(0,1fr)}
  #leadsCard ul{max-height:max(480px,calc(100vh - 430px))!important}
 }
@@ -121,10 +121,18 @@ main{max-width:none}
 .fun td:nth-child(2){font-weight:700;color:var(--ink)}.fun .bar{display:block;height:6px;border-radius:3px;background:var(--gold);opacity:.7;margin-top:4px;min-width:2px}
 .fun td.lb{text-align:left;width:46%}.fun tr.sep td{border-top:2px solid var(--line);padding-top:12px}
 .drop{color:var(--rose)}.mnote{font-size:12.3px;color:var(--mute);line-height:1.5;margin:8px 0 0}
+/* Sugestões */
+#sugCard .stabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}#sugCard .stabs button{margin:0;min-height:34px;padding:0 13px;font-size:12.5px;background:var(--card2);color:var(--soft);border:1px solid var(--line)}#sugCard .stabs button[aria-pressed=true]{background:rgba(240,196,60,.14);color:var(--gold2);border-color:var(--gold)}
+#sugCard ul{max-height:none}#sugCard li{align-items:flex-start}#sugCard .sa{display:flex;gap:6px;flex-wrap:wrap}#sugCard .sa button{margin:0;min-height:36px;padding:0 13px;font-size:12.5px}#sugCard .sa .sec2{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+#sugCard .ed{flex:1 1 100%;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:4px}
+#sugCard .fj{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-start;padding:10px 12px;border-radius:12px;margin-bottom:6px}#sugCard .fj b{font:800 17px var(--cond);letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}#sugCard .fj.sim{background:rgba(63,179,127,.14);color:#bff0d6}#sugCard .fj.nao{background:rgba(255,143,163,.12);color:#ffd0d8}
+#sugCard .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
+#sugCard textarea{width:100%;box-sizing:border-box;min-height:64px;border-radius:10px;border:1px solid var(--line);padding:8px 12px;font:500 14px/1.4 Inter,sans-serif;background:var(--card);color:var(--ink);resize:vertical}
+#sugCard .hint{font-weight:400;color:var(--mute)}
 </style></head><body><div class="shell">
 <aside class="side"><div class="brand"><b><span class="b1">Pipoca</span><em>com Feijão</em></b><span>Painel de Controle</span></div>
 <a class="back" href="/">← Voltar ao site</a>
-<nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#creditos"><i>🪙</i>Créditos</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
+<nav class="nav" id="nav"><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a><a href="#creditos"><i>🪙</i>Créditos</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#sugestoes"><i>🫘</i>Sugestões</a><a href="#ferramentas"><i>🎁</i>Cortesias</a></nav>
 </aside>
 <main>
 <div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
@@ -422,18 +430,79 @@ async function drawVod() {
   <div class="tot"><div><b>${n(j.total)}</b><span>filmes no catálogo</span></div><div><b>${n(c.confirmado)}</b><span>com plataforma confirmada</span></div><div><b>${pc(j.coverage)}</b><span>cobertura</span></div><div><b>${n(c.nao_confirmado)}</b><span>conferidos, sem confirmação</span></div><div><b>${n(c.pendente)}</b><span>pendentes (nunca conferidos)</span></div><div><b>${n(c.vencido + c.divergente)}</b><span>desatualizados (vencidos ${n(c.vencido)} · divergentes ${n(c.divergente)})</span></div></div>
   <p class="msg">Conferência em dia (até ${j.validity} dias) em ${pc(j.checked)} do catálogo. "Sem confirmação" não é indisponibilidade comprovada: só que nenhuma plataforma foi confirmada na última conferência. No site aparece só o nome das plataformas confirmadas, com ✅, sem links, preços ou tipo de acesso.</p>
   ${j.platforms.length ? '<table class="dt"><tr><th>Plataforma</th><th>Filmes confirmados</th></tr>' + j.platforms.map((p) => `<tr><td>✅ ${esc(p.s)}</td><td>${n(p.n)}</td></tr>`).join('') + '</table>' : ''}
-  <h2 style="font-size:15px;margin-top:14px">Próximos a conferir (${n(j.queue.length)})</h2>
+  <h2 style="font-size:15px;margin-top:14px">Próximos a conferir (${n(j.queue.length)} de ${n(j.total)})</h2>
   <p class="msg">Na frente, os filmes que o Pipoca com Feijão mais indicou (trilha e chat) e que mais gente salvou; depois divergentes, vencidos e pendentes.${j.partial ? ' (Não consegui ler indicações/listas agora; a ordem ignora a procura.)' : ''}</p>
   ${j.queue.length ? '<ul>' + j.queue.slice(0, 40).map(row).join('') + '</ul>' : '<p class="msg">Nada na fila. 🎉</p>'}
-  <div class="lbtns"><button type="button" id="vodCsv">⬇️ Baixar fila completa (CSV)</button></div>
+  <div class="lbtns"><button type="button" id="vodCsv">⬇️ Baixar fila de conferência (CSV)</button><button type="button" id="vodAll">⬇️ Baixar catálogo inteiro (CSV)</button></div>
   <p class="msg" style="margin-top:10px">Referência de mercado: levantamento da ANCINE (${esc(j.ancine.data)}) com ${j.ancine.plataformas} plataformas e mais de ${esc(j.ancine.obras)} obras. É um inventário, não disponibilidade em tempo real: cada filme continua sendo conferido na página da plataforma. Dados em functions/_onde.js (data e página de origem de cada confirmação).</p>`;
-  document.getElementById('vodCsv').onclick = () => {
+  // CSV: a fila (só o que falta conferir) ou o catálogo inteiro, com o estado de cada filme
+  const csv = (rows, name) => {
     const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const lines = [['Filme', 'Estado', 'Última conferência', 'Plataformas', 'Indicações', 'Listas', 'Observação'].map(q).join(';')]
-      .concat(j.queue.map((x) => [x.t, ST[x.st][0], x.at || '', (x.p || []).join(', '), x.rec, x.sav, x.div || ''].map(q).join(';')));
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' }));
-    a.download = 'fila-onde-assistir.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      .concat(rows.map((x) => [x.t, ST[x.st][0], x.at || '', (x.p || []).join(', '), x.rec, x.sav, x.div || ''].map(q).join(';')));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
+  document.getElementById('vodCsv').onclick = () => csv(j.queue, 'fila-onde-assistir.csv');
+  document.getElementById('vodAll').onclick = () => csv(j.all || [], 'catalogo-onde-assistir.csv');
+}
+// Sugestões de filmes (functions/api/admin/sugestoes.js): a IA gera o card, o dono revisa e inclui no catálogo com um botão.
+let SUG_TAB = 'nova'; const SUG_JA = {};
+async function drawSug() {
+  const el = document.getElementById('sugCard'); if (!el) return;
+  const j = await fetch('/api/admin/sugestoes', { headers: H }).then((x) => x.json()).catch(() => null);
+  if (!j) { el.innerHTML = '<p class="msg">Não consegui carregar as sugestões agora.</p>'; return; }
+  if (j.missing) { el.innerHTML = '<h2>Sugestões de filmes</h2><p class="msg">Rode o arquivo <b>supabase/sugestoes.sql</b> no Supabase (SQL Editor) para ligar as sugestões.</p>'; return; }
+  const items = j.items || [], cnt = (st) => items.filter((x) => x.status === st).length;
+  const dt = (a) => new Date(a).toLocaleDateString('pt-BR');
+  const warn = [!j.ia ? 'Falta o segredo ANTHROPIC_API_KEY no Cloudflare: sem ele a IA não gera o card.' : '', !j.github ? 'Falta o segredo GITHUB_TOKEN no Cloudflare: sem ele o botão "Adicionar ao catálogo" não grava o filme.' : ''].filter(Boolean);
+  const v = (x, k) => esc(x == null ? '' : String(x));
+  const editor = (x) => { const c = x.card; return `<div class="ed" data-ed="${x.id}">
+    <div class="fj ${c.feijao.tem ? 'sim' : 'nao'}"><b>${c.feijao.tem ? '🫘 Tem feijão' : '🧂 Sem feijão'} · ${c.feijao.nota}/10</b><span>${esc(c.feijao.motivo)}</span></div>
+    ${c.duvida ? `<p class="msg">⚠️ ${esc(c.duvida)}</p>` : ''}${SUG_JA[x.id] ? `<p class="msg">⚠️ Parece que já está no acervo: <b>${esc(SUG_JA[x.id])}</b></p>` : ''}
+    <div class="g2"><div><label>Título no Brasil</label><input data-f="titulo_br" value="${v(c.titulo_br)}"></div><div><label>Título original</label><input data-f="original" value="${v(c.original)}"></div>
+    <div><label>Ano</label><input data-f="ano" type="number" value="${v(c.ano)}"></div><div><label>País</label><input data-f="pais" value="${v(c.pais)}"></div>
+    <div><label>Duração (min) <span class="hint">vazio = série</span></label><input data-f="duracao" type="number" value="${v(c.duracao)}"></div><div><label>Nota IMDb <span class="hint">vazio = sem nota</span></label><input data-f="imdb" value="${v(c.imdb)}"></div>
+    <div><label>Gêneros <span class="hint">até 3, separados por vírgula</span></label><input data-f="generos" value="${v(c.generos)}" title="${esc(j.generos.join(', '))}"></div>
+    <div><label>Premissas <span class="hint">1 ou 2 letras</span></label><input data-f="premissas" value="${v(c.premissas)}" title="${esc(Object.entries(j.prem).map(([k, t]) => k + ' ' + t).join(' · '))}"></div>
+    <div><label>Sentimentos <span class="hint">1 a 3 letras</span></label><input data-f="experiencias" value="${v(c.experiencias)}" title="${esc(Object.entries(j.exp).map(([k, t]) => k + ' ' + t).join(' · '))}"></div>
+    <div><label>Etiqueta: por que leva feijão</label><input data-f="etiqueta" value="${v(c.etiqueta)}"></div></div>
+    <p class="msg">Premissas: ${esc(Object.entries(j.prem).map(([k, t]) => k + ' ' + t).join(' · '))}<br>Sentimentos: ${esc(Object.entries(j.exp).map(([k, t]) => k + ' ' + t).join(' · '))}</p>
+    <label>Sinopse (sem spoiler)</label><textarea data-f="sinopse">${v(c.sinopse)}</textarea>
+    <label>E se…? (dilema para quem lê)</label><textarea data-f="pergunta">${v(c.pergunta)}</textarea>
+    <label>Premissa (a sacada)</label><textarea data-f="premissa">${v(c.premissa)}</textarea>
+    <div class="g2"><div><label>Onde assistir no Brasil <span class="hint">só se você conferiu</span></label><select data-o="s"><option value="">Não conferi (fica pendente)</option>${j.plataformas.map((p) => `<option>${esc(p)}</option>`).join('')}</select></div>
+    <div><label>Tipo</label><select data-o="t">${j.tipos.map((t) => `<option>${esc(t)}</option>`).join('')}</select></div></div>
+    ${x.onde ? `<p class="msg">Quem sugeriu disse: ${esc(x.onde)}</p>` : ''}
+    <div class="sa" style="margin-top:12px"><button type="button" data-sg="adicionar" data-id="${x.id}">➕ Adicionar ao catálogo</button><button type="button" class="sec2" data-sg="gerar" data-id="${x.id}">↻ Gerar de novo</button></div></div>`; };
+  const row = (x) => `<li><div class="e">${esc(x.title)} (${x.year})${x.pessoas > 1 ? ` <span class="chip soon">${x.pessoas} pessoas</span>` : ''}<small>${dt(x.at)} · ${esc(x.email)}${x.onde ? ' · onde: ' + esc(x.onde) : ''}${x.film ? ' · no catálogo como <b>' + esc(x.film) + '</b>' : ''}</small>${x.ja ? `<small>Já está no acervo: <b>${esc(x.ja)}</b></small>` : ''}</div>
+    <div class="sa">${x.status === 'nova' ? `${x.card ? '' : `<button type="button" data-sg="gerar" data-id="${x.id}">✨ Gerar card</button>`}<button type="button" class="sec2" data-sg="recusar" data-id="${x.id}">Recusar</button>` : x.status === 'recusada' ? `<button type="button" class="sec2" data-sg="reabrir" data-id="${x.id}">Reabrir</button>` : '<span class="chip ok">No acervo</span>'}</div>
+    <p class="msg" data-m="${x.id}" style="flex:1 1 100%;margin:0"></p>${x.status === 'nova' && x.card ? editor(x) : ''}</li>`;
+  const list = items.filter((x) => x.status === SUG_TAB);
+  el.innerHTML = `<h2>Sugestões de filmes</h2>
+  <div class="tot"><div><b>${cnt('nova')}</b><span>novas</span></div><div><b>${cnt('adicionada')}</b><span>adicionadas</span></div><div><b>${cnt('recusada')}</b><span>recusadas</span></div></div>
+  ${warn.map((w) => `<p class="msg">⚠️ ${w}</p>`).join('')}
+  <p class="msg">"Gerar card": a IA pesquisa o filme, escreve sinopse, premissa e sentimentos e diz se ele tem feijão. Revise o que quiser e toque em "Adicionar ao catálogo": o filme entra no acervo (com data de hoje, em Recém-adicionados) e o site publica sozinho em 1 ou 2 minutos.</p>
+  <div class="stabs">${[['nova', 'Novas'], ['adicionada', 'Adicionadas'], ['recusada', 'Recusadas']].map(([k, t]) => `<button type="button" data-st="${k}" aria-pressed="${SUG_TAB === k}">${t} (${cnt(k)})</button>`).join('')}</div>
+  ${list.length ? '<ul>' + list.map(row).join('') + '</ul>' : '<p class="msg">Nenhuma sugestão aqui.</p>'}`;
+  el.querySelectorAll('[data-st]').forEach((b) => b.onclick = () => { SUG_TAB = b.dataset.st; drawSug(); });
+  el.querySelectorAll('[data-sg]').forEach((b) => b.onclick = async () => {
+    const id = +b.dataset.id, act = b.dataset.sg, m = el.querySelector(`[data-m="${id}"]`), body = { action: act, id };
+    if (act === 'adicionar') {
+      const ed = el.querySelector(`[data-ed="${id}"]`), card = { ...(items.find((x) => x.id === id).card || {}) };
+      ed.querySelectorAll('[data-f]').forEach((f) => { card[f.dataset.f] = f.value.trim(); });
+      const s = ed.querySelector('[data-o=s]').value; body.card = card; if (s) body.onde = { s, t: ed.querySelector('[data-o=t]').value };
+      if (!confirm(`Adicionar "${card.titulo_br} (${card.ano})" ao catálogo?`)) return;
+    }
+    b.disabled = true; m.textContent = act === 'gerar' ? 'A IA está pesquisando o filme… (até 1 minuto)' : act === 'adicionar' ? 'Gravando no catálogo…' : 'Salvando…';
+    const r = await fetch('/api/admin/sugestoes', { method: 'POST', headers: H, body: JSON.stringify(body) });
+    const k = await r.json().catch(() => ({})); b.disabled = false;
+    if (k.naoAchou) { m.textContent = 'A IA não encontrou esse filme.' + (k.duvida ? ' ' + k.duvida : ''); return; }
+    if (k.error) { m.textContent = k.error === 'ja' ? 'Esse filme já está no acervo: ' + k.film : k.error === 'github' ? 'Falta o segredo GITHUB_TOKEN no Cloudflare.' : k.error === 'ia' ? 'Falta o segredo ANTHROPIC_API_KEY no Cloudflare.' : 'Erro: ' + k.error; return; }
+    if (act === 'adicionar') { m.textContent = `Adicionado: ${k.film}! O site publica em 1 ou 2 minutos.${k.outras ? ` (${k.outras} outra${k.outras > 1 ? 's sugestões' : ' sugestão'} do mesmo filme também marcada${k.outras > 1 ? 's' : ''}.)` : ''}`; setTimeout(drawSug, 2500); return; }
+    if (act === 'gerar') SUG_JA[id] = k.ja || '';
+    drawSug();
+  });
 }
 async function load(openGift = false) {
   const r = await fetch('/api/admin/subs', { headers: H });
@@ -480,6 +549,7 @@ async function load(openGift = false) {
   <section class="sec s-ai" id="chat"><div class="sech"><h2>Chat com IA</h2><span>uso e custo</span></div><div class="card" id="aiCard"></div></section>
   <section class="sec s-cred" id="creditos"><div class="sech"><h2>Créditos</h2><span>carteira, recompensas e indicações</span></div><div class="card" id="credCard"></div></section>
   <section class="sec s-vod" id="vod"><div class="sech"><h2>Onde assistir</h2><span>cobertura do mapa VOD no Brasil</span></div><div class="card" id="vodCard"><p class="msg">Carregando…</p></div></section>
+  <section class="sec s-sug" id="sugestoes"><div class="sech"><h2>Sugestões</h2><span>filmes sugeridos pelos usuários</span></div><div class="card" id="sugCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec s-tools" id="ferramentas"><div class="sech"><h2>Cortesias e créditos</h2><span>ações rápidas</span></div><div class="grid2">
   <div class="card"><h2>🎁 Dar cortesia</h2>
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
@@ -493,7 +563,7 @@ async function load(openGift = false) {
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod(); drawVod(); drawMet(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod(); drawVod(); drawSug(); drawMet(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';

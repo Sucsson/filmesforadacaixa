@@ -20,9 +20,12 @@ export const VOD = {
   ANCINE: { plataformas: 106, obras: '138 mil', data: 'agosto de 2025' },
 };
 // Nomes das plataformas sempre escritos igual (o teste confere). Acrescente aqui quando conferir uma nova.
-export const PLATAFORMAS = ['Netflix', 'Prime Video', 'Max', 'Disney+', 'Apple TV', 'Globoplay', 'MUBI', 'Paramount+', 'Telecine',
+export const PLATAFORMAS = ['Netflix', 'Prime Video', 'HBO Max', 'Disney+', 'Apple TV', 'Globoplay', 'MUBI', 'Paramount+', 'Telecine',
   'Claro tv+', 'YouTube', 'Google Play', 'Looke', 'Pluto TV', 'Filmicca', 'Belas Artes à La Carte', 'Reserva Imovision',
-  'Itaú Cultural Play', 'Sesc Digital', 'Spcine Play', 'Crunchyroll', 'Darkflix', 'Universal+', 'Oldflix', 'Libreflix', 'Vivo Play'];
+  'Itaú Cultural Play', 'Sesc Digital', 'Spcine Play', 'Crunchyroll', 'Darkflix', 'Universal+', 'Oldflix', 'Libreflix', 'Vivo Play',
+  'Univer Video', 'Supo Mungam Plus', 'Plex', 'Cinema Virtual', 'Box Brazil Play', 'Cinedie', 'Brasilianas',
+  'Bloodstream', 'Cultpix', 'Artiflix', 'NetMovies', 'Mercado Play', 'Canal Brasil', 'Lionsgate+', 'Diamond Films', 'Sony One',
+  'Filmelier Plus', 'Cindie', 'MGM+', 'Adrenalina Pura', 'Booh', 'Runtime'];
 export const TIPOS = ['assinatura', 'aluguel', 'compra', 'gratis', 'anuncios'];
 export const ESTADOS = {
   confirmado: 'Confirmado', nao_confirmado: 'Sem confirmação', pendente: 'Pendente',
@@ -76,5 +79,7 @@ export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATA
     confirmed: by.confirmado.sort((a, b) => a.t.localeCompare(b.t, 'pt')),
     stale: [...by.vencido, ...by.divergente],
     queue,
+    // catálogo inteiro (para o CSV completo do Painel), em ordem alfabética
+    all: Object.values(by).flat().sort((a, b) => a.t.localeCompare(b.t, 'pt')).map(({ t, st, at, p, rec, sav, div }) => ({ t, st, at, p, rec, sav, div })),
   };
 }
