@@ -44,6 +44,10 @@ ok(JSON.stringify(CUR2['Jantar de Cometas (2013)']) === JSON.stringify(['gbs', '
 ok(INC2['Jantar de Cometas (2013)'] === '2026-12-07', 'data de inclusão (aparece em Recém-adicionados)');
 ok(ON2['Jantar de Cometas (2013)'].br[0].s === 'MUBI' && ON2['Jantar de Cometas (2013)'].at === '2026-12-07' && Object.keys(ON2).length === Object.keys((await import(F + '/_onde.js')).default).length + 1, 'onde assistir conferido pelo dono entra no mapa');
 ok(!S.incluirNosArquivos(files, card, { date: '2026-12-07' }).out.onde, 'sem conferência: o mapa não muda (fica pendente)');
+{ const rm = S.incluirNosArquivos(files, card, { date: '2026-12-07', onde: [{ s: 'HBO Max', t: 'assinatura' }, { s: 'Prime Video', t: 'aluguel' }, { s: 'HBO Max', t: 'assinatura' }] });
+  fs.writeFileSync(TMP + '/functions/_onde2.js', rm.out.onde); const O2 = (await import(TMP + '/functions/_onde2.js')).default['Jantar de Cometas (2013)'];
+  ok(O2.br.length === 2 && O2.br[0].s === 'HBO Max' && O2.br[1].s === 'Prime Video' && O2.br[1].t === 'aluguel', 'várias plataformas (HBO Max + Prime Video), sem repetir'); }
+ok(S.listaOnde([{ s: '' }]).length === 0 && S.listaOnde(null).length === 0 && S.listaOnde([{ s: 'MUBI', t: 'xx' }]) === null, 'lista de plataformas: vazia = pendente; tipo inválido recusado');
 let dup = ''; try { S.incluirNosArquivos({ ...files, catalog: res.out.catalog }, card, { date: '2026-12-07' }); } catch (e) { dup = e.message; }
 ok(/já existe/.test(dup), 'não inclui duas vezes o mesmo título');
 let badP = ''; try { S.incluirNosArquivos(files, card, { date: '2026-12-07', onde: { s: 'Inventada+', t: 'assinatura' } }); } catch (e) { badP = e.message; }
@@ -113,11 +117,12 @@ ok(r.s === 200 && r.j.card.titulo_br === 'Jantar de Cometas' && r.j.card.feijao.
 ok(T.find((x) => x.id === coh.id).card.premissas === 'RX', 'card fica guardado na sugestão');
 r = await call(A, 'Post', 'tDono', { action: 'adicionar', id: coh.id, card: { ...r.j.card, sinopse: 'Sinopse revisada pelo dono, sem spoiler.' } }, { ...env, GITHUB_TOKEN: '' }); ok(r.s === 503 && r.j.error === 'github', 'sem GITHUB_TOKEN: avisa, não grava');
 r = await call(A, 'Post', 'tDono', { action: 'adicionar', id: coh.id, card: { ...card, titulo_br: 'Borgman', original: 'Borgman', ano: 2013 } }); ok(r.s === 409 && r.j.film === 'Borgman (2013)', 'não adiciona o que já está no acervo');
-r = await call(A, 'Post', 'tDono', { action: 'adicionar', id: coh.id, card: { ...card, sinopse: 'Sinopse revisada pelo dono, sem spoiler.' }, onde: { s: 'MUBI', t: 'assinatura' } });
+r = await call(A, 'Post', 'tDono', { action: 'adicionar', id: coh.id, card: { ...card, sinopse: 'Sinopse revisada pelo dono, sem spoiler.' }, onde: [{ s: 'MUBI', t: 'assinatura' }, { s: 'HBO Max', t: 'aluguel' }] });
 const paths = (GH.tree && GH.tree.tree || []).map((x) => x.path).sort();
 ok(r.s === 200 && r.j.film === 'Jantar de Cometas (2013)' && GH.moved === 'NEW1' && GH.tree.base_tree === 'TREE1' && GH.commit.parents[0] === 'HEAD1', 'adicionar: um commit no GitHub em cima do último (o Cloudflare publica sozinho)');
 ok(JSON.stringify(paths) === JSON.stringify(['curadoria/cur_sugestoes.py', 'functions/_catalog.js', 'functions/_curadoria.js', 'functions/_inclusao.js', 'functions/_onde.js']), 'commit leva catálogo, curadoria, lote, data de inclusão e onde assistir');
 ok(GH.tree.tree.find((x) => x.path === 'functions/_catalog.js').content.includes('Sinopse revisada pelo dono, sem spoiler.'), 'o que o dono editou é o que entra');
+ok(/"Jantar de Cometas \(2013\)": \{"at":"\d{4}-\d\d-\d\d","br":\[\{"s":"MUBI"[^\n]*"s":"HBO Max","t":"aluguel"/.test(GH.tree.tree.find((x) => x.path === 'functions/_onde.js').content), 'painel grava as duas plataformas no mapa');
 ok(T.filter((x) => x.title === 'Jantar de Cometas').every((x) => x.status === 'adicionada' && x.catalog_title === 'Jantar de Cometas (2013)') && r.j.outras === 1, 'a sugestão e as outras do mesmo filme ficam "adicionada"');
 r = await call(U, 'Get', 'tAna'); ok(r.j.items.some((x) => x.film === 'Jantar de Cometas (2013)' && x.status === 'adicionada'), 'quem sugeriu vê que o filme entrou no acervo');
 const f1 = T.find((x) => x.title === 'Filme 1');
@@ -145,7 +150,9 @@ const IDX = fs.readFileSync(P + '/index.html', 'utf8'), ADM = fs.readFileSync(P 
 ok(/class="sugb"[\s\S]*data-sugerir[\s\S]*Sugerir um filme/.test(IDX) && /id="dSug"/.test(IDX) && /id="sgT"/.test(IDX) && /id="sgY"[^>]*required/.test(IDX) && /id="sgO"/.test(IDX) && /opcional, se souber/.test(IDX), 'site: botão "Sugerir um filme" e formulário (nome, ano e onde assistir opcional)');
 ok(/Não está no acervo\? Sugira/.test(APP) && /askLogin\('sugerir'\)/.test(APP), 'busca sem resultado oferece sugerir; sem login pede para entrar');
 ok(/href="#sugestoes"/.test(ADM) && /id="sugCard"/.test(ADM) && /Gerar card/.test(ADM) && /Adicionar ao catálogo/.test(ADM) && /drawSug\(\)/.test(ADM), 'Painel: seção Sugestões com Gerar card e Adicionar ao catálogo');
-ok(/id="addFilm"[^>]*>➕ Adicionar filme/.test(ADM) && /id="afT"/.test(ADM) && /id="afY"/.test(ADM) && /action: 'criar'/.test(ADM), 'Painel: botão "Adicionar filme" no topo e formulário para incluir por conta própria');
+ok(/id="addFilm"[^>]*>➕ Adicionar filme/.test(ADM) && /id="afT"/.test(ADM) && /id="afY"/.test(ADM) && /action: 'criar'/.test(ADM) && !/id="afO"/.test(ADM), 'Painel: botão "Adicionar filme" no topo e formulário (nome e ano) para incluir por conta própria');
+ok(/href="\/" id="backSite"[^>]*>← Voltar ao site/.test(ADM), 'Painel: botão "Voltar ao site"');
+ok(/data-addo/.test(ADM) && /Outra plataforma/.test(ADM) && /querySelectorAll\('\.orow'\)/.test(ADM), 'Painel: mais de uma plataforma por filme (＋ Outra plataforma)');
 ok(fs.existsSync(ROOT + '/supabase/sugestoes.sql') && /enable row level security/.test(fs.readFileSync(ROOT + '/supabase/sugestoes.sql', 'utf8')), 'SQL da tabela, fechada ao público (RLS)');
 
 fs.rmSync(TMP, { recursive: true, force: true });
