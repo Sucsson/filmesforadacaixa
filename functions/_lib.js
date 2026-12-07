@@ -187,6 +187,9 @@ export function filmCard(d, cur) {
 
 // ---------- e-mail de boas-vindas ao assinante ----------
 // Precisa do segredo RESEND_API_KEY no Cloudflare. MAIL_FROM é opcional.
+// Remetente: o nome já é Pipoca com Feijão, mas o envio continua pelo domínio antigo (já verificado no Resend)
+// até o domínio novo ser verificado lá. Depois disso, troque para contato@pipocacomfeijao.com.br.
+export const MAIL_FROM_PADRAO = 'Pipoca com Feijão <contato@filmesforadacaixa.com.br>';
 async function magicLink(env, email, site) {
   try {
     const r = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/generate_link`, {
@@ -230,7 +233,7 @@ Você pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder 
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
       body: JSON.stringify({
-        from: env.MAIL_FROM || 'Pipoca com Feijão <contato@pipocacomfeijao.com.br>',
+        from: env.MAIL_FROM || MAIL_FROM_PADRAO,
         reply_to: env.MAIL_REPLY_TO || 'contato@pipocacomfeijao.com.br',
         to: [email],
         subject: 'Sua assinatura está ativa · Pipoca com Feijão',
@@ -265,7 +268,7 @@ ${lines.map((l) => `<p style="margin:0 0 6px">${esc(l)}</p>`).join('')}
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: env.MAIL_FROM || 'Pipoca com Feijão <contato@pipocacomfeijao.com.br>', to: [adminEmails(env)[0]], reply_to: env.MAIL_REPLY_TO || 'contato@pipocacomfeijao.com.br', subject: `${level === 'erro' ? '[Alerta]' : '[Painel de Controle]'} ${subject}`, html, text: [subject, '', ...lines, '', `Abrir o Painel de Controle: ${site}/admin.html`].join('\n') }),
+      body: JSON.stringify({ from: env.MAIL_FROM || MAIL_FROM_PADRAO, to: [adminEmails(env)[0]], reply_to: env.MAIL_REPLY_TO || 'contato@pipocacomfeijao.com.br', subject: `${level === 'erro' ? '[Alerta]' : '[Painel de Controle]'} ${subject}`, html, text: [subject, '', ...lines, '', `Abrir o Painel de Controle: ${site}/admin.html`].join('\n') }),
     });
   } catch (e) { console.log('notify', String(e)); }
 }
