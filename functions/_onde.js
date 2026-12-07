@@ -6,6 +6,7 @@
 // br vazio com 'at' preenchido = conferido e nenhuma plataforma confirmada (NÃO é indisponibilidade comprovada).
 // O site mostra só o nome das plataformas (s) com ✅, e só se 'at' tiver até 30 dias. Tipo, links, ex e nota não aparecem.
 export default {
+  "Borgman (2013)": {"at": "2026-12-06", "br": [{"s": "Claro tv+", "t": "assinatura", "src": "conferido pelo André no app Claro tv+"}]},
   "Quero Ser John Malkovich (1999)": {"at":"2026-12-05","br":[{"s":"Claro tv+","t":"assinatura","u":"https://www.clarotvmais.com.br/filme/quero-ser-john-malkovich/3483687"}],"ex":{"US":[{"s":"Prime Video","t":"aluguel","u":"https://www.primevideo.com/-/pt/detail/0U8DDF6R8GRR9YMPK57JGAPMUH"},{"s":"Prime Video","t":"compra","u":"https://www.primevideo.com/-/pt/detail/0U8DDF6R8GRR9YMPK57JGAPMUH"}]}},
   "O Lagosta (2015)": {"at":"2026-12-05","br":[{"s":"Claro tv+","t":"assinatura","u":"https://www.clarotvmais.com.br/filme/o-lagosta/842358"}]},
   "Dente Canino (2009)": {"at":"2026-12-05","br":[]},
