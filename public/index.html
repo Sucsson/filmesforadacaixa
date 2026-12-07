@@ -351,11 +351,8 @@ body.guest header>.gx2{margin-bottom:8px}
  body.guest header:has(>.acctbar:not(.on))>.hd{display:contents}
  body.guest header:has(>.acctbar:not(.on))>.hd>div{grid-column:1;grid-row:1/3;align-self:start}
  body.guest header:has(>.acctbar:not(.on))>.hd>.pop{grid-column:2;grid-row:1;justify-self:center;width:clamp(84px,22vw,150px)}
- body.guest header:has(>.acctbar:not(.on))>.acctbar{grid-column:2;grid-row:1;justify-self:center;align-self:start;margin:max(4px,calc(4.2vw - 18px)) 0 0;position:relative;z-index:1}
+ body.guest header:has(>.acctbar:not(.on))>.acctbar{grid-column:1/-1;grid-row:3;justify-self:start;align-self:start;margin:16px 0 0}
  body.guest header:has(>.acctbar:not(.on))>.hd>div{grid-column:1/-1}
-}
-@media(max-width:359px){
- body.guest header:has(>.acctbar:not(.on)) .logo{font-size:9.4vw}
  body.guest header:has(>.acctbar:not(.on))>.okmsg{grid-row:3}
  body.guest header:has(>.acctbar:not(.on))>.roll{grid-row:5;margin-top:0;justify-self:start}
  body.guest header:has(>.acctbar:not(.on))>.quota{grid-row:6;margin-top:14px}
@@ -569,7 +566,7 @@ dialog.md.chatd{background:light-dark(#fdf8ee,#1f1c19);color:light-dark(#25221f,
 @keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 @keyframes sway{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(6%) rotate(5deg)}}
 @media(prefers-reduced-motion:reduce){.cena .cp{animation:none!important}}
-@media(max-width:899px){header .hd>.pop.cena{grid-column:1/-1!important;grid-row:auto!important;justify-self:center!important;align-self:start!important;width:min(88%,330px)!important;margin:0 auto -6px!important}}
+@media(max-width:899px){header .hd>.pop.cena{grid-column:1/-1!important;grid-row:auto!important;justify-self:center!important;align-self:start!important;width:min(64%,240px)!important;margin:0 auto -6px!important}}
 
 /* ===== Etapa 1: conversão e experiência grátis ===== */
 /* Visitante sem login: só a chamada principal (trilha), Criar conta e Entrar */
