@@ -41,6 +41,10 @@ h1{font:700 clamp(32px,7vw,52px)/1.02 'Barlow Condensed',sans-serif;margin:0 0 8
 .roll{display:inline-flex;align-items:center;gap:10px;margin-top:16px;min-height:48px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.3px;color:#3b1a05;background:linear-gradient(180deg,#ffe58a,#f0c43c);box-shadow:0 4px 0 #c99a1c,0 8px 18px rgba(0,0,0,.25)}
 .roll:active{transform:translateY(2px);box-shadow:0 2px 0 #c99a1c}
 .roll:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.rolls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:16px}.rolls>.roll{margin-top:0}
+.sgr{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:2px solid #f0c43c;background:rgba(40,6,8,.25);color:#ffd76a;cursor:pointer;font:800 18px 'Barlow Condensed',sans-serif;letter-spacing:.6px;text-transform:uppercase}
+.sgr span{font-size:20px}.sgr:hover{background:rgba(240,196,60,.14)}.sgr:focus-visible{outline:3px solid #fff;outline-offset:3px}
+body:not(.visitor) .sugb{display:none}
 .roll.spin svg{animation:spin .5s ease-out}
 @keyframes spin{to{transform:rotate(360deg)}}
 .pick{margin-top:16px;max-width:640px;background:#fff6e6;color:#2a1216;border-radius:14px;padding:16px 16px 14px;box-shadow:0 10px 28px rgba(0,0,0,.3);position:relative}
@@ -334,7 +338,7 @@ dialog.md{max-height:calc((100dvh - 16px) / var(--z,1));margin:auto}
 /* Visitante e conta grátis: o topo vermelho com a moldura ocupa a tela toda, com o conteúdo distribuído por igual */
 body.guest header{min-height:calc(100vh / var(--z,1));min-height:calc(100svh / var(--z,1));box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start}
 body.guest header>.hd,body.guest header>.acctbar,body.guest header>.pick,body.guest header>.saved{align-self:stretch}
-body.guest header>.roll{margin-top:max(16px,min(6vh,56px))}body.guest header>.gx2{margin-top:max(12px,min(5vh,48px))}
+body.guest header>.rolls{margin-top:max(16px,min(6vh,56px))}body.guest header>.gx2{margin-top:max(12px,min(5vh,48px))}
 body.guest header>.follow{margin-top:auto}
 body.guest header>.gx2{margin-bottom:8px}
 /* Telas largas: o conteúdo ocupa toda a largura e cabem mais filmes por linha */
@@ -354,7 +358,7 @@ body.guest header>.gx2{margin-bottom:8px}
  body.guest header:has(>.acctbar:not(.on))>.acctbar{grid-column:1/-1;grid-row:3;justify-self:start;align-self:start;margin:16px 0 0}
  body.guest header:has(>.acctbar:not(.on))>.hd>div{grid-column:1/-1}
  body.guest header:has(>.acctbar:not(.on))>.okmsg{grid-row:3}
- body.guest header:has(>.acctbar:not(.on))>.roll{grid-row:5;margin-top:0;justify-self:start}
+ body.guest header:has(>.acctbar:not(.on))>.rolls{grid-row:5;margin-top:0;justify-self:start}
  body.guest header:has(>.acctbar:not(.on))>.quota{grid-row:6;margin-top:14px}
  body.guest header:has(>.acctbar:not(.on))>.pick{grid-row:7;margin-top:14px}
  body.guest header:has(>.acctbar:not(.on))>.gx2{grid-row:8;margin-top:26px;justify-self:start}
@@ -368,7 +372,7 @@ body.guest header>.gx2{margin-bottom:8px}
  body.guest header>.hd{grid-row:1;grid-column:1/-1;align-self:start}
  body.guest header>.acctbar{grid-row:2;grid-column:1/-1}
  body.guest header>.okmsg{grid-row:3}
- body.guest header>.roll{grid-row:4;margin-top:0;justify-self:start;transform:scale(1.12);transform-origin:left center}
+ body.guest header>.rolls{grid-row:4;margin-top:0;justify-self:start;transform:scale(1.12);transform-origin:left center}
  body.guest header>.quota{grid-row:5;margin-top:16px;font-size:16px}
  body.guest header>.gx2{grid-row:6;margin-top:22px}
  body.guest header>.saved{grid-row:7}
@@ -385,7 +389,7 @@ body.guest header>.gx2{margin-bottom:8px}
  body:not(.guest) header{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);column-gap:56px;align-items:start;align-content:start}
  body:not(.guest) header>*{grid-column:1}
  body:not(.guest) header>.hd,body:not(.guest) header>.acctbar{grid-column:1/-1}
- body:not(.guest) header>.roll,body:not(.guest) header>.follow{justify-self:start}
+ body:not(.guest) header>.rolls,body:not(.guest) header>.follow{justify-self:start}
  body:not(.guest) header>.pick{grid-column:2;grid-row:3/span 8;margin-top:22px;max-width:560px;width:100%}
  /* e-mail no canto superior direito, pipoca no inferior direito, filme no centro */
  body:not(.guest) header{grid-template-columns:minmax(0,680px) minmax(0,1fr) auto}
@@ -572,7 +576,7 @@ dialog.md.chatd{background:light-dark(#fdf8ee,#1f1c19);color:light-dark(#25221f,
 /* Visitante sem login: só a chamada principal (trilha), Criar conta e Entrar */
 .hero{display:none}
 body.visitor .hero:not([hidden]){display:block}
-body.visitor header>.roll,body.visitor header>.quota,body.visitor header>.gx2,body.visitor header>.pick{display:none!important}
+body.visitor header>.rolls,body.visitor header>.quota,body.visitor header>.gx2,body.visitor header>.pick{display:none!important}
 .hero{max-width:640px;margin-top:max(16px,min(6vh,56px))}
 .hero .hrt{margin:0 0 8px;font:italic 800 clamp(34px,7.4vw,58px)/.95 var(--cond);letter-spacing:.4px;text-transform:uppercase;color:#ffd76a;text-shadow:0 3px 0 rgba(40,6,8,.55);text-wrap:balance}
 .hero .hrs{margin:0 0 18px;font:500 clamp(17px,2.2vw,21px)/1.35 var(--serif);color:#f6e7cf;max-width:34ch}.hero .hrs b{color:#fff}
@@ -909,7 +913,7 @@ body.nochat .chatfab{display:none!important}
   <div class="stats" id="stats"></div>
   <a class="comub" id="comuBtn" href="#comunidade" hidden><span class="ci" aria-hidden="true">💬</span><span class="ct"><b>Comunidade</b><small>Resenhas, discussões e pontos de vista</small></span><span class="ca" aria-hidden="true">›</span></a>
   <p class="okmsg" id="okMsg" hidden>⏳ Confirmando sua assinatura…</p>
-  <button type="button" class="roll" id="roll"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>Sortear um filme</button>
+  <div class="rolls"><button type="button" class="roll" id="roll"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>Sortear um filme</button><button type="button" class="sgr" data-sugerir><span aria-hidden="true">🫘</span>Sugira um filme com muito feijão</button></div>
   <div class="hero" id="hero"><h2 class="hrt">Descubra seu filme fora do óbvio</h2><p class="hrs">O cinema é a sétima arte. Sua descoberta começa com <b>sete perguntas</b>.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Começar minha trilha</button><p class="hrn">Grátis · cerca de 1 minuto · seu filme revelado em um ingresso</p></div>
   <div class="quota" id="quota" hidden></div>
   <div class="pick" id="pick" hidden></div>
