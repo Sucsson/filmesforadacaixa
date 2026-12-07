@@ -713,10 +713,18 @@ body.guest .comu{display:block}
 
 /* ===== Etapa 2: Comunidade (assinantes) ===== */
 body.cmode .bar,body.cmode #list{display:none!important}
-/* barra de filtros: some ao rolar os cards para baixo e volta ao rolar para cima */
-.bar{transition:transform .28s ease,box-shadow .28s ease;will-change:transform}
-.bar.hid{transform:translateY(calc(-100% - 4px));box-shadow:none}
-@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+/* barra de filtros compacta enquanto se passa pelos cards (body.stuck: a barra está grudada no topo) */
+body.stuck .fkl{display:none}
+@media(max-width:699px){
+ body.stuck .bar{padding-top:8px;padding-bottom:8px;gap:6px}
+ body.stuck .fmain{gap:5px}
+ body.stuck .fmain>input{min-height:38px;padding-top:0;padding-bottom:0}
+ body.stuck .fmain>.fkey{grid-template-columns:1fr 1fr;gap:5px;padding:5px;border-radius:12px}
+ body.stuck .fkey>select{min-height:36px;font-size:13px;padding:0 6px;border-width:1.5px}
+ body.stuck .fmain>#onde,body.stuck .fmain>.more{grid-column:auto;min-height:36px;font-size:13px;padding:0 8px}
+ body.stuck .fmain>.clr{min-height:32px;font-size:12.5px}
+ body.stuck .sst{min-height:30px}
+}
 .cview{padding:16px max(5vw,16px) 56px;max-width:var(--mw,1240px)}
 .chead{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .cbk{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font:600 14px Inter,sans-serif}
