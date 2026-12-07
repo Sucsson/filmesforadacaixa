@@ -56,7 +56,7 @@ Responda SÓ com um objeto JSON, sem texto antes ou depois:
  "titulo_br": "título usado no Brasil (se não houver, o original)",
  "original": "título original",
  "ano": 2013,
- "pais": "Países de produção separados por vírgula, em português (ex.: Holanda, Bélgica)",
+ "pais": "Países de produção separados por vírgula, em português, escritos como no acervo: EUA (nunca 'Estados Unidos'), Reino Unido, Coreia do Sul, Holanda, Tchéquia… (ex.: Holanda, Bélgica)",
  "duracao": 113,
  "generos": "1 a 3 destes, separados por vírgula: ${GENEROS.join(', ')}",
  "imdb": 6.8,
@@ -70,6 +70,9 @@ Responda SÓ com um objeto JSON, sem texto antes ou depois:
 }
 "duracao": minutos (null para série). "imdb": nota do IMDb com 1 casa decimal, ou null se não confirmar. "feijao.nota": 0 a 10, o quanto a premissa foge do óbvio.`;
 
+// Países escritos como no acervo (o filtro de país e de continente depende disso).
+const PAIS = { 'estados unidos': 'EUA', 'estados unidos da america': 'EUA', 'usa': 'EUA', 'us': 'EUA', 'eua': 'EUA', 'reino unido': 'Reino Unido', 'inglaterra': 'Reino Unido', 'uk': 'Reino Unido', 'coreia': 'Coreia do Sul', 'coreia do sul': 'Coreia do Sul', 'republica tcheca': 'Tchéquia', 'tchequia': 'Tchéquia', 'paises baixos': 'Holanda', 'holanda': 'Holanda' };
+export const paises = (s) => [...new Set(String(s || '').split(/\s*[,/;]\s*|\s+e\s+/).map((x) => x.trim()).filter(Boolean).map((x) => PAIS[nrm(x)] || x))].join(', ');
 const letters = (s, ok, max) => [...new Set([...String(s || '')].filter((c) => ok[c]))].slice(0, max).join('');
 // Confere e normaliza o card (vem da IA ou da edição do dono no Painel). Devolve { card } ou { error }.
 export function normalizarCard(c, now = Date.now()) {
@@ -83,7 +86,7 @@ export function normalizarCard(c, now = Date.now()) {
   const imdb = c.imdb == null || c.imdb === '' ? null : Math.round(Number(String(c.imdb).replace(',', '.')) * 10) / 10;
   const card = {
     titulo_br: titulo, original, ano,
-    pais: clean(c.pais, 80) || 'Não identificado',
+    pais: paises(clean(c.pais, 80)) || 'Não identificado',
     duracao: Number.isFinite(dur) && dur > 0 && dur < 1000 ? dur : null,
     generos: [...new Set(gen)].slice(0, 3).join(', ') || 'Indefinido',
     imdb: Number.isFinite(imdb) && imdb > 0 && imdb <= 10 ? imdb : null,
