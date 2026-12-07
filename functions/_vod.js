@@ -22,7 +22,8 @@ export const VOD = {
 // Nomes das plataformas sempre escritos igual (o teste confere). Acrescente aqui quando conferir uma nova.
 export const PLATAFORMAS = ['Netflix', 'Prime Video', 'Max', 'Disney+', 'Apple TV', 'Globoplay', 'MUBI', 'Paramount+', 'Telecine',
   'Claro tv+', 'YouTube', 'Google Play', 'Looke', 'Pluto TV', 'Filmicca', 'Belas Artes à La Carte', 'Reserva Imovision',
-  'Itaú Cultural Play', 'Sesc Digital', 'Spcine Play', 'Crunchyroll', 'Darkflix', 'Universal+', 'Oldflix', 'Libreflix', 'Vivo Play'];
+  'Itaú Cultural Play', 'Sesc Digital', 'Spcine Play', 'Crunchyroll', 'Darkflix', 'Universal+', 'Oldflix', 'Libreflix', 'Vivo Play',
+  'Univer Video', 'Supo Mungam Plus', 'Plex', 'Cinema Virtual', 'Box Brazil Play'];
 export const TIPOS = ['assinatura', 'aluguel', 'compra', 'gratis', 'anuncios'];
 export const ESTADOS = {
   confirmado: 'Confirmado', nao_confirmado: 'Sem confirmação', pendente: 'Pendente',
