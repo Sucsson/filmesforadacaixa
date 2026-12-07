@@ -2,4 +2,5 @@
 # (índice, premissas, experiências, etiqueta, dilema "E se…?", "a sacada")
 L = [
 (506,"ES","gpr","Ensaie a vida antes de viver","E se você pudesse ensaiar com atores, num cenário idêntico, aquela conversa que você mais teme ter?","Um comediante usa um orçamento enorme para recriar, com réplicas de lugares e atores, momentos importantes da vida de gente comum. A ideia é reduzir a incerteza, mas o ensaio vai ficando cada vez mais estranho."),
+(507,"E","rgs","True crime sobre pichação de pênis","E se o maior caso criminal da sua escola fosse uma pichação, e você levasse a investigação a sério como um documentário premiado?","Imita a linguagem de 'Making a Murderer' e 'Serial' para investigar uma travessura de colégio. A graça é tratar a bobagem com a cara mais séria do mundo."),
 ]
