@@ -733,7 +733,10 @@ body.stuck .fkl{display:none}
  body:not(.x) .fkey>select{min-height:36px;font-size:13px;padding:0 6px;border-width:1.5px}
  body:not(.x) .fmain>#onde,body:not(.x) .fmain>.more{grid-column:auto;min-height:36px;font-size:13px;padding:0 8px}
  body:not(.x) .fmain>.clr{min-height:32px;font-size:12.5px}
- body.stuck .sst{min-height:30px}
+ body:not(.x) .sst{min-height:30px}
+ /* contadores (títulos, avaliados, minha lista) sempre na barra de filtros, não no topo */
+ body:not(.x) .sstats:not(:empty){display:flex}
+ body:not(.x) #stats{display:none}
 }
 .cview{padding:16px max(5vw,16px) 56px;max-width:var(--mw,1240px)}
 .chead{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
