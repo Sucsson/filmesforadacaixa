@@ -3885,5 +3885,498 @@ export default {
 "nq": "quem quer resposta pronta",
 "pa": "Stalker, Ex Machina",
 "tr": "música ambiente e dissonante"
+},
+"A Garota Ideal (Lars and the Real Girl, 2007)": {
+"cl": "comédia dramática doce e delicada sobre solidão e acolhimento",
+"ri": "lento",
+"av": "luto e tema de saúde mental, sem nada gráfico",
+"co": "a dois ou em família adulta",
+"pq": "quem gosta de histórias humanas e gentis",
+"nq": "quem quer humor rápido",
+"pa": "Pequena Miss Sunshine, Ruby Sparks"
+},
+"Ruby Sparks (2012)": {
+"cl": "romance fantástico com toque de comédia e um lado sombrio",
+"ri": "moderado",
+"av": "relacionamento controlador, momentos de humilhação",
+"co": "a dois",
+"pq": "quem gosta de histórias sobre criação e relacionamento",
+"nq": "quem quer romance leve",
+"pa": "Brilho Eterno de uma Mente sem Lembranças, Ela"
+},
+"Sem Segurança Nenhuma (Safety Not Guaranteed, 2012)": {
+"cl": "comédia indie romântica, simpática e esquisita",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "a dois ou com amigos",
+"pq": "quem curte indie com coração",
+"nq": "quem quer ficção científica de verdade",
+"pa": "Sr. Ninguém, Ruby Sparks"
+},
+"Matrix (1999)": {
+"cl": "ficção científica de ação filosófica e estilosa",
+"ri": "ágil",
+"av": "violência de ação, tiroteios",
+"co": "com amigos ou sozinho",
+"pq": "quem gosta de ação com ideias e efeitos marcantes",
+"nq": "quem não curte tiroteios",
+"pa": "Matrix Reloaded, Cidade das Sombras",
+"tr": "trilha eletrônica e rock pesado"
+},
+"As Maçãs de Adão (2005)": {
+"cl": "comédia negríssima com fundo de redenção",
+"ri": "moderado",
+"av": "violência, racismo e religião tratados com humor ácido",
+"co": "a dois",
+"pq": "quem gosta de humor negro nórdico e de fé como tema",
+"nq": "quem se ofende com humor sobre religião",
+"pa": "Em Ordem Natural, Em Bruges",
+"cf": "média"
+},
+"Primavera, Verão, Outono, Inverno... e Primavera (2003)": {
+"cl": "drama contemplativo e espiritual",
+"ri": "lento",
+"av": "alguma violência contra animais e uma morte",
+"co": "sozinho",
+"pq": "quem gosta de silêncio e imagens bonitas",
+"nq": "quem precisa de diálogo e ação",
+"pa": "Samsara",
+"cf": "média"
+},
+"Dark": {
+"cl": "série de ficção científica sombria, densa e cheia de famílias interligadas",
+"ri": "lento e exigente; vale ter atenção total",
+"av": "violência, suicídio, temas pesados",
+"su": "poucos sustos; tensão constante",
+"co": "sozinho, com atenção total (ajuda ter um esquema das famílias)",
+"pq": "quem gosta de quebra-cabeça temporal",
+"nq": "quem se perde fácil em muitos personagens",
+"pa": "Dark lembra Stranger Things, Os Visitantes",
+"cf": "média"
+},
+"A Viagem de Chihiro (2001)": {
+"cl": "fantasia animada, mágica e cheia de criaturas estranhas",
+"ri": "moderado",
+"av": "algumas cenas estranhas, nada pesado",
+"co": "família",
+"pq": "quem quer um clássico de animação",
+"nq": "quem quer fantasia óbvia",
+"pa": "O Castelo Animado, Meu Amigo Totoro",
+"tr": "Joe Hisaishi"
+},
+"Te Peguei! (2018)": {
+"cl": "comédia de amigos sobre amizade, baseada em fatos",
+"ri": "ágil",
+"av": "palavrões e brincadeiras de adultos",
+"co": "com amigos",
+"pq": "quem curte comédia de grupo",
+"nq": "quem quer humor sofisticado",
+"pa": "Penetras Bons de Bico, Se Beber Não Case"
+},
+"Quero Ser Grande (1988)": {
+"cl": "comédia fantástica doce sobre infância e vida adulta",
+"ri": "moderado",
+"av": "leves",
+"co": "família",
+"pq": "quem gosta de Tom Hanks e de nostalgia",
+"nq": "quem quer humor ácido",
+"pa": "De Repente 30, Nada a Perder",
+"mf": "a cena do piano gigante na loja de brinquedos"
+},
+"O Mentiroso (1997)": {
+"cl": "comédia de Jim Carrey cheia de caretas",
+"ri": "ágil",
+"av": "leves, algumas piadas de adulto",
+"co": "família com crianças maiores",
+"pq": "quem gosta de Carrey no auge",
+"nq": "quem quer humor contido",
+"pa": "Debi e Lóide, O Máskara"
+},
+"Os Fantasmas se Divertem (1988)": {
+"cl": "fantasia de humor sombrio e visual excêntrico de Tim Burton",
+"ri": "ágil",
+"av": "monstros, mortes cômicas, algumas piadas de adulto",
+"co": "família com crianças maiores ou com amigos",
+"pq": "quem gosta de humor macabro e fantasia",
+"nq": "quem não curte esquisitice",
+"pa": "Os Fantasmas Se Divertem tem parentesco com A Família Addams",
+"tr": "Danny Elfman",
+"mf": "a cena do jantar em que todos dançam ao som de calypso"
+},
+"Heróis Fora de Órbita (1999)": {
+"cl": "comédia de ficção científica carinhosa e cheia de referências",
+"ri": "ágil",
+"av": "leves",
+"co": "família ou com amigos",
+"pq": "quem gosta de Star Trek e de paródias bem-feitas",
+"nq": "quem não gosta de ficção científica",
+"pa": "Os Caça-Fantasmas, Space Balls"
+},
+"Todo Mundo Quase Morto (2004)": {
+"cl": "comédia de zumbis inglesa, afiada e carinhosa",
+"ri": "ágil",
+"av": "violência cômica, sangue, algumas mortes pesadas",
+"su": "poucos sustos",
+"co": "com amigos",
+"pq": "quem gosta de terror e comédia",
+"nq": "quem não suporta sangue",
+"pa": "Chocante, Zumbilândia"
+},
+"Heróis de Ressaca (2013)": {
+"cl": "comédia de ficção científica sobre amizade, nostalgia e bebedeira",
+"ri": "ágil",
+"av": "violência cômica, bebida, palavrões",
+"co": "com amigos",
+"pq": "quem gosta de Edgar Wright",
+"nq": "quem quer comédia cerrada",
+"pa": "Todo Mundo Quase Morto, Chocante"
+},
+"A Vida de Brian (1979)": {
+"cl": "sátira religiosa clássica do Monty Python",
+"ri": "ágil",
+"av": "piadas sobre religião, cenas de crucificação cômica",
+"co": "com amigos",
+"pq": "quem curte Monty Python e humor britânico",
+"nq": "quem se ofende com humor sobre religião",
+"pa": "Monty Python em Busca do Cálice Sagrado",
+"mf": "a canção final 'Always Look on the Bright Side of Life'"
+},
+"Dr. Fantástico (1964)": {
+"cl": "sátira de guerra fria, absurda e ácida",
+"ri": "moderado",
+"av": "tema de guerra nuclear, humor negro",
+"co": "a dois ou com amigos",
+"pq": "quem gosta de clássicos do Kubrick e de sátira política",
+"nq": "quem quer ação",
+"mf": "Peter Sellers em três papéis"
+},
+"Four Lions (2010)": {
+"cl": "comédia de humor negro e muito constrangimento",
+"ri": "ágil",
+"av": "terrorismo como tema, violência, palavrões",
+"co": "a dois ou com amigos",
+"pq": "quem gosta de comédia britânica ousada",
+"nq": "quem se incomoda com piada de terrorismo",
+"pa": "Em Bruges, Borat"
+},
+"Free Guy: Assumindo o Controle (2021)": {
+"cl": "comédia de ação leve e divertida sobre videogame",
+"ri": "ágil",
+"av": "violência de videogame, sem sangue",
+"co": "família com adolescentes ou com amigos",
+"pq": "quem gosta de Ryan Reynolds e de games",
+"nq": "quem quer comédia original e sutil",
+"pa": "Jumanji: Bem-vindo à Selva, Truman Show"
+},
+"Ficção Americana (2023)": {
+"cl": "sátira inteligente sobre mercado literário e identidade",
+"ri": "moderado",
+"av": "leves, alguns palavrões",
+"co": "a dois",
+"pq": "quem gosta de comédia dramática inteligente",
+"nq": "quem quer farra leve",
+"pa": "O Sol é para Todos, Jojo Rabbit",
+"cf": "média"
+},
+"A Morte Lhe Cai Bem (1992)": {
+"cl": "comédia fantástica exagerada e cheia de efeitos",
+"ri": "ágil",
+"av": "violência cômica, corpos deformados",
+"co": "com amigos",
+"pq": "quem curte humor ácido dos anos 90",
+"nq": "quem quer sutileza",
+"pa": "Beetlejuice, O Retorno de Mary Poppins"
+},
+"O Jantar dos Malas (1998)": {
+"cl": "comédia francesa de situação clássica, com um único cenário",
+"ri": "ágil",
+"av": "leves",
+"co": "a dois ou com amigos",
+"pq": "quem gosta de comédia de teatro",
+"nq": "quem quer ação",
+"pa": "Um Jantar para Idiotas, O Primeiro a Chegar"
+},
+"Os Visitantes (1993)": {
+"cl": "comédia de viagem no tempo à francesa",
+"ri": "ágil",
+"av": "humor escatológico e sexual leve",
+"co": "com amigos",
+"pq": "quem curte comédia de choque de épocas",
+"nq": "quem quer sutileza",
+"pa": "Os Visitantes, Em Busca da Pedra",
+"cf": "média"
+},
+"Kung Fu Futebol Clube (2001)": {
+"cl": "comédia de artes marciais cheia de efeitos e exageros",
+"ri": "ágil",
+"av": "violência cômica",
+"co": "com amigos ou em família",
+"pq": "quem gosta de Stephen Chow e de cartoon",
+"nq": "quem quer realismo",
+"pa": "Kung Fusão"
+},
+"Lage Raho Munna Bhai (2006)": {
+"cl": "comédia dramática de Bollywood, leve e cheia de mensagem",
+"ri": "moderado, longo",
+"av": "leves",
+"co": "família ou a dois",
+"pq": "quem curte comédia de Bollywood com recado humano",
+"nq": "quem não curte lição de moral",
+"pa": "3 Idiotas, PK",
+"cf": "média"
+},
+"Se Eu Fosse Você (2006)": {
+"cl": "comédia brasileira de troca de corpos",
+"ri": "ágil",
+"av": "leves, humor de casal",
+"co": "a dois ou em família adulta",
+"pq": "quem curte comédia brasileira de situação",
+"nq": "quem quer originalidade radical",
+"pa": "De Repente 30, Sexta-feira Muito Louca"
+},
+"Um Namorado para Minha Mulher (2008)": {
+"cl": "comédia romântica argentina de situação e armadilha",
+"ri": "moderado",
+"av": "leves",
+"co": "a dois",
+"pq": "quem gosta de cinema argentino leve",
+"nq": "quem quer drama",
+"pa": "Um Conto Chinês, Medianeras",
+"cf": "média"
+},
+"Sin Filtro (2016)": {
+"cl": "comédia chilena sobre sinceridade, de humor ágil",
+"ri": "ágil",
+"av": "palavrões, humor de adulto",
+"co": "com amigos",
+"pq": "quem curte comédia latina atual",
+"nq": "quem quer profundidade",
+"pa": "O Mentiroso",
+"cf": "baixa"
+},
+"Thermae Romae (2012)": {
+"cl": "comédia japonesa leve e absurda, de viagem no tempo",
+"ri": "moderado",
+"av": "nudez cômica, sem erotismo",
+"co": "a dois ou com amigos",
+"pq": "quem curte humor japonês e história",
+"nq": "quem quer realismo",
+"pa": "Se Beber, Não Case",
+"cf": "média"
+},
+"Extreme Job (2019)": {
+"cl": "comédia policial coreana de ritmo ágil e muita risada",
+"ri": "ágil",
+"av": "violência de ação cômica",
+"co": "com amigos",
+"pq": "quem curte humor coreano",
+"nq": "quem quer drama",
+"pa": "Parasita (no humor negro)",
+"cf": "média"
+},
+"Histórias de Cozinha (2003)": {
+"cl": "comédia nórdica silenciosa sobre solidão e amizade",
+"ri": "lento",
+"av": "nada pesado",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de humor seco e silencioso",
+"nq": "quem quer piadas rápidas",
+"pa": "Aki Kaurismäki",
+"cf": "média"
+},
+"Ele Está de Volta (2015)": {
+"cl": "sátira política e social, desconfortável e muito debatida",
+"ri": "moderado",
+"av": "tema pesado (nazismo), humor polêmico",
+"co": "a dois, para debater depois",
+"pq": "quem curte sátira política atual",
+"nq": "quem se incomoda com Hitler como personagem",
+"pa": "Jojo Rabbit, Borat",
+"cf": "média"
+},
+"Eu Paro Quando Quiser (2014)": {
+"cl": "comédia italiana de golpe, ágil e inteligente",
+"ri": "ágil",
+"av": "drogas como tema, leve",
+"co": "a dois ou com amigos",
+"pq": "quem gosta de comédia de roubo e de academia",
+"nq": "quem quer drama",
+"pa": "Breaking Bad (no tom)",
+"cf": "média"
+},
+"Um Jantar para Idiotas (2010)": {
+"cl": "comédia americana de constrangimento, versão do filme francês",
+"ri": "moderado",
+"av": "humor constrangedor",
+"co": "a dois ou com amigos",
+"pq": "quem curte Steve Carell e Paul Rudd",
+"nq": "quem já viu o original e quer sutileza",
+"pa": "O Jantar dos Malas"
+},
+"Camisinha Assassina (1996)": {
+"cl": "trash alemão, paródia de terror exagerada",
+"ri": "moderado",
+"av": "violência e humor sexual escrachado",
+"su": "sustos de paródia",
+"co": "com amigos, em tom de sessão trash",
+"pq": "quem curte filme B alemão",
+"nq": "quem é sensível",
+"cf": "baixa"
+},
+"Corra que os Tomates Assassinos Vêm Aí (1991)": {
+"cl": "paródia B de terror, com humor escrachado",
+"ri": "ágil",
+"av": "violência cômica",
+"su": "nenhum susto real",
+"co": "com amigos",
+"pq": "quem curte o clássico filme B",
+"nq": "quem quer terror sério",
+"pa": "O Ataque dos Tomates Assassinos"
+},
+"Sharknado (2013)": {
+"cl": "filme B de desastre ridículo, de propósito",
+"ri": "ágil",
+"av": "violência com sangue cômico",
+"su": "sustos de paródia",
+"co": "com amigos, para rir",
+"pq": "quem curte trash assumido",
+"nq": "quem quer efeitos bons e história séria",
+"pa": "Zombeavers, Piranha 3D"
+},
+"Palhaços Assassinos do Espaço Sideral (1988)": {
+"cl": "terror B cômico de circo alienígena",
+"ri": "ágil",
+"av": "mortes cômicas, palhaços macabros",
+"su": "alguns sustos",
+"co": "com amigos",
+"pq": "quem curte terror B dos anos 80 e efeitos práticos",
+"nq": "quem tem medo de palhaço",
+"pa": "Os Gremlins, A Bolha Assassina"
+},
+"Tucker e Dale Contra o Mal (2010)": {
+"cl": "comédia de terror simpática, boba e cheia de mal-entendidos",
+"ri": "ágil",
+"av": "sangue e mortes em tom de comédia",
+"su": "poucos sustos",
+"co": "com amigos",
+"pq": "quem quer rir de terror de cabana",
+"nq": "quem quer medo de verdade",
+"pa": "O Segredo da Cabana, Todo Mundo Quase Morto"
+},
+"Ovelha Negra (2006)": {
+"cl": "terror B de criaturas em tom de comédia",
+"ri": "ágil",
+"av": "sangue, mortes e nojo cômico",
+"su": "alguns sustos",
+"co": "com amigos",
+"pq": "quem curte terror B com humor",
+"nq": "quem quer terror sério",
+"pa": "Zombeavers, Fome Animal",
+"cf": "média"
+},
+"Dead Snow (2009)": {
+"cl": "terror e comédia nórdica de zumbis nazistas",
+"ri": "ágil",
+"av": "violência gráfica, sangue",
+"su": "alguns sustos e muito sangue",
+"co": "com amigos",
+"pq": "quem curte splatter de humor negro",
+"nq": "quem não aguenta sangue",
+"pa": "Fome Animal, Todo Mundo Quase Morto"
+},
+"Iron Sky (2012)": {
+"cl": "sátira de ficção científica com nazistas na Lua",
+"ri": "ágil",
+"av": "violência, humor político",
+"co": "com amigos",
+"pq": "quem curte filmes B e sátira",
+"nq": "quem quer drama ou ficção científica séria",
+"pa": "Dr. Fantástico, Heróis Fora de Órbita",
+"cf": "média"
+},
+"Zombeavers (2014)": {
+"cl": "terror B cômico de castores zumbis",
+"ri": "ágil",
+"av": "sangue, mortes e nudez cômica",
+"su": "alguns sustos",
+"co": "com amigos",
+"pq": "quem curte terror trash de propósito",
+"nq": "quem quer terror sério",
+"pa": "Sharknado, Piranha 3D"
+},
+"A Coisa (The Stuff, 1985)": {
+"cl": "terror B satírico sobre consumo e marketing",
+"ri": "moderado",
+"av": "sangue e imagens gosmentas",
+"su": "alguns sustos",
+"co": "com amigos",
+"pq": "quem gosta de sátira com terror dos anos 80",
+"nq": "quem quer terror sério",
+"pa": "Os Invasores de Corpos, A Bolha Assassina",
+"cf": "média"
+},
+"O Ataque dos Vermes Malditos (1990)": {
+"cl": "terror de monstros divertido, ritmo de aventura",
+"ri": "ágil",
+"av": "violência, sangue",
+"su": "vários sustos",
+"co": "com amigos",
+"pq": "quem curte terror de monstro com humor",
+"nq": "quem tem medo de bicho gigante",
+"pa": "Anaconda, Piranha 3D",
+"cf": "média"
+},
+"Death Bed: The Bed That Eats (1977)": {
+"cl": "terror B estranhíssimo e meio amador",
+"ri": "lento",
+"av": "violência, mortes bizarras",
+"su": "poucos sustos",
+"co": "com amigos, em tom de sessão cult",
+"pq": "quem curte raridades do cinema B",
+"nq": "quem quer produção bem-feita",
+"cf": "baixa"
+},
+"Jack Frost (1997)": {
+"cl": "terror B cômico, de assassino em boneco de neve",
+"ri": "moderado",
+"av": "violência cômica",
+"su": "poucos sustos",
+"co": "com amigos",
+"pq": "quem curte filme B natalino de terror",
+"nq": "quem quer terror sério",
+"pa": "Killer Klowns, Sharknado",
+"cf": "média"
+},
+"Killer Sofa (2019)": {
+"cl": "terror B cômico sobre um sofá assassino",
+"ri": "moderado",
+"av": "violência cômica",
+"su": "poucos sustos",
+"co": "com amigos",
+"pq": "quem curte absurdo de terror",
+"nq": "quem quer medo de verdade",
+"pa": "Death Bed, Zombeavers",
+"cf": "baixa"
+},
+"Fome Animal (1992)": {
+"cl": "terror splatter cômico e exagerado, de Peter Jackson",
+"ri": "ágil",
+"av": "muito sangue, gore extremo, humor negro",
+"su": "alguns sustos e muito gore",
+"co": "com amigos corajosos",
+"pq": "quem curte splatter cômico",
+"nq": "quem não aguenta sangue",
+"pa": "Todo Mundo Quase Morto, Evil Dead 2"
+},
+"Clube da Luta (1999)": {
+"cl": "drama de suspense, sombrio e cheio de ironia sobre masculinidade e consumo",
+"ri": "moderado",
+"av": "violência, brigas, imagens fortes",
+"su": "poucos sustos; choques de brutalidade",
+"co": "sozinho ou com amigos",
+"pq": "quem gosta de filmes cabeça",
+"nq": "quem não curte violência",
+"pa": "Clube da Luta lembra Beleza Americana e Psicopata Americano",
+"fi": "muito comentado, e quem não viu deve evitar spoiler"
 }
 };

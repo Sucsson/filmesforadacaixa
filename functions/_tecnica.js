@@ -1272,5 +1272,273 @@ export default {
 "ro": "Alejandro Jodorowsky",
 "el": "Alejandro Jodorowsky (protagonista); Brontis Jodorowsky; Mara Lorenzio",
 "cu": "Foi um dos primeiros grandes filmes de meia-noite nos Estados Unidos."
+},
+"Vegas in Space (1991)": {
+"cf": "baixa"
+},
+"Fonte da Vida (2006)": {
+"di": "Darren Aronofsky",
+"ro": "Darren Aronofsky",
+"el": "Hugh Jackman; Rachel Weisz; Ellen Burstyn; Mark Margolis"
+},
+"A Mão do Diabo (Frailty, 2001)": {
+"di": "Bill Paxton",
+"ro": "Brent Hanley",
+"el": "Bill Paxton; Matthew McConaughey; Powers Boothe; Matt O'Leary; Jeremy Sumpter",
+"cu": "Foi o primeiro filme dirigido por Bill Paxton, que também atua nele."
+},
+"Violência Gratuita (1997)": {
+"di": "Michael Haneke",
+"ro": "Michael Haneke",
+"el": "Susanne Lothar; Ulrich Mühe; Arno Frisch; Frank Giering",
+"cu": "O próprio Haneke refilmou o longa nos EUA em 2007."
+},
+"Vidas em Jogo (The Game, 1997)": {
+"di": "David Fincher",
+"ro": "John Brancato e Michael Ferris",
+"el": "Michael Douglas; Sean Penn; Deborah Kara Unger; James Rebhorn"
+},
+"Spider Forest (2004)": {
+"di": "Song Il-gon",
+"cf": "média"
+},
+"Menina Má.com (Hard Candy, 2005)": {
+"di": "David Slade",
+"ro": "Brian Nelson",
+"el": "Ellen Page (hoje Elliot Page); Patrick Wilson",
+"cu": "Foi o primeiro longa de David Slade."
+},
+"Identidade (2003)": {
+"di": "James Mangold",
+"ro": "Michael Cooney",
+"el": "John Cusack; Ray Liotta; Amanda Peet; Alfred Molina; John Hawkes; Rebecca De Mornay"
+},
+"À Beira da Loucura (1994)": {
+"di": "John Carpenter",
+"ro": "Michael De Luca",
+"el": "Sam Neill; Julie Carmen; Jürgen Prochnow; Charlton Heston"
+},
+"A Origem (2010)": {
+"di": "Christopher Nolan",
+"ro": "Christopher Nolan",
+"el": "Leonardo DiCaprio; Joseph Gordon-Levitt; Ellen Page (hoje Elliot Page); Tom Hardy; Ken Watanabe; Marion Cotillard; Cillian Murphy; Michael Caine",
+"pr": "Ganhou 4 Oscars (fotografia, edição de som, mixagem de som e efeitos visuais) e foi indicado a melhor filme."
+},
+"Izo (2004)": {
+"di": "Takashi Miike",
+"cf": "média"
+},
+"Medo (A Tale of Two Sisters, 2003)": {
+"di": "Kim Jee-woon",
+"ro": "Kim Jee-woon",
+"el": "Im Soo-jung; Moon Geun-young; Yum Jung-ah; Kim Kap-su",
+"ba": "conto popular coreano (Janghwa e Hongryeon)",
+"cf": "média"
+},
+"O Homem Que Incomoda (2006)": {
+"di": "Jens Lien",
+"el": "Trond Fausa Aurvåg",
+"cf": "média"
+},
+"O Incidente (2014)": {
+"di": "Isaac Ezban",
+"cf": "média"
+},
+"Wrong (2012)": {
+"di": "Quentin Dupieux",
+"ro": "Quentin Dupieux",
+"el": "Jack Plotnick; Alexis Dziena; William Fichtner",
+"cf": "média"
+},
+"Frequencies (2013)": {
+"di": "Darren Paul Fisher",
+"cf": "média"
+},
+"Rio Perdido (2014)": {
+"di": "Ryan Gosling",
+"ro": "Ryan Gosling",
+"el": "Christina Hendricks; Iain De Caestecker; Saoirse Ronan; Eva Mendes; Matt Smith; Ben Mendelsohn",
+"cu": "Foi o primeiro filme dirigido por Ryan Gosling."
+},
+"A Tragédia de Belladonna (1973)": {
+"di": "Eiichi Yamamoto",
+"ba": "livro 'A Feiticeira', de Jules Michelet",
+"cf": "média"
+},
+"Adrenalina 2: Alta Voltagem (2009)": {
+"di": "Mark Neveldine e Brian Taylor",
+"ro": "Mark Neveldine e Brian Taylor",
+"el": "Jason Statham; Amy Smart; Efren Ramirez; Dwight Yoakam; Bai Ling; David Carradine"
+},
+"Um Conto Chinês (2011)": {
+"di": "Sebastián Borensztein",
+"ro": "Sebastián Borensztein",
+"el": "Ricardo Darín; Ignacio Huang; Muriel Santa Ana"
+},
+"PK (2014)": {
+"di": "Rajkumar Hirani",
+"ro": "Rajkumar Hirani e Abhijat Joshi",
+"el": "Aamir Khan; Anushka Sharma; Sushant Singh Rajput; Sanjay Dutt; Boman Irani"
+},
+"O Homem Sem Sombra (2000)": {
+"di": "Paul Verhoeven",
+"el": "Kevin Bacon; Elisabeth Shue; Josh Brolin"
+},
+"O Biscoito Assassino 3-D (2011)": {
+"cf": "baixa"
+},
+"A Centopéia Humana (2009)": {
+"di": "Tom Six",
+"ro": "Tom Six",
+"el": "Dieter Laser; Ashley C. Williams; Ashlynn Yennie; Akihiro Kitamura"
+},
+"Idiocracia (2006)": {
+"di": "Mike Judge",
+"ro": "Etan Cohen e Mike Judge",
+"el": "Luke Wilson; Maya Rudolph; Dax Shepard; Terry Crews; Justin Long",
+"cu": "Teve lançamento mínimo nos cinemas dos EUA e virou cult depois."
+},
+"S1m0ne (2002)": {
+"di": "Andrew Niccol",
+"ro": "Andrew Niccol",
+"el": "Al Pacino; Catherine Keener; Rachel Roberts"
+},
+"Todo Poderoso (2003)": {
+"di": "Tom Shadyac",
+"ro": "Steve Koren, Mark O'Keefe e Steve Oedekerk",
+"el": "Jim Carrey; Morgan Freeman; Jennifer Aniston; Steve Carell"
+},
+"O Que Fazemos nas Sombras (2014)": {
+"di": "Taika Waititi e Jemaine Clement",
+"ro": "Taika Waititi e Jemaine Clement",
+"el": "Jemaine Clement; Taika Waititi; Jonathan Brugh; Cori Gonzalez-Macuer; Stuart Rutherford",
+"cu": "Deu origem à série de TV 'What We Do in the Shadows' (2019)."
+},
+"Austenland (2013)": {
+"di": "Jerusha Hess",
+"ro": "Shannon Hale e Jerusha Hess",
+"el": "Keri Russell; JJ Feild; Jane Seymour; Bret McKenzie",
+"ba": "romance de Shannon Hale"
+},
+"Relatos Selvagens (2014)": {
+"di": "Damián Szifron",
+"ro": "Damián Szifron",
+"el": "Ricardo Darín; Oscar Martínez; Leonardo Sbaraglia; Érica Rivas; Rita Cortese; Darío Grandinetti",
+"pr": "Foi indicado ao Oscar de melhor filme estrangeiro.",
+"cu": "Teve produção de Pedro Almodóvar."
+},
+"Sentidos do Amor (2011)": {
+"di": "David Mackenzie",
+"ro": "Kim Fupz Aakeson",
+"el": "Ewan McGregor; Eva Green"
+},
+"O Primeiro Mentiroso (2009)": {
+"di": "Ricky Gervais e Matthew Robinson",
+"ro": "Ricky Gervais e Matthew Robinson",
+"el": "Ricky Gervais; Jennifer Garner; Rob Lowe; Tina Fey; Louis C.K.; Jonah Hill"
+},
+"O ABC da Morte (2012)": {
+"di": "26 diretores, um por letra, entre eles Nacho Vigalondo, Ti West, Adam Wingard, Jason Eisener e Xavier Gens",
+"cf": "média"
+},
+"Melancolia (2011)": {
+"di": "Lars von Trier",
+"ro": "Lars von Trier",
+"el": "Kirsten Dunst; Charlotte Gainsbourg; Kiefer Sutherland; Alexander Skarsgård; Charlotte Rampling; John Hurt",
+"pr": "Kirsten Dunst ganhou o prêmio de melhor atriz em Cannes 2011."
+},
+"O Anjo Exterminador (1962)": {
+"di": "Luis Buñuel",
+"ro": "Luis Buñuel e Luis Alcoriza",
+"el": "Silvia Pinal; Enrique Rambal; Jacqueline Andere",
+"pr": "Ganhou o prêmio da crítica internacional (FIPRESCI) em Cannes 1962."
+},
+"A Arte do Pensamento Negativo (2006)": {
+"di": "Bård Breien",
+"el": "Fridtjov Såheim; Kristoffer Joner",
+"cf": "média"
+},
+"A Idade do Ouro (1930)": {
+"di": "Luis Buñuel",
+"ro": "Luis Buñuel e Salvador Dalí",
+"el": "Gaston Modot; Lya Lys",
+"cu": "Causou escândalo na estreia e ficou proibido na França por décadas."
+},
+"Via Láctea (1969)": {
+"di": "Luis Buñuel",
+"ro": "Luis Buñuel e Jean-Claude Carrière",
+"el": "Paul Frankeur; Laurent Terzieff; Delphine Seyrig; Alain Cuny"
+},
+"Crimes Temporais (2007)": {
+"di": "Nacho Vigalondo",
+"ro": "Nacho Vigalondo",
+"el": "Karra Elejalde; Candela Fernández; Bárbara Goenaga; Nacho Vigalondo"
+},
+"Sr. Ninguém (2009)": {
+"di": "Jaco Van Dormael",
+"ro": "Jaco Van Dormael",
+"el": "Jared Leto; Sarah Polley; Diane Kruger; Linh Dan Pham; Rhys Ifans"
+},
+"O Sexto Sentido (1999)": {
+"di": "M. Night Shyamalan",
+"ro": "M. Night Shyamalan",
+"el": "Bruce Willis; Haley Joel Osment; Toni Collette; Olivia Williams; Donnie Wahlberg",
+"pr": "Foi indicado a 6 Oscars, incluindo melhor filme e melhor direção."
+},
+"A Dança da Realidade (2013)": {
+"di": "Alejandro Jodorowsky",
+"ro": "Alejandro Jodorowsky",
+"el": "Brontis Jodorowsky; Pamela Flores; Jeremías Herskovits",
+"ba": "autobiografia de Alejandro Jodorowsky"
+},
+"A Rosa Púrpura do Cairo (1985)": {
+"di": "Woody Allen",
+"ro": "Woody Allen",
+"el": "Mia Farrow; Jeff Daniels; Danny Aiello; Dianne Wiest",
+"pr": "Ganhou o Globo de Ouro de melhor roteiro."
+},
+"As Memórias de Marnie (2014)": {
+"di": "Hiromasa Yonebayashi",
+"el": "Animação: vozes originais de Sara Takatsuki e Kasumi Arimura",
+"pr": "Foi indicado ao Oscar de melhor animação.",
+"ba": "romance 'When Marnie Was There', de Joan G. Robinson",
+"cu": "É um filme do Studio Ghibli."
+},
+"Confissão de Assassinato (2012)": {
+"di": "Jung Byung-gil",
+"cf": "média"
+},
+"Helter Skelter (2012)": {
+"di": "Mika Ninagawa",
+"el": "Erika Sawajiri",
+"ba": "mangá de Kyoko Okazaki",
+"cf": "média"
+},
+"Enquanto Você Dorme (2011)": {
+"di": "Jaume Balagueró",
+"ro": "Alberto Marini",
+"el": "Luis Tosar; Marta Etura"
+},
+"O Estranho Thomas (2013)": {
+"di": "Stephen Sommers",
+"ro": "Stephen Sommers",
+"el": "Anton Yelchin; Addison Timlin; Willem Dafoe",
+"ba": "romance de Dean Koontz"
+},
+"Byzantium: Uma Vida Eterna (2012)": {
+"di": "Neil Jordan",
+"ro": "Moira Buffini",
+"el": "Saoirse Ronan; Gemma Arterton; Sam Riley; Jonny Lee Miller; Caleb Landry Jones",
+"ba": "peça de Moira Buffini"
+},
+"Deranged (2012)": {
+"di": "Park Jung-woo",
+"cf": "média"
+},
+"Frank (2014)": {
+"di": "Lenny Abrahamson",
+"ro": "Jon Ronson e Peter Straughan",
+"el": "Michael Fassbender; Domhnall Gleeson; Maggie Gyllenhaal; Scoot McNairy",
+"cu": "O personagem foi inspirado em Chris Sievey, que atuava como Frank Sidebottom."
 }
 };
