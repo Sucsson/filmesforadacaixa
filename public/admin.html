@@ -162,7 +162,7 @@ main{max-width:none}
 <p class="ng">Ações rápidas</p><a href="#ferramentas"><i>🎁</i>Cortesias e créditos</a></nav></div>
 </aside><div class="scrim" id="scrim" hidden></div>
 <main>
-<div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><a class="btn" href="/" id="backSite">← Voltar ao site</a><button type="button" class="btn" id="addFilm" style="margin:0">➕ Adicionar filme</button><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
+<div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><a class="btn" href="/" id="backSite">← Voltar ao site</a><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
 <div id="app"><p class="empty">Carregando…</p></div>
 </main></div>
 <script type="module">
@@ -653,8 +653,7 @@ document.getElementById('menuX').onclick = () => { menu(false); menuBtn.focus();
 scrim.onclick = () => menu(false);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.classList.contains('open')) { menu(false); menuBtn.focus(); } });
 drawer.addEventListener('click', (e) => { if (e.target.closest('#nav a, [data-addfilm]')) menu(false); });
-document.querySelector('[data-addfilm]').onclick = () => document.getElementById('addFilm').click();
-document.getElementById('addFilm').onclick = () => { const f = document.getElementById('addf'); if (!f) return; f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => document.getElementById('afT').focus({ preventScroll: true }), 400); };
+document.querySelector('[data-addfilm]').onclick = () => { const f = document.getElementById('addf'); if (!f) return; f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => document.getElementById('afT').focus({ preventScroll: true }), 400); };
 const navA = [...document.querySelectorAll('#nav a')];
 let navLock = 0;
 const mark = (cur) => navA.forEach((a) => a.classList.toggle('on', a === cur));
