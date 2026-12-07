@@ -1010,5 +1010,267 @@ export default {
 "di": "Jim Hosking",
 "ro": "Jim Hosking e Toby Harvard",
 "el": "Michael St. Michaels (protagonista); Sky Elobar; Elizabeth De Razzo; Gil Gex"
+},
+"A Felicidade dos Katakuri (2001)": {
+"di": "Takashi Miike",
+"cf": "média"
+},
+"O Mundo Imaginário do Dr. Parnassus (2009)": {
+"di": "Terry Gilliam",
+"ro": "Terry Gilliam e Charles McKeown",
+"el": "Christopher Plummer; Heath Ledger (morreu durante as filmagens); Lily Cole; Tom Waits; Verne Troyer; Johnny Depp; Jude Law; Colin Farrell",
+"cu": "Heath Ledger morreu durante as filmagens e seu papel foi completado por Johnny Depp, Jude Law e Colin Farrell."
+},
+"O Farol (2019)": {
+"di": "Robert Eggers",
+"ro": "Robert Eggers e Max Eggers",
+"el": "Willem Dafoe; Robert Pattinson",
+"cu": "Foi filmado em preto e branco e em formato quase quadrado."
+},
+"Sonhando Acordado (Science of Sleep, 2006)": {
+"di": "Michel Gondry",
+"ro": "Michel Gondry",
+"el": "Gael García Bernal; Charlotte Gainsbourg; Miou-Miou"
+},
+"A Forma da Água (2017)": {
+"di": "Guillermo del Toro",
+"ro": "Guillermo del Toro e Vanessa Taylor",
+"el": "Sally Hawkins; Michael Shannon; Richard Jenkins; Octavia Spencer; Doug Jones",
+"pr": "Ganhou o Oscar de melhor filme e de melhor direção em 2018."
+},
+"A Substância (2024)": {
+"di": "Coralie Fargeat",
+"ro": "Coralie Fargeat",
+"el": "Demi Moore; Margaret Qualley; Dennis Quaid",
+"pr": "Ganhou o prêmio de melhor roteiro em Cannes 2024."
+},
+"O Inquilino (1976)": {
+"di": "Roman Polanski",
+"ro": "Roman Polanski e Gérard Brach",
+"el": "Roman Polanski (protagonista); Isabelle Adjani; Shelley Winters",
+"ba": "romance de Roland Topor"
+},
+"O Vingador Tóxico (1984)": {
+"di": "Lloyd Kaufman e Michael Herz",
+"el": "Mitch Cohen; Andree Maranda; Pat Ryan",
+"cf": "média"
+},
+"The Tune (1992)": {
+"di": "Bill Plympton",
+"cf": "média"
+},
+"Clonaram Tyrone! (2023)": {
+"di": "Juel Taylor",
+"ro": "Juel Taylor e Tony Rettenmaier",
+"el": "John Boyega; Teyonah Parris; Jamie Foxx; Kiefer Sutherland"
+},
+"Contraponto (Tideland, 2005)": {
+"di": "Terry Gilliam",
+"ro": "Terry Gilliam e Tony Grisoni",
+"el": "Jodelle Ferland; Jeff Bridges; Jennifer Tilly; Brendan Fletcher",
+"ba": "romance de Mitch Cullin"
+},
+"Turbo Kid (2015)": {
+"di": "François Simard, Anouk Whissell e Yoann-Karl Whissell",
+"ro": "François Simard, Anouk Whissell e Yoann-Karl Whissell",
+"el": "Munro Chambers; Laurence Leboeuf; Michael Ironside; Aaron Jeffery"
+},
+"Under the Silver Lake (2018)": {
+"di": "David Robert Mitchell",
+"ro": "David Robert Mitchell",
+"el": "Andrew Garfield; Riley Keough; Topher Grace"
+},
+"Upstream Color (2013)": {
+"di": "Shane Carruth",
+"ro": "Shane Carruth",
+"el": "Amy Seimetz; Shane Carruth",
+"cu": "Shane Carruth também compôs a trilha e atuou, além de dirigir e escrever."
+},
+"Videodrome (1983)": {
+"di": "David Cronenberg",
+"ro": "David Cronenberg",
+"el": "James Woods; Debbie Harry; Sonja Smits"
+},
+"Visitor Q (2001)": {
+"di": "Takashi Miike",
+"cf": "média"
+},
+"Wax, or the Discovery of Television Among the Bees (1991)": {
+"di": "David Blair",
+"cf": "média"
+},
+"The Vagrant (1992)": {
+"di": "Chris Walas",
+"cf": "média"
+},
+"Zardoz (1974)": {
+"di": "John Boorman",
+"ro": "John Boorman",
+"el": "Sean Connery; Charlotte Rampling"
+},
+"Delicatessen (1991)": {
+"di": "Jean-Pierre Jeunet e Marc Caro",
+"ro": "Gilles Adrien, Jean-Pierre Jeunet e Marc Caro",
+"el": "Dominique Pinon; Marie-Laure Dougnac; Jean-Claude Dreyfus"
+},
+"Salve o Planeta Verde! (2003)": {
+"di": "Jang Joon-hwan",
+"ro": "Jang Joon-hwan",
+"el": "Shin Ha-kyun; Baek Yoon-sik"
+},
+"Tudo em Todo o Lugar ao Mesmo Tempo (2022)": {
+"di": "Daniel Kwan e Daniel Scheinert",
+"ro": "Daniel Kwan e Daniel Scheinert",
+"el": "Michelle Yeoh; Ke Huy Quan; Stephanie Hsu; Jamie Lee Curtis; James Hong",
+"pr": "Ganhou 7 Oscars em 2023, incluindo melhor filme, direção, roteiro original, atriz (Michelle Yeoh) e ator coadjuvante (Ke Huy Quan)."
+},
+"Brazil (1985)": {
+"di": "Terry Gilliam",
+"ro": "Terry Gilliam, Tom Stoppard e Charles McKeown",
+"el": "Jonathan Pryce; Robert De Niro; Katherine Helmond; Ian Holm; Michael Palin"
+},
+"Eraserhead (1977)": {
+"di": "David Lynch",
+"ro": "David Lynch",
+"el": "Jack Nance; Charlotte Stewart; Allen Joseph; Jeanne Bates",
+"cu": "Foi o primeiro longa-metragem de David Lynch, filmado ao longo de vários anos."
+},
+"Brilho Eterno de uma Mente sem Lembranças (2004)": {
+"di": "Michel Gondry",
+"ro": "Charlie Kaufman, com história de Kaufman, Gondry e Pierre Bismuth",
+"el": "Jim Carrey; Kate Winslet; Kirsten Dunst; Mark Ruffalo; Elijah Wood; Tom Wilkinson",
+"pr": "Ganhou o Oscar de melhor roteiro original em 2005."
+},
+"eXistenZ (1999)": {
+"di": "David Cronenberg",
+"ro": "David Cronenberg",
+"el": "Jennifer Jason Leigh; Jude Law; Willem Dafoe; Ian Holm"
+},
+"The Fall (2006)": {
+"di": "Tarsem Singh",
+"el": "Lee Pace; Catinca Untaru; Justine Waddell"
+},
+"Gozu (2003)": {
+"di": "Takashi Miike",
+"cf": "média"
+},
+"Alucinações do Passado (Jacob's Ladder, 1990)": {
+"di": "Adrian Lyne",
+"ro": "Bruce Joel Rubin",
+"el": "Tim Robbins; Elizabeth Peña; Danny Aiello; Matt Craven"
+},
+"O Labirinto do Fauno (2006)": {
+"di": "Guillermo del Toro",
+"ro": "Guillermo del Toro",
+"el": "Ivana Baquero; Sergi López; Maribel Verdú; Doug Jones; Ariadna Gil",
+"pr": "Ganhou 3 Oscars em 2007: direção de arte, fotografia e maquiagem."
+},
+"Ladrão de Sonhos (City of Lost Children, 1995)": {
+"di": "Jean-Pierre Jeunet e Marc Caro",
+"el": "Ron Perlman; Judith Vittet; Dominique Pinon; Daniel Emilfork"
+},
+"1408 (2007)": {
+"di": "Mikael Håfström",
+"el": "John Cusack; Samuel L. Jackson; Mary McCormack",
+"ba": "conto de Stephen King"
+},
+"1984 (1956)": {
+"di": "Michael Anderson",
+"ro": "William P. Templeton e Ralph Bettison",
+"el": "Edmond O'Brien; Michael Redgrave; Jan Sterling; Donald Pleasence",
+"ba": "romance de George Orwell",
+"cf": "média"
+},
+"2001: Uma Odisseia no Espaço (1968)": {
+"di": "Stanley Kubrick",
+"ro": "Stanley Kubrick e Arthur C. Clarke",
+"el": "Keir Dullea; Gary Lockwood; William Sylvester; Douglas Rain (voz de HAL 9000)",
+"pr": "Ganhou o Oscar de melhores efeitos visuais em 1969.",
+"ba": "conto \"A Sentinela\", de Arthur C. Clarke"
+},
+"Abre os Olhos (1997)": {
+"di": "Alejandro Amenábar",
+"ro": "Alejandro Amenábar e Mateo Gil",
+"el": "Eduardo Noriega; Penélope Cruz; Najwa Nimri; Chete Lera",
+"cu": "Foi refilmado em Hollywood como Vanilla Sky (2001), com Tom Cruise."
+},
+"As Aventuras do Barão de Munchausen (1988)": {
+"di": "Terry Gilliam",
+"ro": "Terry Gilliam e Charles McKeown",
+"el": "John Neville; Sarah Polley; Eric Idle; Oliver Reed; Jonathan Pryce; Uma Thurman; Robin Williams"
+},
+"Coração Satânico (1987)": {
+"di": "Alan Parker",
+"ro": "Alan Parker",
+"el": "Mickey Rourke; Robert De Niro; Lisa Bonet; Charlotte Rampling",
+"ba": "romance \"Falling Angel\", de William Hjortsberg"
+},
+"Begotten (1989)": {
+"di": "E. Elias Merhige",
+"ro": "E. Elias Merhige",
+"el": "Brian Salzano; Donna Dempsey; Stephen Charles Barry"
+},
+"Peixe Grande (2003)": {
+"di": "Tim Burton",
+"ro": "John August",
+"el": "Ewan McGregor; Albert Finney; Billy Crudup; Jessica Lange; Helena Bonham Carter; Steve Buscemi; Danny DeVito",
+"ba": "romance de Daniel Wallace"
+},
+"Cisne Negro (2010)": {
+"di": "Darren Aronofsky",
+"el": "Natalie Portman; Mila Kunis; Vincent Cassel; Barbara Hershey; Winona Ryder",
+"pr": "Natalie Portman ganhou o Oscar de melhor atriz em 2011."
+},
+"Blade Runner (1982)": {
+"di": "Ridley Scott",
+"ro": "Hampton Fancher e David Peoples",
+"el": "Harrison Ford; Rutger Hauer; Sean Young; Edward James Olmos; Daryl Hannah",
+"ba": "romance \"Androides sonham com ovelhas elétricas?\", de Philip K. Dick",
+"cu": "Existem várias versões do filme, entre elas o Corte do Diretor e o Corte Final."
+},
+"Encaixotando Helena (1993)": {
+"di": "Jennifer Lynch",
+"ro": "Jennifer Lynch",
+"el": "Julian Sands; Sherilyn Fenn; Bill Paxton; Kurtwood Smith",
+"cu": "É o primeiro filme de Jennifer Lynch, filha de David Lynch."
+},
+"Efeito Borboleta (2004)": {
+"di": "Eric Bress e J. Mackye Gruber",
+"ro": "Eric Bress e J. Mackye Gruber",
+"el": "Ashton Kutcher; Amy Smart; Eric Stoltz; William Lee Scott",
+"cu": "Há um final alternativo no corte do diretor."
+},
+"Carnival of Souls (1962)": {
+"di": "Herk Harvey",
+"el": "Candace Hilligoss; Frances Feist; Sidney Berger; Herk Harvey",
+"cu": "Foi feito com baixíssimo orçamento e virou filme de culto."
+},
+"Cubo (1997)": {
+"di": "Vincenzo Natali",
+"ro": "Vincenzo Natali, André Bijelic e Graeme Manson",
+"el": "Nicole de Boer; Nicky Guadagni; David Hewlett; Maurice Dean Wint"
+},
+"Cidade das Sombras (1998)": {
+"di": "Alex Proyas",
+"ro": "Alex Proyas, Lem Dobbs e David S. Goyer",
+"el": "Rufus Sewell; Kiefer Sutherland; Jennifer Connelly; William Hurt; Richard O'Brien"
+},
+"A Hora da Zona Morta (1983)": {
+"di": "David Cronenberg",
+"ro": "Jeffrey Boam",
+"el": "Christopher Walken; Brooke Adams; Martin Sheen; Herbert Lom; Tom Skerritt",
+"ba": "romance de Stephen King"
+},
+"Donnie Darko (2001)": {
+"di": "Richard Kelly",
+"ro": "Richard Kelly",
+"el": "Jake Gyllenhaal; Jena Malone; Drew Barrymore; Maggie Gyllenhaal; Patrick Swayze; Noah Wyle",
+"cu": "Foi um fracasso nos cinemas e depois virou filme de culto."
+},
+"El Topo (1970)": {
+"di": "Alejandro Jodorowsky",
+"ro": "Alejandro Jodorowsky",
+"el": "Alejandro Jodorowsky (protagonista); Brontis Jodorowsky; Mara Lorenzio",
+"cu": "Foi um dos primeiros grandes filmes de meia-noite nos Estados Unidos."
 }
 };

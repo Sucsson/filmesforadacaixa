@@ -3387,5 +3387,503 @@ export default {
 "pq": "quem gosta de terror brasileiro",
 "nq": "quem se assusta fácil",
 "pa": "As Boas Maneiras"
+},
+"Homem Olhando para o Sudeste (1986)": {
+"cl": "drama de ficção científica lento e enigmático num hospital psiquiátrico",
+"ri": "lento",
+"av": "tema de internação psiquiátrica",
+"co": "sozinho",
+"pq": "quem gosta de dúvida e de filme que deixa perguntas",
+"nq": "quem quer ação ou respostas claras",
+"pa": "Os 12 Macacos, Um Estranho no Ninho"
+},
+"O Homem ao Lado (2009)": {
+"cl": "comédia dramática tensa e desconfortável sobre briga de vizinhos",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "a dois",
+"pq": "quem gosta de humor ácido e de design moderno",
+"nq": "quem quer leveza",
+"pa": "Relatos Selvagens, O Cidadão Ilustre"
+},
+"Minha Obra-Prima (2018)": {
+"cl": "comédia leve e afetuosa sobre amizade e arte",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "a dois",
+"pq": "quem gosta de duplas improváveis e de arte",
+"nq": "quem quer algo sombrio",
+"pa": "O Cidadão Ilustre, Um Conto Chinês"
+},
+"Histórias Extraordinárias (2008)": {
+"cl": "drama de mistério longo, sinuoso e cheio de camadas",
+"ri": "lento",
+"av": "nada pesado",
+"co": "sozinho",
+"pq": "quem gosta de histórias que se desenham aos poucos",
+"nq": "quem quer filme curto e direto",
+"pa": "Mulholland Drive",
+"cf": "média"
+},
+"Aterrados (2017)": {
+"cl": "terror sobrenatural de assombração em bairro comum",
+"ri": "moderado",
+"av": "violência, imagens perturbadoras",
+"su": "vários sustos de impacto",
+"co": "acompanhado",
+"pq": "quem gosta de terror de casa assombrada",
+"nq": "quem tem pouco estômago para sustos",
+"pa": "Sobrenatural, Invocação do Mal",
+"cf": "média"
+},
+"4x4 (2019)": {
+"cl": "suspense de câmara quase todo dentro de um carro",
+"ri": "moderado",
+"av": "violência psicológica",
+"co": "a dois",
+"pq": "quem gosta de filme de um cenário só",
+"nq": "quem quer variedade de locações",
+"pa": "Buried (Enterrado Vivo), Cubo",
+"cf": "média"
+},
+"A Casa Lobo (2018)": {
+"cl": "pesadelo em stop-motion, onírico e inquietante",
+"ri": "lento",
+"av": "imagens perturbadoras, referência a seita abusiva",
+"su": "clima de tensão, poucos sustos",
+"co": "sozinho",
+"pq": "quem gosta de animação artesanal e estranha",
+"nq": "quem quer história linear e leve",
+"pa": "Begotten, Os Irmãos Quay"
+},
+"Tony Manero (2008)": {
+"cl": "drama sombrio e perturbador sobre obsessão numa ditadura",
+"ri": "lento",
+"av": "violência, crimes, nudez",
+"co": "sozinho",
+"pq": "quem gosta de personagens repulsivos e de cinema latino-americano",
+"nq": "quem quer protagonista simpático",
+"pa": "Taxi Driver"
+},
+"Whisky (2004)": {
+"cl": "comédia seca e melancólica de poucos diálogos",
+"ri": "lento",
+"av": "nada pesado",
+"co": "a dois",
+"pq": "quem gosta de humor discreto e silêncios",
+"nq": "quem quer piada rápida",
+"pa": "Kaurismäki, Todos Os Outros"
+},
+"Mr. Kaplan (2014)": {
+"cl": "comédia dramática terna sobre velhice e memória",
+"ri": "moderado",
+"av": "tema do Holocausto tratado com leveza",
+"co": "a dois",
+"pq": "quem gosta de aventuras de gente comum",
+"nq": "quem quer ação de verdade",
+"pa": "Um Conto Chinês, O Homem ao Lado",
+"cf": "média"
+},
+"A Casa Muda (2010)": {
+"cl": "terror de casa isolada filmado em tomada contínua",
+"ri": "rápido na tensão",
+"av": "violência, clima opressivo",
+"su": "vários sustos",
+"co": "acompanhado",
+"pq": "quem gosta de truque de câmera e de terror econômico",
+"nq": "quem tem pouca paciência para casa escura",
+"pa": "Rastro de Pânico, Rec"
+},
+"7 Caixas (2012)": {
+"cl": "suspense urbano de perseguição, cheio de energia",
+"ri": "rápido",
+"av": "violência",
+"co": "acompanhado",
+"pq": "quem gosta de thriller de rua e de contagem regressiva",
+"nq": "quem quer drama calmo",
+"pa": "Cidade de Deus, Corra, Lola, Corra",
+"cf": "média"
+},
+"Jojo Rabbit (2019)": {
+"cl": "sátira de guerra que mistura comédia e drama",
+"ri": "moderado",
+"av": "guerra, morte, violência, nazismo",
+"co": "a dois",
+"pq": "quem gosta de humor negro e de emoção",
+"nq": "quem não suporta tema de guerra",
+"pa": "A Vida é Bela, O Grande Ditador",
+"tr": "Beatles e Bowie em alemão"
+},
+"Os Parecidos (Los Parecidos, 2015)": {
+"cl": "terror de ficção científica numa noite de tempestade",
+"ri": "moderado",
+"av": "violência, corpos deformados",
+"su": "alguns sustos",
+"co": "acompanhado",
+"pq": "quem gosta de Além da Imaginação e de mistério em lugar fechado",
+"nq": "quem quer final explicado",
+"pa": "Além da Imaginação, A Coisa",
+"cf": "média"
+},
+"A Porta (Die Tür, 2009)": {
+"cl": "drama de fantasia sobre luto e segundas chances",
+"ri": "moderado",
+"av": "morte de criança, luto",
+"co": "sozinho",
+"pq": "quem gosta de viagem no tempo emotiva",
+"nq": "quem quer ação",
+"pa": "Efeito Borboleta, A Fonte da Vida",
+"cf": "média"
+},
+"A Face Oculta (La Cara Oculta, 2011)": {
+"cl": "suspense psicológico de confinamento e ciúme",
+"ri": "moderado",
+"av": "sofrimento psicológico, traição",
+"co": "a dois",
+"pq": "quem gosta de reviravoltas sobre relacionamento",
+"nq": "quem quer comédia",
+"pa": "Violência Gratuita, Identidade",
+"cf": "média"
+},
+"Mandíbulas (2020)": {
+"cl": "comédia boba e absurda sobre dois amigos e uma mosca",
+"ri": "rápido",
+"av": "nada pesado",
+"co": "acompanhado",
+"pq": "quem gosta do humor de Quentin Dupieux",
+"nq": "quem quer piada convencional",
+"pa": "Wrong, Rubber"
+},
+"The Lure (2015)": {
+"cl": "musical de terror, fantasia e romance, pop e sangrento",
+"ri": "moderado",
+"av": "violência, canibalismo, nudez",
+"co": "a dois",
+"pq": "quem gosta de conto de fadas sombrio com música",
+"nq": "quem quer musical família",
+"pa": "A Pequena Sereia sombria, Suspiria",
+"mf": "canções pop-new wave dos anos 1980"
+},
+"Uzumaki (2000)": {
+"cl": "terror estranho e hipnótico sobre uma cidade tomada por espirais",
+"ri": "moderado",
+"av": "body horror, imagens perturbadoras",
+"su": "poucos sustos, muito desconforto",
+"co": "sozinho",
+"pq": "quem gosta de horror absurdo vindo do mangá",
+"nq": "quem quer explicação lógica",
+"pa": "Tetsuo, Cubo",
+"cf": "média"
+},
+"The Quiet Family (1998)": {
+"cl": "comédia de humor negro e terror sobre uma pousada",
+"ri": "moderado",
+"av": "mortes, humor mórbido",
+"co": "acompanhado",
+"pq": "quem gosta de humor negro coreano",
+"nq": "quem não gosta de cadáveres em cena",
+"pa": "Evil Dead, Os Excêntricos Tenenbaums",
+"cf": "média"
+},
+"Super Deluxe (2019)": {
+"cl": "comédia dramática indiana de várias histórias que se cruzam",
+"ri": "moderado, longo",
+"av": "sexo, violência, religião e temas adultos",
+"co": "a dois",
+"pq": "quem gosta de histórias entrelaçadas e inesperadas",
+"nq": "quem quer filme curto e leve",
+"pa": "Relatos Selvagens, Pulp Fiction",
+"cf": "média"
+},
+"Sauna (2008)": {
+"cl": "terror histórico, sombrio e atmosférico",
+"ri": "lento",
+"av": "violência, culpa, clima macabro",
+"su": "alguns sustos",
+"co": "sozinho",
+"pq": "quem gosta de terror de atmosfera e período",
+"nq": "quem quer terror de ação",
+"pa": "A Bruxa, Hagazussa",
+"cf": "média"
+},
+"O Sanatório da Clepsidra (1973)": {
+"cl": "fantasia surreal e de sonho sobre memória e tempo",
+"ri": "lento",
+"av": "nada pesado",
+"co": "sozinho",
+"pq": "quem gosta de cinema experimental e de imagens barrocas",
+"nq": "quem quer enredo claro",
+"pa": "El Topo, Begotten, Quay Brothers",
+"cf": "média"
+},
+"Balada Triste de Trompeta (2010)": {
+"cl": "tragicomédia grotesca e violenta de palhaços na ditadura",
+"ri": "rápido",
+"av": "violência intensa, sangue, sexo",
+"co": "sozinho",
+"pq": "quem gosta de humor negro e de exagero visual",
+"nq": "estômago fraco",
+"pa": "O Labirinto do Fauno, Álex de la Iglesia",
+"cf": "média"
+},
+"Rare Exports (2010)": {
+"cl": "fantasia sombria de Natal com humor frio",
+"ri": "moderado",
+"av": "algumas mortes, tom macabro",
+"su": "alguns sustos",
+"co": "acompanhado",
+"pq": "quem quer um Natal diferente",
+"nq": "quem quer Natal bonzinho",
+"pa": "Krampus, Gremlins"
+},
+"The Innocents (2021)": {
+"cl": "terror e suspense de verão sobre crianças e poderes",
+"ri": "lento",
+"av": "violência contra e entre crianças, crueldade",
+"su": "tensão contínua, poucos sustos",
+"co": "sozinho",
+"pq": "quem gosta de terror frio e psicológico",
+"nq": "quem não suporta crueldade infantil",
+"pa": "Chronicle, Deixa Ela Entrar"
+},
+"Reality (2012)": {
+"cl": "comédia dramática de sátira sobre fama e paranoia",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "a dois",
+"pq": "quem gosta de comédia italiana e de reality show",
+"nq": "quem quer final tranquilo",
+"pa": "O Show de Truman, Gomorra (mesmo diretor)",
+"cf": "média"
+},
+"O Cremador (1969)": {
+"cl": "terror psicológico e comédia negra, sobre o nazismo",
+"ri": "moderado",
+"av": "violência, crimes, tema nazista",
+"co": "sozinho",
+"pq": "quem gosta de cinema da Nova Onda tcheca",
+"nq": "quem quer filme leve",
+"pa": "Repulsa ao Sexo, O Grande Ditador",
+"cf": "média"
+},
+"Forgotten (2017)": {
+"cl": "suspense psicológico cheio de reviravoltas",
+"ri": "moderado",
+"av": "violência, sequestro",
+"co": "a dois",
+"pq": "quem gosta de dúvida sobre o que é real",
+"nq": "quem quer filme linear",
+"pa": "Oldboy, Dobradinha",
+"cf": "média"
+},
+"A Besta (La Bête, 2023)": {
+"cl": "ficção científica romântica e melancólica sobre vidas passadas",
+"ri": "lento, longo",
+"av": "nudez, tensão psicológica",
+"co": "sozinho",
+"pq": "quem gosta de cinema francês de ideia e de romance estranho",
+"nq": "quem quer ritmo ágil",
+"pa": "Vertigo, Her",
+"cf": "média"
+},
+"Corra, Lola, Corra (1998)": {
+"cl": "corrida frenética em três versões da mesma história",
+"ri": "rápido, curto",
+"av": "violência pontual",
+"co": "acompanhado",
+"pq": "quem gosta de ritmo e de trilha techno",
+"nq": "quem prefere drama calmo",
+"pa": "Efeito Borboleta, Feitiço do Tempo",
+"tr": "techno acelerada de Tom Tykwer"
+},
+"Filhos da Esperança (2006)": {
+"cl": "ficção científica distópica, tensa e realista",
+"ri": "moderado",
+"av": "violência, tiroteios, morte",
+"su": "sustos de tiros",
+"co": "sozinho",
+"pq": "quem gosta de futuro sombrio e de planos longos",
+"nq": "quem não suporta violência e desesperança",
+"pa": "A Estrada, Blade Runner",
+"tr": "Londres futurista, King Crimson e John Tavener"
+},
+"Corpo e Alma (2017)": {
+"cl": "romance estranho e delicado entre colegas tímidos",
+"ri": "lento",
+"av": "cenas de abatedouro, automutilação",
+"co": "a dois",
+"pq": "quem gosta de amor desajeitado e de silêncio",
+"nq": "quem não suporta cenas de abate",
+"pa": "Lanthimos, Amélie",
+"cf": "média"
+},
+"O Homem Ideal (Ich bin dein Mensch, 2021)": {
+"cl": "comédia romântica de ficção científica, com reflexão sobre afeto e tecnologia",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "a dois",
+"pq": "quem gosta de romance com ideia",
+"nq": "quem quer ação ou muita comédia",
+"pa": "Her, Ex Machina"
+},
+"Deixa Ela Entrar (2008)": {
+"cl": "terror e romance de infância, frio e delicado",
+"ri": "lento",
+"av": "violência, sangue, bullying",
+"su": "alguns sustos",
+"co": "sozinho",
+"pq": "quem gosta de vampiro fora do comum",
+"nq": "quem quer terror de ação",
+"pa": "Deixe-me Entrar (versão americana), Os Outros"
+},
+"Caché (2005)": {
+"cl": "suspense psicológico seco, sem música, sobre culpa",
+"ri": "lento",
+"av": "violência súbita, tensão",
+"su": "um ou dois momentos de choque",
+"co": "sozinho",
+"pq": "quem gosta de enigma que não é explicado",
+"nq": "quem quer resposta clara",
+"pa": "Violência Gratuita, Blow-Up"
+},
+"O Discreto Charme da Burguesia (1972)": {
+"cl": "sátira surreal e elegante sobre a burguesia",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "a dois",
+"pq": "quem gosta de humor absurdo e do cinema de Buñuel",
+"nq": "quem quer enredo linear",
+"pa": "O Anjo Exterminador, O Fantasma da Liberdade"
+},
+"O Fantasma da Liberdade (1974)": {
+"cl": "sátira surreal em episódios soltos",
+"ri": "moderado",
+"av": "cenas de sexualidade e provocação",
+"co": "a dois",
+"pq": "quem gosta de Buñuel e de absurdo",
+"nq": "quem quer enredo contínuo",
+"pa": "O Discreto Charme da Burguesia",
+"cf": "média"
+},
+"Cronos (1993)": {
+"cl": "terror gótico com alma sobre vampirismo e vício",
+"ri": "moderado",
+"av": "violência, sangue, tema de morte",
+"su": "alguns sustos",
+"co": "sozinho",
+"pq": "quem gosta de vampiro original e do primeiro Guillermo del Toro",
+"nq": "quem quer terror de ação",
+"pa": "O Labirinto do Fauno, A Forma da Água"
+},
+"Os Tigres Não Têm Medo (2017)": {
+"cl": "fantasia sombria sobre crianças em meio à violência do tráfico",
+"ri": "moderado",
+"av": "violência contra crianças, mortes, guerra do narcotráfico",
+"su": "alguns sustos",
+"co": "sozinho",
+"pq": "quem gosta de fantasia dura, como O Labirinto do Fauno",
+"nq": "quem busca leveza e infância ingênua",
+"pa": "O Labirinto do Fauno, Cidade de Deus"
+},
+"Zelig (1983)": {
+"cl": "falso documentário engraçado e inventivo",
+"ri": "moderado, curto",
+"av": "nada pesado",
+"co": "a dois",
+"pq": "quem gosta de Woody Allen e de truque de montagem",
+"nq": "quem quer enredo dramático",
+"pa": "Forrest Gump, Hannah e Suas Irmãs"
+},
+"Meia-Noite em Paris (2011)": {
+"cl": "comédia romântica de fantasia, nostálgica e charmosa",
+"ri": "moderado",
+"av": "nada pesado",
+"co": "a dois",
+"pq": "quem gosta de literatura, arte e Paris",
+"nq": "quem quer humor ácido",
+"pa": "A Rosa Púrpura do Cairo, O Show de Truman"
+},
+"Os 12 Macacos (1995)": {
+"cl": "ficção científica sombria sobre viagem no tempo e loucura",
+"ri": "moderado",
+"av": "violência, vírus, surtos",
+"su": "tensão e alguns choques",
+"co": "sozinho",
+"pq": "quem gosta de ideia complexa e de Terry Gilliam",
+"nq": "quem quer final simples",
+"pa": "Efeito Borboleta, Contra o Tempo, La Jetée"
+},
+"Contra o Tempo (2011)": {
+"cl": "ficção científica de ação e mistério, em ciclo",
+"ri": "rápido, curto",
+"av": "explosão, mortes",
+"co": "acompanhado",
+"pq": "quem gosta de loop temporal e de ação enxuta",
+"nq": "quem quer explicação científica rigorosa",
+"pa": "Feitiço do Tempo, No Limite do Amanhã"
+},
+"Gattaca (1997)": {
+"cl": "ficção científica elegante e humana sobre genética e superação",
+"ri": "moderado",
+"av": "tom frio, tema de discriminação",
+"co": "a dois",
+"pq": "quem gosta de futuro limpo e de ideia clara",
+"nq": "quem quer ação",
+"pa": "Blade Runner, O Show de Truman",
+"tr": "música de Michael Nyman"
+},
+"Corra! (2017)": {
+"cl": "terror e suspense social, tenso e com humor negro",
+"ri": "moderado",
+"av": "violência, racismo, hipnose",
+"su": "alguns sustos e muita tensão",
+"co": "acompanhado",
+"pq": "quem gosta de crítica social em forma de terror",
+"nq": "quem não suporta violência racial",
+"pa": "Nós, Stepford Wives, Adivinhe Quem Vem para Jantar",
+"mf": "'Redbone', de Childish Gambino"
+},
+"Nós (2019)": {
+"cl": "terror e suspense sobre duplos, com símbolos e humor",
+"ri": "moderado",
+"av": "violência, invasão domiciliar",
+"su": "vários sustos",
+"co": "acompanhado",
+"pq": "quem gosta de terror cheio de símbolos",
+"nq": "quem quer explicação clara",
+"pa": "Corra!, Violência Gratuita, Vidas em Jogo",
+"mf": "'I Got 5 On It' em versão sinistra"
+},
+"O Menu (2022)": {
+"cl": "suspense de humor negro e sátira sobre elitismo e gastronomia",
+"ri": "moderado",
+"av": "violência, tensão psicológica",
+"su": "poucos sustos",
+"co": "a dois",
+"pq": "quem gosta de comida e de sátira social ácida",
+"nq": "quem quer filme de comida leve",
+"pa": "Triângulo da Tristeza, Corra!"
+},
+"Noites Brutais (2022)": {
+"cl": "terror e suspense que muda de rumo no meio do caminho",
+"ri": "moderado",
+"av": "violência, sangue, tema de abuso",
+"su": "vários sustos",
+"co": "acompanhado, sem contar nada antes",
+"pq": "quem gosta de reviravolta e de casa assustadora",
+"nq": "quem não suporta violência contra mulheres",
+"pa": "A Hora do Pesadelo, Corra!",
+"cf": "média"
+},
+"Aniquilação (2018)": {
+"cl": "ficção científica assustadora e hipnótica sobre o desconhecido",
+"ri": "lento",
+"av": "violência, imagens perturbadoras",
+"su": "uma cena de grande impacto",
+"co": "sozinho",
+"pq": "quem gosta de ficção científica cerebral e visual",
+"nq": "quem quer resposta pronta",
+"pa": "Stalker, Ex Machina",
+"tr": "música ambiente e dissonante"
 }
 };
