@@ -21,7 +21,7 @@ ok(!/[>"' ]FDC[<"' ?.,]/.test(all), 'sigla FDC não aparece mais para o público
 ok(!/fora da caixa/i.test(all.replace(/filmesforadacaixa/g, '')), '"fora da caixa" saiu dos textos');
 ok(!/filmesforadacaixa\.com\.br/.test(all), 'domínio antigo saiu do site (só o redirecionamento o conhece)');
 ok(/Por que leva feijão\?/.test(all) && /Pergunte à Pipoca/.test(all) && /Comunidade Pipoca com Feijão/.test(all), 'etiqueta, chat e comunidade com os nomes novos');
-ok(/reason: 'Acervo completo - Pipoca com Feijão'/.test(all), 'assinaturas novas no Mercado Pago com o nome novo');
+ok(/reason: 'Acervo Completo - Pipoca com Feijão'/.test(all), 'assinaturas novas no Mercado Pago com o nome novo');
 ok(/contato@pipocacomfeijao\.com\.br/.test(all), 'e-mail de contato novo');
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

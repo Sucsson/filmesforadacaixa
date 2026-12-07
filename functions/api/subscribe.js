@@ -32,7 +32,7 @@ const handle = async ({ request, env }) => {
     // "invalid or disallowed content". O webhook acha o e-mail pelo id da assinatura no banco.
     const ref = user ? user.id : crypto.randomUUID();
     const base = (back, ext = ref) => ({
-      reason: 'Acervo completo - Pipoca com Feijão',
+      reason: 'Acervo Completo - Pipoca com Feijão',
       external_reference: ext,
       payer_email: email,
       back_url: back,
