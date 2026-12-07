@@ -713,6 +713,10 @@ body.guest .comu{display:block}
 
 /* ===== Etapa 2: Comunidade (assinantes) ===== */
 body.cmode .bar,body.cmode #list{display:none!important}
+/* barra de filtros: some ao rolar os cards para baixo e volta ao rolar para cima */
+.bar{transition:transform .28s ease,box-shadow .28s ease;will-change:transform}
+.bar.hid{transform:translateY(calc(-100% - 4px));box-shadow:none}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
 .cview{padding:16px max(5vw,16px) 56px;max-width:var(--mw,1240px)}
 .chead{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .cbk{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font:600 14px Inter,sans-serif}

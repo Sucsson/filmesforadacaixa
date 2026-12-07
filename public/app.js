@@ -331,6 +331,18 @@ $('clr').addEventListener('click', clearFilters);
 list.addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) clearFilters(); if (e.target.closest('[data-novos]')) { selV.value = 'novo'; KEEP.clear(); render(); list.scrollIntoView({ block: 'start' }); } });
 // botão de voltar ao topo
 const topB = $('totop');
+// Barra de filtros: ao rolar os cards para baixo ela sobe e sai da frente; ao rolar um pouco para cima, volta.
+{ const bar = $('bar'), lst = $('list'); let last = scrollY, acc = 0;
+  const setHid = (h) => { if (bar.classList.contains('hid') !== h) bar.classList.toggle('hid', h); };
+  addEventListener('scroll', () => {
+    const y = scrollY, d = y - last; last = y;
+    const stuck = lst.getBoundingClientRect().top < bar.offsetHeight + 8; // a barra já está grudada no topo, sobre os cards
+    if (!stuck || y < 40 || bar.contains(document.activeElement)) { acc = 0; setHid(false); return; }
+    acc = (acc > 0) === (d > 0) ? acc + d : d; // soma só enquanto a direção não muda
+    if (acc > 40) setHid(true); else if (acc < -24) setHid(false);
+  }, { passive: true });
+  bar.addEventListener('focusin', () => setHid(false));
+}
 addEventListener('scroll', () => { const on = scrollY > 700; if (on && topB.hidden) { topB.hidden = false; requestAnimationFrame(() => topB.classList.add('on')); } else if (!on && !topB.hidden) { topB.classList.remove('on'); topB.hidden = true; } }, { passive: true });
 topB.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
 
