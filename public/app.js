@@ -317,7 +317,7 @@ const onTab = (e) => { const b = e.target.closest('[data-tab]'); if (!b) return;
 $('stats').addEventListener('click', onTab); $('sstats').addEventListener('click', onTab);
 $('avf').addEventListener('click', (e) => { const b = e.target.closest('[data-avf]'); if (!b) return; AVF = b.dataset.avf; KEEP.clear(); render(); });
 // Filtros avançados: abre e fecha; mostra quantos estão em uso
-const MORE = [selP, selA, selGe, selDu, selN, selV, selO, selG];
+const MORE = [selC, selP, selA, selGe, selDu, selN, selV, selO, selG];
 function moreCount() { const n = MORE.filter((x) => x !== selG && x.value).length + (selG.value && selG.value !== 'fonte' ? 1 : 0); $('moreN').textContent = n ? n : ''; $('moreN').hidden = !n; }
 $('more').addEventListener('click', () => { const box = $('fmore'), open = box.hidden; box.hidden = !open; $('more').setAttribute('aria-expanded', open); });
 // Ao rolar e os cards do topo sumirem, a faixa compacta aparece na barra fixa
