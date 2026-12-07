@@ -171,7 +171,7 @@ const durTxt = (d) => { const m = d[11]; if (m == null) return 'Série'; const h
 const meta = (d) => [d[5] === 'Não identificado' ? '' : d[5], d[8] === 'Indefinido' ? '' : d[8], durTxt(d), d[9] != null ? 'IMDb ' + d[9].toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
 // ---------- Etapa 4: novidades e adaptações literárias ----------
 // d[17] = data de inclusão ('' = acervo inicial, que nunca conta como novidade); d[18] = [tipo, obra, autor] da adaptação confirmada.
-const DAY = 864e5, NOVO_DIAS = 7; // mesma janela de functions/_inclusao.js (JANELA_DIAS)
+const DAY = 864e5, NOVO_DIAS = 30; // mesma janela de functions/_inclusao.js (JANELA_DIAS)
 const addedAt = (d) => (d && d[17] ? Date.parse(d[17] + 'T12:00:00-03:00') : NaN);
 const isNew = (d) => { const t = addedAt(d), a = Date.now() - t; return t === t && a <= NOVO_DIAS * DAY && a >= -DAY; };
 const LITP = { romance: 'no romance', novela: 'na novela', conto: 'no conto', contos: 'nos contos', livro: 'no livro', 'não ficção': 'no livro de não ficção', 'memórias': 'no livro de memórias' };
@@ -279,12 +279,12 @@ function render() {
     groups = Object.keys(m).sort((x, y) => (x === '?' ? 1 : y === '?' ? -1 : y - x)).map((k) => [k === '?' ? 'Ano desconhecido' : k == 1900 ? 'Antes de 1950' : k + '–' + (+k + 9), m[k]]); }
   const nv = D.filter((d) => st(d)).length;
   let html = `<p class="keep">${ME.admin ? rows.length + (rows.length === 1 ? ' título · ' : ' títulos · ') : ''}${ME.admin ? 'você' : 'Você'} avaliou ${nv}. Notas IMDb e durações aproximadas: podem diferir um pouco do site.</p>`;
-  // Mural "Recém-adicionados na semana": só com inclusões reais dos últimos 7 dias, sem filtro nem busca ativos
+  // Mural "Recém Adicionados do Mês": só com inclusões reais dos últimos 30 dias, sem filtro nem busca ativos
   const novos = D.filter(isNew).sort((a, b) => addedAt(b) - addedAt(a) || a[0].localeCompare(b[0], 'pt'));
   let mural = '';
   if (tab === 'all' && !(q.value.trim() || FILT.some((x) => x.value))) {
-    if (novos.length) mural = `<section class="novos" aria-labelledby="nvT"><h2 id="nvT">🆕 Recém-adicionados na semana</h2><p class="nvs">${novos.length} ${novos.length === 1 ? 'filme entrou' : 'filmes entraram'} no catálogo nos últimos ${NOVO_DIAS} dias.</p><ul>${novos.slice(0, 6).map(item).join('')}</ul>${novos.length > 6 ? `<button type="button" class="nvall" data-novos>Ver todos os ${novos.length} recém-adicionados</button>` : ''}</section>`;
-    else if (ME.admin) mural = '<p class="keep">🆕 Mural de novidades escondido: nenhum filme entrou no catálogo nos últimos 7 dias (datas em functions/_inclusao.js).</p>';
+    if (novos.length) mural = `<section class="novos" aria-labelledby="nvT"><h2 id="nvT">🆕 Recém Adicionados do Mês</h2><p class="nvs">${novos.length} ${novos.length === 1 ? 'filme entrou' : 'filmes entraram'} no catálogo nos últimos ${NOVO_DIAS} dias.</p><ul>${novos.slice(0, 6).map(item).join('')}</ul>${novos.length > 6 ? `<button type="button" class="nvall" data-novos>Ver todos os ${novos.length} recém-adicionados</button>` : ''}</section>`;
+    else if (ME.admin) mural = '<p class="keep">🆕 Mural de novidades escondido: nenhum filme entrou no catálogo nos últimos ${NOVO_DIAS} dias (datas em functions/_inclusao.js).</p>';
   }
   html = mural + html;
   for (const [name, rs] of groups) { if (!rs.length) continue; html += (name ? `<h2>${esc(name)}${ME.admin ? ` <span class="note">· ${rs.length}</span>` : ''}</h2>` : '') + `<ul style="margin-top:${name ? 0 : 14}px">` + rs.map(item).join('') + '</ul>'; }

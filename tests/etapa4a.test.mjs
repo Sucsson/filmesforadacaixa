@@ -1,4 +1,4 @@
-// Testes da Etapa 4A (descoberta): data de inclusão e mural "Recém-adicionados na semana" (sem simular novidades),
+// Testes da Etapa 4A (descoberta): data de inclusão e mural "Recém Adicionados do Mês" (sem simular novidades),
 // filtros com Premissa/Sentimento em destaque e "Filtros avançados", etiqueta e filtro de adaptação literária, chat.
 // Servidor com Supabase simulado; interface em jsdom (precisa do jsdom: npm i --no-save jsdom).
 import fs from 'fs';
@@ -39,7 +39,7 @@ ok(!ADAPT['Primer (2004)'] && !ADAPT['Tekkonkinkreet (2006)'], 'sem adaptação 
 ok(CATALOG.every((d) => INICIAL.includes(d[0]) || /^\d{4}-\d{2}-\d{2}$/.test(INCL[d[0]] || '')), 'todo filme novo (fora do acervo inicial) tem data de inclusão');
 ok(Object.keys(INCL).every((t) => titles.has(t)), 'datas de inclusão só de filmes do catálogo');
 ok(Object.values(INCL).every((v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && Date.parse(v) <= Date.now() + 864e5), 'datas de inclusão válidas e não futuras');
-ok(JANELA_DIAS === 7, 'janela do mural: 7 dias');
+ok(JANELA_DIAS === 30, 'janela do mural: 30 dias');
 
 // ---------- /api/catalog ----------
 const cat = await import(F + '/api/catalog.js');
@@ -61,7 +61,7 @@ const iL = CATALOG.findIndex((d) => d[0] === 'Laranja Mecânica (1971)'), iP = C
 ok(/Adaptação literária CONFIRMADA: baseado no romance .*Anthony Burgess/.test(chat.fichaText(iL)), 'chat: ficha diz a adaptação confirmada');
 ok(/Adaptação literária: não confirmada/.test(chat.fichaText(iP)), 'chat: sem confirmação, o chat não afirma que é baseado em livro');
 const { FDC_TEXT } = await import(F + '/_fdc.js');
-ok(/Recém-adicionados na semana/.test(FDC_TEXT) && /Adaptação literária/.test(FDC_TEXT) && /Filtros avançados/.test(FDC_TEXT), 'central de conhecimento explica mural, etiqueta e filtros avançados');
+ok(/Recém Adicionados do Mês/.test(FDC_TEXT) && /Adaptação literária/.test(FDC_TEXT) && /Filtros avançados/.test(FDC_TEXT), 'central de conhecimento explica mural, etiqueta e filtros avançados');
 
 // ---------- interface (jsdom) ----------
 const html = fs.readFileSync(ROOT + '/public/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '');
@@ -106,20 +106,20 @@ d.querySelector('#orig').value = 'lit'; fire(w, d.querySelector('#orig')); await
 ok(d.querySelectorAll('#list ul:not(.tec) > li').length === lit.length, 'filtro "Adaptações literárias" mostra só as adaptações');
 ok(!d.querySelector('#clr').hidden && d.querySelector('#moreN').textContent === '1', 'filtro avançado em uso aparece no contador e libera "Limpar filtros"');
 
-// Cenário 2: 2 inclusões nesta semana e 1 antiga
+// Cenário 2: 2 inclusões neste mês e 1 antiga
 const s2 = sample.map((r) => [...r]);
-s2[3][17] = day(1); s2[5][17] = day(6); s2[7][17] = day(20);
+s2[3][17] = day(1); s2[5][17] = day(25); s2[7][17] = day(45);
 w = await page(s2); d = w.document;
 const mural = d.querySelector('.novos');
-ok(!!mural && /Recém-adicionados na semana/.test(mural.textContent), 'com inclusões reais, o mural aparece');
+ok(!!mural && /Recém Adicionados do Mês/.test(mural.textContent) && /últimos 30 dias/.test(mural.textContent), 'com inclusões reais, o mural aparece');
 const inMural = [...mural.querySelectorAll('ul:not(.tec) > li > .t')].map((x) => x.textContent);
-ok(inMural.length === 2 && inMural[0].startsWith(s2[3][0].replace(/\s*\(\d{4}\)$/, '')), 'mural mostra só os da semana, o mais recente primeiro');
-ok(!inMural.some((t) => t.startsWith(s2[7][0].replace(/\s*\(\d{4}\)$/, ''))), 'filme incluído há 20 dias não é novidade');
+ok(inMural.length === 2 && inMural[0].startsWith(s2[3][0].replace(/\s*\(\d{4}\)$/, '')), 'mural mostra só os do mês, o mais recente primeiro');
+ok(!inMural.some((t) => t.startsWith(s2[7][0].replace(/\s*\(\d{4}\)$/, ''))), 'filme incluído há 45 dias não é novidade');
 ok(!!mural.querySelector('.cmb[href^="#comunidade/filme/"]'), 'cards do mural levam à página do filme');
 d.querySelector('#q').value = 'a'; d.querySelector('#q').dispatchEvent(new w.Event('input')); await sleep(20);
 ok(!d.querySelector('.novos'), 'com busca ativa, o mural sai da frente');
 d.querySelector('#q').value = ''; d.querySelector('#vis').value = 'novo'; fire(w, d.querySelector('#vis')); await sleep(20);
-ok(d.querySelectorAll('#list ul:not(.tec) > li').length === 2 && !d.querySelector('.novos'), 'filtro "Recém-adicionados" lista os 2 da semana');
+ok(d.querySelectorAll('#list ul:not(.tec) > li').length === 2 && !d.querySelector('.novos'), 'filtro "Recém-adicionados" lista os 2 do mês');
 
 // Cenário 3: conta grátis não recebe nada disso
 w = await page([], { loggedIn: true, active: false, email: 'gratis@ex.com', picks: { ready: true, left: 2 } }); d = w.document;
