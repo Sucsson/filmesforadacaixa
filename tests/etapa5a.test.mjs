@@ -65,6 +65,7 @@ const adm = await import(F + '/api/admin/vod.js');
 const call = (tok) => adm.onRequestGet({ request: new Request('https://site.test/api/admin/vod', { headers: tok ? { authorization: 'Bearer ' + tok } : {} }), env });
 ok((await call('tSub')).status === 403 && (await call()).status === 403, 'relatório só para o dono');
 const R1 = await (await call('tDono')).json();
+ok(R1.all.length === CATALOG.length && new Set(R1.all.map((x) => x.t)).size === CATALOG.length, 'CSV do catálogo inteiro tem todos os filmes, uma vez cada');
 ok(R1.total === CATALOG.length && Object.values(R1.counts).reduce((a, b) => a + b, 0) === CATALOG.length, 'relatório cobre o catálogo inteiro (cada filme em um estado)');
 ok(R1.queue[0].t === PEND && R1.queue[0].rec === 2 && R1.queue[0].sav === 1, 'fila começa pelo filme mais indicado/salvo ainda sem conferência');
 ok(!R1.queue.some((x) => x.t === titles[499] && x.rec), 'indicações do próprio dono não contam como procura');

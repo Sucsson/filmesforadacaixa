@@ -422,18 +422,21 @@ async function drawVod() {
   <div class="tot"><div><b>${n(j.total)}</b><span>filmes no catálogo</span></div><div><b>${n(c.confirmado)}</b><span>com plataforma confirmada</span></div><div><b>${pc(j.coverage)}</b><span>cobertura</span></div><div><b>${n(c.nao_confirmado)}</b><span>conferidos, sem confirmação</span></div><div><b>${n(c.pendente)}</b><span>pendentes (nunca conferidos)</span></div><div><b>${n(c.vencido + c.divergente)}</b><span>desatualizados (vencidos ${n(c.vencido)} · divergentes ${n(c.divergente)})</span></div></div>
   <p class="msg">Conferência em dia (até ${j.validity} dias) em ${pc(j.checked)} do catálogo. "Sem confirmação" não é indisponibilidade comprovada: só que nenhuma plataforma foi confirmada na última conferência. No site aparece só o nome das plataformas confirmadas, com ✅, sem links, preços ou tipo de acesso.</p>
   ${j.platforms.length ? '<table class="dt"><tr><th>Plataforma</th><th>Filmes confirmados</th></tr>' + j.platforms.map((p) => `<tr><td>✅ ${esc(p.s)}</td><td>${n(p.n)}</td></tr>`).join('') + '</table>' : ''}
-  <h2 style="font-size:15px;margin-top:14px">Próximos a conferir (${n(j.queue.length)})</h2>
+  <h2 style="font-size:15px;margin-top:14px">Próximos a conferir (${n(j.queue.length)} de ${n(j.total)})</h2>
   <p class="msg">Na frente, os filmes que o FDC mais indicou (trilha e chat) e que mais gente salvou; depois divergentes, vencidos e pendentes.${j.partial ? ' (Não consegui ler indicações/listas agora; a ordem ignora a procura.)' : ''}</p>
   ${j.queue.length ? '<ul>' + j.queue.slice(0, 40).map(row).join('') + '</ul>' : '<p class="msg">Nada na fila. 🎉</p>'}
-  <div class="lbtns"><button type="button" id="vodCsv">⬇️ Baixar fila completa (CSV)</button></div>
+  <div class="lbtns"><button type="button" id="vodCsv">⬇️ Baixar fila de conferência (CSV)</button><button type="button" id="vodAll">⬇️ Baixar catálogo inteiro (CSV)</button></div>
   <p class="msg" style="margin-top:10px">Referência de mercado: levantamento da ANCINE (${esc(j.ancine.data)}) com ${j.ancine.plataformas} plataformas e mais de ${esc(j.ancine.obras)} obras. É um inventário, não disponibilidade em tempo real: cada filme continua sendo conferido na página da plataforma. Dados em functions/_onde.js (data e página de origem de cada confirmação).</p>`;
-  document.getElementById('vodCsv').onclick = () => {
+  // CSV: a fila (só o que falta conferir) ou o catálogo inteiro, com o estado de cada filme
+  const csv = (rows, name) => {
     const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const lines = [['Filme', 'Estado', 'Última conferência', 'Plataformas', 'Indicações', 'Listas', 'Observação'].map(q).join(';')]
-      .concat(j.queue.map((x) => [x.t, ST[x.st][0], x.at || '', (x.p || []).join(', '), x.rec, x.sav, x.div || ''].map(q).join(';')));
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' }));
-    a.download = 'fila-onde-assistir.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      .concat(rows.map((x) => [x.t, ST[x.st][0], x.at || '', (x.p || []).join(', '), x.rec, x.sav, x.div || ''].map(q).join(';')));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
+  document.getElementById('vodCsv').onclick = () => csv(j.queue, 'fila-onde-assistir.csv');
+  document.getElementById('vodAll').onclick = () => csv(j.all || [], 'catalogo-onde-assistir.csv');
 }
 async function load(openGift = false) {
   const r = await fetch('/api/admin/subs', { headers: H });
