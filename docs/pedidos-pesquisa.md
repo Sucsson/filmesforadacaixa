@@ -61,7 +61,7 @@ FIM
 
 ## Pedido 3: classificação indicativa brasileira (de 30 em 30 títulos)
 
-O Painel monta este pedido pronto, com os próximos 30 filmes sem pesquisa: **Painel › Catálogo › 🔞 Classificação › 📋 Copiar pedido**. Mande o mesmo pedido para duas IAs e cole as duas respostas em 📥 Importar pesquisa (caixa principal + "Comparar com a resposta de outra IA"). Duas IAs iguais = confirmada; só uma ou divergentes = o André confere em Catálogo › Classificação. Regras: `functions/_ci.js`.
+O Painel copia este pedido (só o pedido, sem nomes de filmes) em **Painel › Catálogo › 🔞 Classificação › 📋 Copiar pedido**: cole na IA e, logo abaixo, a lista de filmes. Com mais de 30 filmes, a IA responde de 30 em 30 (escreva "continue"). Cole cada resposta em 📥 Importar pesquisa. Regras: `functions/_ci.js`.
 
 ```
 Você é pesquisador do Pipoca com Feijão. Para cada filme da lista abaixo, informe a CLASSIFICAÇÃO INDICATIVA BRASILEIRA (a do Ministério da Justiça, conhecida como ClassInd): L (livre), 10, 12, 14, 16 ou 18.
@@ -72,9 +72,9 @@ Regras:
 3. Se o filme nunca foi classificado no Brasil, escreva "não classificado". Se não conseguir confirmar, escreva "não confirmado". Nunca invente.
 4. Se fontes brasileiras discordarem (ex.: cinema 14, plataforma 16), escreva a mais recente e cite as duas na coluna da fonte.
 5. Série: a classificação da série (ou da 1ª temporada).
+6. Se a lista tiver mais de 30 filmes, responda em grupos de 30: mande só os 30 primeiros num bloco completo (PCF-IMPORT … FIM) e espere eu escrever "continue" para mandar os 30 seguintes, até acabar.
 
-Lista de filmes:
-[TÍTULOS, UM POR LINHA, COMO "Título (ano)"]
+A lista de filmes vem no fim deste pedido (ou na minha próxima mensagem), um filme por linha, como "Título (ano)".
 
 Responda APENAS com o bloco abaixo, um filme por linha, campos separados por " | ", sem texto antes ou depois. Repita o título exatamente como veio na lista:
 

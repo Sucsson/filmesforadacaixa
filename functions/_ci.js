@@ -181,9 +181,10 @@ Regras:
 3. Se o filme nunca foi classificado no Brasil, escreva "não classificado". Se não conseguir confirmar, escreva "não confirmado". Nunca invente.
 4. Se fontes brasileiras discordarem (ex.: cinema 14, plataforma 16), escreva a mais recente e cite as duas na coluna da fonte.
 5. Série: a classificação da série (ou da 1ª temporada).
+6. Se a lista tiver mais de 30 filmes, responda em grupos de 30: mande só os 30 primeiros num bloco completo (PCF-IMPORT … FIM) e espere eu escrever "continue" para mandar os 30 seguintes, até acabar.
 
-Lista de filmes:
-${titulos.join('\n')}
+${titulos.length ? `Lista de filmes:
+${titulos.join('\n')}` : `A lista de filmes vem no fim deste pedido (ou na minha próxima mensagem), um filme por linha, como "Título (ano)".`}
 
 Responda APENAS com o bloco abaixo, um filme por linha, campos separados por " | ", sem texto antes ou depois. Repita o título exatamente como veio na lista:
 

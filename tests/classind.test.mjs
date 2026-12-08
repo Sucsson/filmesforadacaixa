@@ -62,6 +62,8 @@ ok(R.confirmados === 3 && R.noSite === 2 && R.nc === 1 && R.conferir === 1 && R.
 // ---------- pedido ----------
 const ped = C.pedidoClasse([A, B]);
 ok(/PCF-IMPORT v1 CLASSIFICACAO/.test(ped) && /Nunca converta/.test(ped) && ped.includes(A) && /não classificado/.test(ped) && /^FIM$/m.test(ped), 'pedido padrão: só classificação brasileira, nunca converter a de outro país, bloco PCF-IMPORT');
+const pv = C.pedidoClasse([]);
+ok(!pv.includes(A) && /grupos de 30/.test(pv) && /"continue"/.test(pv) && /PCF-IMPORT v1 CLASSIFICACAO/.test(pv), 'pedido do botão: sem nomes de filmes e pedindo respostas de 30 em 30');
 const semAno = CATALOG.find((d) => !/\(\d{4}\)\s*$/.test(d[0]) && d[4]);
 ok(!semAno || (C.tituloPedido(semAno) === `${semAno[0]} (${semAno[4]})` && I.acharNoAcervo(C.tituloPedido(semAno)) === semAno[0]), 'título sem ano no acervo vai no pedido com o ano e volta para o filme certo');
 const doc = fs.readFileSync(ROOT + '/docs/pedidos-pesquisa.md', 'utf8');
