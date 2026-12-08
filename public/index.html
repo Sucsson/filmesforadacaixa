@@ -605,6 +605,10 @@ body.visitor header>.rolls,body.visitor header>.quota,body.visitor header>.gx2,b
  body.visitor header:has(>.acctbar:not(.on))>.acctbar .ent{justify-content:center;font-size:12.5px;padding:0 10px}
 }
 @media(min-width:1500px){body.visitor header>.hero{grid-row:4/8;align-self:center;margin-top:0}}
+/* 6E: no celular, a trilha e a Comunidade PCF ficam próximas (antes o cabeçalho ocupava a tela inteira e sobrava um vão) */
+@media(max-width:899px){
+ body.visitor header:has(>.acctbar:not(.on)){grid-template-rows:auto auto auto minmax(20px,1fr) auto auto auto auto auto 28px auto;padding-bottom:26px}
+}
 
 /* Conta grátis: as 3 indicações em ingressos */
 .quota.fb{max-width:640px;font-size:14px;color:#ffe9b8}
@@ -961,6 +965,27 @@ dialog.md.perf{max-width:600px;width:calc(100% - 24px)}
 .perf .pfref li{margin:0 0 6px;font-size:13.5px}.perf .pfref{padding-left:18px;margin:0}
 .perf .pfx{font-size:12.5px;opacity:.8;margin:10px 0 0}
 .perf .pfft{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;font-size:12.5px;opacity:.9}.perf .pfft .pfdel{margin-left:auto}
+/* 6E: card de assinatura moderno */
+dialog.md.apoio{max-width:620px;width:calc(100% - 24px)}
+.apoio .aph{margin:-4px -4px 14px;padding:18px 18px 16px;border-radius:18px;background:linear-gradient(135deg,#7a0d1e,#b3142f 60%,#d4472c);color:#fff6e6;box-shadow:0 10px 24px rgba(122,13,30,.28);position:relative;overflow:hidden}
+.apoio .aph::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,106,.35),transparent 70%)}
+.apoio .aph[hidden]{display:none}
+.apoio .apk{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,215,106,.18);border:1px solid rgba(255,215,106,.5);color:#ffd76a;font:700 11.5px Inter,sans-serif;letter-spacing:1px;text-transform:uppercase}
+.apoio .aph h3{margin:8px 0 2px;color:#fff6e6;font-size:30px}
+.apoio .aph .price{margin:0;color:#fff}.apoio .aph .price b{font:800 40px/1 Inter,sans-serif;color:#ffd76a}.apoio .aph .price span{font-size:16px;margin-left:2px;opacity:.9}
+.apoio .aph .aps{margin:6px 0 0;font-size:13px;opacity:.85}
+.md .ben.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.md .ben.bgrid li{all:unset;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:light-dark(#fff,#221e1b);border:1px solid light-dark(#efdfc6,#3a332c);font-size:13px;line-height:1.35}
+.md .ben.bgrid li::before{content:none}
+.md .ben.bgrid li i{font-style:normal;font-size:20px;line-height:1;flex:none;margin-top:1px}
+.md .ben.bgrid li b{display:block;font:700 14px Inter,sans-serif;margin-bottom:2px;color:light-dark(#2a1216,#f3e7cf)}
+.md .ben.bgrid li span{color:light-dark(#5b4a3e,#c9b3a0)}
+.md .ben.bgrid li.top{grid-column:1/-1;background:linear-gradient(180deg,#fff3c4,#ffe48a);border-color:#e0a526;padding:12px 14px}.md .ben.bgrid li.top b{font-size:15px;color:#3b1a05}.md .ben.bgrid li.top span{color:#5a3a10}
+@media(max-width:520px){.md .ben.bgrid{grid-template-columns:1fr;gap:6px}.md .ben.bgrid li{padding:9px 11px}.apoio .aph h3{font-size:26px}.apoio .aph .price b{font-size:34px}}
+.cmt .cmn{position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#9c0f27;color:#ffd76a;font:italic 800 14px/1 var(--serif,Georgia),serif}
+.cmt .cmi{display:block}
+#subBtn .ct b{white-space:normal;font-size:clamp(17px,5vw,21px)}
+@media(min-width:900px){body.guest .comu .cmg{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1100px}}
 </style>
 </head>
 <body class="guest visitor"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -975,22 +1000,20 @@ dialog.md.perf{max-width:600px;width:calc(100% - 24px)}
   <div class="hero" id="hero"><h2 class="hrt">Descubra seu filme fora do óbvio</h2><p class="hrs">O cinema é a sétima arte. Sua descoberta começa com <b>sete perguntas</b>.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Começar minha trilha</button><p class="hrn">Grátis · cerca de 1 minuto · seu filme revelado em um ingresso</p></div>
   <div class="quota" id="quota" hidden></div>
   <div class="pick" id="pick" hidden></div>
-  <div class="gx2"><p class="benhint">Confira os benefícios de assinar</p><button type="button" class="ap" id="apoiar">⭐ Assinar acervo completo · R$ 9,99/mês</button>
+  <div class="gx2"><p class="benhint">Confira os benefícios de assinar</p><button type="button" class="ap" id="apoiar">⭐ ASSINAR ACERVO COMPLETO · R$ 9,99/mês</button>
   <div class="teaser" id="teaser"></div></div>
   <div class="saved" id="saved" hidden></div>
   <a class="follow" href="https://www.instagram.com/pipocacomfeijao1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>Siga @pipocacomfeijao1</a>
 </header>
-<section class="comu" id="comu" aria-labelledby="comuT"><div class="cmh"><h2 id="comuT">Comunidade Pipoca com Feijão</h2><span class="soon">🔒 só assinantes</span></div>
+<section class="comu" id="comu" aria-labelledby="comuT"><div class="cmh"><h2 id="comuT">Comunidade PCF</h2><span class="soon">🔒 só assinantes</span></div>
 <p class="cms">Depois dos créditos, a conversa continua: interpretações, resenhas e quem se destaca falando de cinema fora do óbvio. Exclusivo para assinantes.</p>
-<div class="cmg" aria-label="Áreas da comunidade, bloqueadas para a conta grátis">
-<div class="cmt big"><span class="cmi" aria-hidden="true">🏆</span><b>Top 10 filmes da comunidade</b><p>🔒 Conheça os filmes que movimentam nossa comunidade.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li><li></li></ol></div>
-<div class="cmt"><span class="cmi" aria-hidden="true">✍️</span><b>Resenhas dos usuários</b><p>🔒 Descubra diferentes interpretações e opiniões.</p><div class="cmx tx" aria-hidden="true"><i></i><i></i><i></i></div></div>
-<div class="cmt"><span class="cmi" aria-hidden="true">🖋️</span><b>Melhores escritores</b><p>🔒 Conheça os membros que se destacam pelas suas contribuições.</p><div class="cmx av" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
-<div class="cmt"><span class="cmi" aria-hidden="true">📈</span><b>Ranking da comunidade</b><p>🔒 Veja quem está conquistando reconhecimento no Pipoca com Feijão.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li></ol></div>
-<div class="cmt"><span class="cmi" aria-hidden="true">💬</span><b>Filmes mais comentados</b><p>🔒 Os títulos que mais rendem conversa.</p><div class="cmx tx" aria-hidden="true"><i></i><i></i></div></div>
-<div class="cmt"><span class="cmi" aria-hidden="true">🧩</span><b>Discussões e pontos de vista</b><p>🔒 O fórum da comunidade: teorias, perguntas e opiniões.</p><div class="cmx tx" aria-hidden="true"><i></i><i></i><i></i></div></div>
-<div class="cmt hy"><span class="cmi" aria-hidden="true">🔥</span><b>HYPAR</b><p>🔒 O jeito da comunidade de reconhecer uma boa resenha.</p><span class="cmhy" aria-hidden="true">🔥 HYPAR</span></div>
-<div class="cmt"><span class="cmi" aria-hidden="true">🎖️</span><b>Reconhecimento dos membros</b><p>🔒 Participação que vira destaque e créditos.</p><div class="cmx av" aria-hidden="true"><i></i><i></i><i></i></div></div>
+<div class="cmg" aria-label="Áreas da Comunidade PCF, bloqueadas para a conta grátis">
+<div class="cmt"><span class="cmn" aria-hidden="true">1</span><span class="cmi" aria-hidden="true">✍️</span><b>Resenha dos usuários</b><p>🔒 Descubra diferentes interpretações e opiniões sobre cada filme.</p><div class="cmx tx" aria-hidden="true"><i></i><i></i><i></i></div></div>
+<div class="cmt"><span class="cmn" aria-hidden="true">2</span><span class="cmi" aria-hidden="true">💬</span><b>Discussões e pontos de vista</b><p>🔒 O fórum da comunidade: teorias, perguntas e opiniões.</p><div class="cmx tx" aria-hidden="true"><i></i><i></i><i></i></div></div>
+<div class="cmt"><span class="cmn" aria-hidden="true">3</span><span class="cmi" aria-hidden="true">🏆</span><b>Top 10 Filmes da comunidade</b><p>🔒 Os filmes que mais movimentam a comunidade.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li></ol></div>
+<div class="cmt"><span class="cmn" aria-hidden="true">4</span><span class="cmi" aria-hidden="true">🖋️</span><b>Melhores escritores</b><p>🔒 Conheça os membros que se destacam pelas suas resenhas.</p><div class="cmx av" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+<div class="cmt"><span class="cmn" aria-hidden="true">5</span><span class="cmi" aria-hidden="true">📈</span><b>Ranking da comunidade</b><p>🔒 Participar rende créditos para o chat: sua primeira resenha e cada amigo que assinar pelo seu link.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li></ol></div>
+<div class="cmt hy"><span class="cmn" aria-hidden="true">6</span><span class="cmi" aria-hidden="true">🎖️</span><b>Reconhecimento dos membros</b><p>🔒 Com o 🔥 HYPAR, a comunidade destaca as melhores contribuições.</p><span class="cmhy" aria-hidden="true">🔥 HYPAR</span></div>
 </div>
 <p class="cmf">Os rankings só aparecem quando há participação real, sem resultados inventados. <button type="button" class="lnk" data-paywall>Assine para entrar na comunidade</button></p></section>
 <div class="bar" id="bar">
@@ -1020,16 +1043,25 @@ dialog.md.perf{max-width:600px;width:calc(100% - 24px)}
 </div>
 <main id="list"></main>
 <section class="cview" id="cview" hidden aria-live="polite"></section>
-<section class="sugb" aria-labelledby="sugT"><span class="sgi" aria-hidden="true">🫘</span><div class="sgt"><b id="sugT">Compartilhe com a comunidade um título curioso, insólito, inusitado.</b><small>A curadoria confere e, se tiver feijão, ele entra no acervo.</small></div><button type="button" class="sgb" data-sugerir>Sugerir um filme</button></section>
 <footer class="site"><a href="/termos.html">Termos de Uso e Privacidade</a> · <a href="mailto:contato@pipocacomfeijao.com.br">contato@pipocacomfeijao.com.br</a></footer>
 <button type="button" id="totop" class="totop" aria-label="Voltar ao topo" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
-<dialog class="md" id="dApoio"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><div class="payh" id="payHead" hidden><p class="payk">🎟️ 🎟️ 🎟️</p><h3>Você já descobriu três filmes fora do óbvio. E essa é só a primeira parte da experiência!</h3><p>Com a assinatura do Pipoca com Feijão, você desbloqueia um universo de descobertas:</p></div><h3 id="apoioT">Acervo completo</h3>
-<p class="price"><b>R$ 9,99</b> por mês</p><p class="curnote">🎬 <b>Somos uma curadoria:</b> indicamos os filmes e ajudamos você a encontrá-los nas plataformas oficiais, como streaming, aluguel ou compra digital. Os filmes não são exibidos no site.</p>
-<ul class="ben"><li class="top"><b>🎲 Indicações ilimitadas</b>: sorteie quantos filmes quiser</li><li>Acesso ao catálogo e às informações completas dos filmes: mais de 500 títulos escolhidos a dedo, de mais de 40 países</li><li>💬 Atendimento personalizado pelo chat, com <b>10 créditos de presente</b></li><li>▶️ Onde assistir cada filme, a um toque</li><li>🎬 Curiosidades de bastidores dos filmes</li><li>🆕 Atualizações semanais com novos títulos e curiosidades</li><li><b>Organize o catálogo à sua maneira:</b> avalie os filmes, monte sua lista e filtre por país, gênero, década e duração</li><li>Favoritos do Público ⭐</li><li>💬 <b>Comunidade:</b> resenhas dos filmes, fórum de discussões e pontos de vista, HYPAR e ranking de escritores</li><li>🪙 <b>Créditos por participar:</b> sua primeira resenha e cada amigo que assinar pelo seu link rendem créditos para o chat</li></ul><p class="payend" id="payEnd" hidden><b>Continue explorando. Seu próximo filme fora do óbvio está esperando por você.</b></p>
+<dialog class="md apoio" id="dApoio"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><div class="payh" id="payHead" hidden><p class="payk">🎟️ 🎟️ 🎟️</p><h3>Você já descobriu três filmes fora do óbvio. E essa é só a primeira parte da experiência!</h3><p>Com a assinatura do Pipoca com Feijão, você desbloqueia um universo de descobertas:</p></div><div class="aph" id="apoioT"><span class="apk">⭐ Assinatura</span><h3>Acervo Completo</h3><p class="price"><b>R$ 9,99</b><span>/mês</span></p><p class="aps">No cartão · renova todo mês · cancele quando quiser</p></div><p class="curnote">🎬 <b>Somos uma curadoria:</b> indicamos os filmes e ajudamos você a encontrá-los nas plataformas oficiais, como streaming, aluguel ou compra digital. Os filmes não são exibidos no site.</p>
+<ul class="ben bgrid">
+<li class="top"><i aria-hidden="true">🎲</i><span><b>Indicações ilimitadas</b>Sorteie quantos filmes quiser.</span></li>
+<li><i aria-hidden="true">🎬</i><span><b>Catálogo completo</b>Mais de 500 títulos escolhidos a dedo, de mais de 40 países, com todas as informações.</span></li>
+<li><i aria-hidden="true">💬</i><span><b>Pergunte ao PCF</b>Um curador no chat, com 10 créditos de presente.</span></li>
+<li><i aria-hidden="true">▶️</i><span><b>Onde assistir</b>As plataformas de cada filme, a um toque.</span></li>
+<li><i aria-hidden="true">🎞️</i><span><b>Bastidores</b>Curiosidades de cada filme.</span></li>
+<li><i aria-hidden="true">🆕</i><span><b>Atualizações semanais</b>Novos títulos e curiosidades.</span></li>
+<li><i aria-hidden="true">🗂️</i><span><b>Do seu jeito</b>Avalie, monte sua lista e filtre por país, gênero, década e duração.</span></li>
+<li><i aria-hidden="true">⭐</i><span><b>Favoritos do Público</b>Os títulos mais bem avaliados por quem assiste.</span></li>
+<li><i aria-hidden="true">👥</i><span><b>Comunidade PCF</b>Resenhas, discussões e pontos de vista, HYPAR e ranking de escritores.</span></li>
+<li><i aria-hidden="true">🪙</i><span><b>Créditos por participar</b>Sua primeira resenha e cada amigo que assinar pelo seu link rendem créditos.</span></li>
+</ul><p class="payend" id="payEnd" hidden><b>Continue explorando. Seu próximo filme fora do óbvio está esperando por você.</b></p>
 <div class="subwho" id="subWho" hidden><input id="subEmail" type="email" autocomplete="email" inputmode="email" placeholder="Seu e-mail" aria-label="Seu e-mail"><p class="subhint">É com este e-mail que você vai entrar no acervo. Sem senha.</p><label class="optin"><input type="checkbox" id="subNews"><span>Quero receber novidades e indicações por e-mail</span></label></div>
 <div class="subwho" id="subMp"><input id="subMpEmail" type="email" autocomplete="off" inputmode="email" placeholder="E-mail da sua conta do Mercado Pago" aria-label="E-mail da sua conta do Mercado Pago"><p class="subhint">⚠️ O Mercado Pago só aceita o pagamento com o <b>mesmo e-mail da sua conta lá</b>. Se for diferente do seu e-mail de acesso, troque aqui. Seu acesso ao acervo continua no seu e-mail de sempre.</p></div>
-<button type="button" class="card" id="subBtn"><span class="tk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg></span><span class="ct"><b>ASSINAR AGORA</b><small>R$ 9,99/mês no cartão</small></span><span class="ar">›</span></button>
+<button type="button" class="card" id="subBtn"><span class="tk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg></span><span class="ct"><b>ASSINAR ACERVO COMPLETO</b><small>R$ 9,99/mês no cartão · cancele quando quiser</small></span><span class="ar">›</span></button>
 <p class="msg" id="subMsg" role="status"></p>
 <p class="legal">Ao assinar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>. Renovação automática mensal, cancele quando quiser pelo Mercado Pago. Você pode desistir em até 7 dias e receber o valor de volta. <a href="/termos.html#arrependimento" target="_blank">Termos e direito de arrependimento</a>.</p>
 <p class="tip">Pagamento seguro pelo Mercado Pago. O acesso é liberado na hora e vale em qualquer aparelho em que você entrar com o seu e-mail. Cancele quando quiser.</p>
@@ -1092,5 +1124,5 @@ dialog.md.perf{max-width:600px;width:calc(100% - 24px)}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261208d6"></script>
+<script type="module" src="/app.js?v=20261208e6"></script>
 </body></html>

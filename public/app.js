@@ -617,7 +617,7 @@ async function subscribe() {
 }
 function openApoio(paywall) { track('assinar'); $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION;
   { const me = $('subMpEmail'); if (!me.value && SESSION && SESSION.user && SESSION.user.email) me.value = SESSION.user.email; me.placeholder = SESSION ? 'E-mail da sua conta do Mercado Pago' : 'E-mail do Mercado Pago (se for diferente do de cima)'; }
-  $('payHead').hidden = $('payEnd').hidden = !paywall; $('apoioT').hidden = !!paywall; openD(dApoio); }
+  $('payHead').hidden = $('payEnd').hidden = !paywall; openD(dApoio); } // o cartão com o preço aparece sempre (6E)
 // Paywall: depois das 3 indicações grátis (ou ao tocar num recurso bloqueado).
 const openPaywall = () => { document.querySelectorAll('dialog[open]').forEach((d) => d.id !== 'dApoio' && d.close()); openApoio(PK().ready && !PK().left); };
 document.addEventListener('click', (e) => {

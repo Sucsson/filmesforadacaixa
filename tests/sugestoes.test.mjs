@@ -158,7 +158,7 @@ DBDOWN = true; r = await call(A, 'Post', 'tDono', { action: 'criar', title: 'Sem
 
 // ---------- telas ----------
 const IDX = fs.readFileSync(P + '/index.html', 'utf8'), ADM = fs.readFileSync(P + '/admin.html', 'utf8'), APP = fs.readFileSync(P + '/app.js', 'utf8');
-ok(/class="sugb"[\s\S]*data-sugerir[\s\S]*Sugerir um filme/.test(IDX) && /id="dSug"/.test(IDX) && /id="sgT"/.test(IDX) && /id="sgY"[^>]*required/.test(IDX) && /id="sgO"/.test(IDX) && /opcional, se souber/.test(IDX), 'site: botão "Sugerir um filme" e formulário (nome, ano e onde assistir opcional)');
+ok(/data-sugerir[\s\S]*Sugira um filme/.test(IDX) && /id="dSug"/.test(IDX) && /id="sgT"/.test(IDX) && /id="sgY"[^>]*required/.test(IDX) && /id="sgO"/.test(IDX) && /opcional, se souber/.test(IDX), 'site: botão "Sugerir um filme" e formulário (nome, ano e onde assistir opcional)');
 ok(/Não está no acervo\? Sugira/.test(APP) && /askLogin\('sugerir'\)/.test(APP), 'busca sem resultado oferece sugerir; sem login pede para entrar');
 ok(/href="#sugestoes"/.test(ADM) && /id="sugCard"/.test(ADM) && /Gerar card/.test(ADM) && /Adicionar ao catálogo/.test(ADM) && /drawSug\(\)/.test(ADM), 'Painel: seção Sugestões com Gerar card e Adicionar ao catálogo');
 ok(!/id="addFilm"/.test(ADM) && /class="nva" data-addfilm><i>➕<\/i>Adicionar filme/.test(ADM) && /id="afT"/.test(ADM) && /id="afY"/.test(ADM) && /action: 'criar'/.test(ADM) && !/id="afO"/.test(ADM), 'Painel: "Adicionar filme" só no menu e formulário (nome e ano) para incluir por conta própria');
