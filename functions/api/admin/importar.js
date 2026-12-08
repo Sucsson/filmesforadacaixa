@@ -1,0 +1,37 @@
+import { json, getUser, isAdmin, db } from '../../_lib.js';
+import { commitGitHub } from '../../_sugestoes.js';
+import { previa, linhaSugestao, aplicarOnde, FONTES } from '../../_importar.js';
+// Painel do dono: importar a pesquisa do ChatGPT/Gemini (blocos PCF-IMPORT). POST { acao: 'previa' | 'importar', texto, fonte }
+// Filmes novos -> fila de Sugestões (o dono gera o card e aprova como sempre). Onde assistir -> commit em functions/_onde.js.
+export const onRequestPost = async ({ request, env }) => {
+  const user = await getUser(request, env);
+  if (!isAdmin(user, env)) return json({ error: 'proibido' }, 403);
+  const b = await request.json().catch(() => ({}));
+  const texto = String(b.texto || '').slice(0, 200000), fonte = FONTES.includes(b.fonte) ? b.fonte : 'Outra';
+  const sug = await db(env, 'suggestions?status=eq.nova&select=title,year&limit=5000').catch(() => []);
+  const P = previa(texto, { sugeridos: sug || [] });
+  if (!P.blocos) return json({ error: 'formato', msg: 'Não achei nenhum bloco "PCF-IMPORT v1" … "FIM". Cole a resposta inteira do ChatGPT ou do Gemini.' }, 400);
+  if (b.acao !== 'importar') return json({ ok: true, ...P });
+  const res = { sugestoes: 0, atualizados: 0, erros: [] };
+  const novos = P.filmes.filter((f) => f.st === 'novo');
+  if (novos.length) {
+    try { await db(env, 'suggestions', { method: 'POST', prefer: 'return=minimal', body: novos.map((f) => linhaSugestao(f, fonte, user.email)) }); res.sugestoes = novos.length; }
+    catch (e) {
+      try { await db(env, 'suggestions', { method: 'POST', prefer: 'return=minimal', body: novos.map((f) => { const { motivo, ...r } = linhaSugestao(f, fonte, user.email); return r; }) }); res.sugestoes = novos.length; } // antes do etapa6.sql (sem a coluna motivo)
+      catch (e2) { res.erros.push('sugestões: ' + String(e2.message || e2).slice(0, 160)); }
+    }
+  }
+  const okOnde = P.onde.filter((l) => l.st === 'ok');
+  if (okOnde.length) {
+    if (!env.GITHUB_TOKEN) res.erros.push('onde assistir: falta o segredo GITHUB_TOKEN no Cloudflare');
+    else {
+      const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+      try {
+        const r = await commitGitHub(env, (files) => { const a = aplicarOnde(files.onde, okOnde, fonte, hoje); return { out: { onde: a.text }, n: a.n }; }, `Onde assistir: ${okOnde.length} filmes conferidos (${fonte}, importado pelo Painel)`);
+        res.atualizados = r.n; res.sha = r.sha;
+      } catch (e) { res.erros.push('onde assistir: ' + String(e.message || e).slice(0, 200)); }
+    }
+  }
+  if (res.sugestoes || res.atualizados) await db(env, 'events', { method: 'POST', body: [{ kind: 'importacao', level: 'info', detail: `${fonte}: ${res.sugestoes} sugestões, ${res.atualizados} onde assistir` }] }).catch(() => {});
+  return json({ ok: !res.erros.length, ...res, ...P });
+};

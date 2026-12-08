@@ -204,7 +204,7 @@ details.igp summary small{flex-basis:100%;color:var(--mute);font-size:12.5px}
 <p class="ng">4 · Funil de conversão</p><a href="#funil"><i>🎯</i>Funil de conversão</a><a href="#metricas"><i>📈</i>Funil da trilha</a>
 <p class="ng">5 · Aquisição e marketing</p><a href="#aquisicao"><i>📣</i>Canais e campanhas</a><a href="#instagram"><i>📸</i>Instagram</a>
 <p class="ng">6 · Inteligência de uso</p><a href="#uso"><i>🧭</i>Uso e produto</a><a href="#chat"><i>🤖</i>Chat com IA</a>
-<p class="ng">7 · Catálogo</p><a href="#acervo"><i>📚</i>Acervo e completude</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#sugestoes"><i>🫘</i>Sugestões</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
+<p class="ng">7 · Catálogo</p><a href="#acervo"><i>📚</i>Acervo e completude</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#sugestoes"><i>🫘</i>Sugestões e importação</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
 <p class="ng">8 · Comunidade</p><a href="#comunidade"><i>💬</i>Moderação</a>
 <p class="ng">9 · Cortesias</p><a href="#ferramentas"><i>🎁</i>Cortesias e créditos</a>
 <p class="ng">10 · Alertas e sistema</p><a href="#avisos"><i>🔔</i>Avisos</a><a href="#alertas"><i>🚨</i>Alertas<b class="sqn" id="alN" hidden></b></a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#coleta"><i>🧪</i>Coleta de dados</a></nav></div>
@@ -845,6 +845,32 @@ async function drawAlertas(reload = true) {
     const r = await fetch('/api/admin/alertas', { method: 'POST', headers: H, body: JSON.stringify({ id: +id, status: st, resolucao: rs }) }).then((x) => x.json()).catch(() => ({}));
     if (r.ok) { const a = AL_D.alertas.find((x) => String(x.id) === id); Object.assign(a, { status: st, resolucao: rs, responsavel: 'você', resolved_at: st === 'resolvido' ? new Date().toISOString() : null }); drawAlertas(false); } else { b.disabled = false; b.textContent = 'Erro, tentar de novo'; } });
 }
+// 📥 Importar pesquisa (ChatGPT/Gemini): blocos PCF-IMPORT. Filmes novos vão para a fila de Sugestões; "onde assistir" atualiza o acervo.
+function drawImp() {
+  const el = document.getElementById('impCard'); if (!el || el.dataset.on) return; el.dataset.on = '1';
+  el.innerHTML = `<h2>📥 Importar pesquisa (ChatGPT ou Gemini)</h2><p class="msg">Cole aqui a resposta inteira do pedido padrão (blocos <b>PCF-IMPORT v1</b> de filmes novos ou <b>PCF-IMPORT v1 ONDE</b> de conferência). Veja a prévia antes: filmes novos entram na fila de Sugestões abaixo (você gera o card e aprova como sempre); a conferência de "onde assistir" atualiza o acervo direto.</p>
+  <label for="impF">De onde veio</label><select id="impF"><option>Gemini</option><option>ChatGPT</option><option>Outra</option></select>
+  <label for="impT">Resposta colada</label><textarea id="impT" rows="6" style="width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:10px;font:500 13px ui-monospace,monospace" placeholder="PCF-IMPORT v1 ONDE&#10;Perfect Blue (1997) | MUBI; Prime Video (aluguel) | 2026-12-08 | https://…&#10;FIM"></textarea>
+  <button type="button" id="impPv">Ver prévia</button> <button type="button" id="impGo" class="sec2" hidden>Importar</button><div id="impOut"></div>`;
+  const ST = { novo: ['ok', 'novo'], acervo: ['off', 'já no acervo'], repetido: ['off', 'já na fila'], erro: ['pend', 'erro'], ok: ['ok', 'atualizar'], fora: ['pend', 'não está no acervo'], vazio: ['pend', 'sem plataforma'], so_desconhecidas: ['pend', 'plataforma não reconhecida'] };
+  const chip = (s) => `<span class="chip ${ST[s][0]}">${ST[s][1]}</span>`;
+  const pls = (l) => (l.plataformas.length ? l.plataformas.map((p) => esc(p.s) + (p.t !== 'assinatura' ? ` <small>(${p.t})</small>` : '')).join(', ') : l.nenhuma ? '<small class="msg">não encontrado</small>' : '—') + (l.desconhecidas.length ? ` <small class="drop">· ignoradas: ${l.desconhecidas.map(esc).join(', ')}</small>` : '');
+  const run = async (acao) => {
+    const out = document.getElementById('impOut'), go = document.getElementById('impGo'); out.innerHTML = '<p class="msg">' + (acao === 'importar' ? 'Importando…' : 'Lendo…') + '</p>';
+    const r = await fetch('/api/admin/importar', { method: 'POST', headers: H, body: JSON.stringify({ acao, texto: document.getElementById('impT').value, fonte: document.getElementById('impF').value }) }).then((x) => x.json()).catch(() => ({ msg: 'Sem conexão.' }));
+    if (!r.filmes) { out.innerHTML = `<p class="msg">${esc(r.msg || 'Não consegui ler.')}</p>`; go.hidden = true; return; }
+    const nNovo = r.filmes.filter((f) => f.st === 'novo').length, nOnde = r.onde.filter((l) => l.st === 'ok').length;
+    let h = '';
+    if (acao === 'importar') h += `<div class="${r.ok ? 'avok' : 'card'}" style="margin:8px 0">${r.ok ? '✅' : '⚠️'} ${r.sugestoes} ${r.sugestoes === 1 ? 'filme entrou' : 'filmes entraram'} na fila de Sugestões · ${r.atualizados} ${r.atualizados === 1 ? 'filme teve' : 'filmes tiveram'} o "onde assistir" atualizado${r.atualizados ? ' (o site publica em 1 a 2 minutos)' : ''}.${r.erros && r.erros.length ? '<br>' + r.erros.map(esc).join('<br>') : ''}</div>`;
+    if (r.filmes.length) h += `<h3 style="font-size:14px;margin:10px 0 4px">Filmes novos (${r.filmes.length})</h3><div style="overflow-x:auto"><table class="dt" style="min-width:560px"><tr><th>Filme</th><th>Situação</th><th>Por que foge do óbvio</th><th>Onde assistir</th></tr>${r.filmes.map((f) => `<tr><td>${esc(f.title)} (${f.year || '?'})${f.original ? '<br><small class="msg">' + esc(f.original) + '</small>' : ''}</td><td>${chip(f.st)}${f.obs ? '<br><small class="msg">' + esc(f.obs) + '</small>' : ''}</td><td style="text-align:left">${esc(f.porque)}</td><td>${pls(f)}</td></tr>`).join('')}</table></div>`;
+    if (r.onde.length) h += `<h3 style="font-size:14px;margin:10px 0 4px">Onde assistir (${r.onde.length})</h3><div style="overflow-x:auto"><table class="dt" style="min-width:520px"><tr><th>Filme</th><th>Situação</th><th>Plataformas</th><th>Conferido em</th></tr>${r.onde.map((l) => `<tr><td>${esc(l.titulo)}</td><td>${chip(l.st)}</td><td>${pls(l)}</td><td>${l.data ? dd(l.data + 'T12:00:00') : 'hoje'}</td></tr>`).join('')}</table></div><p class="mnote">"Não encontrado" grava a conferência sem plataforma (o filme fica "conferido, sem plataforma", que não é o mesmo que indisponível). Plataformas fora da lista do site são ignoradas: me mande o nome se quiser incluir.</p>`;
+    out.innerHTML = h;
+    go.hidden = acao === 'importar' || !(nNovo + nOnde); go.textContent = `Importar ${nNovo ? nNovo + (nNovo === 1 ? ' filme novo' : ' filmes novos') : ''}${nNovo && nOnde ? ' e ' : ''}${nOnde ? nOnde + ' "onde assistir"' : ''}`;
+    if (acao === 'importar') { if (typeof drawSug === 'function') drawSug(); if (typeof drawVod === 'function') setTimeout(drawVod, 120000); }
+  };
+  document.getElementById('impPv').onclick = () => run('previa');
+  document.getElementById('impGo').onclick = () => run('importar');
+}
 // Coleta de dados (Fase 2 do painel de inteligência): o que está sendo registrado, para conferir com o uso real.
 // Fonte: /api/admin/coleta (supabase/etapa8.sql, função fdc_coleta). Os indicadores de negócio usam esses dados na Fase 3.
 let COL_D = 7;
@@ -1226,7 +1252,7 @@ async function load(openGift = false) {
   <section class="sec s-ai" id="chat"><div class="sech"><h2>Chat com IA</h2><span>uso e custo</span></div><div class="card" id="aiCard"></div></section>
   <section class="sec s-cred" id="creditos"><div class="sech"><h2>Créditos</h2><span>carteira, recompensas e indicações</span></div><div class="card" id="credCard"></div></section>
   <section class="sec s-vod" id="vod"><div class="sech"><h2>Onde assistir</h2><span>cobertura do mapa VOD no Brasil</span></div><div class="card" id="vodCard"><p class="msg">Carregando…</p></div></section>
-  <section class="sec s-sug" id="sugestoes"><div class="sech"><h2>Sugestões</h2><span>sugestões dos usuários e filmes que você inclui</span></div><div class="card" id="sugCard"><p class="msg">Carregando…</p></div></section>
+  <section class="sec s-sug" id="sugestoes"><div class="sech"><h2>Sugestões</h2><span>sugestões dos usuários e filmes que você inclui</span></div><div class="card" id="impCard" style="margin-bottom:16px"></div><div class="card" id="sugCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec s-grau" id="grau"><div class="sech"><h2>Grau de Feijão</h2><span>a IA propôs, você revisa e publica</span></div><div class="card" id="grauCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="instagram"><div class="sech"><h2>📸 Instagram</h2><span>pautas de vídeos sobre premissas do catálogo</span></div><div class="card" id="igCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec s-tools" id="ferramentas"><div class="sech"><h2>Cortesias e créditos</h2><span>ações rápidas</span></div><div class="grid2">
@@ -1243,7 +1269,7 @@ async function load(openGift = false) {
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawImp(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';
