@@ -647,11 +647,7 @@ dialog.md.chatd{background:light-dark(#fdf8ee,#1f1c19);color:light-dark(#25221f,
 .capa .k2{left:18%;animation-name:cpPk2}
 @keyframes cpPk{0%,26%{opacity:0;transform:translate(0,0) scale(.3)}28%{opacity:1;transform:translate(0,0) scale(.8)}40%{opacity:0;transform:translate(40%,-160%) scale(1) rotate(160deg)}100%{opacity:0}}
 @keyframes cpPk2{0%,26%{opacity:0;transform:translate(0,0) scale(.3)}28%{opacity:1;transform:translate(0,0) scale(.7)}42%{opacity:0;transform:translate(-60%,-130%) scale(.9) rotate(-140deg)}100%{opacity:0}}
-/* bolinha do chat: a Poca saltita e o Jão balança, conforme o modo */
-#chatFab[data-modo=poca] img{transform-origin:50% 90%;animation:fabPoca 3.2s cubic-bezier(.4,0,.3,1) infinite}
-#chatFab[data-modo=jao] img{transform-origin:50% 95%;animation:fabJao 4s ease-in-out infinite}
-@keyframes fabPoca{0%,70%,100%{transform:translateY(0) scale(1,1)}74%{transform:translateY(0) scale(1.08,.9)}80%{transform:translateY(-14%) scale(.95,1.06) rotate(-6deg)}86%{transform:translateY(0) scale(1.06,.93)}90%{transform:translateY(-5%) rotate(4deg)}94%{transform:translateY(0) scale(1,1)}}
-@keyframes fabJao{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}60%{transform:rotate(4deg) translateY(-3%)}80%{transform:rotate(-1deg)}}
+/* bolinha do chat sem animação (08/12/2026, a pedido do André: atrapalhava o foco na navegação); só troca o desenho conforme o modo */
 @media(prefers-reduced-motion:reduce){.capa .csh,.capa .spk,.capa .pk,#chatFab img{animation:none!important}.capa .spk,.capa .pk{display:none}}
 @media(prefers-reduced-motion:reduce){.capa img{animation:none!important}}
 /* celular: mascotes ao lado do título; subtítulo embaixo, na largura toda, sempre em 2 linhas */
