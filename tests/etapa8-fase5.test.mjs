@@ -112,8 +112,9 @@ ok(AV.SQLS.some(([k]) => k === 'etapa11'), 'etapa11.sql na aba 🗄️ Supabase'
 // ---------- Painel ----------
 const adm = fs.readFileSync(P + '/admin.html', 'utf8');
 const ng = [...adm.matchAll(/class="ng" role="tab"[^>]*title="([^"]+)"/g)].map((x) => x[1]); // guias temáticas (08/12/2026)
-// ordem por urgência e uso (08/12/2026): Alertas, Visão geral, Catálogo, Assinantes, Financeiro, Funil, Marketing, Uso, Comunidade, Cortesias
-ok(ng.length === 10 && /Alertas/.test(ng[0]) && /Visão geral/.test(ng[1]) && /Catálogo/.test(ng[2]) && /Assinantes/.test(ng[3]) && /Financeiro/.test(ng[4]) && /Funil/.test(ng[5]) && /Aquisição/.test(ng[6]) && /uso/.test(ng[7]) && /Comunidade/.test(ng[8]) && /Cortesias/.test(ng[9]) && !/Configura|Cupo/.test(ng.join()), 'menu nos 10 módulos (sem Configurações e sem cupons)');
+// ordem recomendada pelo André (08/12/2026): Visão geral, Alertas, Catálogo, Assinantes, Comunidade, Cortesias, Uso, Funil, Marketing, Financeiro
+const ORD = [/^Visão geral/, /^Alertas/, /^Catálogo/, /^Assinantes/, /^Comunidade/, /^Cortesias/, /^Uso/, /^Funil/, /^Marketing/, /^Financeiro/];
+ok(ng.length === 10 && ORD.every((r, i) => r.test(ng[i])) && !/Configura|Cupo/.test(ng.join()) && /abrir\('visao', false\)/.test(adm), 'menu nos 10 módulos na ordem do André, abrindo na Visão geral (sem Configurações e sem cupons)');
 const hrefs = [...adm.slice(adm.indexOf('<nav class="nav"'), adm.indexOf('</nav>')).matchAll(/href="#([a-z]+)"/g)].map((x) => x[1]);
 ok(hrefs.every((h) => adm.includes(`id="${h}"`)) && ['ferramentas', 'sugestoes', 'grau', 'vod', 'instagram', 'chat', 'creditos', 'leads', 'assinaturas', 'comunidade', 'supabase', 'coleta', 'metricas'].every((h) => hrefs.includes(h)), 'todas as seções antigas continuam no menu e todo item leva a uma seção existente');
 {
