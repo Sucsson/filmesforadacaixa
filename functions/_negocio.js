@@ -61,7 +61,7 @@ export function base({ users = [], subs = [], hist = [], pays = [], courts = [],
   const FP = {}; for (const f of picks) if (f.source === 'trilha' || f.source === 'chat') (FP[lower(f.email)] ||= []).push(ts(f.created_at));
   for (const k in FP) FP[k].sort((a, b) => a - b);
   const A = {}; for (const [e, ds] of Object.entries(active || {})) A[lower(e)] = (ds || []).map(String);
-  return { now, P, X, H, U, first, approvedBy, cancels, O, FP, A, subs: subs.map((s) => ({ ...s, email: lower(s.email) })), courts, costs, pre };
+  return { now, P, X, H, U, first, approvedBy, cancels, O, FP, A, subs: subs.map((s) => ({ ...s, email: lower(s.email) })), courts, costs, pre, FPraw: picks };
 }
 
 // Pagantes numa data (reconstruído pelos pagamentos aprovados).

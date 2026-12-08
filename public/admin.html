@@ -197,7 +197,7 @@ details.igp summary small{flex-basis:100%;color:var(--mute);font-size:12.5px}
 <div class="drawer" id="drawer"><div class="dhead"><b>Menu</b><button type="button" class="mclose" id="menuX" aria-label="Fechar menu">✕</button></div>
 <a class="back" href="/">← Voltar ao site</a>
 <nav class="nav" id="nav" aria-label="Seções do painel">
-<p class="ng">Geral</p><a href="#avisos"><i>🔔</i>Avisos</a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#visao"><i>📊</i>Visão geral</a><a href="#funil"><i>🎯</i>Funil de conversão</a><a href="#assinantes"><i>👤</i>Assinantes</a><a href="#metricas"><i>📈</i>Métricas</a><a href="#coleta"><i>🧪</i>Coleta de dados</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
+<p class="ng">Geral</p><a href="#avisos"><i>🔔</i>Avisos</a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#visao"><i>📊</i>Visão geral</a><a href="#funil"><i>🎯</i>Funil de conversão</a><a href="#assinantes"><i>👤</i>Assinantes</a><a href="#uso"><i>🧭</i>Uso e produto</a><a href="#acervo"><i>📚</i>Catálogo</a><a href="#metricas"><i>📈</i>Métricas</a><a href="#coleta"><i>🧪</i>Coleta de dados</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
 <p class="ng">Dinheiro</p><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#creditos"><i>🪙</i>Créditos</a>
 <p class="ng">Pessoas</p><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a>
 <p class="ng">Acervo</p><a href="#sugestoes"><i>🫘</i>Sugestões</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><a href="#vod"><i>🎞️</i>Onde assistir</a>
@@ -558,7 +558,7 @@ async function drawBiz() {
   const per = j.periodo;
   document.getElementById('bizPer').innerHTML = `<b>${esc(per.label)}:</b> ${dd(per.from + 'T12:00:00')} a ${dd(per.to + 'T12:00:00')} · comparado com ${dd(per.prev.from + 'T12:00:00')} a ${dd(per.prev.to + 'T12:00:00')}. <b>Estoque</b> = situação no fim do período; <b>fluxo</b> = o que aconteceu dentro dele. Contas do dono fora.`
     + (j.missing && j.missing.length ? ` <span class="low">faltando: ${esc(j.missing.join(', '))} (veja a aba 🗄️ Supabase)</span>` : '');
-  drawBizKpis(j); drawBizCharts(j); drawFunil(j); drawAss(j); drawFin(j);
+  drawBizKpis(j); drawBizCharts(j); drawFunil(j); drawAss(j); drawFin(j); drawUso();
 }
 function drawBizKpis(j) {
   const K = j.kpis, A = j.amostra;
@@ -678,6 +678,78 @@ function drawFin(j) {
     if (r.ok) drawBiz(); else m.textContent = r.msg || 'Não consegui salvar.';
   };
   el.querySelectorAll('[data-ccx]').forEach((b) => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'toque de novo para apagar'; return; } await fetch('/api/admin/custos?id=' + b.dataset.ccx, { method: 'DELETE', headers: H }).catch(() => {}); drawBiz(); });
+}
+// Uso e produto (Fase 4 do painel): inteligência de uso, sorteador, experiência grátis, catálogo, comunidade e cortesias.
+// Fonte: /api/admin/uso (cálculos em functions/_uso.js). Usa o mesmo período da Visão geral.
+async function drawUso() {
+  const el = document.getElementById('usoCard'), ac = document.getElementById('acvCard'); if (!el) return;
+  el.innerHTML = '<div class="card"><p class="msg">Carregando…</p></div>';
+  const qs = 'p=' + encodeURIComponent(BIZ.p) + (BIZ.p === 'custom' ? '&from=' + encodeURIComponent(BIZ.from) + '&to=' + encodeURIComponent(BIZ.to) : '');
+  const j = await fetch('/api/admin/uso?' + qs, { headers: H }).then((x) => x.json()).catch(() => ({ error: 'rede' }));
+  if (j.error) { el.innerHTML = '<div class="card"><p class="msg">Não consegui calcular agora (' + esc(j.msg || j.error) + ').</p></div>'; return; }
+  const U = j.uso, S = j.sorteador, G = j.gratuita, C = j.catalogo, M = j.comunidade, K = j.cortesias;
+  const tot = (arr) => `<div class="tot">${arr.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+  const lst = (arr, fmt) => (arr && arr.length ? `<ol class="mnote" style="margin:4px 0 0 18px;padding:0">${arr.map((x) => `<li>${fmt(x)}</li>`).join('')}</ol>` : '<p class="msg">Nada no período.</p>');
+  const fl = (x) => `${esc(x.filme)} <small>· ${nf(x.n)}</small>`;
+  const falta = j.missing && j.missing.length ? `<p class="msg"><span class="low">faltando: ${esc(j.missing.join(', '))}</span> — rode os arquivos pendentes na aba 🗄️ Supabase.</p>` : '';
+  const serie = (U.serie || []).map((x) => ({ mes: x.d, contas: x.contas }));
+  const diaL = (d) => d.slice(8, 10) + '/' + d.slice(5, 7);
+  const barsD = (rows) => { // barras por dia (DAU)
+    const W = 560, Hh = 150, L = 34, B = 22, T = 8, n = rows.length || 1, raw = Math.max(0, ...rows.map((r) => r.contas)), stp = Math.max(1, Math.ceil(raw / 3)), max = stp * 3;
+    const step = (W - L - 4) / n, bw = Math.max(2, Math.min(18, step - 3)), y = (v) => T + (Hh - T - B) * (1 - v / max);
+    let g = ''; for (let i = 0; i <= 3; i++) { const yy = y(stp * i); g += `<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#33262a"/><text x="${L - 5}" y="${yy + 4}" text-anchor="end" font-size="12" fill="#8a7a74">${stp * i}</text>`; }
+    rows.forEach((r, i) => { const h = Math.max(r.contas ? 2 : 0, Hh - B - y(r.contas)); g += `<rect x="${L + step * i + (step - bw) / 2}" y="${Hh - B - h}" width="${bw}" height="${h}" rx="2" fill="${C1}"><title>${diaL(r.mes)}: ${r.contas} ${r.contas === 1 ? 'conta ativa' : 'contas ativas'}</title></rect>`; });
+    const every = Math.ceil(n / 8); rows.forEach((r, i) => { if (i % every === 0) g += `<text x="${L + step * i + step / 2}" y="${Hh - 6}" text-anchor="middle" font-size="12" fill="#8a7a74">${diaL(r.mes)}</text>`; });
+    return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Contas ativas por dia">${g}</svg>`; };
+  const cmp = M.comparacao, cp = cmp.participam, cn = cmp.naoParticipam;
+  el.innerHTML = falta + `<div class="mgrid">
+  <div class="card"><h2>Uso geral</h2>${tot([[nf(U.dau, 1), 'DAU (média por dia)'], [nf(U.wau), 'WAU (7 dias)'], [nf(U.mau), 'MAU (30 dias)'], [pc(U.aderencia), 'aderência (DAU ÷ MAU)'], [nf(U.diasPorConta, 1), 'dias de uso por conta'], [pc(U.retorno), 'voltaram em 2+ dias']])}
+    ${serie.length > 1 ? barsD(serie) : ''}
+    <p class="mnote"><b>Critério de atividade:</b> conta logada no site no dia. Abrir uma página sem login não conta. Frequência no período: ${nf(U.faixas.um)} com 1 dia, ${nf(U.faixas.doisATres)} com 2–3, ${nf(U.faixas.quatroASete)} com 4–7, ${nf(U.faixas.oitoMais)} com 8+. ${esc(U.sessao)}</p>
+    <h3 style="margin:12px 0 4px;font-size:14px">Recursos mais usados (navegadores)</h3><table class="dt"><tr><th>Recurso</th><th>Navegadores</th><th>Dias de uso</th></tr>${U.recursos.map((r) => `<tr><td>${esc(r.nome)}</td><td>${nf(r.nav)}</td><td>${nf(r.navDias)}</td></tr>`).join('') || '<tr><td colspan="3">Nada no período.</td></tr>'}</table></div>
+  <div class="card"><h2>🎲 Sorteador</h2>${tot([[nf(S.usos), 'dias de uso'], [nf(S.pessoas), 'navegadores que usaram'], [nf(S.usosPorPessoa, 1), 'dias por navegador'], [pc(S.voltaram), 'voltaram depois do 1º'], [nf(S.assinantes) + ' / ' + nf(S.gratis), 'assinantes / grátis'], [pc(S.conversao), 'viraram assinantes']])}
+    <h3 style="margin:8px 0 4px;font-size:14px">Filmes mais sorteados</h3>${lst(S.maisSorteados, fl)}
+    <p class="mnote">${esc(S.nota)} Na conta grátis (prévias): ${pc(S.conversaoGratis)} de ${nf(S.gratisLigados)} já assinaram.</p></div>
+  <div class="card"><h2>🆓 Experiência gratuita</h2>${tot([[nf(G.consumidas), 'indicações grátis usadas no período'], [nf(G.porFonte.trilha) + ' / ' + nf(G.porFonte.chat), 'trilha / chat'], [nf(G.atingiramLimite), 'chegaram ao limite (3)'], [pc(G.voltaramDepois), 'voltaram depois do limite'], [pc(G.conversaoPosPaywall), 'assinaram depois do paywall'], [G.diasAteAssinar.mediana == null ? '—' : nf(G.diasAteAssinar.mediana, 1) + ' d', 'do cadastro à assinatura (mediana)']])}
+    <p class="mnote">${nf(G.atingiramNoPeriodo)} chegaram ao limite dentro do período. Média do cadastro à assinatura: ${G.diasAteAssinar.media == null ? '—' : nf(G.diasAteAssinar.media, 1) + ' dias'} (${nf(G.diasAteAssinar.pessoas)} pessoas). ${esc(G.nota)}</p></div>
+  <div class="card"><h2>🎬 Uso do catálogo</h2><div class="grid2" style="gap:10px">
+    <div><b>👁️ Mais visualizados (bastidores)</b>${lst(C.visualizados, fl)}</div><div><b>💾 Mais salvos</b>${lst(C.salvos, fl)}</div>
+    <div><b>👍 Mais bem avaliados</b>${lst(C.bons, fl)}</div><div><b>✍️ Mais resenhados</b>${lst(C.resenhados, fl)}</div>
+    <div><b>🔎 Mais pesquisados</b>${lst(C.pesquisas, (x) => `"${esc(x.termo)}" <small>· ${nf(x.n)}</small>`)}</div>
+    <div><b>▶ Cliques em "onde assistir"</b> <small>(${nf(C.disponibilidade.navegadores)} navegadores)</small>${lst(C.disponibilidade.filmes, fl)}</div></div>
+    <h3 style="margin:12px 0 4px;font-size:14px">Filtros usados (categorias, gêneros, países, décadas…)</h3>${Object.keys(C.filtros).length ? `<table class="dt"><tr><th>Filtro</th><th>Escolhas mais usadas</th></tr>${Object.entries(C.filtros).map(([g, v]) => `<tr><td>${esc(g)}</td><td style="text-align:left">${v.slice(0, 6).map((x) => esc(x.valor) + ' <small>(' + nf(x.n) + ')</small>').join(', ')}</td></tr>`).join('')}</table>` : '<p class="msg">Nenhum filtro usado no período.</p>'}
+    <p class="mnote">${esc(C.nota)}</p></div>
+  <div class="card"><h2>💬 Comunidade: participação</h2>${tot([[nf(M.membros), 'membros'], [nf(M.ativos7), 'participaram em 7 dias'], [nf(M.ativos30), 'participaram em 30 dias'], [nf(M.leitores), 'contas que leram no período'], [nf(M.resenhas), 'resenhas'], [nf(M.comentarios + M.topicos), 'discussões e respostas'], [nf(M.hypar), 'HYPAR'], [nf(M.avaliacoes), 'avaliações 👍/👎 (navegadores)']])}
+    <div class="grid2" style="gap:10px"><div><b>Filmes mais discutidos</b>${lst(M.filmes, (x) => `${esc(x.filme)} <small>· ${nf(x.resenhas)} res. · ${nf(x.outros)} outras · ${nf(x.pessoas)} pessoas</small>`)}</div>
+    <div><b>Usuários mais ativos</b>${lst(M.maisAtivos, (x) => `${esc(x.apelido)} <small>· ${nf(x.pontos)} pts${x.assinante ? '' : ' · não assina mais'}</small>`)}</div></div>
+    <p class="mnote">Pontos: resenha ou resposta = 2, HYPAR dado = 1. Participação: ${nf(M.participacao.assinantes)} assinantes, ${nf(M.participacao.gratis)} sem assinatura ativa. ${esc(M.participacao.nota)} ${M.vitrineBloqueada ? nf(M.vitrineBloqueada) + ' navegadores da conta grátis viram a vitrine bloqueada.' : ''}</p>
+    <h3 style="margin:12px 0 4px;font-size:14px">Participação × permanência <span class="low">associação, não causa</span></h3>
+    <table class="dt"><tr><th>Quem já pagou</th><th>Pessoas</th><th>Ainda pagam</th><th>Ativos em 30 dias</th><th>Dias de uso em 30 dias</th></tr>
+    <tr><td>Participam da comunidade</td><td>${nf(cp.pessoas)}</td><td>${pc(cp.aindaPagam)}</td><td>${pc(cp.ativos30)}</td><td>${nf(cp.diasAtivos30, 1)}</td></tr>
+    <tr><td>Não participam</td><td>${nf(cn.pessoas)}</td><td>${pc(cn.aindaPagam)}</td><td>${pc(cn.ativos30)}</td><td>${nf(cn.diasAtivos30, 1)}</td></tr></table>
+    <p class="mnote">${esc(cmp.nota)} Leitura média: ${nf(M.frequenciaLeitura, 1)} dias por leitor no período.</p></div>
+  <div class="card"><h2>🎁 Eficiência das cortesias</h2>${tot([[nf(K.total), 'concedidas'], [nf(K.ativas), 'ativas'], [nf(K.expiradas), 'expiradas'], [nf(K.usadas), 'usadas'], [nf(K.naoUsadas), 'não usadas'], [nf(K.diasMedios, 1), 'dias de uso (média)'], [pc(K.conversao), 'viraram assinatura paga']])}
+    <p><b>${esc(K.leitura)}</b></p>
+    ${K.porMotivo.length ? `<table class="dt"><tr><th>Motivo</th><th>Cortesias</th><th>Usadas</th><th>Converteram</th></tr>${K.porMotivo.map((m) => `<tr><td>${esc(m.motivo)}</td><td>${nf(m.n)}</td><td>${nf(m.usadas)}</td><td>${nf(m.converteram)}</td></tr>`).join('')}</table>` : ''}
+    ${K.lista.length ? `<div style="overflow-x:auto"><table class="dt" style="min-width:520px"><tr><th>Pessoa</th><th>Concedida</th><th>Até</th><th>Dias de uso</th><th>Converteu</th></tr>${K.lista.map((c) => `<tr><td>${esc(c.email)}<br><small class="msg">${esc(c.motivo || 'sem motivo')}</small></td><td>${dd(c.concedida)}</td><td>${dd(c.ate)}${c.ativa ? '' : ' <small class="msg">(expirada)</small>'}</td><td>${nf(c.diasUso)}</td><td>${c.converteu ? '✅' : c.jaPagava ? 'já pagava' : '—'}</td></tr>`).join('')}</table></div>` : ''}
+    <p class="mnote">${esc(K.nota)}</p></div>
+  </div>`;
+  if (ac) drawAcervo(j.acervo, ac);
+}
+function drawAcervo(A, el) {
+  const nf2 = (v) => nf(v); const mini = (arr, n = 12) => `<table class="dt">${arr.slice(0, n).map((x) => `<tr><td>${esc(x.k)}</td><td>${nf2(x.n)}</td></tr>`).join('')}</table>${arr.length > n ? `<p class="mnote">+ ${arr.length - n} outros</p>` : ''}`;
+  const Cm = A.completude, V = A.disponibilidade, VL = { confirmado: 'Confirmado em dia', nao_confirmado: 'Conferido, sem plataforma', pendente: 'Nunca conferido', vencido: 'Conferência vencida', divergente: 'Fontes divergentes' };
+  el.innerHTML = `<div class="tot">${[[nf(A.total), 'filmes no acervo'], [nf(Cm.media, 1) + '%', 'completude média'], [nf(Cm.completos), 'filmes 100% completos'], [nf(A.desatualizados), '"onde assistir" desatualizado'], [nf(A.duplicados.length), 'possíveis duplicados']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  <h2>Completude do catálogo</h2><p class="msg">Cada filme é avaliado em ${Cm.criterios.length} critérios verificáveis; a nota é o % cumprido. Critérios: ${Cm.criterios.map(esc).join(', ')}.</p>
+  <table class="dt"><tr><th>Critério</th><th>Têm</th><th>Faltam</th></tr>${Cm.porCriterio.map((c) => `<tr><td>${esc(c.nome)}</td><td>${nf(c.ok)}</td><td class="${c.falta ? 'drop' : ''}">${nf(c.falta)}</td></tr>`).join('')}</table>
+  <details class="sqd" style="margin-top:8px"><summary>Filmes menos completos (${Cm.piores.length})</summary><ul>${Cm.piores.map((f) => `<li>${esc(f.t)} <small>· ${nf(f.score, 1)}% · falta: ${f.faltam.map(esc).join(', ')}</small></li>`).join('')}</ul></details>
+  ${A.duplicados.length ? `<p class="mnote">⚠️ Possíveis duplicados (mesmo título ou título original e mesmo ano): ${A.duplicados.map((l) => l.map(esc).join(' = ')).join(' · ')}</p>` : '<p class="mnote">Nenhum duplicado encontrado (mesmo título ou título original no mesmo ano).</p>'}
+  <p class="mnote">${esc(A.semImagem)} ${esc(A.classificacao)}</p>
+  <h2 style="margin-top:16px">O acervo em números</h2><div class="mgrid">
+    <div><h3 style="font-size:14px">Por gênero</h3>${mini(A.generos)}</div><div><h3 style="font-size:14px">Por país</h3>${mini(A.paises)}</div>
+    <div><h3 style="font-size:14px">Por década</h3>${mini(A.decadas, 20)}</div><div><h3 style="font-size:14px">Por nota IMDb</h3>${mini(A.notas)}<h3 style="font-size:14px">Formato</h3>${mini(A.formatos)}</div>
+    <div><h3 style="font-size:14px">Por disponibilidade</h3><table class="dt">${Object.entries(V.estados).map(([k, n]) => `<tr><td>${esc(VL[k] || k)}</td><td>${nf(n)}</td></tr>`).join('')}</table><h3 style="font-size:14px">Por plataforma (confirmados)</h3>${mini(V.plataformas)}</div>
+    <div><h3 style="font-size:14px">Por ano (mais recentes)</h3>${mini(A.anos)}</div></div>`;
 }
 // Coleta de dados (Fase 2 do painel de inteligência): o que está sendo registrado, para conferir com o uso real.
 // Fonte: /api/admin/coleta (supabase/etapa8.sql, função fdc_coleta). Os indicadores de negócio usam esses dados na Fase 3.
@@ -1044,6 +1116,8 @@ async function load(openGift = false) {
   <section class="sec" id="visao"><div class="sech"><h2>📊 Visão geral</h2><span>saúde do negócio no período</span></div><div class="card" id="bizFilt"></div><div id="bizKpis"><p class="msg">Carregando…</p></div><div class="card" id="bizCharts"></div></section>
   <section class="sec" id="funil"><div class="sech"><h2>🎯 Funil de conversão</h2><span>da visita à assinatura, no período</span></div><div class="card" id="funCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="assinantes"><div class="sech"><h2>👤 Assinantes</h2><span>indicadores, coortes e ficha de cada um</span></div><div class="card" id="assCard"><p class="msg">Carregando…</p></div></section>
+  <section class="sec" id="uso"><div class="sech"><h2>🧭 Uso e produto</h2><span>uso do site, sorteador, experiência grátis, catálogo, comunidade e cortesias · mesmo período da Visão geral</span></div><div id="usoCard"><div class="card"><p class="msg">Carregando…</p></div></div></section>
+  <section class="sec" id="acervo"><div class="sech"><h2>📚 Catálogo</h2><span>o acervo em números e a completude das informações</span></div><div class="card" id="acvCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="metricas"><div class="sech"><h2>Métricas</h2><span>funil, origem, comunidade, créditos e retenção</span></div><div id="metCard"><div class="card"><p class="msg">Carregando…</p></div></div></section>
   <section class="sec" id="coleta"><div class="sech"><h2>🧪 Coleta de dados</h2><span>o que está sendo registrado (origem, eventos, assinaturas, pagamentos)</span></div><div id="colCard"><div class="card"><p class="msg">Carregando…</p></div></div></section>
   <div class="board"><section class="sec s-fin" id="financeiro"><div class="sech"><h2>Financeiro</h2><span>entradas, saídas e saldo</span></div>

@@ -134,7 +134,15 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
   - 💰 Financeiro: MRR, ARR, ARPU, LTV, churn de assinantes e de receita, CAC; receitas separadas (contratada, recebida bruta, taxas, reembolsos, estornos, líquido, inadimplência, pendentes, extraordinárias); histórico mensal (bruto, taxas, devoluções, líquido, previsto, cobranças, ticket médio, pagantes, MRR, ARR); projeções 3/6/12 meses com premissas; lançamento de custos de marketing por mês e canal e CAC por canal (origem de quem assinou).
   - Amostra pequena (menos de 30 pessoas que já pagaram) aparece sinalizada; LTV e projeções sempre como estimativa.
   - Testes: `tests/etapa8-fase3.test.mjs` (60, inclusive tela em jsdom) + SQL num Postgres 16 real + conferência visual em celular e computador.
-- [ ] Fase 4 — Uso e produto (inteligência de uso, sorteador, catálogo, comunidade, cortesias).
+- [x] Fase 4 — Uso e produto (08/12/2026). SQL `supabase/etapa10.sql` (só cria a função `fdc_uso`; não mexe em dados). Cálculos em `functions/_uso.js`, rota `/api/admin/uso` (mesmo período da Visão geral). Painel: seções 🧭 Uso e produto e 📚 Catálogo.
+  - Uso geral: critério de atividade = conta logada no dia (abrir página sem login não conta); DAU (média), WAU, MAU, aderência (DAU ÷ MAU), dias de uso por conta, retorno (2+ dias) e faixas de frequência, contas ativas por dia (gráfico), recursos mais usados. Sessões e tempo de tela declarados como não mensuráveis (um registro por navegador por ação por dia).
+  - Sorteador: dias de uso, navegadores, uso por navegador, assinantes × grátis, retorno depois do 1º, filmes mais sorteados, conversão em assinante (geral e na conta grátis, só navegadores ligados a uma conta).
+  - Experiência gratuita: indicações consumidas (trilha/chat), quem chegou ao limite, retorno depois do limite, conversão depois do paywall, tempo do cadastro à assinatura (média e mediana).
+  - Uso do catálogo: mais visualizados (bastidores), salvos, bem avaliados, resenhados, pesquisados, cliques em "onde assistir" e filtros usados traduzidos (gênero, país, ano, premissa, sentimento, duração…).
+  - Comunidade: membros, participação em 7/30 dias, leitores, resenhas, discussões, HYPAR, avaliações, filmes mais discutidos, usuários mais ativos (por apelido), participação de assinantes × sem assinatura e participação × permanência como associação (não causa).
+  - Cortesias: concedidas, ativas, expiradas, usadas (entrou no site durante a cortesia), dias de uso, conversão em assinatura paga, eficiência por motivo e lista.
+  - 📚 Catálogo: total; por gênero, país, década, ano, nota IMDb, formato e disponibilidade/plataforma; completude por 11 critérios verificáveis (sinopse, gênero, país, ano, título original, nota IMDb, curadoria, ficha técnica, bastidores, Grau de Feijão publicado, onde assistir em dia) com os filmes menos completos; possíveis duplicados; "onde assistir" desatualizado. Imagem e classificação indicativa não existem no acervo (explicado no Painel).
+  - Testes: `tests/etapa8-fase4.test.mjs` (38, inclusive tela em jsdom) + SQL num Postgres 16 real + conferência visual.
 - [ ] Fase 5 — Automação (alertas com histórico, comparativos, IA sobre os dados, menu nos 11 módulos).
 - Decisões do André (08/12/2026): NÃO criar cupons (o módulo vira só "Cortesias"); NÃO criar o módulo "Configurações" (o menu fica com 10 módulos).
 

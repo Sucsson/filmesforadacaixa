@@ -46,9 +46,10 @@ export const SQLS = [
   ['etapa7', 'supabase/etapa7.sql', 'Pautas do Instagram (fluxo editorial)', 'pautas?select=id&limit=1'],
   ['etapa8', 'supabase/etapa8.sql', 'Coleta de dados do painel (histórico de assinatura, pagamentos, origem/UTM, cortesias)', 'metrics?select=ref,dev&limit=1'],
   ['etapa9', 'supabase/etapa9.sql', 'Negócio: custos de marketing (CAC), ativos e funil de conversão', 'mkt_costs?select=id&limit=1'],
+  ['etapa10', 'supabase/etapa10.sql', 'Inteligência de uso (sorteador, catálogo, frequência)', 'rpc/fdc_uso?p_from=2026-01-01&p_to=2026-01-01'],
 ];
 // SQL que depende de outro: sem o primeiro, o aviso é só o dele.
-export const SQL_DEP = { etapa6: 'sugestoes', etapa2b: 'etapa2', etapa8: 'etapa5', etapa9: 'etapa8' };
+export const SQL_DEP = { etapa6: 'sugestoes', etapa2b: 'etapa2', etapa8: 'etapa5', etapa9: 'etapa8', etapa10: 'etapa9' };
 // Quais SQL já foram rodados. q(path) devolve null quando a consulta falha. Resultado: { chave: true | false | null (depende de outro) }.
 export async function sqlStatus(q) {
   const sql = {};
