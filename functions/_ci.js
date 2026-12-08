@@ -3,6 +3,8 @@
 // "PCF-IMPORT v1 CLASSIFICACAO", colado em Painel › Importar pesquisa); quem desempata é o dono, no Painel › Classificação.
 // Estados: confirmado (2 IAs concordam, ou o dono marcou) · conferir (só 1 IA respondeu ou as IAs discordam) · sem dado.
 // Só a confirmada aparece no site. 'NC' = não classificado no Brasil: conta como conferido, mas não mostra selo.
+// Decisão do André (08/12/2026): o site mostra SÓ o selo 18 (e o filtro de 18). As outras faixas ficam guardadas para o chat
+// responder quem perguntar; o dono só precisa desempatar os casos em que alguma IA disse 18 (ciPendente18).
 import CLASSIND from './_classind.js';
 
 export const CI_VALORES = ['L', '10', '12', '14', '16', '18'];
@@ -38,15 +40,26 @@ export function ciStatus(t, dados = CLASSIND) {
 }
 // O que vai para o site: só a confirmada e com idade (NC não tem selo)
 export const ciPublico = (t, dados = CLASSIND) => { const s = ciStatus(t, dados); return CI_VALORES.includes(s.c) ? s.c : ''; };
+// Selo do site: só 18 confirmado
+export const ciSelo = (t, dados = CLASSIND) => (ciPublico(t, dados) === '18' ? '18' : '');
+// Dúvida que o dono precisa resolver: só quando alguma IA disse 18 e não está confirmado
+export const ciPendente18 = (t, dados = CLASSIND) => { const s = ciStatus(t, dados); return s.st === 'conferir' && Object.values(s.p).includes('18'); };
+// Texto para o chat: confirmada, ou "não confirmada" com o que as IAs disseram (o chat avisa a incerteza)
+export function ciChat(t, dados = CLASSIND) {
+  const s = ciStatus(t, dados);
+  if (s.st === 'confirmado') return s.c === 'NC' ? 'classificação: não classificado no Brasil' : 'classificação ' + s.c;
+  if (s.st === 'conferir') { const v = [...new Set(Object.values(s.p))].filter((x) => CI_TODOS.includes(x)).sort((a, b) => ciRank(a) - ciRank(b)); return 'classificação NÃO confirmada (fontes: ' + v.map((x) => (x === 'NC' ? 'não classificado' : x)).join(' ou ') + ')'; }
+  return '';
+}
 // Conferido = tem classificação confirmada (inclusive "não classificado no Brasil")
 export const ciConferido = (t, dados = CLASSIND) => ciStatus(t, dados).st === 'confirmado';
 
 export function ciResumo(titulos, dados = CLASSIND) {
-  const r = { total: titulos.length, confirmados: 0, noSite: 0, nc: 0, conferir: 0, divergentes: 0, sem: 0, porValor: Object.fromEntries(CI_TODOS.map((v) => [v, 0])) };
+  const r = { total: titulos.length, confirmados: 0, noSite: 0, nc: 0, conferir: 0, conferir18: 0, divergentes: 0, sem: 0, porValor: Object.fromEntries(CI_TODOS.map((v) => [v, 0])) };
   for (const t of titulos) {
     const s = ciStatus(t, dados);
     if (s.st === 'confirmado') { r.confirmados++; r.porValor[s.c]++; if (s.c === 'NC') r.nc++; else r.noSite++; }
-    else if (s.st === 'conferir') { r.conferir++; if (s.div) r.divergentes++; }
+    else if (s.st === 'conferir') { r.conferir++; if (s.div) r.divergentes++; if (Object.values(s.p).includes('18')) r.conferir18++; }
     else r.sem++;
   }
   return r;

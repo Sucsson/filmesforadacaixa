@@ -66,8 +66,9 @@ ok(/PCF-IMPORT v1 CLASSIFICACAO/.test(doc), 'pedido registrado em docs/pedidos-p
 const S = await import(F + '/_sugestoes.js');
 ok(S.PATHS.classind === 'functions/_classind.js', 'commit do Painel conhece o arquivo da classificação');
 const cat = fs.readFileSync(F + '/api/catalog.js', 'utf8'), chat = fs.readFileSync(F + '/api/chat.js', 'utf8');
-ok(/ciPublico\(d\[0\]\)\]/.test(cat), 'catálogo do assinante: campo 23 = classificação confirmada');
-ok(/'classificação ' \+ ciPublico/.test(chat) && /nunca deduza nem use a classificação de outro país/.test(chat), 'chat recebe a classificação conferida e não chuta quando falta');
+ok(/ciSelo\(d\[0\]\)\]/.test(cat) && C.ciSelo(A, o1) === '' && C.ciSelo('X', { X: { c: '18', f: 'dono' } }) === '18', 'catálogo do assinante: campo 23 = só o selo 18 confirmado (decisão do André)');
+ok(/ciChat\(d\[0\]\)/.test(chat) && /nunca deduza pelo conteúdo nem use a classificação de outro país/.test(chat) && C.ciChat(A, o1) === 'classificação 14' && /NÃO confirmada \(fontes: 16 ou 18\)/.test(C.ciChat(B, o1)) && C.ciChat(Dd, o1) === '', 'chat recebe todas as faixas (confirmadas ou com aviso de incerteza) e não chuta quando falta');
+ok(C.ciPendente18(B, o1) && !C.ciPendente18(Cc, o1) && C.ciResumo([A, B, Cc], o1).conferir18 === 1, 'dono só precisa conferir os casos em que alguma IA disse 18');
 const U = await import(F + '/_uso.js');
 const Ac = U.acervo([[A, 'o', 0, '', 2000, 'Brasil', '', 's', 'Drama', 7, 'x', 90]], { cur: {}, tec: {}, bast: {}, grau: () => 0, vod: () => ({ st: 'pendente', p: [] }), ci: () => true });
 ok(Ac.completude.criterios.includes('Classificação indicativa conferida') && Ac.completude.porCriterio.find((c) => c.k === 'classind').ok === 1 && /1 de 1/.test(Ac.classificacao), 'completude do catálogo conta a classificação');
@@ -83,7 +84,7 @@ ok(r403.status === 403 || r403.status === 401, 'rota do Painel só para o dono')
 // ---------- tela (jsdom) ----------
 let JSDOM = null; try { ({ JSDOM } = await import('jsdom')); } catch (e) {}
 if (JSDOM) {
-  const rows = CATALOG.slice(0, 6).map((d, i) => [...d, '', 'E', '', '', '', '', '', '', '', [], 0, ['L', '12', '16', '', '18', '10'][i]]);
+  const rows = CATALOG.slice(0, 6).map((d, i) => [...d, '', 'E', '', '', '', '', '', '', '', [], 0, ['', '', '18', '', '18', ''][i]]);
   const html = fs.readFileSync(ROOT + '/public/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '');
   const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8').replace(/^const SB_LIB = .*$/m, 'const SB_LIB = async () => () => window.__sb;');
   const dom = new JSDOM(html, { url: 'https://pipocacomfeijao.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -97,18 +98,16 @@ if (JSDOM) {
   try { w.eval(app); } catch (e) { console.log('erro ao carregar:', e.message); }
   await sleep(500);
   const d = w.document, chips = () => [...d.querySelectorAll('#list .m .ci')].map((x) => x.textContent);
-  ok(chips().sort().join() === ['10', '12', '16', '18', 'L'].sort().join(), 'selo da classificação no card (filme sem dado fica sem selo)');
-  const c16 = d.querySelector('#list .ci16');
-  ok(c16 && /menores de 16 anos/.test(c16.getAttribute('title')) && d.querySelector('#list .ciL').getAttribute('title').includes('livre'), 'selo explica a classificação (dica e leitor de tela)');
-  const sel = d.getElementById('cind');
-  ok(sel && !sel.hidden && sel.closest('#fmore'), 'filtro de classificação nos Filtros avançados');
-  sel.value = '12'; sel.dispatchEvent(new w.Event('change')); await sleep(50);
-  ok(chips().sort().join() === ['10', '12', 'L'].sort().join(), 'filtro "Até 12 anos" mostra L, 10 e 12 (e esconde os sem dado)');
+  ok(chips().join() === '18,18', 'só o selo 18 aparece no card');
+  ok(/menores de 18 anos/.test(d.querySelector('#list .ci18').getAttribute('title')) && /Pergunte ao chat/.test(d.querySelector('#list .ci18').getAttribute('title')), 'selo explica e orienta perguntar as outras faixas ao chat');
+  const sel = d.getElementById('cind'), n = () => d.querySelectorAll('#list .acts').length;
+  ok(sel && !sel.hidden && sel.closest('#fmore'), 'filtro 18+ nos Filtros avançados');
+  sel.value = 'sem18'; sel.dispatchEvent(new w.Event('change')); await sleep(50);
+  ok(chips().length === 0 && n() === 4, '"Sem filmes 18+" esconde os 18');
   sel.value = '18'; sel.dispatchEvent(new w.Event('change')); await sleep(50);
-  ok(chips().join() === '18', 'filtro "18 anos" mostra só os de 18');
-  ok(!d.getElementById('moreN').hidden, 'contador de Filtros avançados conta a classificação');
+  ok(chips().join() === '18,18' && n() === 2, '"Só filmes 18+" mostra só os 18');
   d.getElementById('clr').click(); await sleep(50);
-  ok(sel.value === '' && chips().length === 5, '"Limpar filtros" limpa a classificação');
+  ok(sel.value === '' && n() === 6, '"Limpar filtros" limpa');
 } else console.log('(jsdom ausente: parte de tela pulada)');
 
 console.log(`\n${pass} ok, ${fail} falha(s)`);

@@ -48,7 +48,7 @@ export const onRequestGet = async ({ request, env }) => {
     sugNovas: (sug || []).length,
     grauPendentes: grau.filter((g) => !(g && g[1] > 0)).length,
     grauPublicados: grau.filter((g) => g && g[1] > 0).length,
-    ciConferir: ciResumo(CATALOG.map((d) => d[0])).conferir,
+    ciConferir: ciResumo(CATALOG.map((d) => d[0])).conferir18, // só as dúvidas que envolvem o selo 18
     moderacao: (posts || []).length + (reports || []).length,
     indicacoes: (refs || []).length,
     saldoIA: saldo && saldo.saldo != null ? saldo.saldo : null,

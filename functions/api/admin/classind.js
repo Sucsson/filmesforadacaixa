@@ -9,7 +9,7 @@ import { ciStatus, ciResumo, aplicarRevisaoCi, tituloPedido, pedidoClasse } from
 
 export const onRequestGet = async ({ request, env }) => {
   if (!isAdmin(await getUser(request, env), env)) return json({ error: 'proibido' }, 403);
-  const items = CATALOG.map((d) => { const s = ciStatus(d[0]); return { t: d[0], q: tituloPedido(d), g: d[8] || '', st: s.st, c: s.c, p: s.p, div: !!s.div, f: s.f || '', at: s.at || '', u: s.u || '' }; });
+  const items = CATALOG.map((d) => { const s = ciStatus(d[0]); return { t: d[0], q: tituloPedido(d), g: d[8] || '', st: s.st, p18: s.st === 'conferir' && Object.values(s.p).includes('18'), c: s.c, p: s.p, div: !!s.div, f: s.f || '', at: s.at || '', u: s.u || '' }; });
   return json({ items, resumo: ciResumo(CATALOG.map((d) => d[0])), pedido: pedidoClasse(['{{LISTA}}']), github: !!env.GITHUB_TOKEN });
 };
 

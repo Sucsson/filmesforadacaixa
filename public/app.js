@@ -33,12 +33,11 @@ const FULL = () => ME.admin || ME.active;
 // Filtro da curadoria por Grau de Feijão: faixas 1–3, 4–6, 7–8, 9–10 (só filmes com grau publicado)
 const GF_FX = { 1: [1, 3], 4: [4, 6], 7: [7, 8], 9: [9, 10] };
 const gfFaixa = (d, v) => { const g = +d[22] || 0, f = GF_FX[v]; return !!f && g >= f[0] && g <= f[1]; };
-// Classificação indicativa brasileira (d[23]: 'L', '10'…'18'; '' = sem dado). Filtro "até X anos": inclui as menores.
-const CI_V = ['L', '10', '12', '14', '16', '18'];
-const ciOf = (d) => (CI_V.includes(d && d[23]) ? d[23] : '');
-const ciOk = (d, v) => { const c = ciOf(d); if (!v) return true; if (!c) return false; return v === '18' ? c === '18' : CI_V.indexOf(c) <= CI_V.indexOf(v); };
-const ciHTML = (d) => { const c = ciOf(d); if (!c) return ''; const t = c === 'L' ? 'Classificação indicativa: livre para todos os públicos' : `Classificação indicativa: não recomendado para menores de ${c} anos`;
-  return `<span class="ci ci${c}" title="${t}" aria-label="${t}">${c}</span>`; };
+// Classificação indicativa: o site mostra SÓ o selo 18 (d[23] = '18' quando confirmado no Brasil). As outras faixas, a pessoa pergunta ao chat.
+const ciOf = (d) => (d && d[23] === '18' ? '18' : '');
+const ciOk = (d, v) => (!v ? true : v === 'sem18' ? !ciOf(d) : !!ciOf(d));
+const ciHTML = (d) => { if (!ciOf(d)) return ''; const t = 'Classificação indicativa: não recomendado para menores de 18 anos. Dúvida sobre a classificação de outro filme? Pergunte ao chat.';
+  return `<span class="ci ci18" title="${t}" aria-label="${t}">18</span>`; };
 
 // ---------- Supabase ----------
 let sb = null;
@@ -250,8 +249,8 @@ function initFilters() {
   for (const o of selPr.options) { if (!o.dataset.l) o.dataset.l = o.textContent; o.textContent = o.dataset.l + (o.value ? NC(D.filter((d) => (d[13] || '').includes(o.value)).length) : ''); }
   for (const o of selO.options) { if (!o.dataset.l) o.dataset.l = o.textContent; o.textContent = o.dataset.l + (o.value ? NC(D.filter((d) => d[18]).length) : ''); }
   for (const o of selV.options) if (o.value === 'novo') { if (!o.dataset.l) o.dataset.l = o.textContent; o.textContent = o.dataset.l + NC(D.filter(isNew).length); }
-  { const L = { '': 'Todas as idades', L: 'Livre', '10': 'Até 10 anos', '12': 'Até 12 anos', '14': 'Até 14 anos', '16': 'Até 16 anos', '18': '18 anos' };
-    for (const o of selCi.options) o.textContent = (o.value ? '🔞 ' : '') + L[o.value] + NC(D.filter((d) => ciOk(d, o.value)).length);
+  { const L = { '': 'Com e sem 18+', sem18: 'Sem filmes 18+', '18': 'Só filmes 18+' };
+    for (const o of selCi.options) o.textContent = L[o.value] + NC(D.filter((d) => ciOk(d, o.value)).length);
     selCi.hidden = !D.some((d) => ciOf(d)) && !selCi.value; } // sem nenhum filme classificado, o filtro não aparece
   { const L = { '': 'Todas as durações', c: 'Curtas (até 40 min)', '90': 'Até 1h30', '120': 'De 1h30 a 2h', '121': 'Mais de 2h', s: 'Séries' };
     for (const o of selDu.options) o.textContent = L[o.value] + NC(D.filter((d) => durOk(d, o.value)).length); }
