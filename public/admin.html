@@ -168,7 +168,7 @@ main{max-width:none}
 .sqn{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--wine2);color:#fff;font:700 11.5px/20px Inter,sans-serif;text-align:center;box-sizing:border-box}.sqn[hidden]{display:none}
 .sqh{font-weight:700;margin:0 0 6px}.sqp li{display:list-item;border:0;padding:2px 0}.sqp{margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.6}
 .sql{list-style:none;margin:0;padding:0}.sql .sqf{display:block;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}.sqf b{font:700 15px ui-monospace,Menlo,monospace}.sqf p{margin:4px 0 8px;font-size:13px}
-.sqb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sqb button,.sqb .btn{margin:0}.sqg{font-size:12.5px;color:var(--mute)}.sqp1{font-size:13.5px;margin:0 0 10px}.sqset{margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:14px;font-size:13.5px}.sqset[hidden]{display:none}.sqset ol{margin:8px 0;padding-left:20px;line-height:1.6}.sqset li{display:list-item;border:0;padding:2px 0}
+.sqb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sqb button,.sqb .btn{margin:0}.sqb button[hidden]{display:none}.sqg{font-size:12.5px;color:var(--mute)}.sqp1{font-size:13.5px;margin:0 0 10px}.sqset{margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:14px;font-size:13.5px}.sqset[hidden]{display:none}.sqset ol{margin:8px 0;padding-left:20px;line-height:1.6}.sqset li{display:list-item;border:0;padding:2px 0}
 .sqd{margin-top:12px;font-size:13.5px}.sqd ul{list-style:none;padding:0;margin:6px 0 0}.sqd li{display:block;border:0;padding:3px 0}
 /* 📸 Instagram */
 .iglink{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px;font-size:13px}.iglink code{background:var(--card2);padding:4px 8px;border-radius:8px;font-size:12px;word-break:break-all}.iglink button{margin:0}
@@ -622,13 +622,13 @@ async function drawSql(msg = '') {
   const pend = j.files.filter((f) => f.st === 'pendente'), feitos = j.files.filter((f) => f.st === 'ok'), dep = j.files.filter((f) => f.st === 'depende');
   const n = document.getElementById('sqlN'); n.hidden = !pend.length; n.textContent = pend.length;
   const card = (f) => `<li class="sqf"><div><b>${esc(f.arq.replace('supabase/', ''))}</b><p>${esc(f.parte)} depende dele. Não apaga nada.</p></div>
-    <div class="sqb"><button type="button" class="sqrun" data-sqr="${esc(f.k)}">▶️ Rodar no Supabase</button><button type="button" class="sec2" data-sqc="${esc(f.k)}">📋 Colar no Supabase</button><a href="${esc(j.github + f.arq)}" target="_blank" rel="noopener" class="sqg">ver no GitHub</a></div><p class="msg" data-sqm="${esc(f.k)}"></p></li>`;
+    <div class="sqb"><button type="button" class="sqrun" data-sqr="${esc(f.k)}">▶️ Rodar no Supabase</button><button type="button" class="sec2" data-sqc="${esc(f.k)}"${j.rodar ? ' hidden' : ''}>📋 Colar no Supabase</button><a href="${esc(j.github + f.arq)}" target="_blank" rel="noopener" class="sqg">ver no GitHub</a></div><p class="msg" data-sqm="${esc(f.k)}"></p></li>`;
   const setup = `<div class="sqset" id="sqSet"${j.rodar ? ' hidden' : ''}><b>⚙️ Para o ▶️ Rodar funcionar (uma vez só):</b><ol>
     <li>Abra <a href="${esc(j.links.SB_TOKENS)}" target="_blank" rel="noopener">os tokens da sua conta no Supabase ↗</a> e toque em <b>Generate new token</b>. Nome: <i>painel-pipoca</i>; validade: a mais longa (ou <i>Never</i>); recursos: só o projeto do site; permissão: <b>Database</b> em <b>Read and write</b>. Toque em <b>Create token</b> e copie o código que começa com <code>sbp_</code> (ele só aparece uma vez).</li>
     <li>Abra <a href="${esc(j.links.CF_SEGREDOS)}" target="_blank" rel="noopener">as variáveis do site no Cloudflare ↗</a>, toque em <b>Add</b>, tipo <b>Secret</b>, nome <code>SUPABASE_ACCESS_TOKEN</code>, cole o token e salve.</li>
     <li>Abra <a href="${esc(j.links.CF_DEPLOYS)}" target="_blank" rel="noopener">as publicações do site no Cloudflare ↗</a>, toque nos <b>⋯</b> da mais recente e em <b>Retry deployment</b> (o segredo só passa a valer depois de publicar de novo). Espere 1 a 2 minutos e toque em ↻ Atualizar aqui no Painel.</li></ol><p class="msg">Enquanto isso, use 📋 Colar no Supabase.</p></div>`;
   el.innerHTML = (pend.length ? `<div class="sqh">⚡ ${pend.length === 1 ? '1 arquivo para rodar' : pend.length + ' arquivos para rodar'}</div>
-    <p class="sqp1">${j.rodar ? 'Toque em <b>▶️ Rodar no Supabase</b> e pronto: o Painel roda o arquivo e confere sozinho.' : 'Toque em <b>📋 Colar no Supabase</b>: o texto é copiado e o SQL Editor abre. Lá, toque na área de texto, <b>Colar</b> e <b>Run</b>. (Para fazer tudo com um toque, ligue o ▶️ Rodar abaixo.)'}</p>
+    <p class="sqp1">${j.rodar ? 'Toque em <b>▶️ Rodar no Supabase</b> e pronto: o Painel roda o arquivo e confere sozinho. (Se der erro, aparece o 📋 Colar no Supabase como plano B.)' : 'Toque em <b>📋 Colar no Supabase</b>: o texto é copiado e o SQL Editor abre. Lá, toque na área de texto, <b>Colar</b> e <b>Run</b>. (Para fazer tudo com um toque, ligue o ▶️ Rodar abaixo.)'}</p>
     <ul class="sql">${pend.map(card).join('')}</ul>${setup}`
     : '<div class="avok">✅ Nenhum arquivo para rodar no Supabase. Quando eu criar um novo, ele aparece aqui e no 🔔.</div>')
     + (dep.length ? `<p class="msg">Esperando outro arquivo antes: ${dep.map((f) => esc(f.arq.replace('supabase/', ''))).join(', ')}.</p>` : '')
@@ -642,6 +642,7 @@ async function drawSql(msg = '') {
     const r = await fetch('/api/admin/sql', { method: 'POST', headers: H, body: JSON.stringify({ f: b.dataset.sqr }) }).then(async (x) => ({ ok: x.ok, s: x.status, j: await x.json().catch(() => ({})) })).catch(() => ({ ok: false, j: {} }));
     if (r.ok) { await drawSql(r.j.conferido ? `✅ ${r.j.file} rodado e conferido.` : `${r.j.file} rodou, mas ainda não encontrei a tabela. Toque em ↻ Atualizar em instantes.`); drawAvisos(); return; }
     b.disabled = false; b.textContent = '▶️ Rodar no Supabase';
+    { const c = el.querySelector(`[data-sqc="${b.dataset.sqr}"]`); if (c) c.hidden = false; } // deu erro: o 📋 Colar aparece como plano B
     m.textContent = r.s === 401 ? 'O Supabase recusou o token. Gere um novo e troque o SUPABASE_ACCESS_TOKEN no Cloudflare.' : r.j.error === 'github' ? 'Não consegui ler o arquivo no GitHub. Tente de novo.' : 'O Supabase devolveu um erro: ' + (r.j.msg || 'sem detalhe') + '. Me mande esta mensagem.';
   });
   // 📋 Colar no Supabase: copia o texto e abre o SQL Editor numa consulta nova (o navegador não deixa um site colar dentro de outro)

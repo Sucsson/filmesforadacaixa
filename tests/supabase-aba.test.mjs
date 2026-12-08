@@ -41,4 +41,5 @@ const sqlFiles = fs.readdirSync(new URL('../supabase', import.meta.url)).filter(
 ok(sqlFiles.every((x) => SQLS.some(([, arq]) => arq === 'supabase/' + x)), 'todo SQL novo de etapa está na lista (aparece na aba e no 🔔)');
 const ADM = fs.readFileSync(new URL('../public/admin.html', import.meta.url), 'utf8');
 ok(/href="#supabase"><i>🗄️<\/i>Supabase<b class="sqn" id="sqlN"/.test(ADM) && /id="sqlCard"/.test(ADM) && /drawSql\(\)/.test(ADM) && /▶️ Rodar no Supabase/.test(ADM) && /📋 Colar no Supabase/.test(ADM) && /navigator\.clipboard\.writeText\(r\.sql\)/.test(ADM), 'Painel: aba Supabase no menu com contador, ▶️ Rodar e 📋 Colar no Supabase');
+ok(/data-sqc="\$\{esc\(f\.k\)\}"\$\{j\.rodar \? ' hidden' : ''\}/.test(ADM) && /c\.hidden = false; \} \/\/ deu erro/.test(ADM) && /\.sqb button\[hidden\]\{display:none\}/.test(ADM), 'Painel: com o ▶️ Rodar ligado, o 📋 Colar só aparece se o Rodar der erro');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);
