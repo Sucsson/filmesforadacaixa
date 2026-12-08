@@ -641,6 +641,13 @@ body.visitor header>.rolls,body.visitor header>.quota,body.visitor header>.gx2,b
 @media(max-width:899px){
  body.visitor header:has(>.acctbar:not(.on)){grid-template-rows:auto auto auto minmax(20px,1fr) auto auto auto auto auto 28px auto;padding-bottom:26px}
 }
+/* 08/12/2026: celular sem espaços sobrando: o topo não ocupa mais a tela inteira à força; as linhas elásticas viram espaços fixos */
+@media(max-width:899px){
+ body.guest header{min-height:0}
+ body.guest header:has(>.acctbar:not(.on)){grid-template-rows:auto auto auto 14px auto auto auto auto auto 18px auto;padding-bottom:22px}
+ body.guest header:has(>.acctbar:not(.on))>.acctbar{margin-top:12px}
+ body.guest header>.rolls{margin-top:16px}body.guest header>.gx2{margin-top:16px}body.guest header>.follow{margin-top:18px}
+}
 
 /* Conta grátis: as 3 indicações em ingressos */
 .quota.fb{max-width:640px;font-size:14px;color:#ffe9b8}
