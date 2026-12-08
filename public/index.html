@@ -394,14 +394,12 @@ body.guest header>.gx2{margin-bottom:8px}
  body:not(.guest) header>.rolls,body:not(.guest) header>.follow{justify-self:start}
  body:not(.guest) header>.pick{grid-column:2;grid-row:3/span 8;margin-top:22px;max-width:560px;width:100%}
  /* e-mail no canto superior direito, pipoca no inferior direito, filme no centro */
- body:not(.guest) header{grid-template-columns:minmax(0,680px) minmax(0,1fr) auto;column-gap:40px}
+ body:not(.guest) header{grid-template-columns:minmax(0,680px) minmax(0,1fr);column-gap:40px}
  body:not(.guest) header>.hd{display:contents}
- body:not(.guest) header>.hd>div{grid-column:1;grid-row:1}
+ body:not(.guest) header>.hd>div{grid-column:1/-1;grid-row:1;justify-self:start}
  body:not(.guest) header>.acctbar{grid-column:2/-1;grid-row:1;justify-self:end;align-self:start;margin-top:0}
- /* com um filme sorteado, os mascotes encolhem para o cartão ter espaço */
- body:not(.guest) header:has(>.pick:not([hidden]))>.hd>.pop.capa{width:clamp(220px,17vw,320px)}
  body:not(.guest) header>.hd>.pop{grid-column:3;grid-row:2/span 8;align-self:center;justify-self:center;margin-top:-28px}
- body:not(.guest) header>.pick{grid-column:2;grid-row:2/span 8;justify-self:center;align-self:center;margin-top:-28px;width:100%;max-width:560px;min-width:min(100%,420px)}
+ body:not(.guest) header>.pick{grid-column:2;grid-row:2/span 8;justify-self:center;align-self:start;margin-top:0;width:100%;max-width:620px;min-width:min(100%,420px)}
 }
 }
 .bar .sent{font-weight:600;border-color:#c9a227}
@@ -582,8 +580,11 @@ dialog.md.chatd{background:light-dark(#fdf8ee,#1f1c19);color:light-dark(#25221f,
   .chatfab.drag{transform:scale(1.1);transition:none}
   .chatfab.snap{transition:left .25s ease,top .25s ease}
 }
-.pop.capa{display:block;width:clamp(200px,42vw,500px);height:auto;animation:none;filter:none;-webkit-user-drag:none}
-@media(max-width:899px){header .hd>.pop.capa{grid-column:1/-1!important;grid-row:auto!important;justify-self:center!important;align-self:start!important;width:min(72%,300px)!important;margin:0 auto -6px!important}}
+/* Capa: título e subtítulo com os mascotes ao lado (computador: ao lado dos dois; celular: ao lado do subtítulo) */
+.hd>div:has(>.capa){display:grid;grid-template-columns:auto auto;grid-template-areas:"t m" "s m";column-gap:clamp(12px,2vw,28px);align-items:center;justify-content:start}
+.hd>div:has(>.capa)>.logo{grid-area:t}.hd>div:has(>.capa)>.sub{grid-area:s;align-self:start}
+.capa{grid-area:m;display:block;width:clamp(150px,13vw,230px);height:auto;align-self:center;-webkit-user-drag:none;pointer-events:none}
+@media(max-width:699px){.hd>div:has(>.capa){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s m";align-items:center}.hd>div:has(>.capa)>.sub{align-self:center}.hd>div:has(>.capa)>.sub>span{display:inline;white-space:normal}.capa{width:min(34vw,150px);margin-top:-6px}}
 .pop.cena{position:relative;width:clamp(170px,40vw,440px);aspect-ratio:1200/896;filter:drop-shadow(0 10px 14px rgba(0,0,0,.28));animation:none}
 .cena .cp{position:absolute;height:auto;pointer-events:none;-webkit-user-drag:none;transform-origin:50% 100%}
 .cena .a-pile{animation:pile 2.6s ease-in-out infinite}
@@ -756,8 +757,8 @@ body.stuck .fkl{display:none}
  body:not(.x) .bar{padding-top:8px;padding-bottom:8px;gap:6px}
  body:not(.x) .fmain{gap:5px}
  body:not(.x) .fmain>input{min-height:38px;padding-top:0;padding-bottom:0}
- body:not(.x) .fmain>.fkey{grid-template-columns:1fr 1fr;gap:5px;padding:5px;border-radius:12px}
- body:not(.x) .fkey>select{min-height:36px;font-size:13px;padding:0 6px;border-width:1.5px}
+ body:not(.x) .fmain>.fkey{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border-radius:12px}
+ body:not(.x) .fkey>select{min-height:36px;font-size:12px;padding:0 4px;border-width:1.5px}
  body:not(.x) .fmain>#onde,body:not(.x) .fmain>.more{grid-column:auto;min-height:36px;font-size:13px;padding:0 8px}
  body:not(.x) .fmain>.clr{min-height:32px;font-size:12.5px}
  body:not(.x) .sst{min-height:30px}
@@ -923,7 +924,7 @@ body.nochat .chatfab{display:none!important}
 /* Etapa 4: Premissa e Sentimento em destaque (os filtros que são a curadoria do Pipoca com Feijão) */
 .fkey{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:2 1 420px;padding:8px 10px 10px;border-radius:14px;background:light-dark(#fff1c9,#33240f);border:1.5px solid #c9a227}
 .fkl{flex:1 0 100%;font:800 12px/1 var(--cond);letter-spacing:1.6px;text-transform:uppercase;color:light-dark(#9c0f27,#ffd76a)}
-.fkey>select{flex:1 1 180px;min-height:44px;font-weight:700;font-size:15px;border:2px solid #c9a227;background:var(--card)}
+.fkey>select{flex:1 1 0;min-width:0;min-height:44px;font-weight:700;font-size:14px;padding-left:8px;padding-right:4px;text-overflow:ellipsis;border:2px solid #c9a227;background:var(--card)}
 /* Etapa 4: mural de novidades e adaptação literária */
 .novos{margin:14px 0 6px;padding:12px 14px 4px;border-radius:16px;border:1.5px solid #c9a227;background:light-dark(#fffaf0,#24171a)}
 .novos h2{margin:0 0 2px!important;font:800 20px/1.1 var(--cond)!important;letter-spacing:1.4px;text-transform:uppercase;color:light-dark(#9c0f27,#ffd76a)}
@@ -935,7 +936,7 @@ main .novos ul,.novos ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,2
 .lit{margin:6px 0 2px;font-size:13px;line-height:1.4;color:var(--soft)}
 .lit .tag{margin:0 6px 0 0;background:light-dark(#e8eefc,#1f2a44);color:light-dark(#22408a,#a9c0ff);letter-spacing:.3px}
 .lit i{font-style:italic}
-@media(max-width:699px){.fmain>.fkey{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:6px;padding:8px}.fkey>select{min-width:0;width:100%;font-size:15px}}
+@media(max-width:699px){.fmain>.fkey{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}.fkey>select{min-width:0;width:100%;font-size:15px}}
 /* Etapa 4: bastidores com ficha técnica e "também no catálogo" */
 .bst p{margin:0 0 6px}.bst h5{margin:10px 0 4px;font:800 12px/1 var(--cond);letter-spacing:1.4px;text-transform:uppercase;color:light-dark(#284f55,#8fc7c9)}
 .bst .tec{margin:0;padding:0;list-style:none;font-size:13.5px;line-height:1.45}.bst ul.tec{display:block!important;grid-template-columns:none!important;gap:0!important}.bst ul.tec>li{display:block!important;margin:0 0 4px!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:0!important;width:auto!important;animation:none!important}.bst .tec strong{font-weight:700;margin-right:4px}
@@ -1018,7 +1019,7 @@ dialog.md.chatd{overscroll-behavior:contain}
 <body class="guest visitor"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
 <header>
   <div class="hd"><div><h1 class="logo" aria-label="Pipoca com Feijão"><span aria-hidden="true"><span class="l1">Pipoca</span> <span class="l2"><em>c<svg class="reel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="currentColor"/><circle cx="20" cy="20" r="3.4" fill="#6c0f16"/><circle cx="20" cy="9.5" r="5" fill="#6c0f16"/><circle cx="20" cy="30.5" r="5" fill="#6c0f16"/><circle cx="9.5" cy="20" r="5" fill="#6c0f16"/><circle cx="30.5" cy="20" r="5" fill="#6c0f16"/></svg>m</em> Feijão</span></span><svg class="brush" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9C60 4 150 2 296 6C220 8 120 10 30 12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></h1>
-  <p class="sub"><span>Pra quem <i>já enjoou</i> de feijão com arroz</span> <span>e quer ir <i>além</i> da pipoca com sal</span></p></div><img class="pop capa" src="/cena/mascotes.webp?v=2" width="700" height="560" alt="Os mascotes do Pipoca com Feijão: a pipoca com fone e claquete e o feijão com cachecol segurando um rolo de filme"></div>
+  <p class="sub"><span>Pra quem <i>já enjoou</i> de feijão com arroz</span> <span>e quer ir <i>além</i> da pipoca com sal</span></p><img class="capa" src="/cena/mascotes.webp?v=2" width="700" height="560" alt="Os mascotes do Pipoca com Feijão: a pipoca com fone e claquete e o feijão com cachecol segurando um rolo de filme"></div></div>
   <div class="acctbar"><span class="acct" id="acct" hidden></span><a class="adm" id="adminLink" href="/admin.html" hidden>Painel de Controle</a><button type="button" class="ent walb pfb" id="pfBtn" data-perfil hidden aria-label="Meu Perfil Cinematográfico">🎞️<span class="wt"> Meu perfil</span></button><button type="button" class="ent walb" id="walBtn" data-wallet hidden aria-label="Carteira de créditos">🪙<span class="wt"> Carteira</span></button><button type="button" class="ent" id="entrar">Entrar</button></div>
   <div class="stats" id="stats"></div>
   <a class="comub" id="comuBtn" href="#comunidade" hidden><span class="ci" aria-hidden="true">💬</span><span class="ct"><b>Comunidade</b><small>Resenhas, discussões e pontos de vista</small></span><span class="ca" aria-hidden="true">›</span><span class="cvolta" aria-hidden="true"><span class="cva">‹</span><b>VOLTAR AO CATÁLOGO</b></span></a>
@@ -1049,8 +1050,9 @@ dialog.md.chatd{overscroll-behavior:contain}
   <div class="fmain">
   <input id="q" type="search" placeholder="Buscar título ou sinopse…" aria-label="Buscar título ou sinopse">
   <div class="fkey" role="group" aria-label="Os filtros da curadoria Pipoca com Feijão"><span class="fkl">✨ Escolha pela curadoria</span>
-  <select id="prem" class="sent" aria-label="Que tipo de premissa"><option value="">📦 Que premissa?</option><option value="E">📦 E se…?</option><option value="T">⏳ Tempo fora de ordem</option><option value="R">🚪 Realidades alternativas</option><option value="A">💗 Amores incomuns</option><option value="I">🎭 Jogos de identidade</option><option value="X">🎈 O impossível acontece</option><option value="S">🧪 Experimentos sociais</option><option value="D">🧭 Destinos improváveis</option><option value="M">⛵ Mundos imaginários</option></select>
-  <select id="sent" class="sent" aria-label="O que você quer sentir"><option value="">🎭 O que quer sentir?</option><option value="r">😂 Para dar boas risadas</option><option value="a">💘 Para se apaixonar</option><option value="i">✨ Para sair inspirado</option><option value="p">🧠 Para pensar na vida</option><option value="s">😮 Para se surpreender</option><option value="g">🔎 Para ficar intrigado</option><option value="e">🥹 Para se emocionar</option><option value="v">🎈 Para viajar sem sair do lugar</option><option value="b">🤯 Para ficar de boca aberta</option><option value="c">🍿 Para assistir acompanhado</option></select>
+  <select id="prem" class="sent" aria-label="Que tipo de premissa"><option value="">📦 Premissa</option><option value="E">📦 E se…?</option><option value="T">⏳ Tempo fora de ordem</option><option value="R">🚪 Realidades alternativas</option><option value="A">💗 Amores incomuns</option><option value="I">🎭 Jogos de identidade</option><option value="X">🎈 O impossível acontece</option><option value="S">🧪 Experimentos sociais</option><option value="D">🧭 Destinos improváveis</option><option value="M">⛵ Mundos imaginários</option></select>
+  <select id="sent" class="sent" aria-label="O que você quer sentir"><option value="">🎭 Emoção</option><option value="r">😂 Para dar boas risadas</option><option value="a">💘 Para se apaixonar</option><option value="i">✨ Para sair inspirado</option><option value="p">🧠 Para pensar na vida</option><option value="s">😮 Para se surpreender</option><option value="g">🔎 Para ficar intrigado</option><option value="e">🥹 Para se emocionar</option><option value="v">🎈 Para viajar sem sair do lugar</option><option value="b">🤯 Para ficar de boca aberta</option><option value="c">🍿 Para assistir acompanhado</option></select>
+  <select id="feij" class="sent" aria-label="Grau de Feijão: o quanto o filme foge do convencional"><option value="">🫘 Feijão</option><option value="1">🫘 Pouco feijão · 1 a 3</option><option value="4">🫘🫘 Feijão médio · 4 a 6</option><option value="7">🫘🫘🫘 Muito feijão · 7 a 8</option><option value="9">🔥 Feijão extremo · 9 a 10</option></select>
   </div>
   <select id="onde" aria-label="Onde assistir"></select>
   <button type="button" id="more" class="more" aria-expanded="false" aria-controls="fmore">＋ Filtros avançados <span id="moreN" class="moren" hidden></span></button>
@@ -1151,5 +1153,5 @@ dialog.md.chatd{overscroll-behavior:contain}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261208nv"></script>
+<script type="module" src="/app.js?v=20261208gf3"></script>
 </body></html>
