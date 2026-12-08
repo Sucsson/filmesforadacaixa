@@ -10,33 +10,63 @@ import { noCatalogo, nrm } from './_sugestoes.js';
 export const FONTES = ['ChatGPT', 'Gemini', 'Outra'];
 // Nomes que as IAs costumam escrever -> nome padrão do site
 const ALIAS = {
-  'amazon prime video': 'Prime Video', 'amazon prime': 'Prime Video', 'prime': 'Prime Video', 'amazon': 'Prime Video', 'prime video channels': 'Prime Video',
-  'max': 'HBO Max', 'hbo': 'HBO Max', 'hbomax': 'HBO Max', 'apple tv+': 'Apple TV', 'apple tv plus': 'Apple TV', 'itunes': 'Apple TV',
+  'amazon prime video': 'Prime Video', 'amazon prime': 'Prime Video', 'prime': 'Prime Video', 'amazon': 'Prime Video', 'prime video channels': 'Prime Video', 'amazon video': 'Prime Video',
+  'max': 'HBO Max', 'hbo': 'HBO Max', 'hbomax': 'HBO Max', 'apple tv+': 'Apple TV', 'apple tv plus': 'Apple TV', 'itunes': 'Apple TV', 'apple tv store': 'Apple TV', 'apple tv app': 'Apple TV',
   'disney plus': 'Disney+', 'paramount plus': 'Paramount+', 'globo play': 'Globoplay', 'claro tv+': 'Claro tv+', 'claro tv': 'Claro tv+', 'claro video': 'Claro tv+',
   'google play filmes': 'Google Play', 'google tv': 'Google Play', 'youtube filmes': 'YouTube', 'youtube movies': 'YouTube', 'mubi': 'MUBI',
   'telecine play': 'Telecine', 'pluto': 'Pluto TV', 'belas artes a la carte': 'Belas Artes à La Carte', 'itau cultural play': 'Itaú Cultural Play', 'spcine': 'Spcine Play',
   'mgm': 'MGM+', 'mgm plus': 'MGM+', 'lionsgate plus': 'Lionsgate+', 'universal plus': 'Universal+', 'mercado livre': 'Mercado Play', 'vivo play': 'Vivo Play',
+  'filmelier+': 'Filmelier Plus', 'filmelier': 'Filmelier Plus', 'reserva imovision amazon': 'Reserva Imovision', 'filmbox': 'FilmBox+', 'filmbox+': 'FilmBox+',
 };
+// Lojas: sem outra indicação, o tipo é aluguel/compra (não assinatura)
+const LOJA = /^(apple tv store|amazon video|google play( filmes)?|claro video|itunes|youtube filmes)$/;
 const PLAT = Object.fromEntries(PLATAFORMAS.map((p) => [nrm(p), p]));
 const TIPO = { aluguel: 'aluguel', alugar: 'aluguel', rent: 'aluguel', compra: 'compra', comprar: 'compra', buy: 'compra', gratis: 'gratis', gratuito: 'gratis', free: 'gratis', anuncios: 'anuncios', 'com anuncios': 'anuncios', ads: 'anuncios', assinatura: 'assinatura', streaming: 'assinatura' };
 const vazio = (v) => { const t = String(v ?? '').trim(); return !t || t === '?' || t === '—' || t === '-' ? '' : t; };
 // Respostas que querem dizer "nenhuma plataforma" (as IAs escrevem de vários jeitos, ex.: "Sem streaming no Brasil")
-const NAO = /^(?:n\/a|nada|nenhum[ao]?\b.*|.*\bn[aã]o encontrad[oa]s?\b.*|.*\bsem (?:streaming|plataformas?|disponibilidade)\b.*|.*\bindispon[ií]ve(?:l|is)\b.*|.*\bn[aã]o (?:est[aá] |h[aá] )?(?:dispon[ií]vel|em (?:nenhuma|streaming))\b.*)$/i;
-
-// "Prime Video (aluguel); Netflix" -> { ok: [{ s, t }], desconhecidas: ['...'], nenhuma: bool }
+const NAO = /^(?:n\/a|nada|nenhum[ao]?\b.*|.*\bn[aã]o encontrad[oa]s?\b.*|.*\bsem (?:streaming|plataformas?|disponibilidade)\b.*|.*\bindispon[ií]ve(?:l|is)\b.*|.*\bn[aã]o (?:est[aá] |h[aá] )?(?:dispon[ií]vel|em (?:nenhuma|streaming))\b.*|.*\bsaiu d[oa]\b.*)$/i;
+// "Não confirmado": a IA não conseguiu verificar. NÃO é o mesmo que "não encontrado" (não grava nada).
+const INCERTO = /^n[aã]o confirmad|outras plataformas n[aã]o confirmadas/i;
+const NEGA = /indispon|n[aã]o (?:est[aá] |consta )?dispon|consta indispon|informa indispon|indica indispon|n[aã]o est[aá] mais|saiu d/i;
+const RESSALVA = /pendente|indicad[oa]|localizad[oa]|a confirmar|confirmar cat|registro de disponibilidade anterior|aten[cç][aã]o/i;
+// A própria IA avisa que achou outra obra (ex.: uma série com o mesmo nome): a plataforma não vale para o filme.
+const OUTRA_OBRA = /[ée] de uma s[ée]rie|n[aã]o (?:de )?um filme|outr[ao] (?:t[ií]tulo|obra|filme)/i;
+const tipoDe = (txt) => { const k = nrm(txt); return /\balug/.test(k) ? 'aluguel' : /\bcompr/.test(k) ? 'compra' : /an[uú]ncio|anuncio/.test(k) ? 'anuncios' : /gratuit|gratis|\bfree\b/.test(k) ? 'gratis' : /assinatura/.test(k) ? 'assinatura' : null; };
+function nomePlataforma(nome) {
+  let n = nome.trim().replace(/^canais?\s+/i, '').replace(/\s+(?:no|na|via)\s+(?:prime video|amazon|apple tv)$/i, '').replace(/\s+(?:amazon|apple tv|prime video)\s+channels?$/i, '').replace(/\s+channels?$/i, '').trim();
+  const k = nrm(n);
+  return { s: PLAT[k] || ALIAS[k] || ALIAS[k.replace(/ brasil$/, '')] || null, loja: LOJA.test(n.toLowerCase().trim()), nome: n };
+}
+// "Prime Video (aluguel); Netflix" ou texto livre ("Apple TV Store — página localizada; Netflix indisponível")
+// -> { ok: [{ s, t, ressalva }], desconhecidas, negadas, nenhuma, incerto }
+const limpaNome = (n) => n.replace(/\s+(?:indispon[ií]vel.*|n[aã]o dispon[ií]vel.*|consta indispon.*|informa indispon.*)$/i, '').replace(/^p[aá]gina\s+(?:d[oa]\s+)?/i, '').replace(/\s+consultada.*$/i, '').trim();
+const nomes0 = (cabeca) => cabeca.split(/,|\s+e\s+(?=[A-Z])/).map((x) => x.trim()).filter(Boolean);
 export function lerPlataformas(txt) {
   const t = vazio(txt);
-  if (!t || NAO.test(t)) return { ok: [], desconhecidas: [], nenhuma: !!t && NAO.test(t) };
-  const ok = [], desc = [];
-  for (const parte of t.split(/[;,\n]+/).map((x) => x.trim()).filter(Boolean)) {
-    const m = /^(.*?)\s*(?:\(([^)]*)\))?\s*$/.exec(parte);
-    const nome = m[1].trim(), k = nrm(nome);
-    const s = PLAT[k] || ALIAS[k] || ALIAS[k.replace(/ brasil$/, '')] || null;
-    const tk = nrm(m[2] || '');
-    const tipo = TIPO[tk] || (tk.includes('alug') ? 'aluguel' : tk.includes('compr') ? 'compra' : tk.includes('grat') ? 'gratis' : 'assinatura');
-    if (s && TIPOS.includes(tipo)) { if (!ok.some((o) => o.s === s && o.t === tipo)) ok.push({ s, t: tipo }); } else desc.push(nome);
+  const out = { ok: [], desconhecidas: [], negadas: [], nenhuma: false, incerto: false };
+  if (!t) return out;
+  if (INCERTO.test(t) || OUTRA_OBRA.test(t)) { out.incerto = true; return out; } // achou outra obra: nada vale para o filme
+  for (const seg of t.split(/;|\n/).map((x) => x.trim()).filter(Boolean)) {
+    const [cabeca, ...resto] = seg.split(/\s+[—–]\s+|\s+-\s+/);
+    const coment = resto.join(' — ');
+    const tipoSeg = tipoDe(coment), ressalva = RESSALVA.test(coment);
+    // "não encontrado", "sem streaming…" sem citar plataforma: nenhuma ("Netflix indisponível" é tratado abaixo, como negada)
+    if (NAO.test(cabeca) && !nomes0(cabeca).some((n) => nomePlataforma(limpaNome(n)).s)) { out.nenhuma = true; continue; }
+    const nomes = nomes0(cabeca);
+    for (const raw of nomes) {
+      const m = /^(.*?)\s*(?:\(([^)]*)\))?\s*$/.exec(raw);
+      const neg = NEGA.test(m[1]) || NEGA.test(coment);
+      const nomeLimpo = limpaNome(m[1]);
+      const p = nomePlataforma(nomeLimpo);
+      if (!p.s) { if (!neg && !NAO.test(raw)) out.desconhecidas.push(p.nome); continue; }
+      if (neg) { out.negadas.push(p.s); continue; }
+      const tipo = tipoDe(m[2] || '') || tipoSeg || (p.loja ? 'aluguel' : 'assinatura');
+      if (!out.ok.some((o) => o.s === p.s)) out.ok.push({ s: p.s, t: TIPOS.includes(tipo) ? tipo : 'assinatura', ...(ressalva ? { ressalva: true } : {}) });
+    }
   }
-  return { ok, desconhecidas: desc, nenhuma: false };
+  if (!out.ok.length && (out.negadas.length || NAO.test(t))) out.nenhuma = true;
+  if (out.ok.length) out.nenhuma = false;
+  return out;
 }
 const linhaHeader = (cols) => /^t[ií]tulo/i.test(cols[0]) && cols.length >= 2 && cols.slice(1).some((c) => /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ ()"";/-]{4,}$/.test(c));
 const dataOk = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '');
@@ -61,10 +91,67 @@ export function lerBlocos(texto) {
 const porTitulo = (() => { const m = new Map(); for (const d of CATALOG) { m.set(nrm(d[0]), d[0]); if (!/\(\d{4}\)\s*$/.test(d[0]) && d[4]) m.set(nrm(`${d[0]} (${d[4]})`), d[0]); } return m; })();
 export const acharNoAcervo = (t) => porTitulo.get(nrm(t)) || null;
 
+// Junta as linhas de "onde assistir" por filme (várias linhas do mesmo filme = várias plataformas) e decide o que gravar.
+// Uma fonte: plataformas firmes = confirmado; só com ressalva ("página localizada", "indicada") = a conferir; "não confirmado" = não grava.
+//   Se o acervo já tem conferência em dia de OUTRA fonte e as duas discordam -> divergente (sai do site até reconferir).
+// Duas fontes (ChatGPT + Gemini): plataformas em comum = confirmado; nenhuma nas duas = conferido sem plataforma; discordam = divergente.
+const ehDia = (d, hoje) => (d && d <= hoje ? d : hoje);
+export function combinarOnde(linhas, { atual = null, hoje } = {}) {
+  const por = new Map();
+  for (const l of linhas) {
+    const film = acharNoAcervo(l.titulo);
+    const k = film || 'fora:' + nrm(l.titulo);
+    if (!por.has(k)) por.set(k, { titulo: l.titulo, film, fontes: new Map() });
+    const f = por.get(k).fontes; const pl = lerPlataformas(l.ondeT);
+    const prev = f.get(l.fonte) || { ok: [], desconhecidas: [], negadas: [], nenhuma: false, incerto: false, data: '', pagina: '' };
+    for (const o of pl.ok) if (!prev.ok.some((x) => x.s === o.s)) prev.ok.push({ ...o, ...(l.pagina && /^https?:\/\//.test(l.pagina) ? { u: l.pagina.slice(0, 300) } : {}) });
+    prev.desconhecidas.push(...pl.desconhecidas); prev.negadas.push(...pl.negadas);
+    prev.nenhuma = prev.nenhuma || pl.nenhuma; prev.incerto = prev.incerto || pl.incerto;
+    prev.data = prev.data || dataOk(l.data); prev.pagina = prev.pagina || (/^https?:\/\//.test(l.pagina) ? l.pagina.slice(0, 300) : '');
+    f.set(l.fonte, prev);
+  }
+  const out = [];
+  for (const g of por.values()) {
+    const F = [...g.fontes.entries()];
+    const base = { titulo: g.titulo, film: g.film, fontes: F.map(([n, v]) => ({ fonte: n, plataformas: v.ok, nenhuma: v.nenhuma && !v.ok.length, incerto: v.incerto && !v.ok.length, negadas: v.negadas })),
+      desconhecidas: [...new Set(F.flatMap(([, v]) => v.desconhecidas))], data: ehDia(F.map(([, v]) => v.data).filter(Boolean).sort().pop(), hoje), pagina: (F.find(([, v]) => v.pagina) || [, {}])[1].pagina || '' };
+    if (!g.film) { out.push({ ...base, st: 'fora', plataformas: [] }); continue; }
+    const temP = (v) => v.ok.length > 0;
+    let st, plataformas = [], div = '';
+    const desc = (n, v) => `${n}: ${v.ok.length ? v.ok.map((o) => o.s + (o.t !== 'assinatura' ? ` (${o.t})` : '') + (o.ressalva ? ' [com ressalva]' : '')).join(', ') : v.incerto ? 'não confirmou' : 'nenhuma'}`;
+    if (F.length >= 2) {
+      const [[n1, a], [n2, b]] = F;
+      if (temP(a) && temP(b)) {
+        const comum = a.ok.filter((o) => b.ok.some((x) => x.s === o.s)).map((o) => { const x = b.ok.find((y) => y.s === o.s); return { s: o.s, t: o.t !== 'assinatura' ? o.t : x.t, ...(o.u || x.u ? { u: o.u || x.u } : {}) }; });
+        if (comum.length) { st = 'ok'; plataformas = comum; } else { st = 'divergente'; div = `${desc(n1, a)} · ${desc(n2, b)}`; plataformas = [...a.ok, ...b.ok]; }
+      } else if (!temP(a) && !temP(b)) { st = 'ok'; plataformas = []; }
+      else { st = 'divergente'; div = `${desc(n1, a)} · ${desc(n2, b)}`; plataformas = [...a.ok, ...b.ok]; }
+    } else {
+      const [[n1, a]] = F;
+      if (temP(a) && a.ok.every((o) => o.ressalva)) { st = 'ressalva'; plataformas = a.ok; }
+      else if (temP(a)) { st = 'ok'; plataformas = a.ok.filter((o) => !o.ressalva); }
+      else if (a.incerto) st = 'incerto';
+      else if (a.nenhuma) { st = 'ok'; plataformas = []; }
+      else st = a.desconhecidas.length ? 'so_desconhecidas' : 'vazio';
+      // conferência em dia de outra fonte que discorda -> divergente
+      const e = atual && atual[g.film];
+      if (st === 'ok' && e && e.at && (Date.parse(hoje) - Date.parse(e.at)) / 864e5 <= 30 && !e.div) {
+        const fonteAnt = ((e.br || [])[0] || {}).src || '';
+        const antes = new Set((e.br || []).map((x) => x.s)), agora = new Set(plataformas.map((x) => x.s));
+        const outra = fonteAnt && !fonteAnt.startsWith(n1);
+        const concorda = (!antes.size && !agora.size) || [...agora].some((x) => antes.has(x));
+        if (outra && !concorda) { st = 'divergente'; div = `${desc(n1, a)} · antes (${fonteAnt.replace(/\s*\(.*$/, '')}): ${antes.size ? [...antes].join(', ') : 'nenhuma'}`; plataformas = [...plataformas, ...(e.br || []).filter((x) => !agora.has(x.s)).map((x) => ({ s: x.s, t: x.t }))]; }
+      }
+    }
+    out.push({ ...base, st, plataformas: plataformas.map(({ ressalva, ...o }) => o), ...(div ? { div } : {}) });
+  }
+  return out;
+}
+
 // Prévia: o que cada linha vai virar. sugeridos = [{ title, year }] já na fila.
-export function previa(texto, { sugeridos = [] } = {}) {
-  const blocos = lerBlocos(texto);
-  const filmes = [], onde = [];
+export function previa(texto, { sugeridos = [], texto2 = '', fonte = 'Outra', fonte2 = 'Outra', atual = null, hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10) } = {}) {
+  const blocos = [...lerBlocos(texto).map((b) => ({ ...b, fonte })), ...lerBlocos(texto2).map((b) => ({ ...b, fonte: fonte2 }))];
+  const filmes = [], onde = [], linhasOnde = [];
   const jaSug = (t, y) => sugeridos.some((s) => nrm(s.title) === nrm(t) && (!y || !s.year || Math.abs(s.year - y) <= 1));
   for (const b of blocos) for (const c of b.linhas) {
     if (b.tipo === 'filmes') {
@@ -79,13 +166,10 @@ export function previa(texto, { sugeridos = [] } = {}) {
       filmes.push({ st, obs, title, year, original, pais, generos, dur, porque: porque.slice(0, 300), plataformas: pl.ok, desconhecidas: pl.desconhecidas, nenhuma: pl.nenhuma, data: dataOk(data), pagina });
     } else {
       const [titulo, ondeT, data, pagina] = [...c, '', '', ''].slice(0, 4).map(vazio);
-      const film = acharNoAcervo(titulo);
-      const pl = lerPlataformas(ondeT);
-      let st = film ? 'ok' : 'fora';
-      if (film && !pl.ok.length && !pl.nenhuma) st = pl.desconhecidas.length ? 'so_desconhecidas' : 'vazio';
-      onde.push({ st, titulo, film, plataformas: pl.ok, desconhecidas: pl.desconhecidas, nenhuma: pl.nenhuma, data: dataOk(data), pagina: /^https?:\/\//.test(pagina) ? pagina.slice(0, 300) : '' });
+      linhasOnde.push({ fonte: b.fonte, titulo, ondeT, data, pagina });
     }
   }
+  onde.push(...combinarOnde(linhasOnde, { atual, hoje }));
   return { blocos: blocos.length, filmes, onde };
 }
 
@@ -102,12 +186,15 @@ export function aplicarOnde(fileText, linhas, fonte, hoje) {
   if (i < 0) throw new Error('formato inesperado em _onde.js');
   const head = fileText.slice(0, i), obj = JSON.parse(fileText.slice(i + 15).replace(/;\s*$/, ''));
   let n = 0;
+  const quando = hoje.split('-').reverse().join('/');
   for (const l of linhas) {
-    if (l.st !== 'ok' || !l.film) continue;
+    if (!['ok', 'divergente'].includes(l.st) || !l.film) continue;
     const at = l.data && l.data <= hoje ? l.data : hoje;
-    const src = `${fonte} (importado pelo Painel em ${hoje.split('-').reverse().join('/')})`;
+    const nomes = (l.fontes || []).map((f) => f.fonte).join(' + ') || fonte;
+    const src = `${nomes} (importado pelo Painel em ${quando})`;
     const prev = obj[l.film] || {};
-    const e = { at, br: l.plataformas.map((p) => ({ s: p.s, t: p.t, ...(l.pagina && l.plataformas.length === 1 ? { u: l.pagina } : {}), src })) };
+    const e = { at, br: l.plataformas.map((p) => ({ s: p.s, t: p.t, ...(p.u ? { u: p.u } : l.pagina && l.plataformas.length === 1 ? { u: l.pagina } : {}), src })) };
+    if (l.st === 'divergente') e.div = `Fontes discordam (${quando}): ${l.div || ''}`.slice(0, 400);
     if (prev.ex) e.ex = prev.ex; if (prev.nota) e.nota = prev.nota;
     obj[l.film] = e; n++;
   }

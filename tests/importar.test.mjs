@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom';
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 let pass = 0, fail = 0; const ok = (c, n) => { c ? pass++ : fail++; console.log(c ? '✅' : '❌', n); };
 const I = await import(ROOT + '/functions/_importar.js');
+const { vodStatus } = await import(ROOT + '/functions/_vod.js');
 const ONDE = fs.readFileSync(ROOT + '/functions/_onde.js', 'utf8');
 const TXT = `Claro! Aqui está:
 \`\`\`
@@ -22,11 +23,11 @@ Pi (1998) | não encontrado | 2026-12-08 | —
 Filme Que Não Existe (1999) | Netflix | 2026-12-08 | —
 FIM
 Espero ter ajudado!`;
-const P = I.previa(TXT, { sugeridos: [{ title: 'Filme na fila', year: 2015 }] });
+const P = I.previa(TXT, { sugeridos: [{ title: 'Filme na fila', year: 2015 }], fonte: 'Gemini', hoje: '2026-12-08' });
 ok(P.blocos === 2 && P.filmes.length === 5 && P.onde.length === 3, 'lê os dois blocos mesmo com texto antes/depois e crases');
 ok(P.filmes[0].st === 'acervo' && P.filmes[1].st === 'novo' && P.filmes[2].st === 'erro' && P.filmes[3].st === 'repetido' && P.filmes[4].st === 'repetido', 'filmes: novo, já no acervo, sem ano, repetido na colagem e já na fila');
 ok(JSON.stringify(P.filmes[1].plataformas) === JSON.stringify([{ s: 'Prime Video', t: 'aluguel' }, { s: 'HBO Max', t: 'assinatura' }]), 'nomes das plataformas padronizados (Amazon Prime Video → Prime Video, Max → HBO Max) e tipo entre parênteses');
-ok(P.onde[0].st === 'ok' && P.onde[0].film === 'Perfect Blue (1997)' && P.onde[0].desconhecidas[0] === 'Plataforma Desconhecida' && P.onde[1].nenhuma && P.onde[2].st === 'fora', 'onde: acha o filme no acervo, ignora plataforma desconhecida, "não encontrado" e filme fora do acervo');
+ok(P.onde[0].st === 'ok' && P.onde[0].film === 'Perfect Blue (1997)' && P.onde[0].desconhecidas[0] === 'Plataforma Desconhecida' && P.onde[1].st === 'ok' && !P.onde[1].plataformas.length && P.onde[2].st === 'fora', 'onde: acha o filme no acervo, ignora plataforma desconhecida, "não encontrado" e filme fora do acervo');
 const S = I.linhaSugestao(P.filmes[1], 'Gemini', 'dono@x.com');
 ok(S.title === 'Filme Inventado Novo' && S.year === 2020 && /Prime Video \(aluguel\), HBO Max/.test(S.onde) && /^\[Gemini\] E se o tempo/.test(S.motivo) && /original: Made Up/.test(S.motivo), 'sugestão leva fonte, premissa, dados extras e plataformas');
 const A = I.aplicarOnde(ONDE, P.onde, 'Gemini', '2026-12-08');
@@ -35,13 +36,40 @@ const old = JSON.parse(ONDE.slice(ONDE.indexOf('export default ') + 15).replace(
 ok(A.n === 2 && obj['Perfect Blue (1997)'].at === '2026-12-07' && obj['Perfect Blue (1997)'].br.length === 2 && /Gemini/.test(obj['Perfect Blue (1997)'].br[0].src) && obj['Pi (1998)'].br.length === 0 && obj['Pi (1998)'].at === '2026-12-08', 'atualiza _onde.js (plataformas com fonte; "não encontrado" = conferido sem plataforma)');
 ok(Object.keys(obj).length >= Object.keys(old).length && A.text.startsWith(ONDE.slice(0, ONDE.indexOf('export default '))) && JSON.stringify(obj['Quero Ser John Malkovich (1999)']) === JSON.stringify(old['Quero Ser John Malkovich (1999)']), 'mantém o cabeçalho e os outros filmes intactos');
 ok(I.aplicarOnde(ONDE, [], 'Gemini', '2026-12-08').text === ONDE, 'sem mudanças, o arquivo fica idêntico');
-const { vodStatus } = await import(ROOT + '/functions/_vod.js');
 ok(vodStatus('Perfect Blue (1997)', Date.parse('2026-12-08T12:00:00-03:00'), obj).st === 'confirmado' && vodStatus('Pi (1998)', Date.parse('2026-12-08T12:00:00-03:00'), obj).st === 'nao_confirmado', 'o site passa a mostrar o filme confirmado (e o "não encontrado" como sem confirmação)');
 ok(['Sem streaming no Brasil', 'Não disponível no Brasil', 'Indisponível', 'Nenhuma plataforma', 'não encontrado', 'N/A'].every((t) => I.lerPlataformas(t).nenhuma) && !I.lerPlataformas('Netflix').nenhuma, 'entende os jeitos de dizer "nenhuma plataforma" (ex.: Sem streaming no Brasil)');
 ok(I.previa('PCF-IMPORT v1 ONDE\nPi (1998) | MUBI | 2026-12-08 | —\nFim dos Tempos (2008) | Netflix | 2026-12-08 | —\nRubber (2010) | não encontrado | 2026-12-08 | —\nFIM').onde.length === 3, 'título que começa com "Fim" não encerra o bloco (só a linha FIM sozinha)');
 ok(I.previa('sem bloco nenhum').blocos === 0, 'texto sem bloco: nada');
 ok(I.lerPlataformas('Apple TV+ (compra); Globo Play; YouTube Filmes (grátis)').ok.map((p) => p.s + ':' + p.t).join() === 'Apple TV:compra,Globoplay:assinatura,YouTube:gratis', 'mais apelidos de plataformas');
 
+
+// ---------- respostas reais (08/12/2026): ChatGPT x Gemini, 295 filmes ----------
+{
+  const C = fs.readFileSync(ROOT + '/tests/fixtures/onde-chatgpt-2026-12-08.txt', 'utf8'), G = fs.readFileSync(ROOT + '/tests/fixtures/onde-gemini-2026-12-08.txt', 'utf8');
+  const lp = (t) => { const r = I.lerPlataformas(t); return r.ok.map((o) => o.s + ':' + o.t + (o.ressalva ? '*' : '')).join(',') + (r.nenhuma ? 'N' : '') + (r.incerto ? 'I' : '') + (r.negadas.length ? '-' + r.negadas.join('/') : ''); };
+  ok(lp('Prime Video — assinatura indicada; Netflix indisponível') === 'Prime Video:assinatura*-Netflix', 'texto livre: plataforma com ressalva e plataforma negada');
+  ok(lp('Looke; NetMovies — gratuito com anúncios; Apple TV Store e Prime Video — aluguel/compra') === 'Looke:assinatura,NetMovies:anuncios,Apple TV:aluguel,Prime Video:aluguel', 'texto livre: vários nomes e tipos (loja = aluguel)');
+  ok(lp('MGM+ Amazon Channel; MGM+ Apple TV Channel') === 'MGM+:assinatura' && lp('Aquarius Amazon Channel') === 'Aquarius:assinatura' && lp('Telecine Amazon Channel — assinatura') === 'Telecine:assinatura', 'canais dentro da Amazon/Apple viram o serviço deles');
+  ok(lp('Não confirmado') === 'I' && lp('não confirmado em página oficial') === 'I' && lp('Não disponível na Netflix brasileira; outras plataformas não confirmadas') === 'I', '"não confirmado" = incerto (não grava), diferente de "não encontrado"');
+  ok(lp('Não disponível atualmente — saiu do FilmBox+') === 'N' && lp('não encontrado; página do Prime Video informa que não está mais disponível na região') === 'N', 'saiu da plataforma / não está mais = nenhuma');
+  ok(lp('MUBI; Paramount+ Amazon Channel — atenção: resultado localizado é de uma série, não de um filme') === 'I', 'IA avisa que achou outra obra (série): nada vale');
+  const D = I.previa(C, { texto2: G, fonte: 'ChatGPT', fonte2: 'Gemini', hoje: '2026-12-08' });
+  const n = (f) => D.onde.filter(f).length;
+  ok(D.onde.length === 295 && n((l) => l.st === 'fora') === 0, 'as duas respostas: 295 filmes, todos achados no acervo (inclusive "Fim dos Tempos")');
+  ok(n((l) => l.st === 'ok' && l.plataformas.length) === 19 && n((l) => l.st === 'ok' && !l.plataformas.length) === 221 && n((l) => l.st === 'divergente') === 55, 'comparação: 19 confirmados, 221 sem plataforma, 55 divergentes (igual à conferência manual)');
+  const f = (t) => D.onde.find((l) => l.titulo === t);
+  ok(f('Bacurau (2019)').plataformas.map((p) => p.s).join() === 'Globoplay' && f('A Origem (2010)').plataformas[0].s === 'HBO Max' && f('A Montanha Sagrada (1973)').plataformas[0].s === 'Aquarius', 'só as plataformas em comum entram (Bacurau: Globoplay)');
+  ok(f('Matrix (1999)').st === 'divergente' && /Gemini: HBO Max/.test(f('Matrix (1999)').div) && f('The Curse (2023)').st === 'divergente' && f('Men (2022)').st === 'divergente', 'divergentes com o que cada IA disse (Matrix, The Curse, Men)');
+  const A = I.aplicarOnde(ONDE, D.onde, 'ChatGPT', '2026-12-08');
+  const o = JSON.parse(A.text.slice(A.text.indexOf('export default ') + 15).replace(/;\s*$/, ''));
+  const now = Date.parse('2026-12-08T12:00:00-03:00');
+  ok(vodStatus('Matrix (1999)', now, o).st === 'divergente' && vodStatus('Bacurau (2019)', now, o).st === 'confirmado' && vodStatus('Pi (1998)', now, o).st === 'nao_confirmado' && /ChatGPT \+ Gemini/.test(o['Bacurau (2019)'].br[0].src), 'gravado: divergente sai do site, confirmado aparece, sem plataforma fica sem confirmação; fonte "ChatGPT + Gemini"');
+  const atual = { 'The Cured (2018)': { at: '2026-12-08', br: [{ s: 'Prime Video', t: 'assinatura', src: 'ChatGPT (importado pelo Painel em 08/12/2026)' }] } };
+  const S = I.previa(G, { fonte: 'Gemini', atual, hoje: '2026-12-08' });
+  ok(S.onde.find((l) => l.film === 'The Cured (2018)').st === 'divergente', 'uma IA só: se discorda de conferência recente de outra IA, vira divergente (não apaga a outra)');
+  const S2 = I.previa('PCF-IMPORT v1 ONDE\nZardoz (1974) | Apple TV Store — página localizada; oferta pendente | 2026-12-08 | —\nPerfect Blue (1997) | Não confirmado | 2026-12-08 | —\nFIM', { fonte: 'ChatGPT', hoje: '2026-12-08' });
+  ok(S2.onde[0].st === 'ressalva' && S2.onde[1].st === 'incerto' && I.aplicarOnde(ONDE, S2.onde, 'ChatGPT', '2026-12-08').n === 0, 'uma IA só: plataforma com ressalva e "não confirmado" não são gravados');
+}
 // ---------- endpoint ----------
 const env = { SUPABASE_URL: 'https://sb.test', SUPABASE_SERVICE_KEY: 'x', ADMIN_EMAIL: 'dono@x.com', GITHUB_TOKEN: 'g' };
 const tokens = { tDono: 'dono@x.com', tAna: 'ana@x.com' };

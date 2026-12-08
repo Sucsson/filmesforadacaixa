@@ -1,6 +1,7 @@
 import { json, getUser, isAdmin, db } from '../../_lib.js';
 import { commitGitHub } from '../../_sugestoes.js';
 import { previa, linhaSugestao, aplicarOnde, FONTES } from '../../_importar.js';
+import ONDE from '../../_onde.js';
 // Painel do dono: importar a pesquisa do ChatGPT/Gemini (blocos PCF-IMPORT). POST { acao: 'previa' | 'importar', texto, fonte }
 // Filmes novos -> fila de Sugestões (o dono gera o card e aprova como sempre). Onde assistir -> commit em functions/_onde.js.
 export const onRequestPost = async ({ request, env }) => {
@@ -8,8 +9,10 @@ export const onRequestPost = async ({ request, env }) => {
   if (!isAdmin(user, env)) return json({ error: 'proibido' }, 403);
   const b = await request.json().catch(() => ({}));
   const texto = String(b.texto || '').slice(0, 200000), fonte = FONTES.includes(b.fonte) ? b.fonte : 'Outra';
+  // segunda IA (opcional): as duas respostas são comparadas filme a filme
+  const texto2 = String(b.texto2 || '').slice(0, 200000), fonte2 = FONTES.includes(b.fonte2) ? b.fonte2 : 'Outra';
   const sug = await db(env, 'suggestions?status=eq.nova&select=title,year&limit=5000').catch(() => []);
-  const P = previa(texto, { sugeridos: sug || [] });
+  const P = previa(texto, { sugeridos: sug || [], texto2, fonte, fonte2: fonte2 === fonte ? fonte2 + ' (2ª)' : fonte2, atual: ONDE });
   if (!P.blocos) return json({ error: 'formato', msg: 'Não achei nenhum bloco "PCF-IMPORT v1" … "FIM". Cole a resposta inteira do ChatGPT ou do Gemini.' }, 400);
   if (b.acao !== 'importar') return json({ ok: true, ...P });
   const res = { sugestoes: 0, atualizados: 0, erros: [] };
@@ -21,13 +24,13 @@ export const onRequestPost = async ({ request, env }) => {
       catch (e2) { res.erros.push('sugestões: ' + String(e2.message || e2).slice(0, 160)); }
     }
   }
-  const okOnde = P.onde.filter((l) => l.st === 'ok');
+  const okOnde = P.onde.filter((l) => l.st === 'ok' || l.st === 'divergente');
   if (okOnde.length) {
     if (!env.GITHUB_TOKEN) res.erros.push('onde assistir: falta o segredo GITHUB_TOKEN no Cloudflare');
     else {
       const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
       try {
-        const r = await commitGitHub(env, (files) => { const a = aplicarOnde(files.onde, okOnde, fonte, hoje); return { out: { onde: a.text }, n: a.n }; }, `Onde assistir: ${okOnde.length} filmes conferidos (${fonte}, importado pelo Painel)`);
+        const r = await commitGitHub(env, (files) => { const a = aplicarOnde(files.onde, okOnde, fonte, hoje); return { out: { onde: a.text }, n: a.n }; }, `Onde assistir: ${okOnde.length} filmes conferidos (${texto2 ? fonte + ' + ' + fonte2 : fonte}, importado pelo Painel)`);
         res.atualizados = r.n; res.sha = r.sha;
       } catch (e) { res.erros.push('onde assistir: ' + String(e.message || e).slice(0, 200)); }
     }

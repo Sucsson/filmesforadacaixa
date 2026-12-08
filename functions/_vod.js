@@ -25,7 +25,7 @@ export const PLATAFORMAS = ['Netflix', 'Prime Video', 'HBO Max', 'Disney+', 'App
   'Itaú Cultural Play', 'Sesc Digital', 'Spcine Play', 'Crunchyroll', 'Darkflix', 'Universal+', 'Oldflix', 'Libreflix', 'Vivo Play',
   'Univer Video', 'Supo Mungam Plus', 'Plex', 'Cinema Virtual', 'Box Brazil Play', 'Cinedie', 'Brasilianas',
   'Bloodstream', 'Cultpix', 'Artiflix', 'NetMovies', 'Mercado Play', 'Canal Brasil', 'Lionsgate+', 'Diamond Films', 'Sony One',
-  'Filmelier Plus', 'Cindie', 'MGM+', 'Adrenalina Pura', 'Booh', 'Runtime'];
+  'Filmelier Plus', 'Cindie', 'MGM+', 'Adrenalina Pura', 'Booh', 'Runtime', 'Aquarius', 'FilmBox+'];
 export const TIPOS = ['assinatura', 'aluguel', 'compra', 'gratis', 'anuncios'];
 export const ESTADOS = {
   confirmado: 'Confirmado', nao_confirmado: 'Sem confirmação', pendente: 'Pendente',
