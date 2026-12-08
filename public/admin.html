@@ -936,10 +936,12 @@ async function drawVod() {
   const dem = (x) => [x.rec ? x.rec + ' ' + (x.rec === 1 ? 'indicação' : 'indicações') : '', x.sav ? x.sav + ' ' + (x.sav === 1 ? 'lista' : 'listas') : ''].filter(Boolean).join(' · ');
   const row = (x) => `<li><div class="e">${esc(x.t)}<small>conferido: ${dt(x.at)}${x.p && x.p.length ? ' · ' + esc(x.p.join(', ')) : ''}${dem(x) ? ' · <b>' + dem(x) + '</b>' : ''}${x.div ? ' · ' + esc(x.div) : ''}</small></div><span class="chip ${ST[x.st][1]}">${ST[x.st][0]}</span></li>`;
   // Pesquisa no Google: nome do filme + ano + "onde assistir"
-  const busca = (t) => { const ano = (/(\d{4})\)\s*$/.exec(t) || [])[1] || ''; const nome = t.replace(/\s*\([^)]*\)\s*$/, '').trim(); const q = encodeURIComponent(`${nome} ${ano} onde assistir`.replace(/\s+/g, ' ').trim()); return `<a href="https://www.google.com/search?q=${q}" target="pcfbusca" rel="noopener" title="Ctrl+clique (no Mac, ⌘+clique) abre em segundo plano, sem sair do Painel">🔎 Pesquisar no Google: ${esc(nome)} ${ano} onde assistir</a> <small class="msg">(Ctrl+clique abre sem sair do Painel)</small>`; };
+  const busca = (t, pls = []) => { const ano = (/(\d{4})\)\s*$/.exec(t) || [])[1] || ''; const nome = t.replace(/\s*\([^)]*\)\s*$/, '').trim();
+    const g = (txt) => `<a href="https://www.google.com/search?q=${encodeURIComponent(txt.replace(/\s+/g, ' ').trim())}" target="pcfbusca" rel="noopener" title="Ctrl+clique (no Mac, ⌘+clique) abre em segundo plano, sem sair do Painel">🔎 ${esc(txt.replace(/\s+/g, ' ').trim())}</a>`;
+    return [g(`${nome} ${ano} onde assistir`), ...pls.map((p) => g(`${nome} ${ano} ${p}`))].join(' · ') + ' <small class="msg">(Ctrl+clique abre sem sair do Painel)</small>'; };
   const mine = (x) => `<div class="alc" data-titulo="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b><span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span>${dem(x) ? '<small>' + dem(x) + '</small>' : ''}</div>
     <small class="msg">${esc(x.div || '')}</small>
-    <div class="vbusca">${busca(x.t)}</div>
+    <div class="vbusca">Pesquisar no Google: ${busca(x.t, x.br.map((b) => b.s))}</div>
     <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}"> ${esc(b.s)}</label>`).join('')}
     <span class="vp vpo vadd">Outra: <input data-k="add" list="vodPlats" placeholder="digite para achar…" aria-label="Outra plataforma" autocomplete="off"><button type="button" class="vmais" data-a="mais">+ Adicionar outra</button></span></div>
     <div class="lbtns"><button type="button" data-a="salvar">Salvar onde achei</button><button type="button" data-a="nenhuma">Não achei em nenhuma</button></div></div>`;

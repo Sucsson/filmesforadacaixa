@@ -27,7 +27,7 @@ const card = w.document.getElementById('vodCard');
 t(!card.querySelector('[data-titulo]') && card.querySelectorAll('.vodt button').length === 8, 'listas fechadas até tocar num quadro (8 quadros clicáveis)');
 card.querySelector('.vodt button[data-f="div"]').click();
 let boxes = card.querySelectorAll('#vodList [data-titulo]');
-t(boxes.length === 1 && /Divergentes \(1\)/.test(card.textContent) && /google\.com\/search\?q=B%202001%20onde%20assistir/.test(boxes[0].innerHTML), 'quadro "divergentes" abre a lista com a pesquisa no Google (nome + ano + onde assistir)');
+t(boxes.length === 1 && /Divergentes \(1\)/.test(card.textContent) && /google\.com\/search\?q=B%202001%20onde%20assistir/.test(boxes[0].innerHTML) && /search\?q=B%202001%20HBO%20Max/.test(boxes[0].innerHTML) && /search\?q=B%202001%20Prime%20Video/.test(boxes[0].innerHTML), 'quadro "divergentes" abre a lista com a pesquisa no Google (nome + ano + onde assistir, e nome + ano + cada plataforma citada)');
 const bx = boxes[0]; bx.querySelector('input[data-s="Prime Video"]').checked = true;
 bx.querySelector('[data-a="salvar"]').click(); await new Promise((r) => setTimeout(r, 20));
 t(posts[0] && posts[0].titulo === 'B (2001)' && posts[0].plataformas.length === 1 && posts[0].plataformas[0].s === 'Prime Video' && !('t' in posts[0].plataformas[0]) && !bx.querySelector('select[data-k="t"]') && /gravado/.test(bx.textContent), 'salvar envia só a plataforma marcada (sem escolher tipo de acesso)');
