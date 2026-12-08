@@ -72,7 +72,7 @@ Recebido em 07/12/2026. Uma parte por conversa, cada uma publicada só depois de
 - Decisões do André (07/12) — valem sobre o documento quando houver conflito:
   - Grau de Feijão: a IA propõe a nota de cada filme e ele revisa e publica no Painel. Nada aparece no site sem a revisão dele.
   - Créditos do assinante: MANTER 10 de presente (uma vez) + recompensas da comunidade. Os "40 por mês" do documento são só estimativa de custo, não regra.
-  - Gasto: 1 crédito por indicação de filme (conversar e tirar dúvidas não gasta). O chat deve indicar 1 filme a cada 2 rodadas de perguntas (no máximo 2 filmes por indicação). Hoje o assinante gasta 1 crédito por MENSAGEM: mudar na parte 6C.
+  - Gasto (decisão final do André, 08/12): MANTER 1 crédito por MENSAGEM do assinante, como já funciona (não seguir o "1 crédito por indicação" do documento). O chat deve indicar 1 filme a cada 2 rodadas de perguntas (no máximo 2 filmes por indicação), ou seja, uma indicação custa ~3 créditos.
   - Frase da bio/prévia do link: "Critério na curadoria, caos na combinação." (com vírgula; o documento traz a ordem invertida).
   - Frase do topo já no ar: "Pra quem já enjoou de pipoca com sal e quer ir além do feijão com arroz." (o documento escreve sem "já"; mantido como está).
 - Estimativa de custo da indicação (Haiku 5.5, 07/12): prefixo fixo (instruções + regras + catálogo) ≈ 45–60 mil tokens, em cache. Mensagem com cache: ≈ US$ 0,001; sem cache (1ª da sessão ou depois de 5 min parado): ≈ US$ 0,007. Indicação com 2 rodadas de perguntas (3 chamadas): ≈ R$ 0,03 a R$ 0,11. ATENÇÃO: o Haiku 5.5 cobra 5× mais quando o pedido passa de 100 mil tokens; com o catálogo crescendo, vigiar o tamanho do prefixo (hoje ~154 mil caracteres só no catálogo).
@@ -82,7 +82,7 @@ Recebido em 07/12/2026. Uma parte por conversa, cada uma publicada só depois de
   - Filmes que entram por outro caminho (tarefa de curadoria) aparecem em "Para revisar" sem proposta da IA.
   - Testes: `tests/etapa6-feijao.test.mjs` (+ ajustes em `etapa4b` e `sugestoes`).
 - [ ] 6B. Cards e comunidade (seção 4): resenhas abrindo embaixo do card, card compacto, destaque dourado da contagem, spoiler escondido, ordem do conteúdo, visual de card colecionável.
-- [ ] 6C. Chat "Pergunte ao PCF" (seções 5, 6 e 11): título, sugestões enxutas, conversa interpretativa (indicar a cada 2 rodadas, máx. 2 filmes), crédito por indicação, não repetir, respeitar restrições, aprendizado pelo histórico; pipoca com fones no chat minimizado abaixo da seta de voltar ao topo.
+- [ ] 6C. Chat "Pergunte ao PCF" (seções 5, 6 e 11): título, sugestões enxutas, conversa interpretativa (indicar a cada 2 rodadas, máx. 2 filmes; o crédito continua 1 por mensagem), não repetir, respeitar restrições, aprendizado pelo histórico; pipoca com fones no chat minimizado abaixo da seta de voltar ao topo.
 - [ ] 6D. Meu Perfil Cinematográfico (seção 7): área privada, sem gastar crédito, com confirmar/corrigir/rejeitar.
 - [ ] 6E. Landing page e assinatura (seção 9): "Comunidade PCF" com os 6 benefícios na ordem, espaçamento, tirar a seção de sugestões do fim da página, card de assinatura moderno, botão "ASSINAR ACERVO COMPLETO".
 - [ ] 6F. Mobile e ajustes (seção 10): "VOLTAR AO CATÁLOGO" na comunidade, recarregar no topo, arrasto do botão do chat, rolagem estável no chat; testes gerais.
