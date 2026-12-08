@@ -267,6 +267,16 @@ body.inapp .md .mdsp{height:190px}
 .acctbar.on .ent{border-color:rgba(255,246,230,.35);color:#ffe9d6}
 .acctbar.on .walb{border-color:#e0a526;color:#ffd76a}
 @media (max-width:520px){.acctbar.on .walb{padding:0 10px}.acctbar.on .walb .wt{display:none}}
+/* 08/12/2026 celular: conta em 2 linhas: e-mail inteiro e tipo de conta em cima; botões embaixo, lado a lado (o botão do Painel cobria o e-mail) */
+@media (max-width:700px){
+ .acctbar.on{flex-wrap:wrap;width:100%;max-width:100%;margin-right:0;padding:10px 10px 10px;gap:8px;border-radius:20px}
+ .acctbar.on .acct{flex:1 0 100%;padding:0 2px 8px;border-bottom:1px solid rgba(255,246,230,.14)}
+ .acctbar.on .acct .em{max-width:none;white-space:normal;overflow-wrap:anywhere;font-size:14px}
+ .acctbar.on .acct .atag{font-size:12px}
+ .acctbar.on .ent,.acctbar.on .adm{flex:1 1 auto;justify-content:center;min-height:38px}
+ .acctbar.on .adm{flex:2 1 auto}
+ body:not(.admin) .acctbar.on .walb .wt{display:inline}
+}
 .acctbar.on .ent:hover{background:rgba(255,246,230,.1)}
 .acctbar.on .adm{border:0;box-shadow:0 2px 0 #c99a1c}
 .ent,.adm{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,246,230,.7);background:transparent;color:#fff6e6;font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
