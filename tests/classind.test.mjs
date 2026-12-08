@@ -32,7 +32,9 @@ ok(st(Dd).st === 'incerto' && P.classe.some((l) => l.st === 'fora'), '"não conf
 // pedido de "onde assistir" com a classificação na 5ª coluna
 const PO = I.previa(`PCF-IMPORT v1 ONDE\n${A} | MUBI | 2026-12-08 | — | 16\n${B} | não encontrado | 2026-12-08 | — | 18\n${Cc} | Netflix | 2026-12-08 | —\nFIM`, { fonte: 'Gemini', atualCi: {} });
 ok(PO.onde.length === 3 && PO.classe.length === 2 && PO.classe.find((l) => l.acervo === A).st === 'conferir' && PO.classe.find((l) => l.acervo === B).c === '18', 'pedido de "onde assistir" também traz a classificação (5ª coluna, opcional); 18 entra direto');
-ok(/CLASSIFICAÇÃO INDICATIVA \(L, 10, 12, 14, 16, 18/.test(fs.readFileSync(ROOT + '/docs/pedidos-pesquisa.md', 'utf8').split('## Pedido 3')[0]), 'pedido 2 (onde assistir) pede a classificação');
+ok(/\| \+18 \(só se for 18 no Brasil; senão, em branco\)/.test(fs.readFileSync(ROOT + '/docs/pedidos-pesquisa.md', 'utf8').split('## Pedido 3')[0]), 'pedido 2 (onde assistir) pergunta só se é +18 (em branco quando não é)');
+const P18b = I.previa(`PCF-IMPORT v1 ONDE\n${A} | MUBI | 2026-12-08 | — | +18\n${Cc} | Netflix | 2026-12-08 | — | \nFIM`, { fonte: 'Gemini', atualCi: {} });
+ok(P18b.classe.length === 1 && P18b.classe[0].acervo === A && P18b.classe[0].c === '18' && P18b.onde.length === 2, '"+18" na última coluna registra o 18; em branco não mexe na classificação');
 
 // ---------- arquivo ----------
 const TXT0 = C.escreverClassind({}); // base vazia (o arquivo real já tem dados do André)
