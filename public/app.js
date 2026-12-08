@@ -866,8 +866,15 @@ async function chLoad() {
 }
 // 6F: com o chat aberto, a página de trás fica travada no lugar (no celular ela "pulava" ao enviar mensagem ou abrir o teclado).
 const PLOCK = { on: false, y: 0 };
-function lockPage() { if (PLOCK.on) return; PLOCK.on = true; PLOCK.y = scrollY; Object.assign(document.body.style, { position: 'fixed', top: -PLOCK.y + 'px', left: '0', right: '0', width: '100%' }); }
-function unlockPage() { if (!PLOCK.on) return; PLOCK.on = false; Object.assign(document.body.style, { position: '', top: '', left: '', right: '', width: '' }); try { scrollTo({ top: PLOCK.y, behavior: 'instant' }); } catch (e) { scrollTo(0, PLOCK.y); } }
+// 08/12/2026: o body travado fica do TAMANHO DA TELA (top 0 · bottom 0 · overflow hidden) e a posição vai em body.scrollTop.
+// Antes ele ia inteiro para cima (top: -Y) com a altura da página toda (508 cards): no iPhone isso virava uma camada gigante
+// e o Safari caía ("Um problema ocorreu repetidamente") ao mexer no chat.
+const PLOCK_CSS = ['position', 'top', 'left', 'right', 'bottom', 'width', 'overflow'];
+function lockPage() { if (PLOCK.on) return; PLOCK.on = true; PLOCK.y = scrollY;
+  Object.assign(document.body.style, { position: 'fixed', top: '0', left: '0', right: '0', bottom: '0', width: '100%', overflow: 'hidden' });
+  document.body.scrollTop = PLOCK.y; }
+function unlockPage() { if (!PLOCK.on) return; PLOCK.on = false; for (const k of PLOCK_CSS) document.body.style[k] = '';
+  try { scrollTo({ top: PLOCK.y, behavior: 'instant' }); } catch (e) { scrollTo(0, PLOCK.y); } }
 dChat.addEventListener('close', unlockPage);
 async function openChat() {
   if (!SESSION) { askLogin('chat'); return; }

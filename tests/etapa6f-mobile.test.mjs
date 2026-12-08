@@ -57,7 +57,7 @@ ok(tm.defaultPrevented, 'enquanto o dedo está no botão, a página não rola (i
 // chat: trava a página e rola por dentro
 w.scrollY = 1234; PAGE = 0;
 fab.click(); await sleep(200);
-ok($('dChat').open && w.document.body.style.position === 'fixed' && w.document.body.style.top === '-1234px', 'chat aberto: a página de trás fica travada no lugar');
+ok($('dChat').open && w.document.body.style.position === 'fixed' && w.document.body.style.top === '0px' && w.document.body.style.bottom === '0px' && w.document.body.style.overflow === 'hidden', 'chat aberto: a página de trás fica travada no lugar');
 let inner = 0; $('chLog').scrollTo = () => { inner++; };
 $('chIn').value = 'quero algo estranho'; $('chForm').requestSubmit(); await sleep(150);
 ok(PAGE === 0 && inner >= 1, 'enviar mensagem rola só dentro do chat (a página não se mexe)');
