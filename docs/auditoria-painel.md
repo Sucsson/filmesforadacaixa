@@ -129,3 +129,19 @@ Código: `functions/_negocio.js`. Tudo em horário de Brasília, sem as contas d
 | Coorte | mês do 1º pagamento; mês k = % que tem pagamento aprovado nos 33 dias até a data do 1º pagamento + k meses |
 | Funil | contas criadas no período (etapas 3–10, até hoje); etapas 1–2 e paywall/checkout também por navegador no período. Paywall da conta = chegou à 3ª indicação ou foi direto ao checkout; checkout = histórico "pending" ou qualquer pagamento; pagamento aprovado preenche checkout/paywall de quem assinou direto |
 | Projeções | pagantes(m+1) = pagantes(m) × (1 − churn mensal de 90 dias) + novos por mês (média de 90 dias); preço fixo, sem sazonalidade |
+
+## 9. Relatório final da especificação (08/12/2026)
+
+**Implementado:** Fase 1 (auditoria e correções), Fase 2 (coleta: histórico de assinatura, pagamentos locais, origem/UTM/aparelho, eventos do funil e do catálogo, cortesias com motivo), Fase 3 (visão geral com períodos e variação, financeiro completo, assinantes com ficha e coortes, funil de 10 etapas, custos e CAC), Fase 4 (uso, sorteador, experiência grátis, catálogo, comunidade, cortesias), Fase 5 (alertas com histórico, comparativos, IA sobre os dados, aquisição, menu nos 10 módulos).
+
+**Já existia e foi reaproveitado:** Avisos (🔔), aba Supabase, Métricas do funil da trilha, Financeiro e cobranças do MP, Leads, Comunidade/moderação, Chat com IA (custos), Créditos, Onde assistir, Sugestões, Grau de Feijão, Instagram, Cortesias e créditos, tabelas metrics/events/free_picks/posts/hypes/credit_ledger.
+
+**Estruturas novas:** etapa8.sql (sub_history, payments, courtesies, visitors, user_origin, metrics.ref/dev, fdc_coleta), etapa9.sql (mkt_costs, fdc_ativos, fdc_funil), etapa10.sql (fdc_uso), etapa11.sql (alerts). Módulos: _analitica, _negocio, _negocio_dados, _uso, _alertas, _painel_ia.
+
+**Operacionais agora (dados reais):** MRR/ARR, pagantes, novos, cancelamentos, renovações, recusas, inadimplência, receitas separadas (bruto, taxas, reembolsos, estornos, líquido, extraordinárias), cadastros e conversão, funil por conta, ativos 7/30 e DAU/WAU/MAU (dias logados desde a Etapa 5), comunidade, completude do acervo, alertas financeiros e técnicos.
+
+**Aguardando coleta/amostra:** origem/campanha/aparelho por conta (só contas novas desde 08/12/2026), eventos do catálogo e do paywall (desde 08/12/2026), CAC (depende de lançar custos), churn/LTV/coortes/projeções (amostra pequena: baixa confiança), alertas comerciais (precisam de volume mínimo de 5 por semana).
+
+**Limitações conhecidas:** sessões e tempo de tela não são medidos (um registro por navegador, por ação, por dia); sorteios contados por dia de uso; o acervo não tem imagem nem classificação indicativa; navegadores diferentes da mesma pessoa contam separados nos eventos anônimos.
+
+**Dependem de serviços externos:** e-mails de login (Supabase Auth) não geram evento de falha; disponibilidade em streaming depende da conferência manual (Gemini); custos de marketing precisam ser lançados à mão (sem integração com Meta/Google Ads).

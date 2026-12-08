@@ -187,6 +187,7 @@ details.igp summary small{flex-basis:100%;color:var(--mute);font-size:12.5px}
 .bizf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.bizf .seg{margin:0}.bizf input[type=date]{width:auto;min-height:36px;font-size:13px;padding:0 8px}.bizf .go2{margin:0;min-height:36px;padding:0 14px;font-size:13px}
 .bizk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;margin:14px 0 18px}.bizk .kpi .v{font-size:28px}.bizk .kpi .k{padding-right:64px}.fxr[hidden]{display:none}.bizk .tag{position:absolute;top:12px;right:12px;font:600 10.5px Inter,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
 @media(max-width:640px){.bizk{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bizk .kpi{padding:12px 10px}.bizk .kpi .v{font-size:21px}.bizk .kpi .k{padding-right:0;font-size:10.5px;letter-spacing:1px}.bizk .kpi .k i{display:none}.bizk .tag{position:static;display:inline-block;margin-bottom:6px}.bizk .kpi .d{font-size:11.5px}}
+.alc{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;background:var(--card2)}.alc .alf{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:6px 0 4px}.alc .alf>div{flex:1 1 200px}.alc label{margin:0 0 4px}.alc select,.alc input{min-height:38px}.alc .go2{margin:0;min-height:38px}
 .up{color:#7fe0b1}.down{color:var(--rose)}.flat{color:var(--mute)}.kpi a.rl{display:inline-block;margin-top:6px;font-size:12px;color:var(--gold2);text-decoration:none}
 .chg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}.chg h3{margin:0 0 6px;font-size:14px}.chg svg{width:100%;height:auto;display:block}.chg .lg{display:flex;gap:14px;font-size:12px;color:var(--soft);margin:2px 0 6px}.chg .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .low{display:inline-block;font-size:11px;color:var(--gold2);border:1px solid rgba(240,196,60,.4);border-radius:999px;padding:1px 8px;margin-left:6px}
@@ -197,12 +198,16 @@ details.igp summary small{flex-basis:100%;color:var(--mute);font-size:12.5px}
 <div class="drawer" id="drawer"><div class="dhead"><b>Menu</b><button type="button" class="mclose" id="menuX" aria-label="Fechar menu">✕</button></div>
 <a class="back" href="/">← Voltar ao site</a>
 <nav class="nav" id="nav" aria-label="Seções do painel">
-<p class="ng">Geral</p><a href="#avisos"><i>🔔</i>Avisos</a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#visao"><i>📊</i>Visão geral</a><a href="#funil"><i>🎯</i>Funil de conversão</a><a href="#assinantes"><i>👤</i>Assinantes</a><a href="#uso"><i>🧭</i>Uso e produto</a><a href="#acervo"><i>📚</i>Catálogo</a><a href="#metricas"><i>📈</i>Métricas</a><a href="#coleta"><i>🧪</i>Coleta de dados</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
-<p class="ng">Dinheiro</p><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#creditos"><i>🪙</i>Créditos</a>
-<p class="ng">Pessoas</p><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a>
-<p class="ng">Acervo</p><a href="#sugestoes"><i>🫘</i>Sugestões</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><a href="#vod"><i>🎞️</i>Onde assistir</a>
-<p class="ng">Conteúdo</p><a href="#instagram"><i>📸</i>Instagram</a>
-<p class="ng">Ações rápidas</p><a href="#ferramentas"><i>🎁</i>Cortesias e créditos</a></nav></div>
+<p class="ng">1 · Visão geral</p><a href="#visao"><i>📊</i>Visão geral</a><a href="#comparativos"><i>🔁</i>Comparativos</a><a href="#ia"><i>🤖</i>Pergunte aos dados</a>
+<p class="ng">2 · Financeiro</p><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#creditos"><i>🪙</i>Créditos do chat</a>
+<p class="ng">3 · Assinantes</p><a href="#assinantes"><i>👤</i>Assinantes</a><a href="#assinaturas"><i>💳</i>Cobranças no cartão</a><a href="#leads"><i>👥</i>Leads</a>
+<p class="ng">4 · Funil de conversão</p><a href="#funil"><i>🎯</i>Funil de conversão</a><a href="#metricas"><i>📈</i>Funil da trilha</a>
+<p class="ng">5 · Aquisição e marketing</p><a href="#aquisicao"><i>📣</i>Canais e campanhas</a><a href="#instagram"><i>📸</i>Instagram</a>
+<p class="ng">6 · Inteligência de uso</p><a href="#uso"><i>🧭</i>Uso e produto</a><a href="#chat"><i>🤖</i>Chat com IA</a>
+<p class="ng">7 · Catálogo</p><a href="#acervo"><i>📚</i>Acervo e completude</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#sugestoes"><i>🫘</i>Sugestões</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
+<p class="ng">8 · Comunidade</p><a href="#comunidade"><i>💬</i>Moderação</a>
+<p class="ng">9 · Cortesias</p><a href="#ferramentas"><i>🎁</i>Cortesias e créditos</a>
+<p class="ng">10 · Alertas e sistema</p><a href="#avisos"><i>🔔</i>Avisos</a><a href="#alertas"><i>🚨</i>Alertas<b class="sqn" id="alN" hidden></b></a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#coleta"><i>🧪</i>Coleta de dados</a></nav></div>
 </aside><div class="scrim" id="scrim" hidden></div>
 <main>
 <div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><a class="btn bell" href="#avisos" id="bell" aria-label="Avisos">🔔<b id="bellN" hidden></b></a><a class="btn" href="/" id="backSite">← Voltar ao site</a><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
@@ -558,7 +563,7 @@ async function drawBiz() {
   const per = j.periodo;
   document.getElementById('bizPer').innerHTML = `<b>${esc(per.label)}:</b> ${dd(per.from + 'T12:00:00')} a ${dd(per.to + 'T12:00:00')} · comparado com ${dd(per.prev.from + 'T12:00:00')} a ${dd(per.prev.to + 'T12:00:00')}. <b>Estoque</b> = situação no fim do período; <b>fluxo</b> = o que aconteceu dentro dele. Contas do dono fora.`
     + (j.missing && j.missing.length ? ` <span class="low">faltando: ${esc(j.missing.join(', '))} (veja a aba 🗄️ Supabase)</span>` : '');
-  drawBizKpis(j); drawBizCharts(j); drawFunil(j); drawAss(j); drawFin(j); drawUso();
+  drawBizKpis(j); drawBizCharts(j); drawFunil(j); drawAss(j); drawFin(j); drawAquisicao(j); drawComparativos(j); drawUso();
 }
 function drawBizKpis(j) {
   const K = j.kpis, A = j.amostra;
@@ -750,6 +755,79 @@ function drawAcervo(A, el) {
     <div><h3 style="font-size:14px">Por década</h3>${mini(A.decadas, 20)}</div><div><h3 style="font-size:14px">Por nota IMDb</h3>${mini(A.notas)}<h3 style="font-size:14px">Formato</h3>${mini(A.formatos)}</div>
     <div><h3 style="font-size:14px">Por disponibilidade</h3><table class="dt">${Object.entries(V.estados).map(([k, n]) => `<tr><td>${esc(VL[k] || k)}</td><td>${nf(n)}</td></tr>`).join('')}</table><h3 style="font-size:14px">Por plataforma (confirmados)</h3>${mini(V.plataformas)}</div>
     <div><h3 style="font-size:14px">Por ano (mais recentes)</h3>${mini(A.anos)}</div></div>`;
+}
+// Fase 5 do painel: aquisição e marketing, comparativos, perguntas à IA e central de alertas.
+function drawAquisicao(j) {
+  const el = document.getElementById('aqCard'); if (!el) return;
+  const L = j.labels || {}, NV = j.navPorOrigem || {}, C = Object.fromEntries((j.cac.canais || []).map((c) => [c.canal, c]));
+  const ks = [...new Set([...Object.keys(NV), ...(j.canais || []).map((c) => c.canal)])];
+  const row = (k) => { const c = (j.canais || []).find((x) => x.canal === k) || {}, n = NV[k] || {}, cu = C[k] || {};
+    return `<tr><td>${esc(L[k] || k)}</td><td>${nf(n.visitantes || 0)}</td><td>${nf(n.iniciaram || 0)}</td><td>${nf(c.cadastros || 0)}</td><td>${nf(c.assinaram || 0)}</td><td>${pc(c.conversao)}</td><td>${pc(c.retencao)}</td><td>${cu.custo ? brl(cu.custo) : '—'}</td><td>${brl2(cu.cac)}</td></tr>`; };
+  el.innerHTML = `<p class="msg">Canais pela origem da 1ª visita (link com UTM, navegador do Instagram, indicação, Google…). Visitantes e "iniciaram" são navegadores no período; cadastros, assinaturas e retenção são contas desde sempre (origem registrada desde 08/12/2026, as mais antigas ficam em "Sem registro"). Nenhuma origem é atribuída sem evidência.</p>
+  <div style="overflow-x:auto"><table class="dt" style="min-width:680px"><tr><th>Canal</th><th>Visitantes</th><th>Iniciaram cadastro</th><th>Cadastros</th><th>Assinaram</th><th>Conversão</th><th>Ainda pagam</th><th>Custo no período</th><th>CAC</th></tr>${ks.map(row).join('') || '<tr><td colspan="9">Sem dados ainda.</td></tr>'}</table></div>
+  <p class="mnote">Campanhas: use links como <b style="word-break:break-all">pipocacomfeijao.com.br/?utm_source=instagram&amp;utm_medium=reels&amp;utm_campaign=nome</b>. O funil por campanha está em 🎯 Funil de conversão › Campanha; os custos se lançam no 💰 Financeiro; as pautas e o desempenho dos vídeos, em 📸 Instagram.</p>`;
+}
+function drawComparativos(j) {
+  const el = document.getElementById('cmpCard'); if (!el) return;
+  const K = j.kpis, per = j.periodo, M = j.meses || [];
+  const INV = new Set(['churn', 'cancelamentos', 'cac']);
+  const NM = { mrr: ['MRR', 'brl'], arr: ['ARR', 'brl'], pagantes: ['Assinantes pagantes'], novos: ['Novos assinantes'], cancelamentos: ['Cancelamentos'], churn: ['Churn', 'pct'], retencao: ['Retenção', 'pct'], arpu: ['ARPU', 'brl'], cac: ['CAC', 'brl'], ativos7: ['Ativos 7 dias'], ativos30: ['Ativos 30 dias'], cadastros: ['Cadastros'], conversao: ['Conversão', 'pct'], recebido: ['Recebido (bruto)', 'brl'], liquido: ['Líquido', 'brl'] };
+  const fmt = (v, t) => (v == null ? '—' : t === 'brl' ? brl(v) : t === 'pct' ? pc(v) : nf(v, Number.isInteger(v) ? 0 : 1));
+  const rows = Object.entries(NM).filter(([k]) => K[k]).map(([k, [n, t]]) => { const x = K[k]; const d = x.delta; const good = d == null || !d ? null : INV.has(k) ? d < 0 : d > 0;
+    return { k, n, html: `<tr><td>${n}</td><td>${fmt(x.v, t)}</td><td>${fmt(x.prev, t)}</td><td class="${good == null ? 'flat' : good ? 'up' : 'down'}">${d == null ? '—' : !d ? '=' : (d > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(d), t)}${x.deltaPct != null && d ? ' (' + nf(Math.abs(x.deltaPct), 1) + '%)' : ''}</td></tr>`, good }; });
+  const piorou = rows.filter((r) => r.good === false).map((r) => r.n), melhorou = rows.filter((r) => r.good === true).map((r) => r.n);
+  const cur = M[M.length - 1], ant = M[M.length - 2], tres = M.slice(-4, -1);
+  const avg = (k) => (tres.length ? tres.reduce((a, m) => a + (m[k] || 0), 0) / tres.length : null);
+  const MI = [['bruto', 'Recebido (bruto)', 'brl'], ['liquido', 'Líquido', 'brl'], ['pagantes', 'Pagantes no fim do mês'], ['novos', 'Novos assinantes'], ['cancelamentos', 'Cancelamentos'], ['cadastros', 'Cadastros'], ['conversao', 'Conversão dos cadastros', 'pct'], ['ativos', 'Usuários ativos']];
+  el.innerHTML = `<p class="msg"><b>${esc(per.label)}</b> (${dd(per.from + 'T12:00:00')} a ${dd(per.to + 'T12:00:00')}) × período anterior do mesmo tamanho (${dd(per.prev.from + 'T12:00:00')} a ${dd(per.prev.to + 'T12:00:00')}). Troque o período no filtro da Visão geral.</p>
+  <div class="grid2"><div><table class="dt"><tr><th>Indicador</th><th>Período</th><th>Anterior</th><th>Variação</th></tr>${rows.map((r) => r.html).join('')}</table></div>
+  <div><p><b class="down">▼ Pioraram:</b> ${piorou.length ? piorou.join(', ') : 'nenhum'}.</p><p><b class="up">▲ Melhoraram:</b> ${melhorou.length ? melhorou.join(', ') : 'nenhum'}.</p>
+  ${cur ? `<h3 style="font-size:14px;margin:12px 0 4px">Mês a mês</h3><table class="dt"><tr><th></th><th>${MESL(cur.mes)} <small>(até hoje)</small></th><th>${ant ? MESL(ant.mes) : '—'}</th><th>Média dos 3 anteriores</th></tr>${MI.map(([k, n, t]) => `<tr><td>${n}</td><td>${fmt(cur[k], t)}</td><td>${ant ? fmt(ant[k], t) : '—'}</td><td>${tres.length ? fmt(Math.round(avg(k) * 10) / 10, t) : '—'}</td></tr>`).join('')}</table><p class="mnote">O mês atual ainda não terminou: compare com cuidado.${j.amostra.jaPagaram < 30 ? ' Amostra pequena: variações grandes podem ser 1 ou 2 pessoas.' : ''}</p>` : ''}</div></div>`;
+}
+const IAQ = ['Qual foi o principal gargalo de conversão neste mês?', 'Qual canal trouxe mais assinantes?', 'Qual canal trouxe os assinantes com maior retenção?', 'Quantos usuários estão próximos de atingir o limite gratuito?', 'Qual funcionalidade gera maior engajamento?', 'Qual foi a evolução da receita em relação ao mês anterior?', 'Qual foi a taxa de cancelamento?', 'Quais indicadores apresentaram piora?', 'Quais foram as principais mudanças no comportamento dos usuários?', 'Quais oportunidades de crescimento aparecem nos dados?'];
+const mdl = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>').replace(/^\s*[-•]\s+/gm, '• ').replace(/\n/g, '<br>');
+function drawIA() {
+  const el = document.getElementById('iaCard'); if (!el || el.dataset.on) return; el.dataset.on = '1';
+  el.innerHTML = `<p class="msg">Pergunte sobre os números do Painel. A IA só lê o resumo calculado aqui (sem e-mails), no período escolhido na Visão geral; diz de onde vem cada número, separa fatos de hipóteses e não muda nada no sistema. Até 40 perguntas por dia.</p>
+  <div class="seg" style="display:flex;flex-wrap:wrap;border-radius:14px">${IAQ.map((q) => `<button type="button" data-iaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  <label for="iaIn">Sua pergunta</label><textarea id="iaIn" rows="2" maxlength="600" style="width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:10px;font:500 15px Inter,sans-serif" placeholder="Ex.: o que mudou nos cancelamentos este mês?"></textarea>
+  <button type="button" id="iaGo">Perguntar</button><div id="iaOut" class="fich" hidden></div>`;
+  const ask = async (q) => { const out = document.getElementById('iaOut'); out.hidden = false; out.innerHTML = '⏳ Analisando os dados…'; document.getElementById('iaGo').disabled = true;
+    const r = await fetch('/api/admin/ia', { method: 'POST', headers: H, body: JSON.stringify({ pergunta: q, p: BIZ.p, from: BIZ.from, to: BIZ.to }) }).then((x) => x.json()).catch(() => ({ msg: 'Sem conexão.' }));
+    document.getElementById('iaGo').disabled = false;
+    out.innerHTML = r.resposta ? `<p class="msg">Pergunta: <b>${esc(q)}</b></p>${mdl(r.resposta)}<p class="mnote">Resposta gerada por IA a partir dos dados do Painel. Confira os números nas seções antes de decidir.</p>` : esc(r.msg || 'Não consegui responder agora.'); };
+  el.querySelectorAll('[data-iaq]').forEach((b) => b.onclick = () => { document.getElementById('iaIn').value = b.dataset.iaq; ask(b.dataset.iaq); });
+  document.getElementById('iaGo').onclick = () => { const q = document.getElementById('iaIn').value.trim(); if (q.length >= 4) ask(q); };
+}
+let AL = { d: 30, g: '', s: 'abertos' }, AL_D = null;
+const GRAV = { critica: ['🔴', 'Crítica'], alta: ['🟠', 'Alta'], media: ['🟡', 'Média'], baixa: ['🔵', 'Baixa'] };
+const ALST = { aberto: 'Aberto', em_andamento: 'Em andamento', resolvido: 'Resolvido', ignorado: 'Ignorado' };
+const ALTP = { financeiro: '💰 Financeiro', comercial: '📈 Comercial', tecnico: '🛠️ Técnico' };
+async function drawAlertas(reload = true) {
+  const el = document.getElementById('alCard'); if (!el) return;
+  if (reload || !AL_D) { el.innerHTML = '<p class="msg">Conferindo os dados…</p>'; AL_D = await fetch('/api/admin/alertas', { headers: H }).then((x) => x.json()).catch(() => ({ erro: 'rede', alertas: [] })); }
+  const j = AL_D;
+  if (j.missing) { el.innerHTML = '<p class="msg">Rode o <b>etapa11.sql</b> na aba 🗄️ Supabase para ligar a central de alertas com histórico. Até lá, os avisos do 🔔 continuam funcionando.</p>'; return; }
+  const lim = Date.now() - AL.d * 864e5;
+  const L = (j.alertas || []).filter((a) => new Date(a.ocorreu_em) >= lim && (!AL.g || a.gravidade === AL.g) && (AL.s === 'todos' || (AL.s === 'abertos' ? ['aberto', 'em_andamento'].includes(a.status) : a.status === AL.s)));
+  const abertos = (j.alertas || []).filter((a) => ['aberto', 'em_andamento'].includes(a.status));
+  const nb = document.getElementById('alN'); if (nb) { const n = abertos.filter((a) => a.gravidade === 'critica' || a.gravidade === 'alta').length; nb.hidden = !n; nb.textContent = n; }
+  const seg = (vals, cur, at) => `<div class="seg">${vals.map(([v, l]) => `<button type="button" data-${at}="${v}" class="${String(v) === String(cur) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  el.innerHTML = `<div class="tot">${Object.entries(GRAV).map(([g, [i, n]]) => `<div><b>${abertos.filter((a) => a.gravidade === g).length}</b><span>${i} ${n.toLowerCase()} em aberto</span></div>`).join('')}</div>
+  ${seg([[7, '7 dias'], [30, '30 dias'], [90, '90 dias'], [180, '180 dias']], AL.d, 'ald')}${seg([['', 'Todas'], ['critica', 'Crítica'], ['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa']], AL.g, 'alg')}${seg([['abertos', 'Em aberto'], ['resolvido', 'Resolvidos'], ['ignorado', 'Ignorados'], ['todos', 'Todos']], AL.s, 'als')}
+  ${j.erro ? `<p class="msg">Não consegui conferir tudo agora (${esc(j.erro)}).</p>` : ''}
+  ${L.length ? `<div class="alst">${L.map((a) => `<div class="alc"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${GRAV[a.gravidade][0]} ${esc(a.titulo)}</b><span class="chip pend">${ALTP[a.tipo] || a.tipo}</span><span class="chip ${a.status === 'resolvido' ? 'ok' : a.status === 'ignorado' ? 'off' : 'soon'}">${ALST[a.status]}</span><small class="msg">${new Date(a.ocorreu_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · gravidade ${GRAV[a.gravidade][1].toLowerCase()}</small></div>
+    <p style="margin:6px 0">${esc(a.descricao || '')}</p>
+    <div class="alf"><div><label>Status</label><select data-als2="${a.id}">${Object.entries(ALST).map(([v, l]) => `<option value="${v}"${v === a.status ? ' selected' : ''}>${l}</option>`).join('')}</select></div><div><label>Resolução</label><input data-alr="${a.id}" value="${esc(a.resolucao || '')}" placeholder="O que foi feito"></div><button type="button" class="go2" data-alsv="${a.id}">Salvar</button></div>
+    <small class="msg">${a.responsavel ? 'Responsável: ' + esc(a.responsavel) : ''}${a.resolved_at ? ' · resolvido em ' + dd(a.resolved_at) : ''}</small></div>`).join('')}</div>` : '<div class="avok">✅ Nenhum alerta com esses filtros.</div>'}
+  <p class="mnote">Os alertas são conferidos sempre que o Painel abre. Financeiros: pagamento recusado, cobrança pendente há mais de 3 dias, falha de renovação, aumento de inadimplência, reembolso e estorno. Comerciais (últimos 7 dias × 7 anteriores, só com volume mínimo de 5 na semana anterior): queda de conversão, aumento de cancelamentos, redução de cadastros, queda de ativos, redução de uso; e altas de cadastros e assinantes. Técnicos: falhas de pagamento, chat, e-mail, catálogo e integrações. O mesmo acontecimento nunca vira dois alertas.</p>`;
+  el.querySelectorAll('[data-ald]').forEach((b) => b.onclick = () => { AL.d = +b.dataset.ald; drawAlertas(false); });
+  el.querySelectorAll('[data-alg]').forEach((b) => b.onclick = () => { AL.g = b.dataset.alg; drawAlertas(false); });
+  el.querySelectorAll('[data-als]').forEach((b) => b.onclick = () => { AL.s = b.dataset.als; drawAlertas(false); });
+  el.querySelectorAll('[data-alsv]').forEach((b) => b.onclick = async () => { const id = b.dataset.alsv; b.disabled = true; b.textContent = 'Salvando…';
+    const st = el.querySelector(`[data-als2="${id}"]`).value, rs = el.querySelector(`[data-alr="${id}"]`).value;
+    const r = await fetch('/api/admin/alertas', { method: 'POST', headers: H, body: JSON.stringify({ id: +id, status: st, resolucao: rs }) }).then((x) => x.json()).catch(() => ({}));
+    if (r.ok) { const a = AL_D.alertas.find((x) => String(x.id) === id); Object.assign(a, { status: st, resolucao: rs, responsavel: 'você', resolved_at: st === 'resolvido' ? new Date().toISOString() : null }); drawAlertas(false); } else { b.disabled = false; b.textContent = 'Erro, tentar de novo'; } });
 }
 // Coleta de dados (Fase 2 do painel de inteligência): o que está sendo registrado, para conferir com o uso real.
 // Fonte: /api/admin/coleta (supabase/etapa8.sql, função fdc_coleta). Os indicadores de negócio usam esses dados na Fase 3.
@@ -1112,9 +1190,13 @@ async function load(openGift = false) {
   const novos = L.filter((x) => mkey(x.created_at) === curM).length, conv = L.length ? (L.filter((x) => x.sub && x.sub.active && x.sub.status !== 'manual').length / L.length) * 100 : 0; // pagantes com conta ÷ cadastros (mesma população)
   const kpi = (icon, k, v, d, c, hl) => `<div class="kpi${hl ? ' hl' : ''}" style="--c:${c}"><div class="k"><i>${icon}</i>${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
   app.innerHTML = `<section class="sec" id="avisos"><div class="sech"><h2>🔔 Avisos</h2><span>o que precisa de você e as novidades</span></div><div class="card" id="avCard"><p class="msg">Carregando…</p></div></section>
+  <section class="sec" id="alertas"><div class="sech"><h2>🚨 Alertas e sistema</h2><span>histórico de alertas financeiros, comerciais e técnicos</span></div><div class="card" id="alCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="supabase"><div class="sech"><h2>🗄️ Supabase</h2><span>arquivos para copiar do GitHub e colar no SQL Editor</span></div><div class="card" id="sqlCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="visao"><div class="sech"><h2>📊 Visão geral</h2><span>saúde do negócio no período</span></div><div class="card" id="bizFilt"></div><div id="bizKpis"><p class="msg">Carregando…</p></div><div class="card" id="bizCharts"></div></section>
+  <section class="sec" id="comparativos"><div class="sech"><h2>🔁 Comparativos</h2><span>período × anterior e mês a mês</span></div><div class="card" id="cmpCard"><p class="msg">Carregando…</p></div></section>
+  <section class="sec" id="ia"><div class="sech"><h2>🤖 Pergunte aos dados</h2><span>diagnósticos com IA a partir dos números do Painel</span></div><div class="card" id="iaCard"></div></section>
   <section class="sec" id="funil"><div class="sech"><h2>🎯 Funil de conversão</h2><span>da visita à assinatura, no período</span></div><div class="card" id="funCard"><p class="msg">Carregando…</p></div></section>
+  <section class="sec" id="aquisicao"><div class="sech"><h2>📣 Aquisição e marketing</h2><span>canais, campanhas, conversão, retenção e CAC</span></div><div class="card" id="aqCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="assinantes"><div class="sech"><h2>👤 Assinantes</h2><span>indicadores, coortes e ficha de cada um</span></div><div class="card" id="assCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="uso"><div class="sech"><h2>🧭 Uso e produto</h2><span>uso do site, sorteador, experiência grátis, catálogo, comunidade e cortesias · mesmo período da Visão geral</span></div><div id="usoCard"><div class="card"><p class="msg">Carregando…</p></div></div></section>
   <section class="sec" id="acervo"><div class="sech"><h2>📚 Catálogo</h2><span>o acervo em números e a completude das informações</span></div><div class="card" id="acvCard"><p class="msg">Carregando…</p></div></section>
@@ -1145,7 +1227,7 @@ async function load(openGift = false) {
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';

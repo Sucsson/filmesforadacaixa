@@ -9,7 +9,7 @@ import TEC from '../_tecnica.js';
 // · 19 bastidores (curiosidade curta, '' se não houver) · 20 ficha técnica ({di, ro, el, ps, pr, ba, cu, cf} ou '').
 const tec = (t) => { const f = TEC[t]; if (!f) return ''; const o = {}; for (const k of ['di', 'ro', 'el', 'ps', 'pr', 'ba', 'cu', 'cf']) if (f[k]) o[k] = f[k]; return o; };
 const WITH_MOODS = CATALOG.map((d) => [...d, ...(CUR[d[0]] || ['', 'E', '', '', '']), INCL[d[0]] || '', ADAPT[d[0]] || '', BAST[d[0]] || '', tec(d[0])]);
-import { json, getUser, canSeeCatalog } from '../_lib.js';
+import { json, getUser, canSeeCatalog, notify } from '../_lib.js';
 import { vodPublic } from '../_vod.js';
 import { grauPublico } from '../_grau.js';
 // 21: plataformas com confirmação em dia no Brasil (só nomes, veja _vod.js). Calculado a cada pedido, porque a confirmação vence.
@@ -20,5 +20,10 @@ export const onRequestGet = async ({ request, env }) => {
   if (!user) return json({ error: 'login' }, 401);
   if (!(await canSeeCatalog(user, env))) return json({ error: 'assinatura' }, 403);
   const now = Date.now();
-  return json(WITH_MOODS.map((d) => [...d, vodPublic(d[0], now).p, grauPublico(d[0])]));
+  try {
+    return json(WITH_MOODS.map((d) => [...d, vodPublic(d[0], now).p, grauPublico(d[0])]));
+  } catch (e) { // falha ao montar o catálogo: registra para a central de alertas e devolve erro
+    await notify(env, 'erro_catalogo', 'Falha ao carregar o catálogo', [String(e.message || e).slice(0, 300)], 'erro');
+    return json({ error: 'catalogo' }, 500);
+  }
 };

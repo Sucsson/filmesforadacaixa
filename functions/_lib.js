@@ -224,6 +224,10 @@ async function magicLink(env, email, site) {
   } catch (e) { console.log('generate_link erro', String(e)); return null; }
 }
 
+// Falha no envio de e-mail vira um evento (central de alertas, Fase 5 do painel). Sem o endereço da pessoa.
+async function mailError(env, msg) {
+  await db(env, 'events', { method: 'POST', body: [{ kind: 'erro_email', level: 'erro', detail: String(msg).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e-mail]').slice(0, 300) }] }).catch(() => {});
+}
 export async function sendWelcome(env, email, opts = {}) {
   if (!env.RESEND_API_KEY || !email || !email.includes('@')) return false;
   const site = (env.SITE_URL || 'https://pipocacomfeijao.com.br').replace(/\/$/, '');
@@ -263,9 +267,9 @@ Você pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder 
         text: `Bem-vindo ao acervo completo do Pipoca com Feijão!\n\nSua assinatura está ativa. A partir de agora você tem:\n- Indicações ilimitadas para sortear filmes\n- Mais de 500 filmes inusitados de mais de 40 países\n- Curiosidades de bastidores dos filmes\n- Busca personalizada e filtros exclusivos\n- Comunidade com resenhas, discussões e HYPAR\n- Novos títulos e curiosidades toda semana\n\nEntrar no acervo: ${link}\n\nO link já entra na sua conta e vale por 1 hora. Depois, é só abrir ${site} e entrar com este e-mail (${email}).\n\nVocê pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder este e-mail.`,
       }),
     });
-    if (!r.ok) console.log('resend', r.status, (await r.text()).slice(0, 200));
+    if (!r.ok) { const t = (await r.text()).slice(0, 200); console.log('resend', r.status, t); await mailError(env, 'HTTP ' + r.status + ': ' + t); }
     return r.ok;
-  } catch (e) { console.log('resend erro', String(e)); return false; }
+  } catch (e) { console.log('resend erro', String(e)); await mailError(env, String(e.message || e)); return false; }
 }
 
 // ---------- avisos para o dono ----------
