@@ -173,3 +173,4 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - Regra do André (08/12/2026): quando só 1 IA identifica plataforma ou as fontes divergem, quem confere é ELE, pessoalmente. Esses filmes vão para "Para você conferir", no Mapa de disponibilidade (VOD) do Painel: ele marca onde achou (e o tipo), ou "Não achei em nenhuma", e o Painel grava em functions/_onde.js (rota POST /api/admin/vod). O Claude não desempata esses casos por conta própria.
 
 - 08/12/2026: subtítulo do topo trocado para "Pra quem já enjoou de feijão com arroz e quer ir além da pipoca com sal" (sem ponto final, como o André escreveu).
+- 08/12/2026: selo do Grau de Feijão sem o texto "com feijão" (fica mascote + nota + medidor). Mascote redesenhado como grão de feijão de verdade (formato de rim, "olhinho" claro na curva, brilho, olhos grandes, bochechas) e os 10 grãos do medidor também em formato de feijão.
