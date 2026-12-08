@@ -36,6 +36,8 @@ export const ESTADOS = {
   vencido: 'Vencido', divergente: 'Divergente',
 };
 
+// Divergência em que só uma das fontes achou plataforma (a outra: nenhuma / não confirmou)
+export const soUma = (div) => /^Só 1 IA/.test(div || '') || /: (?:nenhuma|não confirmou)\b/.test(div || '');
 const dayMs = (s) => Date.parse(String(s) + 'T12:00:00-03:00');
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 
@@ -75,7 +77,8 @@ export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATA
     .sort((a, b) => (b.rec * 2 + b.sav) - (a.rec * 2 + a.sav) || W[b.st] - W[a.st] || a.t.localeCompare(b.t, 'pt'));
   return {
     total,
-    counts: { ...Object.fromEntries(Object.entries(by).map(([k, v]) => [k, v.length])), uma: by.divergente.filter((x) => /^Só 1 IA/.test(x.div || '')).length },
+    counts: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, v.length])),
+    uma: by.divergente.filter((x) => soUma(x.div)).length, // parte dos divergentes em que só 1 fonte achou plataforma
     coverage: total ? Math.round((conf / total) * 1000) / 10 : 0,       // % com plataforma confirmada
     checked: total ? Math.round(((conf + by.nao_confirmado.length) / total) * 1000) / 10 : 0, // % conferido e em dia
     platforms: Object.entries(plat).sort((a, b) => b[1] - a[1]).map(([s, n]) => ({ s, n })),
@@ -83,7 +86,7 @@ export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATA
     confirmed: by.confirmado.sort((a, b) => a.t.localeCompare(b.t, 'pt')),
     stale: [...by.vencido, ...by.divergente],
     // Para o dono conferir pessoalmente: só 1 IA identificou ou as fontes divergem (com o que cada uma disse)
-    conferir: by.divergente.map((x) => ({ t: x.t, div: x.div, uma: /^Só 1 IA/.test(x.div || ''), br: ((O[x.t] || {}).br || []).filter((b) => b && b.s).map((b) => ({ s: b.s, t: b.t || 'assinatura' })), rec: x.rec, sav: x.sav }))
+    conferir: by.divergente.map((x) => ({ t: x.t, div: x.div, uma: soUma(x.div), br: ((O[x.t] || {}).br || []).filter((b) => b && b.s).map((b) => ({ s: b.s, t: b.t || 'assinatura' })), rec: x.rec, sav: x.sav }))
       .sort((a, b) => (b.rec * 2 + b.sav) - (a.rec * 2 + a.sav) || a.t.localeCompare(b.t, 'pt')),
     lista: PLATAFORMAS, tipos: TIPOS,
     queue,

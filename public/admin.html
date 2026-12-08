@@ -81,7 +81,8 @@ ul{list-style:none;margin:0;padding:0}
 li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .e{flex:1 1 220px;min-width:0;word-break:break-all}.e small{display:block;color:var(--mute);font-size:12.5px;word-break:normal}
 .chip{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--cond);letter-spacing:1.3px;text-transform:uppercase;padding:0;background:none!important;white-space:nowrap;cursor:default;user-select:none}
-.vpl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.vp{display:inline-flex;align-items:center;gap:6px;font-size:13px}.vp{white-space:nowrap}.vpo{flex-wrap:wrap;white-space:normal}.vpo select[data-k=add]{max-width:160px}.vp input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}.vp select{width:auto;min-width:0;min-height:0;font-size:12px;padding:3px 6px;border-radius:6px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
+.vpl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.vp{display:inline-flex;align-items:center;gap:6px;font-size:13px}.vodt button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;color:inherit;font:inherit;cursor:pointer;min-height:0}.vodt button:hover{border-color:var(--gold2)}.vodt button[aria-pressed=true]{border-color:var(--gold2);box-shadow:0 0 0 2px color-mix(in oklab,var(--gold2) 35%,transparent)}.vlh{font-size:14px;margin:12px 0 6px}.vbusca{font-size:12px;color:var(--soft)}.vbusca a{color:var(--gold2)}
+.vp{white-space:nowrap}.vpo{flex-wrap:wrap;white-space:normal}.vpo select[data-k=add]{max-width:160px}.vp input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}.vp select{width:auto;min-width:0;min-height:0;font-size:12px;padding:3px 6px;border-radius:6px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
 .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in oklab,currentColor 22%,transparent)}
 .ok{background:rgba(63,179,127,.16);color:#7fe0b1}.soon{background:rgba(240,196,60,.16);color:var(--gold2)}.off{background:rgba(255,255,255,.08);color:var(--soft)}
 .pend{background:rgba(79,163,168,.16);color:#9fd8db}.exp{background:rgba(255,143,163,.12);color:var(--rose)}.d7{background:rgba(240,196,60,.2);color:var(--gold2)}
@@ -934,13 +935,17 @@ async function drawVod() {
   const dem = (x) => [x.rec ? x.rec + ' ' + (x.rec === 1 ? 'indicação' : 'indicações') : '', x.sav ? x.sav + ' ' + (x.sav === 1 ? 'lista' : 'listas') : ''].filter(Boolean).join(' · ');
   const row = (x) => `<li><div class="e">${esc(x.t)}<small>conferido: ${dt(x.at)}${x.p && x.p.length ? ' · ' + esc(x.p.join(', ')) : ''}${dem(x) ? ' · <b>' + dem(x) + '</b>' : ''}${x.div ? ' · ' + esc(x.div) : ''}</small></div><span class="chip ${ST[x.st][1]}">${ST[x.st][0]}</span></li>`;
   const tsel = (v) => `<select data-k="t" aria-label="Tipo">${(j.tipos || ['assinatura']).map((t) => `<option${t === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  const BUSCA = [['Prime Video', 'https://www.primevideo.com/search/ref=atv_nb_sug?phrase='], ['Netflix', 'https://www.netflix.com/search?q='], ['HBO Max', 'https://play.hbomax.com/search?q='], ['Disney+', 'https://www.disneyplus.com/pt-br/search?q='], ['Apple TV', 'https://tv.apple.com/br/search?term='], ['Globoplay', 'https://globoplay.globo.com/busca/?q='], ['MUBI', 'https://mubi.com/pt/br/search/films?query='], ['Looke', 'https://www.looke.com.br/search?q='], ['Google', 'https://www.google.com/search?q=onde+assistir+']];
+  const busca = (t) => { const q = encodeURIComponent(t.replace(/\s*\(\d{4}\)\s*$/, '').replace(/\s*\([^)]*,\s*\d{4}\)\s*$/, '')); return BUSCA.map(([nm, u]) => `<a href="${u}${q}" target="_blank" rel="noopener">${nm}</a>`).join(' · '); };
   const mine = (x) => `<div class="alc" data-titulo="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b><span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span>${dem(x) ? '<small>' + dem(x) + '</small>' : ''}</div>
     <small class="msg">${esc(x.div || '')}</small>
+    <div class="vbusca">Buscar: ${busca(x.t)}</div>
     <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}"> ${esc(b.s)} ${tsel(b.t)}</label>`).join('')}
     <label class="vp vpo">Outra: <select data-k="add" aria-label="Outra plataforma"><option value="">—</option>${(j.lista || []).filter((s) => !x.br.some((b) => b.s === s)).map((s) => `<option>${esc(s)}</option>`).join('')}</select> ${tsel('assinatura')}</label></div>
     <div class="lbtns"><button type="button" data-a="salvar">Salvar onde achei</button><button type="button" data-a="nenhuma">Não achei em nenhuma</button></div></div>`;
   el.innerHTML = `<h2>Mapa de disponibilidade (VOD)</h2>
-  <div class="tot"><div><b>${n(j.total)}</b><span>filmes no catálogo</span></div><div><b>${n(c.confirmado)}</b><span>com plataforma confirmada</span></div><div><b>${pc(j.coverage)}</b><span>cobertura</span></div><div><b>${n(c.nao_confirmado)}</b><span>não encontrado em nenhuma plataforma</span></div><div><b>${n(c.pendente)}</b><span>pendentes (nunca conferidos)</span></div><div><b>${n(c.uma || 0)}</b><span>apenas 1 IA identificou (conferir)</span></div><div><b>${n(c.divergente - (c.uma || 0))}</b><span>divergentes (conferir)</span></div><div><b>${n(c.vencido)}</b><span>vencidos (mais de ${j.validity} dias)</span></div></div>
+  <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (nunca conferidos)'], ['uma', n(j.uma || 0), 'apenas 1 IA identificou (conferir)'], ['div', n(c.divergente - (j.uma || 0)), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`]].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
+  <div id="vodList"></div>
   <p class="msg">Conferência em dia (até ${j.validity} dias) em ${pc(j.checked)} do catálogo. "Não encontrado em nenhuma plataforma" quer dizer que, na última conferência, o filme não foi achado em plataforma alguma; não é indisponibilidade comprovada. No site aparece só o nome das plataformas confirmadas, com ✅, sem links, preços ou tipo de acesso.</p>
   ${j.platforms.length ? '<table class="dt"><tr><th>Plataforma</th><th>Filmes confirmados</th></tr>' + j.platforms.map((p) => `<tr><td>✅ ${esc(p.s)}</td><td>${n(p.n)}</td></tr>`).join('') + '</table>' : ''}
   <h2 style="font-size:15px;margin-top:14px">Para você conferir (${n((j.conferir || []).length)})</h2>
@@ -959,6 +964,26 @@ async function drawVod() {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' }));
     a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
+  // Contadores clicáveis: mostram a lista de filmes daquele estado (só 1 IA e divergentes já com o formulário de conferência)
+  const LT = { todos: 'Todos os filmes', confirmado: 'Com plataforma confirmada', nao_confirmado: 'Não encontrado em nenhuma plataforma', pendente: 'Pendentes (nunca conferidos)', uma: 'Apenas 1 IA identificou', div: 'Divergentes', vencido: 'Vencidos' };
+  const vl = document.getElementById('vodList');
+  el.querySelector('.vodt').onclick = (e) => {
+    const b = e.target.closest('button[data-f]'); if (!b) return;
+    const was = b.getAttribute('aria-pressed') === 'true';
+    el.querySelectorAll('.vodt button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    if (was) { vl.innerHTML = ''; return; }
+    b.setAttribute('aria-pressed', 'true');
+    const f = b.dataset.f;
+    if (f === 'uma' || f === 'div') {
+      const L = (j.conferir || []).filter((x) => (f === 'uma') === !!x.uma);
+      vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3>` + (L.length ? L.map(mine).join('') : '<p class="msg">Nenhum filme aqui. 🎉</p>');
+    } else {
+      const L = (j.all || []).filter((x) => f === 'todos' || x.st === f);
+      vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3>` + (L.length ? '<ul>' + L.map(row).join('') + '</ul>' : '<p class="msg">Nenhum filme aqui.</p>');
+    }
+    vl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  vl.onclick = (e) => document.getElementById('vodMine').onclick(e);
   document.getElementById('vodMine').onclick = async (e) => {
     const btn = e.target.closest('button[data-a]'); if (!btn) return;
     const box = btn.closest('[data-titulo]'), titulo = box.dataset.titulo;

@@ -8,7 +8,7 @@ const O = { 'A (2000)': { at: '2026-12-08', br: [{ s: 'Netflix', t: 'assinatura'
   'B (2001)': { at: '2026-12-08', br: [{ s: 'HBO Max' }, { s: 'Prime Video', t: 'aluguel' }], div: 'ChatGPT: HBO Max · Gemini: Prime Video (aluguel)' }, 'C (2002)': { at: '2026-12-08', br: [] } };
 const R = vodReport(Date.parse('2026-12-09T12:00:00Z'), O, { 'B (2001)': { rec: 3, sav: 0 } }, ['A (2000)', 'B (2001)', 'C (2002)']);
 t(R.conferir.length === 2 && R.conferir[0].t === 'B (2001)' && R.conferir[1].uma && !R.conferir[0].uma, 'lista para conferir: só 1 IA e divergentes, mais procurados primeiro');
-t(R.counts.uma === 1 && R.conferir[0].br[1].t === 'aluguel' && R.lista.includes('Netflix'), 'contagem "só 1 IA" e tipos de cada plataforma');
+t(R.uma === 1 && R.conferir[0].br[1].t === 'aluguel' && R.lista.includes('Netflix'), 'contagem "só 1 IA" e tipos de cada plataforma');
 const file = 'export default {\n' + Object.entries(O).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n};\n';
 const load = (txt) => JSON.parse(txt.slice(txt.indexOf('export default ') + 15).replace(/;\s*$/, ''));
 let o = load(conferirOnde(file, 'A (2000)', [{ s: 'MUBI', t: 'assinatura' }, { s: 'MUBI', t: 'aluguel' }], '2026-12-09'));

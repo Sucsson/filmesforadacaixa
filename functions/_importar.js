@@ -141,7 +141,7 @@ export function combinarOnde(linhas, { atual = null, hoje } = {}) {
         const antes = new Set((e.br || []).map((x) => x.s)), agora = new Set(plataformas.map((x) => x.s));
         const outra = fonteAnt && !fonteAnt.startsWith(n1);
         const concorda = (!antes.size && !agora.size) || [...agora].some((x) => antes.has(x));
-        if (outra && !concorda) { st = 'divergente'; div = `${desc(n1, a)} · antes (${fonteAnt.replace(/\s*\(.*$/, '')}): ${antes.size ? [...antes].join(', ') : 'nenhuma'}`; plataformas = [...plataformas, ...(e.br || []).filter((x) => !agora.has(x.s)).map((x) => ({ s: x.s, t: x.t }))]; }
+        if (outra && !concorda) { st = 'divergente'; uma = !antes.size || !agora.size; div = `${desc(n1, a)} · antes (${fonteAnt.replace(/\s*\(.*$/, '')}): ${antes.size ? [...antes].join(', ') : 'nenhuma'}`; plataformas = [...plataformas, ...(e.br || []).filter((x) => !agora.has(x.s)).map((x) => ({ s: x.s, t: x.t }))]; }
       }
     }
     out.push({ ...base, st, plataformas: plataformas.map(({ ressalva, ...o }) => o), ...(div ? { div } : {}), ...(uma ? { uma: true } : {}) });
