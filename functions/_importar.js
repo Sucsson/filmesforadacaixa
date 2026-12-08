@@ -20,7 +20,8 @@ const ALIAS = {
 const PLAT = Object.fromEntries(PLATAFORMAS.map((p) => [nrm(p), p]));
 const TIPO = { aluguel: 'aluguel', alugar: 'aluguel', rent: 'aluguel', compra: 'compra', comprar: 'compra', buy: 'compra', gratis: 'gratis', gratuito: 'gratis', free: 'gratis', anuncios: 'anuncios', 'com anuncios': 'anuncios', ads: 'anuncios', assinatura: 'assinatura', streaming: 'assinatura' };
 const vazio = (v) => { const t = String(v ?? '').trim(); return !t || t === '?' || t === '—' || t === '-' ? '' : t; };
-const NAO = /^(n[aã]o encontrad[oa]s?|nenhuma?|indispon[ií]vel|n\/a|nada)$/i;
+// Respostas que querem dizer "nenhuma plataforma" (as IAs escrevem de vários jeitos, ex.: "Sem streaming no Brasil")
+const NAO = /^(?:n\/a|nada|nenhum[ao]?\b.*|.*\bn[aã]o encontrad[oa]s?\b.*|.*\bsem (?:streaming|plataformas?|disponibilidade)\b.*|.*\bindispon[ií]ve(?:l|is)\b.*|.*\bn[aã]o (?:est[aá] |h[aá] )?(?:dispon[ií]vel|em (?:nenhuma|streaming))\b.*)$/i;
 
 // "Prime Video (aluguel); Netflix" -> { ok: [{ s, t }], desconhecidas: ['...'], nenhuma: bool }
 export function lerPlataformas(txt) {
