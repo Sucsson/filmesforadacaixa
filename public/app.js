@@ -820,6 +820,14 @@ function chDraw() {
 // Modos de atendimento (08/12/2026): pipoca (mais personalizado) e feijão (mais feijão). Sem nomes de personagem na tela. A escolha fica no aparelho,
 // vai junto de cada mensagem e troca o desenho da bolinha do chat (pipoca ou feijão).
 const MODO_TX = { poca: 'Indicações mais personalizadas, a partir do seu gosto.', jao: 'Filmes com mais feijão, os mais fora do convencional.' };
+function emOculto() { try { return localStorage.getItem('pcf:ocultarEmail') === '1'; } catch (e) { return false; } }
+const OLHO = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const OLHO_FECHADO = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-ocultar-email]')) return;
+  try { localStorage.setItem('pcf:ocultarEmail', emOculto() ? '0' : '1'); } catch (er) {}
+  setMode();
+});
 function getModo() { try { return localStorage.getItem('pcf:modo') === 'jao' ? 'jao' : 'poca'; } catch (e) { return 'poca'; } }
 function FAB_IMG() { return getModo() === 'jao' ? '/cena/fab-jao.webp' : '/cena/fab-poca.webp'; }
 function drawModo() {
@@ -1545,7 +1553,9 @@ function setMode() {
   $('entrar').textContent = SESSION ? 'Sair' : 'Entrar';
   const em = SESSION ? (ME.email || SESSION.user.email || '') : '';
   const tag = ME.admin ? 'Desenvolvedor' : ME.active ? '⭐ Assinante' : 'Conta grátis';
-  $('acct').innerHTML = em ? `<span class="av" aria-hidden="true">${esc(em[0].toUpperCase())}</span><span class="who"><span class="em">${esc(em)}</span><span class="atag">${tag}</span></span>` : '';
+  // 08/12/2026: botão de ocultar o e-mail (para mostrar a tela, gravar ou tirar print); a escolha fica no aparelho
+  const oc = emOculto();
+  $('acct').innerHTML = em ? `<span class="av" aria-hidden="true">${oc ? '👤' : esc(em[0].toUpperCase())}</span><span class="who"><span class="emr"><span class="em">${oc ? 'E-mail oculto' : esc(em)}</span><button type="button" class="emh" data-ocultar-email aria-pressed="${oc}" aria-label="${oc ? 'Mostrar e-mail' : 'Ocultar e-mail'}" title="${oc ? 'Mostrar e-mail' : 'Ocultar e-mail'}">${oc ? OLHO_FECHADO : OLHO}</button></span><span class="atag">${tag}</span></span>` : '';
   $('acct').closest('.acctbar').classList.toggle('on', !!em);
   $('acct').hidden = !SESSION;
   $('walBtn').hidden = !SESSION; // carteira de créditos, ao lado do e-mail e do Sair
