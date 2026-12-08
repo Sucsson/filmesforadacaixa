@@ -90,4 +90,4 @@ Indicadores que dependem de histórico (aparecerão com amostra e aviso de baixa
 - **Fase 4 — uso e produto:** Inteligência de uso (DAU/WAU/MAU, sorteador, catálogo, experiência grátis), Catálogo (quantitativos, uso, completude), Comunidade (participação × retenção, como associação), Cortesias (eficiência).
 - **Fase 5 — automação:** central de alertas com histórico/status/resolução e alertas comerciais (quedas e altas), relatórios comparativos, perguntas à IA sobre os dados do painel (só dados reais, com período, fonte e limitações), reorganização final do menu nos 11 módulos.
 
-Decisões que dependem do André (não executadas): criar cupons (regra comercial nova); módulo "Configurações" (o que deve conter).
+Decisões do André (08/12/2026): sem cupons (o módulo fica só "Cortesias") e sem módulo "Configurações" (menu com 10 módulos).

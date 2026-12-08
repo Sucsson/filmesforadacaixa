@@ -120,7 +120,7 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - [ ] Fase 3 — Negócio (Visão geral com filtros e variação, Financeiro, Assinantes com ficha e coortes, Funil de 10 etapas, custos para CAC).
 - [ ] Fase 4 — Uso e produto (inteligência de uso, sorteador, catálogo, comunidade, cortesias).
 - [ ] Fase 5 — Automação (alertas com histórico, comparativos, IA sobre os dados, menu nos 11 módulos).
-- A decidir pelo André: cupons (regra comercial nova) e o conteúdo do módulo "Configurações".
+- Decisões do André (08/12/2026): NÃO criar cupons (o módulo vira só "Cortesias"); NÃO criar o módulo "Configurações" (o menu fica com 10 módulos).
 
 ## Arquitetura atual (resumo)
 - Cloudflare Pages: `public/` (index.html, app.js, admin.html, termos.html) e `functions/api/*` (servidor). Push na main publica. Segredos só no painel da Cloudflare.
