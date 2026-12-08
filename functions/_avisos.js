@@ -8,7 +8,8 @@ export const AVISOS = {
   CHARS_POR_TOKEN: 3,          // estimativa conservadora para português
   TOKENS_ATENCAO: 75000,       // o Haiku 5.5 cobra 5× mais acima de 100 mil tokens por pedido
   TOKENS_ACAO: 90000,
-  SALDO_IA_MIN_USD: 1,         // saldo estimado na Anthropic abaixo disso: recarregar
+  SALDO_IA_ATENCAO_USD: 20,    // saldo estimado na Anthropic abaixo disso: aviso de atenção (pedido do André, 08/12/2026)
+  SALDO_IA_MIN_USD: 5,         // abaixo disso: recarregar (aviso de ação + e-mail, em _saldo_ia.js)
   CUSTO_MSG_MAX_BRL: 0.04,     // custo MÉDIO por mensagem do chat (últimos 7 dias) acima disso: avisar (pedido do André, 08/12/2026)
   USD_BRL: 5.30,               // dólar com IOF (o mesmo do Painel)
 };
@@ -72,7 +73,8 @@ export function montarAvisos(d) {
   if (d.grauPendentes > 0) add('grau', d.grauPublicados ? 'atencao' : 'acao', '🌶️', `${pl(d.grauPendentes, 'filme', 'filmes')} sem Grau de Feijão publicado`, d.grauPublicados ? 'O selo só aparece no card depois da sua revisão.' : 'A IA já propôs as notas. Nenhum selo aparece no site até você revisar e salvar.', '#grau', d.grauPendentes);
   if (d.moderacao > 0) add('mod', 'acao', '🚩', `${pl(d.moderacao, 'publicação', 'publicações')} da comunidade para moderar`, 'Denunciadas ou ocultadas automaticamente: decida se mantém, restaura ou remove.', '#comunidade', d.moderacao);
   if (d.indicacoes > 0) add('ref', 'acao', '🤝', `${pl(d.indicacoes, 'indicação de amigo pendente', 'indicações de amigos pendentes')}`, 'Passaram do teto do mês: aprovar concede os créditos, recusar não concede.', '#creditos', d.indicacoes);
-  if (d.saldoIA != null && d.saldoIA < AVISOS.SALDO_IA_MIN_USD) add('saldoia', 'acao', '💳', 'Saldo da IA (Anthropic) quase no fim', `Estimativa: US$ ${Math.max(0, d.saldoIA).toFixed(2).replace('.', ',')} restantes. Sem saldo, o chat e os cards param. Recarregue em console.anthropic.com e atualize o valor em Chat com IA.`, '#chat');
+  if (d.saldoIA != null && d.saldoIA < AVISOS.SALDO_IA_MIN_USD) add('saldoia', 'acao', '💳', `Saldo da IA (Anthropic) abaixo de US$ ${AVISOS.SALDO_IA_MIN_USD}`, `Estimativa: US$ ${Math.max(0, d.saldoIA).toFixed(2).replace('.', ',')} restantes. Sem saldo, o chat e os cards param. Recarregue na Anthropic e atualize o crédito em Chat com IA.`, '#chat', null, 'https://platform.claude.com/settings/billing');
+  else if (d.saldoIA != null && d.saldoIA < AVISOS.SALDO_IA_ATENCAO_USD) add('saldoia20', 'atencao', '💳', `Saldo da IA (Anthropic) abaixo de US$ ${AVISOS.SALDO_IA_ATENCAO_USD}`, `Estimativa: US$ ${Math.max(0, d.saldoIA).toFixed(2).replace('.', ',')} restantes. Vale programar a próxima recarga.`, '#chat', null, 'https://platform.claude.com/settings/billing');
 
   if (d.custoMsg && d.custoMsg.n && d.custoMsg.media > AVISOS.CUSTO_MSG_MAX_BRL) add('custo', 'acao', '💸', `Custo por mensagem do chat acima de ${reais(AVISOS.CUSTO_MSG_MAX_BRL)}`, `Média dos últimos 7 dias: ${reais(d.custoMsg.media)} por mensagem (${pl(d.custoMsg.n, 'mensagem', 'mensagens')}). Me mande este aviso para enxugar o que vai em cada mensagem.`, '#chat');
   if (d.erros && d.erros.length) {

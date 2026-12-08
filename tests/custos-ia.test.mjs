@@ -26,5 +26,37 @@ const t = w.document.getElementById('aiCard').textContent;
 ok(/US\$ 0,600/.test(t) && /US\$ 4,40/.test(t), 'gasto desde o início e sobra incluem os outros usos (card mais caro, com busca)');
 ok(/Cards de sugestão/.test(t) && /Perguntas ao Painel/.test(t) && /US\$ 0,490/.test(t), 'tabela "Outros usos da IA" com o custo de cada um');
 ok(/Média por mensagem: US\$ 0,100/.test(t), 'média por mensagem continua só com o chat');
+
+// ---------- avisos de saldo: US$ 20 e US$ 5 (pedido do André, 08/12/2026) ----------
+{
+  const AV = await import(ROOT + '/functions/_avisos.js');
+  const ids = (d) => AV.montarAvisos({ env: { MP_ACCESS_TOKEN: 1, MP_WEBHOOK_SECRET: 1, RESEND_API_KEY: 1, ANTHROPIC_API_KEY: 1, GITHUB_TOKEN: 1 }, ...d }).filter((a) => /saldoia/.test(a.id)).map((a) => a.id + ':' + a.nivel);
+  ok(ids({ saldoIA: 25 }).length === 0 && ids({ saldoIA: 19.5 }).join() === 'saldoia20:atencao' && ids({ saldoIA: 4.9 }).join() === 'saldoia:acao', '🔔: atenção abaixo de US$ 20 e ação abaixo de US$ 5');
+  const SI = await import(ROOT + '/functions/_saldo_ia.js');
+  const T = { site_config: [{ key: 'ia_credito', value: { usd: 30, at: '2026-12-08T00:00:00Z' } }], chat_usage: [{ in_tokens: 50e6, out_tokens: 0 }], events: [{ kind: 'sugestao_ia', detail: JSON.stringify({ m: 'claude-sonnet-5-5', i: 1e6, o: 0 }) }] };
+  const mails = [];
+  globalThis.fetch = async (url, init = {}) => {
+    const u = new URL(url), m = (init.method || 'GET').toUpperCase();
+    if (u.host === 'api.resend.com') { mails.push(JSON.parse(init.body).subject); return new Response('{}'); }
+    const t = u.pathname.split('/').pop();
+    if (m === 'POST') { const b = JSON.parse(init.body); if (t === 'site_config') { T.site_config = b; } else (T[t] ||= []).push(...b.map((x) => ({ ...x, created_at: new Date().toISOString() }))); return new Response('[]'); }
+    if (t === 'events') { const k = u.searchParams.get('kind') || ''; return new Response(JSON.stringify(k.startsWith('eq.') ? T.events.filter((e) => e.kind === k.slice(3)) : T.events.filter((e) => /_ia$/.test(e.kind)))); }
+    return new Response(JSON.stringify(T[t] || []));
+  };
+  const env = { SUPABASE_URL: 'https://sb.test', SUPABASE_SERVICE_KEY: 'x', RESEND_API_KEY: 'r', ADMIN_EMAIL: 'dono@x.com' };
+  let s = await SI.checarSaldoIA(env); // gasto: 50M×0,10 = 5 + 1M×3 = 3 → 8; saldo 22
+  ok(s.saldo === 22 && mails.length === 0, 'saldo estimado soma o chat e os outros usos; acima de US$ 20 não avisa');
+  T.chat_usage.push({ in_tokens: 30e6 }); s = await SI.checarSaldoIA(env); // +3 → saldo 19
+  ok(s.saldo === 19 && mails.length === 1 && /US\$ 20/.test(mails[0]), 'chegou a US$ 20: um e-mail');
+  await SI.checarSaldoIA(env);
+  ok(mails.length === 1, 'não repete o aviso de US$ 20');
+  T.chat_usage.push({ in_tokens: 150e6 }); await SI.checarSaldoIA(env); await SI.checarSaldoIA(env); // +15 → saldo 4
+  ok(mails.length === 2 && /US\$ 5/.test(mails[1]), 'chegou a US$ 5: segundo e-mail, uma vez só');
+  await SI.salvarCredito(env, 60); s = await SI.checarSaldoIA(env); // recarga: crédito 60, saldo 34
+  ok(s.saldo === 34 && mails.length === 2, 'ao informar a recarga, os avisos se rearmam (sem e-mail enquanto o saldo está alto)');
+  T.site_config = [{ key: 'ia_credito', value: { usd: 5.34, at: new Date(Date.now() + 1000).toISOString() } }]; T.chat_usage = []; T.events = []; mails.length = 0;
+  s = await SI.checarSaldoIA(env);
+  ok(s.saldo === 5.34 && mails.length === 0, 'crédito menor que US$ 20 desde o início: não avisa US$ 20 à toa');
+}
 console.log(`\n${pass} ok, ${fail} falharam`);
 if (fail) process.exit(1);

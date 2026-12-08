@@ -1,4 +1,5 @@
 import { json, getUser, isAdmin, db } from '../../_lib.js';
+import { lerCredito, salvarCredito, checarSaldoIA } from '../../_saldo_ia.js';
 // Painel do dono: uso do chat com IA (sem o texto das conversas), para acompanhar o custo.
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
@@ -11,8 +12,18 @@ export const onRequestGet = async ({ request, env }) => {
     // Outros usos da IA (custo fora do chat): cards de sugestão, Meu Perfil, roteiros do Instagram e perguntas do Painel.
     const outros = ((await db(env, 'events?kind=in.(sugestao_ia,perfil_ia,pauta_ia,painel_ia)&select=kind,detail,created_at&order=created_at.desc&limit=20000').catch(() => [])) || [])
       .map((e) => { let d = {}; try { d = JSON.parse(e.detail || '{}'); } catch (x) {} return { kind: e.kind, created_at: e.created_at, m: d.m || '', i: d.i || 0, o: d.o || 0, cr: d.cr || 0, cw: d.cw || 0, ws: d.ws || 0 }; });
-    return json({ on: !!env.ANTHROPIC_API_KEY, rows, perfil: pf, outros });
+    return json({ on: !!env.ANTHROPIC_API_KEY, rows, perfil: pf, outros, credito: await lerCredito(env).catch(() => null) });
   } catch (e) {
     return json({ on: !!env.ANTHROPIC_API_KEY, rows: [], missing: true });
   }
+};
+// O dono informa o crédito total que já colocou na Anthropic (ao recarregar). POST { usd }. Rearma os avisos de US$ 20 e US$ 5.
+export const onRequestPost = async ({ request, env }) => {
+  const user = await getUser(request, env);
+  if (!isAdmin(user, env)) return json({ error: 'proibido' }, 403);
+  const b = await request.json().catch(() => ({}));
+  const usd = Number(String(b.usd ?? '').replace(',', '.'));
+  if (!(usd > 0) || usd > 100000) return json({ error: 'valor' }, 400);
+  try { const v = await salvarCredito(env, usd); const s = await checarSaldoIA(env); return json({ ok: true, credito: v, saldo: s && s.saldo }); }
+  catch (e) { return json({ error: 'banco' }, 503); }
 };

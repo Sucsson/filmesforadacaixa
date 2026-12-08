@@ -4,6 +4,7 @@ import FEIJAO from '../../_feijao.js';
 import { vodReport } from '../../_vod.js';
 import { PREFIXO_CHARS } from '../chat.js';
 import { montarAvisos, custoMedio, sqlStatus } from '../../_avisos.js';
+import { checarSaldoIA, lerCredito, salvarCredito } from '../../_saldo_ia.js';
 // Painel > 🔔 Avisos: o que precisa da ação do dono e as novidades desde a última visita.
 // GET ?since=ISO (última visita, guardada no navegador do dono) &put=US$ colocados na Anthropic (campo de Chat com IA).
 // Cada consulta falha sozinha: se uma tabela não existe, vira aviso de "rode o SQL", nunca derruba a lista.
@@ -23,7 +24,7 @@ export const onRequestGet = async ({ request, env }) => {
     sql.etapa2 ? q('posts?reports=gt.0&status=eq.ok&select=id') : null,
     sql.etapa3 ? q('referrals?status=eq.pendente&select=friend_email') : null,
     q('subscriptions?select=email,status,until,updated_at,note'),
-    Number.isFinite(put) && put > 0 ? q('chat_usage?select=in_tokens,cache_read,cache_write,out_tokens&limit=100000') : null,
+    null, // custo total da IA: agora em _saldo_ia.js (inclui cards, perfil, Instagram e perguntas ao Painel)
     sql.etapa2 ? q(`posts?created_at=gt.${enc(since)}&status=eq.ok&select=kind,email`) : null,
     sql.sugestoes ? q(`suggestions?created_at=gt.${enc(since)}&select=email`) : null,
     fetch(`${env.SUPABASE_URL}/auth/v1/admin/users?page=1&per_page=1000`, { headers: { apikey: env.SUPABASE_SERVICE_KEY } }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
@@ -31,13 +32,14 @@ export const onRequestGet = async ({ request, env }) => {
     q(`events?created_at=gt.${enc(since < semana ? since : semana)}&kind=in.(assinatura_nova,assinatura_cancelled,assinatura_paused,cobranca_paga,cobranca_recusada,reembolso,chat_bloqueio,erro_chat,erro_webhook,erro_reembolso)&select=kind,detail,created_at&order=created_at.desc&limit=2000`),
     q(`chat_usage?created_at=gt.${enc(semana)}&select=in_tokens,cache_read,cache_write,out_tokens&limit=100000`), // custo médio por mensagem (7 dias)
   ]);
-  const E = evs || [], ev = (k, desde) => E.filter((e) => (Array.isArray(k) ? k.includes(e.kind) : e.kind === k) && e.created_at > desde);
+  // Saldo da IA: o crédito informado fica no banco (site_config). Primeira vez: usa o valor que estava só no navegador.
+  if (Number.isFinite(put) && put > 0 && !(await lerCredito(env).catch(() => null))) await salvarCredito(env, put).catch(() => {});
+  const saldo = await checarSaldoIA(env, Number.isFinite(put) && put > 0 ? put : null); // também manda o e-mail de US$ 20 / US$ 5, uma vez por recarga
+    const E = evs || [], ev = (k, desde) => E.filter((e) => (Array.isArray(k) ? k.includes(e.kind) : e.kind === k) && e.created_at > desde);
   const notMe = (r) => !isAdminEmail(r.email, env);
   const S = (subs || []).filter(notMe);
   const ativo = (s) => s.until && Date.parse(s.until) > now;
   const grau = CATALOG.map((d) => FEIJAO[d[0]]);
-  // custo da IA com os mesmos preços do Painel (Haiku 5.5, até 100 mil tokens)
-  const gasto = usage ? usage.reduce((a, r) => a + ((r.in_tokens || 0) * 0.10 + (r.cache_read || 0) * 0.01 + (r.cache_write || 0) * 0.125 + (r.out_tokens || 0) * 0.50) / 1e6, 0) : null;
   const P = (novosPosts || []).filter(notMe);
   const avisos = montarAvisos({
     env: Object.fromEntries(['MP_ACCESS_TOKEN', 'MP_WEBHOOK_SECRET', 'RESEND_API_KEY', 'ANTHROPIC_API_KEY', 'GITHUB_TOKEN'].map((k) => [k, !!env[k]])),
@@ -47,7 +49,7 @@ export const onRequestGet = async ({ request, env }) => {
     grauPublicados: grau.filter((g) => g && g[1] > 0).length,
     moderacao: (posts || []).length + (reports || []).length,
     indicacoes: (refs || []).length,
-    saldoIA: gasto == null ? null : put - gasto,
+    saldoIA: saldo && saldo.saldo != null ? saldo.saldo : null,
     vod: vodReport(now),
     vencendo: S.filter((s) => ativo(s) && Date.parse(s.until) - now < 5 * 864e5 && s.status !== 'authorized').length,
     prefixoChars: PREFIXO_CHARS,

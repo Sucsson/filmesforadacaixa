@@ -379,6 +379,7 @@ function drawAI(ch, act) {
   const oTot = OUT.reduce((a, e) => a + oUsd(e), 0), oTotM = oM.reduce((a, e) => a + oUsd(e), 0);
   const tot = rows.reduce((a, u) => a + usd(u), 0) + oTot, totM = inM.reduce((a, u) => a + usd(u), 0) + oTotM;
   let put = 5; try { put = +localStorage.getItem('fdc:aiput') || 5; } catch (e) {}
+  if (ch && ch.credito && ch.credito.usd) put = ch.credito.usd; // valor guardado no banco (vale para os avisos e e-mails)
   const me = ((s && s.user && s.user.email) || '').toLowerCase();
   const mine = (u) => (u.email || '').toLowerCase() === me;
   const part = (list) => ({ n: list.length, v: list.reduce((a, u) => a + usd(u), 0) });
@@ -397,9 +398,11 @@ function drawAI(ch, act) {
   <h2 style="margin-top:16px">Outros usos da IA</h2><table class="dt"><tr><th>Uso</th><th>Este mês</th><th>Desde o início</th></tr>${Object.entries(ONM).map(([k, n]) => { const a1 = oM.filter((e) => e.kind === k), a2 = OUT.filter((e) => e.kind === k);
     return `<tr><td>${n}</td><td>${a1.length} · ${$u(a1.reduce((x, e) => x + oUsd(e), 0))}</td><td>${a2.length} · ${$u(a2.reduce((x, e) => x + oUsd(e), 0))}</td></tr>`; }).join('')}</table>
   <p class="msg" style="margin-top:8px">Entram no "gasto desde o início" e na sobra do crédito, mas não na média por mensagem do chat nem nos créditos dos usuários. Os cards de sugestão usam um modelo mais forte com busca na web e são o uso mais caro por vez. Cards gerados antes de 08/12/2026 não foram registrados.</p>
-  <label for="aiput">Crédito total que você já colocou na Anthropic (US$)</label><input id="aiput" type="number" min="0" step="1" value="${put}">
+  <label for="aiput">Crédito total que você já colocou na Anthropic (US$)</label><input id="aiput" type="number" min="0" step="0.01" value="${put}"><p class="msg">Ao recarregar na Anthropic, some o valor novo aqui. O 🔔 e o e-mail avisam quando a sobra chegar a US$ 20 e de novo a US$ 5 (uma vez cada por recarga).</p>
   <p class="msg" style="margin-top:8px">Valores estimados pelo site a partir do uso registrado (inclui os seus testes). O valor exato fica em <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>, em Usage e Billing.</p>`;
-  document.getElementById('aiput').onchange = (e) => { try { localStorage.setItem('fdc:aiput', String(+e.target.value || 0)); } catch (x) {} drawAI(ch, act); };
+  document.getElementById('aiput').onchange = async (e) => { const v = +String(e.target.value).replace(',', '.') || 0; try { localStorage.setItem('fdc:aiput', String(v)); } catch (x) {}
+    const r = await fetch('/api/admin/chat', { method: 'POST', headers: H, body: JSON.stringify({ usd: v }) }).then((x) => x.json()).catch(() => ({}));
+    if (r.ok) { ch.credito = r.credito; drawAI(ch, act); drawAvisos(); } };
 }
 // Custos em % e por usuário (este mês, sem os testes do dono): de onde vem o custo, quanto cada tipo de conta custa
 // em média e quanto isso pesa na mensalidade (R$ 9,99). Valores em reais (aiCost já converte com o dólar USD).

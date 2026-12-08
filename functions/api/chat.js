@@ -10,6 +10,7 @@ import { checkRewards } from '../_creditos.js';
 import { AVISOS, custoBRL, custoMedio } from '../_avisos.js';
 import { perfilParaChat } from '../_perfil.js';
 import { stageText, tasteText, alreadyShown, rounds, kindOf } from '../_gosto.js';
+import { checarSaldoIA } from '../_saldo_ia.js';
 import { json, getUser, rpc, db, chatStatus, notify, isAdmin, canSeeCatalog, pickStatus, usePick, chatPicksLeft, filmCard, getSub, addChatCredits } from '../_lib.js';
 // Chat de indicação personalizada.
 // GET: saldo (e dá o presente de assinante, se for a primeira vez).
@@ -205,7 +206,7 @@ export const onRequestGet = async ({ request, env }) => {
   return json({ chat: chatPicksLeft(picks), picks, mode: 'picks', ready: picks.ready, on: !!env.ANTHROPIC_API_KEY, ...h });
 };
 
-export const onRequestPost = async ({ request, env }) => {
+export const onRequestPost = async ({ request, env, waitUntil }) => {
   const user = await getUser(request, env);
   if (!user) return json({ error: 'login' }, 401);
   if (!env.ANTHROPIC_API_KEY) return json({ error: 'desligado' }, 503);
@@ -369,6 +370,8 @@ export const onRequestPost = async ({ request, env }) => {
 
   const u = j.usage || {};
   db(env, 'chat_usage', { method: 'POST', body: [{ email: user.email, in_tokens: u.input_tokens || 0, cache_read: u.cache_read_input_tokens || 0, cache_write: u.cache_creation_input_tokens || 0, out_tokens: u.output_tokens || 0 }] }).catch(() => {});
+  // Saldo da IA (avisos de US$ 20 e US$ 5): conferido em 1 a cada 10 mensagens, sem atrasar a resposta.
+  if (Math.random() < 0.1) { const t = checarSaldoIA(env).catch(() => {}); if (typeof waitUntil === 'function') waitUntil(t); }
   // Aviso por e-mail ao dono quando o custo MÉDIO por mensagem (7 dias) passa do limite. Só é conferido quando
   // esta mensagem sozinha passou do limite, e no máximo um e-mail por dia.
   if (custoBRL({ in_tokens: u.input_tokens, cache_read: u.cache_read_input_tokens, cache_write: u.cache_creation_input_tokens, out_tokens: u.output_tokens }) > AVISOS.CUSTO_MSG_MAX_BRL) {
