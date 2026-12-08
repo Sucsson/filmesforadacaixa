@@ -874,7 +874,7 @@ function drawImp() {
     if (r.onde.length) h += `<h3 style="font-size:14px;margin:10px 0 4px">Onde assistir (${r.onde.length})</h3><div class="tot">${[[cnt('ok', (l) => l.plataformas.length), 'com plataforma'], [cnt('ok', (l) => !l.plataformas.length), 'não encontrado em nenhuma plataforma'], [cnt('divergente', (l) => l.uma), 'apenas 1 IA identificou (conferir)'], [cnt('divergente', (l) => !l.uma), 'divergentes (conferir)'], [cnt('incerto') + cnt('ressalva'), 'não confirmados (não grava)'], [cnt('fora') + cnt('vazio') + cnt('so_desconhecidas'), 'ignorados']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div><div style="overflow-x:auto"><table class="dt" style="min-width:520px"><tr><th>Filme</th><th>Situação</th><th>Plataformas</th><th>Conferido em</th></tr>${r.onde.map((l) => `<tr><td>${esc(l.titulo)}</td><td>${l.uma ? '<span class="chip soon">só 1 IA</span>' : chip(l.st)}</td><td>${pls(l)}</td><td>${l.data ? dd(l.data + 'T12:00:00') : 'hoje'}</td></tr>`).join('')}</table></div><p class="mnote">"Não encontrado" grava a conferência sem plataforma (o filme fica "conferido, sem plataforma", que não é o mesmo que indisponível). Plataformas fora da lista do site são ignoradas: me mande o nome se quiser incluir.</p>`;
     out.innerHTML = h;
     go.hidden = acao === 'importar' || !(nNovo + nOnde); go.textContent = `Importar ${nNovo ? nNovo + (nNovo === 1 ? ' filme novo' : ' filmes novos') : ''}${nNovo && nOnde ? ' e ' : ''}${nOnde ? nOnde + ' "onde assistir"' : ''}`;
-    if (acao === 'importar') { if (typeof drawSug === 'function') drawSug(); if (typeof drawVod === 'function') setTimeout(drawVod, 120000); }
+    if (acao === 'importar') { if (typeof drawSug === 'function') drawSug(); if (typeof drawVod === 'function') setTimeout(() => { if (VOD_ABERTO == null) drawVod(); }, 120000); }
   };
   document.getElementById('impPv').onclick = () => run('previa');
   document.getElementById('impGo').onclick = () => run('importar');
@@ -925,6 +925,7 @@ async function drawColeta() {
     return `<li><div class="e">${esc(c.email)}<small>dada em ${dt(c.granted_at)}${c.granted_by ? ' por ' + esc(c.granted_by) : ''} · até ${dt(c.until)}${c.reason ? ' · ' + esc(c.reason) : ''}</small></div><span class="chip ${on ? 'ok' : 'off'}">${on ? 'Ativa' : 'Expirada'}</span></li>`; }).join('') + '</ul>' : '';
 }
 // Mapa "Onde assistir" (VOD): cobertura, plataformas e fila de conferência (functions/_vod.js).
+let VOD_ABERTO = null; // quadro do mapa VOD aberto (sobrevive às atualizações da tela)
 async function drawVod() {
   const el = document.getElementById('vodCard'); if (!el) return;
   const j = await fetch('/api/admin/vod', { headers: H }).then((x) => x.json()).catch(() => null);
@@ -962,12 +963,11 @@ async function drawVod() {
   // Contadores clicáveis: mostram a lista de filmes daquele estado (só 1 IA e divergentes já com o formulário de conferência)
   const LT = { todos: 'Todos os filmes', confirmado: 'Com plataforma confirmada', nao_confirmado: 'Não encontrado em nenhuma plataforma', pendente: 'Pendentes (nunca conferidos)', uma: 'Apenas 1 IA identificou', div: 'Divergentes', vencido: 'Vencidos' };
   const vl = document.getElementById('vodList');
-  el.querySelector('.vodt').onclick = (e) => {
-    const b = e.target.closest('button[data-f]'); if (!b) return;
+  const abrir = (b, rolar) => {
     const was = b.getAttribute('aria-pressed') === 'true';
     el.querySelectorAll('.vodt button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
-    if (was) { vl.innerHTML = ''; return; }
-    b.setAttribute('aria-pressed', 'true');
+    if (was) { vl.innerHTML = ''; VOD_ABERTO = null; return; }
+    b.setAttribute('aria-pressed', 'true'); VOD_ABERTO = b.dataset.k;
     const f = b.dataset.f;
     if (f === 'uma' || f === 'div') {
       const L = (j.conferir || []).filter((x) => (f === 'uma') === !!x.uma);
@@ -976,8 +976,11 @@ async function drawVod() {
       const L = (j.all || []).filter((x) => f === 'todos' || x.st === f);
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3>` + (L.length ? '<ul>' + L.map(row).join('') + '</ul>' : '<p class="msg">Nenhum filme aqui.</p>');
     }
-    vl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (rolar) vl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+  el.querySelector('.vodt').onclick = (e) => { const b = e.target.closest('button[data-f]'); if (b) abrir(b, true); };
+  // Quando o Painel recarrega o mapa (ex.: 2 min depois de importar), a lista que estava aberta continua aberta
+  if (VOD_ABERTO != null) { const b = el.querySelector(`.vodt button[data-k="${VOD_ABERTO}"]`); if (b) abrir(b, false); }
   vl.onclick = async (e) => {
     const btn = e.target.closest('button[data-a]'); if (!btn) return;
     const box = btn.closest('[data-titulo]'), titulo = box.dataset.titulo;

@@ -40,4 +40,7 @@ card.querySelector('.vodt button[data-f="nao_confirmado"]').click();
 t(/C \(2002\)/.test(card.querySelector('#vodList').textContent), 'quadro "não encontrado" lista esses filmes');
 card.querySelector('.vodt button[data-f="nao_confirmado"]').click();
 t(card.querySelector('#vodList').innerHTML === '', 'tocar de novo fecha a lista');
+card.querySelector('.vodt button[data-f="div"]').click();
+await X.drawVod(); await new Promise((r) => setTimeout(r, 20));
+t(/Divergentes \(1\)/.test(card.querySelector('#vodList').textContent) && card.querySelector('.vodt button[data-f="div"]').getAttribute('aria-pressed') === 'true', 'lista aberta continua aberta quando o Painel recarrega o mapa');
 console.log(`${ok} ok, ${bad} falharam`); if (bad) process.exitCode = 1;
