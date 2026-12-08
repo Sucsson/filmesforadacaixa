@@ -1,0 +1,64 @@
+// ✏️ Sugerir correção (08/12/2026): validação, gravação do "onde assistir", SQL, aviso, Painel e tela (jsdom).
+import fs from 'fs';
+import { test } from 'node:test'; import assert from 'node:assert';
+const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, ''), F = ROOT + '/functions';
+let pass = 0, fail = 0; const ok = (c, n) => { c ? pass++ : fail++; console.log(c ? '✅' : '❌', n); };
+const K = await import(F + '/_correcoes.js');
+const CATALOG = (await import(F + '/_catalog.js')).default;
+const T = CATALOG[3][0];
+const v = (b) => K.validarCorrecao({ film: T, ...b });
+ok(v({ kind: 'grau', value: '9' }).value === '9' && v({ kind: 'grau', value: 11 }).error === 'valor' && v({ kind: 'grau', value: 0 }).error === 'valor', 'grau: 1 a 10');
+ok(v({ kind: 'classind', value: 'livre' }).value === 'L' && v({ kind: 'classind', value: 'NC' }).value === 'NC' && v({ kind: 'classind', value: 'R' }).error === 'valor', 'classificação: L, 10…18 ou NC');
+const o = v({ kind: 'onde', value: '  MUBI <b> ', tipo: 'aluguel', note: 'vi ontem' });
+ok(o.value === 'MUBI b' && o.tipo === 'aluguel' && o.note === 'vi ontem' && v({ kind: 'onde', value: 'https://x.com' }).error === 'valor' && v({ kind: 'onde', value: 'Netflix', tipo: 'xx' }).tipo === 'assinatura', 'onde: nome limpo, sem link, tipo válido');
+ok(K.validarCorrecao({ film: 'Inventado (2000)', kind: 'grau', value: 5 }).error === 'filme' && v({ kind: 'x', value: 1 }).error === 'tipo' && v({ kind: 'grau', value: 5, note: 'veja www.site.com' }).error === 'link', 'filme do acervo, tipo conhecido e comentário sem links');
+const ONDE = fs.readFileSync(F + '/_onde.js', 'utf8');
+const t2 = K.adicionarOnde(ONDE, T, { s: 'MUBI', t: 'assinatura' }, '2026-12-08');
+const obj = JSON.parse(t2.slice(t2.indexOf('export default ') + 15).replace(/;\s*$/, ''));
+const antes = JSON.parse(ONDE.slice(ONDE.indexOf('export default ') + 15).replace(/;\s*$/, ''));
+ok(obj[T].br.some((p) => p.s === 'MUBI' && /usuário/.test(p.src)) && (antes[T] ? (antes[T].br || []).filter((p) => p.s !== 'MUBI').every((p) => obj[T].br.some((q) => q.s === p.s)) : true) && obj[T].at === '2026-12-08' && !obj[T].div, 'aplicar "onde assistir": acrescenta a plataforma sem apagar as que já existem');
+ok(Object.keys(obj).length === Object.keys(antes).length + (antes[T] ? 0 : 1), 'não mexe nos outros filmes');
+const AV = await import(F + '/_avisos.js');
+ok(AV.SQLS.some((x) => x[0] === 'etapa13' && x[1] === 'supabase/etapa13.sql') && /create table if not exists public.corrections/.test(fs.readFileSync(ROOT + '/supabase/etapa13.sql', 'utf8')), 'SQL registrado na aba 🗄️ Supabase');
+const a = AV.montarAvisos({ env: {}, correcoes: 2 }).find((x) => x.id === 'correcoes');
+ok(a && a.nivel === 'acao' && a.onde === '#correcoes' && a.n === 2, '🔔 aviso de correções esperando');
+const api = await import(F + '/api/correcoes.js'), adm = await import(F + '/api/admin/correcoes.js');
+ok((await api.onRequestPost({ request: new Request('https://x/api/correcoes', { method: 'POST', body: '{}' }), env: {} })).status === 401 && (await adm.onRequestGet({ request: new Request('https://x/api/admin/correcoes'), env: {} })).status === 403, 'enviar exige login; Painel só para o dono');
+const A = fs.readFileSync(ROOT + '/public/admin.html', 'utf8');
+ok(/href="#correcoes"/.test(A) && /id="crCard"/.test(A) && /\/api\/admin\/correcoes/.test(A), 'Painel: Catálogo › Correções');
+ok(/Sugerir correção/.test((await import(F + '/_fdc.js')).FDC_TEXT), 'chat sabe explicar o ✏️ Sugerir correção');
+
+let JSDOM = null; try { ({ JSDOM } = await import('jsdom')); } catch (e) {}
+if (JSDOM) {
+  const rows = CATALOG.slice(0, 4).map((d) => [...d, '', 'E', '', '', '', '', '', '', '', [], 6, '']);
+  const html = fs.readFileSync(ROOT + '/public/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '');
+  const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8').replace(/^const SB_LIB = .*$/m, 'const SB_LIB = async () => () => window.__sb;');
+  const dom = new JSDOM(html, { url: 'https://pipocacomfeijao.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
+  const w = dom.window, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), POSTS = [];
+  w.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'tok', user: { id: 'u1', email: 'a@ex.com' } } } }), onAuthStateChange() {}, signOut: async () => {} }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }), upsert: async () => ({}) }) };
+  const R = (b, s = 200) => ({ ok: s < 400, status: s, json: async () => b, text: async () => JSON.stringify(b) });
+  w.fetch = async (url, init = {}) => { const p = String(url); if (p.startsWith('/api/config')) return R({ supabaseUrl: 'x', supabaseAnonKey: 'y' }); if (p.startsWith('/api/me')) return R({ loggedIn: true, active: true, email: 'a@ex.com' }); if (p.startsWith('/api/catalog')) return R(rows); if (p.startsWith('/api/onde')) return R({ p: [] }); if (p === '/api/correcoes') { POSTS.push(JSON.parse(init.body)); return R({ ok: true }); } return R({}); };
+  w.HTMLDialogElement.prototype.showModal = function () { this.open = true; }; w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event('close')); };
+  w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} }); w.IntersectionObserver = class { observe() {} disconnect() {} };
+  w.scrollTo = () => {}; w.HTMLElement.prototype.scrollIntoView = () => {}; w.requestAnimationFrame = (f) => setTimeout(f, 0);
+  try { w.eval(app); } catch (e) { console.log('erro ao carregar:', e.message); }
+  await sleep(500);
+  const d = w.document, b = d.querySelector('#list .acts [data-corrigir]');
+  ok(b && b.textContent === '✏️', 'botão ✏️ em cada card do catálogo');
+  b.click(); await sleep(30);
+  ok(d.getElementById('dCorr').open && d.getElementById('crTit').textContent.length > 0 && !d.getElementById('crV'), 'abre a janela com o filme e pede para escolher o que corrigir');
+  d.querySelector('#dCorr [data-ck="classind"]').click(); await sleep(10);
+  ok(d.getElementById('crV').tagName === 'SELECT' && [...d.getElementById('crV').options].some((o) => o.value === 'NC'), 'classificação: lista com L…18 e "não classificado"');
+  d.querySelector('#dCorr [data-ck="onde"]').click(); await sleep(10);
+  d.getElementById('crV').value = 'MUBI'; d.getElementById('crTp').value = 'aluguel'; d.getElementById('crNote').value = 'vi ontem';
+  d.getElementById('crForm').dispatchEvent(new w.Event('submit', { cancelable: true })); await sleep(50);
+  ok(POSTS.length === 1 && POSTS[0].kind === 'onde' && POSTS[0].value === 'MUBI' && POSTS[0].tipo === 'aluguel' && POSTS[0].note === 'vi ontem' && /Obrigado/.test(d.getElementById('crMsg').textContent), 'envia o aviso e agradece');
+  d.getElementById('dCorr').close();
+  d.querySelector('#list a[data-onde]').click(); await sleep(50);
+  const av = d.querySelector('#oBody [data-corrigir][data-ck="onde"]');
+  ok(!!av, '"Onde assistir": link "Avise a gente" leva direto para a correção de streaming');
+  av.click(); await sleep(20);
+  ok(d.getElementById('dCorr').open && !d.getElementById('dOnde').open && d.querySelector('#dCorr [data-ck="onde"]').getAttribute('aria-checked') === 'true', 'abre já em "Onde assistir"');
+} else console.log('(jsdom ausente: parte de tela pulada)');
+console.log(`\n${pass} ok, ${fail} falha(s)`);
+test('sugerir correção', () => assert.strictEqual(fail, 0));

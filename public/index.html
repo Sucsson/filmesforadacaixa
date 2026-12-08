@@ -1146,6 +1146,14 @@ main .novos ul,.novos ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,2
 .sugb .sgt{flex:1 1 220px;min-width:0}.sugb b{display:block;font:800 20px/1.1 var(--cond);letter-spacing:1px;text-transform:uppercase;color:var(--gold)}.sugb small{display:block;font:500 14px/1.35 Inter,sans-serif;opacity:.92;margin-top:3px}
 .sugb .sgb{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--gold);color:#5a1a10;font:800 16px var(--cond);letter-spacing:.6px;text-transform:uppercase;cursor:pointer;flex:none}
 .sugb .sgb:hover{filter:brightness(1.06)}.sugb .sgb:focus-visible{outline:3px solid #fff6e6;outline-offset:3px}
+/* ✏️ Sugerir correção (08/12/2026) */
+.corrd .crk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.corrd .crk button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;padding:8px 6px;border-radius:14px;border:1.5px solid #e3cfb0;background:#fff;color:#5a1a10;font:700 12.5px/1.2 Inter,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation}
+.corrd .crk button i{font-style:normal;font-size:20px}
+.corrd .crk button[aria-checked=true]{border-color:#9c0f27;background:#fff3e8;box-shadow:0 0 0 1px #9c0f27 inset}
+.corrd .cnow{margin:0 0 6px;font-size:13px;color:#6b5d60}
+.acts .crb{font-size:17px}
+.oinfo{margin:14px 0 0;padding-top:10px;border-top:1px solid #e6d3bf;font-size:13.5px}.oinfo button{all:unset;cursor:pointer;color:#9c0f27;font-weight:700;text-decoration:underline}
 .sugd .ok1{margin:0;font:700 12px Inter,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9c0f27}
 .sugd textarea,.sugd select{width:100%;box-sizing:border-box;border-radius:12px;border:1.5px solid #c9b8b0;padding:10px 14px;font:500 16px Inter,sans-serif;margin:4px 0 10px;background:#fff;color:#2a1216;color-scheme:light}.sugd select{min-height:48px;padding:0 12px}.sugd textarea{resize:vertical;min-height:76px}.sugd .gfh{margin:-4px 0 10px;font-size:12.5px;color:#6b5d60}.sugd .lb small{font-weight:400;color:#6b5d60}.sugd .lb{display:block;font-size:14px}
 .sugd .sgl{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #e6d3bf;font-size:13px}.sugd .sgl li{display:flex;justify-content:space-between;gap:8px;padding:4px 0}.sugd .sgl span{color:#6b5d60;white-space:nowrap}
@@ -1329,6 +1337,17 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="gfh">O Grau de Feijão mede o quanto o filme foge do convencional, não se ele é bom. Sua nota fica só com a curadoria.</p>
 <p class="msg" id="sgMsg" role="status"></p><div class="bt"><button type="submit" class="ok" id="sgBtn">Enviar sugestão</button></div></form>
 <div id="sgMine"></div></dialog>
+<dialog class="md sugd corrd" id="dCorr" aria-labelledby="crTit"><button type="button" class="mdx" data-close aria-label="Fechar">×</button>
+<p class="ok1">✏️ Sugerir correção</p><h3 id="crTit"></h3>
+<p>Viu algo que não bate neste filme? Conte pra gente. A curadoria confere antes de mudar qualquer coisa no site.</p>
+<form id="crForm" novalidate><div class="crk" role="radiogroup" aria-label="O que você quer corrigir">
+<button type="button" role="radio" data-ck="grau" aria-checked="false"><i>🫘</i>Grau de Feijão</button>
+<button type="button" role="radio" data-ck="classind" aria-checked="false"><i>🔞</i>Classificação indicativa</button>
+<button type="button" role="radio" data-ck="onde" aria-checked="false"><i>▶</i>Onde assistir</button></div>
+<div id="crF"></div>
+<label class="lb" for="crNote">Quer contar mais? <small>(opcional)</small></label><textarea id="crNote" maxlength="300" rows="2" placeholder="Ex.: vi ontem no catálogo da MUBI"></textarea>
+<p class="msg" id="crMsg" role="status"></p><div class="bt"><button type="submit" class="ok" id="crBtn">Enviar</button></div></form>
+<div class="mdsp" aria-hidden="true"></div></dialog>
 <dialog class="md onde" id="dOnde"><button type="button" class="mdx" data-close aria-label="Fechar">×</button>
 <p class="ok1">▶ Onde assistir</p><h3 id="oTit"></h3>
 <div id="oBody"></div>
@@ -1352,5 +1371,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261208md"></script>
+<script type="module" src="/app.js?v=20261208cr"></script>
 </body></html>

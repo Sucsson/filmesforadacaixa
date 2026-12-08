@@ -19,8 +19,9 @@ export const onRequestGet = async ({ request, env }) => {
   const q = (p) => db(env, p).then((r) => r || []).catch(() => null); // null = falhou
   const sql = await sqlStatus(q);
   const semana = new Date(now - 7 * 864e5).toISOString();
-  const [sug, posts, reports, refs, subs, usage, novosPosts, novasSug, users, evs, uso7] = await Promise.all([
+  const [sug, corr, posts, reports, refs, subs, usage, novosPosts, novasSug, users, evs, uso7] = await Promise.all([
     sql.sugestoes ? q('suggestions?status=eq.nova&select=id') : null,
+    sql.etapa13 ? q('corrections?status=eq.nova&select=id') : null,
     sql.etapa2 ? q('posts?status=eq.hidden&select=id') : null,
     sql.etapa2 ? q('posts?reports=gt.0&status=eq.ok&select=id') : null,
     sql.etapa3 ? q('referrals?status=eq.pendente&select=friend_email') : null,
@@ -46,6 +47,7 @@ export const onRequestGet = async ({ request, env }) => {
     env: Object.fromEntries(['MP_ACCESS_TOKEN', 'MP_WEBHOOK_SECRET', 'RESEND_API_KEY', 'ANTHROPIC_API_KEY', 'GITHUB_TOKEN'].map((k) => [k, !!env[k]])),
     sql,
     sugNovas: (sug || []).length,
+    correcoes: (corr || []).length,
     grauPendentes: grau.filter((g) => !(g && g[1] > 0)).length,
     grauPublicados: grau.filter((g) => g && g[1] > 0).length,
     ciConferir: ciResumo(CATALOG.map((d) => d[0])).conferir18, // só as dúvidas que envolvem o selo 18

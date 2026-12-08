@@ -50,6 +50,7 @@ export const SQLS = [
   ['etapa10', 'supabase/etapa10.sql', 'Inteligência de uso (sorteador, catálogo, frequência)', 'rpc/fdc_uso?p_from=2026-01-01&p_to=2026-01-01'],
   ['etapa11', 'supabase/etapa11.sql', 'Central de alertas com histórico', 'alerts?select=id&limit=1'],
   ['etapa12', 'supabase/etapa12.sql', 'Ano opcional nas sugestões de filmes', 'rpc/fdc_sug_ano_opcional'],
+  ['etapa13', 'supabase/etapa13.sql', 'Sugestões de correção (Grau de Feijão, classificação, onde assistir)', 'corrections?select=id&limit=1'],
 ];
 // SQL que depende de outro: sem o primeiro, o aviso é só o dele.
 export const SQL_DEP = { etapa6: 'sugestoes', etapa2b: 'etapa2', etapa8: 'etapa5', etapa9: 'etapa8', etapa10: 'etapa9', etapa12: 'sugestoes' };
@@ -73,6 +74,7 @@ export function montarAvisos(d) {
   if (d.sugNovas > 0) add('sug', 'acao', '🫘', pl(d.sugNovas, 'sugestão de filme esperando análise', 'sugestões de filmes esperando análise'), 'Gere o card, confira o Grau de Feijão e adicione ao catálogo, ou recuse.', '#sugestoes', d.sugNovas);
   if (d.grauPendentes > 0) add('grau', d.grauPublicados ? 'atencao' : 'acao', '🌶️', `${pl(d.grauPendentes, 'filme', 'filmes')} sem Grau de Feijão publicado`, d.grauPublicados ? 'O selo só aparece no card depois da sua revisão.' : 'A IA já propôs as notas. Nenhum selo aparece no site até você revisar e salvar.', '#grau', d.grauPendentes);
   if (d.ciConferir > 0) add('classind', 'acao', '🔞', `${pl(d.ciConferir, 'filme', 'filmes')} com possível classificação 18 para você conferir`, 'Alguma IA disse 18, mas não houve confirmação: o selo 18 só aparece no card depois que você confirmar.', '#classind', d.ciConferir);
+  if (d.correcoes > 0) add('correcoes', 'acao', '✏️', pl(d.correcoes, 'sugestão de correção esperando análise', 'sugestões de correção esperando análise'), 'Grau de Feijão, classificação ou onde assistir: confira, aplique ou recuse.', '#correcoes', d.correcoes);
   if (d.moderacao > 0) add('mod', 'acao', '🚩', `${pl(d.moderacao, 'publicação', 'publicações')} da comunidade para moderar`, 'Denunciadas ou ocultadas automaticamente: decida se mantém, restaura ou remove.', '#comunidade', d.moderacao);
   if (d.indicacoes > 0) add('ref', 'acao', '🤝', `${pl(d.indicacoes, 'indicação de amigo pendente', 'indicações de amigos pendentes')}`, 'Passaram do teto do mês: aprovar concede os créditos, recusar não concede.', '#creditos', d.indicacoes);
   if (d.saldoIA != null && d.saldoIA < AVISOS.SALDO_IA_MIN_USD) add('saldoia', 'acao', '💳', `Saldo da IA (Anthropic) abaixo de US$ ${AVISOS.SALDO_IA_MIN_USD}`, `Estimativa: US$ ${Math.max(0, d.saldoIA).toFixed(2).replace('.', ',')} restantes. Sem saldo, o chat e os cards param. Recarregue na Anthropic e atualize o crédito em Chat com IA.`, '#chat', null, 'https://platform.claude.com/settings/billing');

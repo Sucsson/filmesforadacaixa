@@ -307,7 +307,7 @@ function item(d, muralArg) { const mural = muralArg === true; // mural: o 💬 l
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]);
   const SAVEB = `<button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button>`;
   const rvo = !mural && RV && RV.t === d[0];
-  return `<li class="${x}${rvo ? ' rvopen' : ''}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}${rvBtn(d[0], mural)}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a></div>${rvo ? `<div class="rvx">${rvInner()}</div>` : ''}</li>`;
+  return `<li class="${x}${rvo ? ' rvopen' : ''}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}${rvBtn(d[0], mural)}<button type="button" class="bsb crb" data-corrigir="${k}" aria-label="Sugerir correção" title="Viu algo errado? Sugerir correção">✏️</button><a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a></div>${rvo ? `<div class="rvx">${rvInner()}</div>` : ''}</li>`;
 }
 
 function stats() {
@@ -758,10 +758,42 @@ async function openOnde(title) {
   $('oBody').innerHTML = !p ? '<p class="onone">Não consegui carregar agora. Tente de novo em instantes.</p>'
     : p.length ? `<h4>🇧🇷 No Brasil</h4><ul class="olist">${p.map((s) => `<li class="osv">${OCK}<b>${esc(s)}</b></li>`).join('')}</ul><p class="odt">Os catálogos das plataformas mudam com frequência.</p>`
     : '<p class="onone">Ainda não temos uma plataforma confirmada para este filme no Brasil. Isso não quer dizer que ele não esteja disponível: a conferência é feita à mão e atualizada aos poucos.</p>';
+  if (p && SESSION) $('oBody').insertAdjacentHTML('beforeend', `<p class="oinfo">Achou em outro streaming? <button type="button" data-corrigir="${esc(title)}" data-ck="onde">Avise a gente</button></p>`);
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-onde]'); if (!a) return;
   e.preventDefault(); openOnde(a.dataset.onde);
+});
+// ---------- ✏️ Sugerir correção (08/12/2026): Grau de Feijão, classificação indicativa ou onde assistir ----------
+// Vai para a fila do Painel (Catálogo › Correções); nada muda no site sem a curadoria conferir.
+const dCorr = $('dCorr'); let CR = { t: '', k: '' };
+const CR_CI = [['L', 'L · Livre'], ['10', '10 anos'], ['12', '12 anos'], ['14', '14 anos'], ['16', '16 anos'], ['18', '18 anos'], ['NC', 'Não foi classificado no Brasil']];
+function crFields() {
+  document.querySelectorAll('#dCorr [data-ck]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.ck === CR.k)));
+  const d = (D || []).find((x) => x[0] === CR.t) || (PICK && PICK[0] === CR.t ? PICK : null), g = d ? +d[22] || 0 : 0;
+  $('crF').innerHTML = CR.k === 'grau' ? `<p class="cnow">Hoje: ${g ? '🫘 ' + g + '/10' : 'ainda sem Grau de Feijão publicado'}. O grau mede o quanto o filme foge do convencional, não se ele é bom.</p><label class="lb" for="crV">Que Grau de Feijão ele merece?</label><select id="crV"><option value="">Escolha</option>${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">${i + 1}/10${i === 0 ? ' · mais perto do convencional' : i === 9 ? ' · extremamente inesperado' : ''}</option>`).join('')}</select>`
+    : CR.k === 'classind' ? `<label class="lb" for="crV">Qual é a classificação indicativa certa no Brasil?</label><select id="crV"><option value="">Escolha</option>${CR_CI.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`
+    : CR.k === 'onde' ? `<label class="lb" for="crV">Em qual streaming você viu o filme?</label><input id="crV" maxlength="60" autocomplete="off" placeholder="Ex.: MUBI, Prime Video, Looke"><label class="lb" for="crTp">Como está disponível?</label><select id="crTp"><option value="assinatura">Na assinatura</option><option value="aluguel">Para alugar</option><option value="compra">Para comprar</option><option value="gratis">Grátis</option></select>`
+    : '<p class="cnow">Escolha acima o que você quer corrigir.</p>';
+}
+function openCorr(t, k) {
+  if (!SESSION) { askLogin(); return; }
+  const d = (D || []).find((x) => x[0] === t) || (PICK && PICK[0] === t ? PICK : null);
+  CR = { t, k: k || '' }; $('crTit').textContent = d ? disp(d) : t; $('crNote').value = ''; $('crMsg').textContent = ''; $('crBtn').disabled = false; $('crForm').hidden = false;
+  crFields(); if (dOnde.open) dOnde.close(); openD(dCorr);
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-corrigir]'); if (!b) return; e.preventDefault(); openCorr(b.dataset.corrigir, b.dataset.ck || ''); });
+dCorr.addEventListener('click', (e) => { const b = e.target.closest('[data-ck]'); if (!b || !dCorr.contains(b)) return; CR.k = b.dataset.ck; crFields(); const v = $('crV'); if (v) v.focus({ preventScroll: true }); });
+$('crForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); const m = $('crMsg'), v = $('crV');
+  if (!CR.k) { m.textContent = 'Escolha o que você quer corrigir.'; return; }
+  if (!v || !v.value.trim()) { m.textContent = CR.k === 'onde' ? 'Diga em qual streaming você viu.' : 'Escolha um valor.'; v && v.focus(); return; }
+  $('crBtn').disabled = true; m.textContent = 'Enviando…';
+  let r = null; try { r = await api('/api/correcoes', { method: 'POST', body: JSON.stringify({ film: CR.t, kind: CR.k, value: v.value.trim(), tipo: $('crTp') ? $('crTp').value : undefined, note: $('crNote').value }) }); } catch (er) {}
+  const j = r ? await r.json().catch(() => ({})) : {};
+  if (r && r.ok) { m.textContent = j.repetida ? 'Você já tinha mandado esse aviso. Obrigado!' : '✅ Obrigado! A curadoria vai conferir.'; setTimeout(() => { if (dCorr.open) dCorr.close(); }, 1600); return; }
+  $('crBtn').disabled = false;
+  m.textContent = j.error === 'limite' ? 'Você já mandou muitos avisos hoje. Volte amanhã!' : j.error === 'link' ? 'Sem links no comentário, por favor.' : j.error === 'valor' ? 'Confira o que você escreveu.' : 'Não consegui enviar agora. Tente de novo em instantes.';
 });
 // ---------- chat de indicação personalizada ----------
 const dChat = $('dChat'), chLog = $('chLog'), chIn = $('chIn');
