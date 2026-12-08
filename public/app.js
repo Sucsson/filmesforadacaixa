@@ -2,6 +2,10 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 // ---------- utilidades ----------
 if (location.hostname.endsWith('.pages.dev')) location.replace('https://pipocacomfeijao.com.br' + location.pathname + location.search + location.hash);
+// 6F: ao atualizar a página, ela começa no topo (o navegador não devolve a rolagem antiga).
+try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+if (!location.hash) scrollTo(0, 0);
+addEventListener('pageshow', (e) => { if (e.persisted && !location.hash) scrollTo(0, 0); });
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -274,7 +278,7 @@ function stats() {
   const filt = q.value.trim() || FILT.some((x) => x.value);
   const t0 = norm(q.value.trim()), keepTab = tab; tab = 'all'; const nf = filt ? D.filter((d) => ok(d, t0)).length : D.length; tab = keepTab;
   $('stats').innerHTML = `<button type="button" class="stat tab" data-tab="all" aria-pressed="${tab === 'all'}"><b>${ME.admin ? nf : 'Todos'}</b><span>${ME.admin ? (filt ? (nf === 1 ? 'título no filtro' : 'títulos no filtro') : 'títulos') : 'os filmes'}</span></button><button type="button" class="stat tab" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b><span>avaliados</span></button><button type="button" class="stat tab" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${D.filter((d) => SV.has(d[0])).length}</b><span>minha lista</span></button>`;
-  const cb = $('comuBtn'); cb.hidden = false; cb.classList.toggle('on', document.body.classList.contains('cmode'));
+  const cb = $('comuBtn'); cb.hidden = false; cb.classList.toggle('on', document.body.classList.contains('cmode')); cb.setAttribute('aria-label', document.body.classList.contains('cmode') && matchMedia('(max-width:899px)').matches ? 'Voltar ao catálogo' : 'Comunidade');
   // Faixa que fica no topo ao rolar: títulos no filtro, avaliados e minha lista
   const nb = D.filter((d) => st(d) === 'bom').length, nr = D.filter((d) => st(d) === 'ruim').length, nl = D.filter((d) => SV.has(d[0])).length;
   $('sstats').innerHTML = `<button type="button" class="sst" data-tab="all" aria-pressed="${tab === 'all'}"><b>${ME.admin ? nf : '🎬'}</b> ${ME.admin ? (filt ? 'no filtro' : 'títulos') : (filt ? 'filmes no filtro' : 'todos os filmes')}</button><button type="button" class="sst" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b> avaliados</button><button type="button" class="sst" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${nl}</b> minha lista</button>`;
@@ -728,6 +732,8 @@ const convMsgs = () => CHM.filter((m) => m.conv === CONV);
 const CHAT_TTL = 3 * 3600e3;
 const chFresh = () => { if (FREECHAT()) return false; /* conta grátis: a conversa é a da indicação (dúvidas sobre o filme seguem sem gastar) */ const last = CHM[CHM.length - 1], t = last && Date.parse(last.at || ''); if (Number.isFinite(t) && Date.now() - t > CHAT_TTL) { CONV = newConv(); return true; } return false; };
 const convFilm = () => { const m = convMsgs().find((x) => x.role === 'assistant' && x.films && x.films.length); return m ? m.films[0] : null; };
+// 6F: a rolagem acontece só dentro da conversa (chLog), nunca na página.
+const chScroll = (el) => { const top = el ? el.offsetTop - chLog.offsetTop - 6 : chLog.scrollHeight; try { chLog.scrollTo({ top, behavior: 'smooth' }); } catch (e) { chLog.scrollTop = top; } };
 const chSay = (role, html, cls = '') => { const el = document.createElement('div'); el.className = 'chm ' + role + (cls ? ' ' + cls : ''); el.innerHTML = html; chLog.append(el); chLog.scrollTop = chLog.scrollHeight; return el; };
 const chFilm = (f) => { const el = document.createElement('div'); el.className = 'chf';
   const d = [f.t, '', 0, '', f.y]; const m = [f.c, f.g, f.m ? (f.m >= 60 ? Math.floor(f.m / 60) + 'h' + (f.m % 60 ? String(f.m % 60).padStart(2, '0') + 'min' : '') : f.m + 'min') : '', f.r != null ? 'IMDb ' + String(f.r).replace('.', ',') : ''].filter(Boolean).join(' · ');
@@ -774,7 +780,7 @@ function chDraw() {
   $('chSubB').parentElement.hidden = FULL();
   $('chatFab').innerHTML = '<img src="/pipoca-chat.png" alt="" width="40" height="40" draggable="false"><span class="ft">Não sei o que assistir</span>' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
 }
-$('chNew').addEventListener('click', () => { CONV = newConv(); CHQ = false; $('chMsg').textContent = FREECHAT() ? '' : 'Conversa nova: o curador começa do zero, mas continua lembrando do seu gosto.'; chDrawLog(); chDraw(); if (CH.chat > 0) setTimeout(() => chIn.focus(), 60); });
+$('chNew').addEventListener('click', () => { CONV = newConv(); CHQ = false; $('chMsg').textContent = FREECHAT() ? '' : 'Conversa nova: o curador começa do zero, mas continua lembrando do seu gosto.'; chDrawLog(); chDraw(); if (CH.chat > 0) setTimeout(() => chIn.focus({ preventScroll: true }), 60); });
 async function chLoad() {
   if (!SESSION || !SESSION.access_token) { chDraw(); return; }
   try { const j = await api('/api/chat').then((x) => x.json()); if (j && 'chat' in j) { CH = j; if (j.picks) { ME.picks = j.picks; showQuota(); }
@@ -784,32 +790,44 @@ async function chLoad() {
       else if (j.newCredits > 0) $('chMsg').innerHTML = `🪙 Você ganhou <b>${j.newCredits} ${pl(j.newCredits, 'crédito', 'créditos')}</b>! <button type="button" class="lnk" data-wallet>Ver na carteira</button>`; } } catch (e) {}
   chSugDraw(); chDraw();
 }
+// 6F: com o chat aberto, a página de trás fica travada no lugar (no celular ela "pulava" ao enviar mensagem ou abrir o teclado).
+const PLOCK = { on: false, y: 0 };
+function lockPage() { if (PLOCK.on) return; PLOCK.on = true; PLOCK.y = scrollY; Object.assign(document.body.style, { position: 'fixed', top: -PLOCK.y + 'px', left: '0', right: '0', width: '100%' }); }
+function unlockPage() { if (!PLOCK.on) return; PLOCK.on = false; Object.assign(document.body.style, { position: '', top: '', left: '', right: '', width: '' }); try { scrollTo({ top: PLOCK.y, behavior: 'instant' }); } catch (e) { scrollTo(0, PLOCK.y); } }
+dChat.addEventListener('close', unlockPage);
 async function openChat() {
   if (!SESSION) { askLogin('chat'); return; }
   if (SESSION && !SESSION.access_token) await READY;
-  $('chMsg').textContent = ''; chDrawLog(); chDraw(); openD(dChat); await chLoad();
+  $('chMsg').textContent = ''; chDrawLog(); chDraw(); openD(dChat); lockPage(); await chLoad();
   if (!CH.on) $('chMsg').textContent = 'O chat está em manutenção. Volte daqui a pouco.';
-  else if (CH.chat > 0 || (FREECHAT() && convFilm())) setTimeout(() => chIn.focus(), 60);
+  else if (CH.chat > 0 || (FREECHAT() && convFilm())) setTimeout(() => chIn.focus({ preventScroll: true }), 60);
   if (FREECHAT() && !convMsgs().length && CH.chat > 0) $('chMsg').textContent = 'Cada conversa traz 1 indicação. Perguntas para entender o seu pedido e dúvidas depois dela não gastam nada.';
 }
 // No celular o botão do chat vira um widget redondo que dá para arrastar; a posição fica guardada.
+// 6F: arrasto suave (um quadro por vez), sem confundir com a rolagem da página e sempre dentro da tela.
 (function fabDrag() {
   const fab = $('chatFab'), mob = matchMedia('(max-width:899px)');
-  let st = null, moved = false;
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const place = (x, y) => { const w = fab.offsetWidth || 64, h = fab.offsetHeight || 64;
-    fab.style.left = clamp(x, 8, innerWidth - w - 8) + 'px'; fab.style.top = clamp(y, 8, innerHeight - h - 8) + 'px'; fab.style.right = 'auto'; fab.style.bottom = 'auto'; };
-  const restore = () => { if (!mob.matches) { fab.removeAttribute('style'); return; } const p = LS.get('fdc:fab', null); if (p) place(p.x * innerWidth, p.y * innerHeight); else fab.removeAttribute('style'); };
-  fab.addEventListener('pointerdown', (e) => { if (!mob.matches) return; const r = fab.getBoundingClientRect(); st = { dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY }; moved = false; fab.setPointerCapture(e.pointerId); });
-  fab.addEventListener('pointermove', (e) => { if (!st) return; if (!moved && Math.hypot(e.clientX - st.x0, e.clientY - st.y0) < 8) return; moved = true; fab.classList.add('drag'); place(e.clientX - st.dx, e.clientY - st.dy); });
-  const end = () => { if (!st) return; st = null; fab.classList.remove('drag'); if (!moved) return;
+  let st = null, moved = false, raf = 0, nx = 0, ny = 0;
+  const clamp = (v, a, b) => Math.min(Math.max(a, b), Math.max(a, v));
+  const vw = () => (window.visualViewport ? visualViewport.width : innerWidth), vh = () => (window.visualViewport ? visualViewport.height : innerHeight);
+  const place = (x, y) => { const w = fab.offsetWidth || 72, h = fab.offsetHeight || 72;
+    fab.style.left = clamp(x, 8, vw() - w - 8) + 'px'; fab.style.top = clamp(y, 8, vh() - h - 8) + 'px'; fab.style.right = 'auto'; fab.style.bottom = 'auto'; };
+  const restore = () => { if (!mob.matches) { fab.removeAttribute('style'); return; } const p = LS.get('fdc:fab', null); if (p) place(p.x * vw(), p.y * vh()); else fab.removeAttribute('style'); };
+  fab.addEventListener('pointerdown', (e) => { if (!mob.matches || (e.pointerType === 'mouse' && e.button !== 0)) return; const r = fab.getBoundingClientRect(); st = { dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, id: e.pointerId }; moved = false; try { fab.setPointerCapture(e.pointerId); } catch (x) {} });
+  fab.addEventListener('pointermove', (e) => { if (!st || e.pointerId !== st.id) return; if (!moved && Math.hypot(e.clientX - st.x0, e.clientY - st.y0) < 6) return;
+    if (!moved) { moved = true; fab.classList.add('drag'); }
+    e.preventDefault(); nx = e.clientX - st.dx; ny = e.clientY - st.dy;
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; place(nx, ny); }); });
+  // iOS: enquanto o dedo arrasta o botão, a página não rola
+  fab.addEventListener('touchmove', (e) => { if (st) e.preventDefault(); }, { passive: false });
+  const end = () => { if (!st) return; st = null; if (raf) { cancelAnimationFrame(raf); raf = 0; place(nx, ny); } fab.classList.remove('drag'); if (!moved) return;
     // gruda na lateral mais próxima, para não ficar em cima dos cards
-    const r = fab.getBoundingClientRect(); const x = r.left + r.width / 2 < innerWidth / 2 ? 8 : innerWidth - r.width - 8;
+    const r = fab.getBoundingClientRect(); const x = r.left + r.width / 2 < vw() / 2 ? 8 : vw() - r.width - 8;
     fab.classList.add('snap'); place(x, r.top); setTimeout(() => fab.classList.remove('snap'), 260);
-    LS.set('fdc:fab', { x: x / innerWidth, y: r.top / innerHeight }); };
-  fab.addEventListener('pointerup', end); fab.addEventListener('pointercancel', end);
+    LS.set('fdc:fab', { x: x / vw(), y: clamp(r.top, 8, vh() - r.height - 8) / vh() }); };
+  fab.addEventListener('pointerup', end); fab.addEventListener('pointercancel', end); fab.addEventListener('lostpointercapture', end);
   fab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopImmediatePropagation(); moved = false; return; } openChat(); });
-  addEventListener('resize', restore); mob.addEventListener('change', restore); restore();
+  addEventListener('resize', restore); mob.addEventListener('change', restore); if (window.visualViewport) visualViewport.addEventListener('resize', restore); restore();
 })();
 // Esconder o chat da tela: um "×" no botão do chat; escondido, fica só uma abinha 💬 na lateral para trazer de volta.
 (function chatHide() {
@@ -848,7 +866,7 @@ function chSugDraw() {
   $('chHq').innerHTML = H.length ? S[CHCAT][1].map(sugBtn).join('') : '';
 }
 chSugDraw();
-const chAsk = (q) => { if (!q) return; if (/…$/.test(q)) { chIn.value = q.replace(/…$/, ' '); chIn.focus(); chIn.setSelectionRange(chIn.value.length, chIn.value.length); return; } chIn.value = q; $('chForm').requestSubmit(); };
+const chAsk = (q) => { if (!q) return; if (/…$/.test(q)) { chIn.value = q.replace(/…$/, ' '); chIn.focus({ preventScroll: true }); chIn.setSelectionRange(chIn.value.length, chIn.value.length); return; } chIn.value = q; $('chForm').requestSubmit(); };
 $('chMore').addEventListener('click', () => { const h = $('chHelp'); h.hidden = !h.hidden; $('chMore').setAttribute('aria-expanded', String(!h.hidden)); });
 $('chSug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.id === 'chMore') return;
   if (b.hasAttribute('data-cat')) { CHCAT = +b.dataset.cat; chSugDraw(); return; }
@@ -912,7 +930,7 @@ $('chForm').addEventListener('submit', async (e) => {
       chDrawLog(); chIn.value = t;
     } else {
       CHM.push({ role: 'assistant', content: j.reply || '', films: j.films || [], k: j.k != null ? j.k : (j.films || []).length ? 'r' : j.clarify ? 'q' : '', conv, at: new Date().toISOString() });
-      chSay('a', md(j.reply || '')); (j.films || []).forEach(chFilm); chNext(j.next);
+      const rEl = chSay('a', md(j.reply || '')); (j.films || []).forEach(chFilm); chNext(j.next); chScroll(rEl); // mostra o começo da resposta
       CHQ = !!j.clarify; $('chClr').hidden = false;
       CHM = CHM.slice(-60); LS.set('fdc:chat', CHM.slice(-30));
       if (j.clarify && FREECHAT()) $('chMsg').textContent = 'Essa pergunta para entender seu pedido não gasta indicação.';
@@ -1226,6 +1244,12 @@ async function cSubmit(e, ctx) {
   msg.textContent = j.msg || 'Não consegui publicar agora. Tente de novo.';
 }
 addEventListener('hashchange', cRoute);
+// 6F: no celular, dentro da comunidade, o botão da Comunidade vira "VOLTAR AO CATÁLOGO" e leva direto ao catálogo.
+$('comuBtn').addEventListener('click', (e) => {
+  if (!document.body.classList.contains('cmode') || !matchMedia('(max-width:899px)').matches) return;
+  e.preventDefault(); history.pushState(null, '', location.pathname + location.search); cRoute();
+  requestAnimationFrame(() => { const b = $('bar'); if (b) b.scrollIntoView({ block: 'start' }); });
+});
 
 // ---------- resenhas embaixo do card do catálogo (sem sair da página) ----------
 // O 💬 do card abre, logo abaixo dele, as resenhas e discussões do filme; o card fica compacto. Mesmos dados da página do filme na comunidade.
