@@ -371,13 +371,20 @@ function drawAI(ch, act) {
   const usd = (u) => aiCost(u) / USD;
   const m = mkey(new Date().toISOString());
   const inM = rows.filter((u) => mkey(u.created_at) === m);
-  const tot = rows.reduce((a, u) => a + usd(u), 0), totM = inM.reduce((a, u) => a + usd(u), 0);
+  // Outros usos da IA (fora do chat): preço por modelo, em US$ por milhão de tokens (estimativa; busca na web: US$ 0,01 cada)
+  const OUT = (ch && ch.outros) || [], PR = (m) => (/sonnet/.test(m) ? [3, 0.3, 3.75, 15] : /opus/.test(m) ? [5, 0.5, 6.25, 25] : [0.10, 0.01, 0.125, 0.50]);
+  const oUsd = (e) => { const p = PR(e.m || ''); return ((e.i || 0) * p[0] + (e.cr || 0) * p[1] + (e.cw || 0) * p[2] + (e.o || 0) * p[3]) / 1e6 + (e.ws || 0) * 0.01; };
+  const ONM = { sugestao_ia: '🫘 Cards de sugestão (com busca na web)', perfil_ia: '🎞️ Meu Perfil Cinematográfico', pauta_ia: '📸 Roteiros do Instagram', painel_ia: '🤖 Perguntas ao Painel' };
+  const oM = OUT.filter((e) => mkey(e.created_at) === m);
+  const oTot = OUT.reduce((a, e) => a + oUsd(e), 0), oTotM = oM.reduce((a, e) => a + oUsd(e), 0);
+  const tot = rows.reduce((a, u) => a + usd(u), 0) + oTot, totM = inM.reduce((a, u) => a + usd(u), 0) + oTotM;
   let put = 5; try { put = +localStorage.getItem('fdc:aiput') || 5; } catch (e) {}
   const me = ((s && s.user && s.user.email) || '').toLowerCase();
   const mine = (u) => (u.email || '').toLowerCase() === me;
   const part = (list) => ({ n: list.length, v: list.reduce((a, u) => a + usd(u), 0) });
   const meM = part(inM.filter(mine)), usM = part(inM.filter((u) => !mine(u))), meT = part(rows.filter(mine)), usT = part(rows.filter((u) => !mine(u)));
-  const left = Math.max(0, put - tot), per = rows.length ? tot / rows.length : 0;
+  const totChat = rows.reduce((a, u) => a + usd(u), 0);
+  const left = Math.max(0, put - tot), per = rows.length ? totChat / rows.length : 0;
   const $u = (v) => 'US$ ' + v.toFixed(v < 1 ? 3 : 2).replace('.', ',');
   el.innerHTML = `<h2>Gastos com a IA</h2>
   ${ch && ch.missing ? '<p class="msg">Rode o chat.sql no Supabase para registrar o uso.</p>' : ''}
@@ -387,8 +394,9 @@ function drawAI(ch, act) {
   <tr><td>👥 Usuários</td><td>${usM.n} perg. · ${$u(usM.v)}</td><td>${usT.n} perg. · ${$u(usT.v)}</td></tr></table>
   <p class="msg" style="margin-top:8px">Média por mensagem: ${$u(per)} (${brl(per * USD)}). ${per ? 'Com o que sobra, dá para cerca de <b>' + Math.floor(left / per).toLocaleString('pt-BR') + ' perguntas</b>.' : ''}</p>
   ${aiShare(inM.filter((u) => !mine(u)), act || [])}
-  ${(() => { const pf = ((ch && ch.perfil) || []).filter((u) => mkey(u.created_at) === m), v = pf.reduce((a2, u) => a2 + aiCost(u), 0);
-    return `<p class="msg" style="margin-top:8px">🎞️ Meu Perfil Cinematográfico: ${pf.length} ${pf.length === 1 ? 'atualização' : 'atualizações'} este mês · ${brl(v)}${pf.length ? ' (' + brl(v / pf.length) + ' cada)' : ''}. Não gasta créditos de ninguém e fica fora da média por mensagem do chat.</p>`; })()}
+  <h2 style="margin-top:16px">Outros usos da IA</h2><table class="dt"><tr><th>Uso</th><th>Este mês</th><th>Desde o início</th></tr>${Object.entries(ONM).map(([k, n]) => { const a1 = oM.filter((e) => e.kind === k), a2 = OUT.filter((e) => e.kind === k);
+    return `<tr><td>${n}</td><td>${a1.length} · ${$u(a1.reduce((x, e) => x + oUsd(e), 0))}</td><td>${a2.length} · ${$u(a2.reduce((x, e) => x + oUsd(e), 0))}</td></tr>`; }).join('')}</table>
+  <p class="msg" style="margin-top:8px">Entram no "gasto desde o início" e na sobra do crédito, mas não na média por mensagem do chat nem nos créditos dos usuários. Os cards de sugestão usam um modelo mais forte com busca na web e são o uso mais caro por vez. Cards gerados antes de 08/12/2026 não foram registrados.</p>
   <label for="aiput">Crédito total que você já colocou na Anthropic (US$)</label><input id="aiput" type="number" min="0" step="1" value="${put}">
   <p class="msg" style="margin-top:8px">Valores estimados pelo site a partir do uso registrado (inclui os seus testes). O valor exato fica em <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>, em Usage e Billing.</p>`;
   document.getElementById('aiput').onchange = (e) => { try { localStorage.setItem('fdc:aiput', String(+e.target.value || 0)); } catch (x) {} drawAI(ch, act); };

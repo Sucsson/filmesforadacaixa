@@ -11,6 +11,8 @@ import { nrm, validarSugestao, listaOnde, noCatalogo, gerarCard, normalizarCard,
 const hoje = (now = Date.now()) => new Date(now - 3 * 3600e3).toISOString().slice(0, 10); // dia em Brasília
 const key = (r) => nrm(r.title) + '|' + r.year;
 
+// custo de cada card gerado (Painel > Chat com IA > Outros usos da IA)
+const logUso = (env, r) => { if (r && r.uso) db(env, 'events', { method: 'POST', body: [{ kind: 'sugestao_ia', level: 'info', detail: JSON.stringify(r.uso) }] }).catch(() => {}); };
 export const onRequestGet = async ({ request, env }) => {
   if (!isAdmin(await getUser(request, env), env)) return json({ error: 'proibido' }, 403);
   const cfg = { ia: !!env.ANTHROPIC_API_KEY, github: !!env.GITHUB_TOKEN, plataformas: PLATAFORMAS, tipos: TIPOS, prem: PREM, exp: EXP, generos: GENEROS };
@@ -37,7 +39,7 @@ export const onRequestPost = async ({ request, env }) => {
     if (!row) return json({ error: 'tabela' }, 503);
     if (!env.ANTHROPIC_API_KEY) return json({ ok: true, id: row.id, semCard: true });
     try {
-      const r = await gerarCard(env, row);
+      const r = await gerarCard(env, row); logUso(env, r);
       if (r.naoAchou) return json({ ok: true, id: row.id, naoAchou: true, duvida: r.duvida });
       if (r.error) return json({ ok: true, id: row.id, semCard: true });
       await db(env, `suggestions?id=eq.${row.id}`, { method: 'PATCH', body: { card: r.card, updated_at: new Date().toISOString() } });
@@ -53,7 +55,7 @@ export const onRequestPost = async ({ request, env }) => {
   if (b.action === 'gerar') {
     if (!env.ANTHROPIC_API_KEY) return json({ error: 'ia' }, 503);
     try {
-      const r = await gerarCard(env, row);
+      const r = await gerarCard(env, row); logUso(env, r);
       if (r.naoAchou) return json({ naoAchou: true, duvida: r.duvida });
       if (r.error) return json({ error: 'card: ' + r.error }, 502);
       await patch({ card: r.card });

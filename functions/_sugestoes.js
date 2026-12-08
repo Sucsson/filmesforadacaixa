@@ -117,7 +117,13 @@ export function lerJSON(text) {
 }
 
 // Chama a IA (com pesquisa na web) e devolve o card normalizado.
+// Devolve também `uso` (tokens e buscas na web somados), para o Painel mostrar o custo dos cards (evento sugestao_ia).
 export async function gerarCard(env, sug, fetchFn = fetch) {
+  const uso = { m: env.CARD_MODEL || 'claude-sonnet-5-5', i: 0, o: 0, cr: 0, cw: 0, ws: 0 };
+  const r = await gerarCard0(env, sug, fetchFn, uso);
+  return { ...r, uso };
+}
+async function gerarCard0(env, sug, fetchFn, uso) {
   const ask = `Sugestão: "${sug.title}" (${sug.year}).${sug.onde ? ` Quem sugeriu disse que dá para assistir em: ${sug.onde}.` : ''}`;
   let messages = [{ role: 'user', content: ask }], text = '';
   for (let i = 0; i < 3; i++) {
@@ -131,6 +137,7 @@ export async function gerarCard(env, sug, fetchFn = fetch) {
     });
     const j = await r.json().catch(() => null);
     if (!r.ok || !j) throw new Error('ia ' + r.status + ' ' + JSON.stringify(j && j.error || '').slice(0, 160));
+    { const u = j.usage || {}; uso.i += u.input_tokens || 0; uso.o += u.output_tokens || 0; uso.cr += u.cache_read_input_tokens || 0; uso.cw += u.cache_creation_input_tokens || 0; uso.ws += (u.server_tool_use && u.server_tool_use.web_search_requests) || 0; }
     text += (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
     if (j.stop_reason !== 'pause_turn') break;
     messages = [...messages, { role: 'assistant', content: j.content }];

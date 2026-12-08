@@ -8,7 +8,10 @@ export const onRequestGet = async ({ request, env }) => {
     // Meu Perfil Cinematográfico (6D): gerações dos últimos 31 dias (custo à parte, não conta como mensagem do chat)
     const pf = ((await db(env, `events?kind=eq.perfil_ia&created_at=gte.${new Date(Date.now() - 31 * 864e5).toISOString()}&select=detail,created_at&limit=20000`).catch(() => [])) || [])
       .map((e) => { let d = {}; try { d = JSON.parse(e.detail || '{}'); } catch (x) {} return { created_at: e.created_at, in_tokens: d.i || 0, cache_read: d.cr || 0, cache_write: d.cw || 0, out_tokens: d.o || 0 }; });
-    return json({ on: !!env.ANTHROPIC_API_KEY, rows, perfil: pf });
+    // Outros usos da IA (custo fora do chat): cards de sugestão, Meu Perfil, roteiros do Instagram e perguntas do Painel.
+    const outros = ((await db(env, 'events?kind=in.(sugestao_ia,perfil_ia,pauta_ia,painel_ia)&select=kind,detail,created_at&order=created_at.desc&limit=20000').catch(() => [])) || [])
+      .map((e) => { let d = {}; try { d = JSON.parse(e.detail || '{}'); } catch (x) {} return { kind: e.kind, created_at: e.created_at, m: d.m || '', i: d.i || 0, o: d.o || 0, cr: d.cr || 0, cw: d.cw || 0, ws: d.ws || 0 }; });
+    return json({ on: !!env.ANTHROPIC_API_KEY, rows, perfil: pf, outros });
   } catch (e) {
     return json({ on: !!env.ANTHROPIC_API_KEY, rows: [], missing: true });
   }
