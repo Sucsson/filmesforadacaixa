@@ -2715,5 +2715,250 @@ export default {
 "pr": "Oscar de melhor animação e Globo de Ouro de melhor animação",
 "cu": "O título original vem do livro de Genzaburō Yoshino, que aparece no filme. A trilha é de Joe Hisaishi.",
 "cf": "média"
+},
+"Mary e Max: Uma Amizade Diferente (2009)": {
+"di": "Adam Elliot",
+"ro": "Adam Elliot",
+"el": "Animação: vozes originais de Toni Collette (Mary adulta; Sexto Sentido, Little Miss Sunshine); Philip Seymour Hoffman (Max; Capote); Eric Bana (Damien); Barry Humphries (narrador)",
+"cu": "Feito em stop-motion com massinha. O diretor se inspirou num amigo por correspondência real, de Nova York.",
+"cf": "média"
+},
+"Valsa com Bashir (2008)": {
+"di": "Ari Folman",
+"ro": "Ari Folman",
+"el": "Animação: Ari Folman (ele mesmo); Ron Ben-Yishai; Ori Sivan",
+"pr": "Globo de Ouro de melhor filme estrangeiro; indicado ao Oscar de melhor filme estrangeiro",
+"cf": "média"
+},
+"As Bicicletas de Belleville (2003)": {
+"di": "Sylvain Chomet",
+"ro": "Sylvain Chomet",
+"pr": "Indicado ao Oscar de melhor animação e de melhor canção original (Belleville Rendez-vous)",
+"cu": "Tem quase nenhum diálogo; a música é de Benoît Charest."
+},
+"Coraline e o Mundo Secreto (2009)": {
+"di": "Henry Selick",
+"ro": "Henry Selick",
+"el": "Animação: vozes originais de Dakota Fanning (Coraline); Teri Hatcher (a mãe e a Outra Mãe); Keith David (o Gato); Jennifer Saunders; Dawn French; John Hodgman",
+"pr": "Indicado ao Oscar de melhor animação",
+"ba": "Novela de Neil Gaiman, Coraline",
+"cu": "Foi feito em stop-motion pelo estúdio Laika, o primeiro longa da casa."
+},
+"O Estranho Mundo de Jack (1993)": {
+"di": "Henry Selick",
+"ro": "Caroline Thompson, a partir de uma história e poema de Tim Burton",
+"el": "Animação: vozes originais de Chris Sarandon (Jack, falado); Danny Elfman (Jack, cantado); Catherine O'Hara (Sally); William Hickey (Dr. Finkelstein)",
+"pr": "Indicado ao Oscar de melhores efeitos visuais",
+"cu": "A ideia é de Tim Burton, que produziu; a direção é de Henry Selick. As músicas são de Danny Elfman."
+},
+"Divertida Mente (2015)": {
+"di": "Pete Docter",
+"ro": "Pete Docter, Meg LeFauve e Josh Cooley",
+"el": "Animação: vozes originais de Amy Poehler (Alegria); Phyllis Smith (Tristeza); Bill Hader (Medo); Lewis Black (Raiva); Mindy Kaling (Nojinha)",
+"pr": "Oscar de melhor animação; indicado ao Oscar de roteiro original",
+"cu": "É da Pixar."
+},
+"Soul (2020)": {
+"di": "Pete Docter (codireção de Kemp Powers)",
+"ro": "Pete Docter, Mike Jones e Kemp Powers",
+"el": "Animação: vozes originais de Jamie Foxx (Joe Gardner; Ray, Django Livre); Tina Fey (22; 30 Rock); Graham Norton; Rachel House; Alice Braga; Daveed Diggs",
+"pr": "Oscar de melhor animação e de melhor trilha sonora original (Trent Reznor, Atticus Ross e Jon Batiste)",
+"cu": "É da Pixar."
+},
+"WALL·E (2008)": {
+"di": "Andrew Stanton",
+"ro": "Andrew Stanton e Jim Reardon",
+"el": "Animação: vozes originais de Ben Burtt (WALL·E e outros sons); Elissa Knight (EVA); Jeff Garlin (o capitão); Fred Willard; Sigourney Weaver",
+"pr": "Oscar de melhor animação",
+"cu": "Ben Burtt, que criou os sons de WALL·E, também criou os sons de Star Wars. A primeira parte tem quase nenhum diálogo."
+},
+"Flow (2024)": {
+"di": "Gints Zilbalodis",
+"ro": "Gints Zilbalodis e Matīss Kaža",
+"pr": "Oscar de melhor animação; Globo de Ouro de melhor animação",
+"cu": "Foi feito com o software gratuito Blender, por uma equipe pequena, e não tem diálogo."
+},
+"Perdi Meu Corpo (2019)": {
+"di": "Jérémy Clapin",
+"ro": "Jérémy Clapin e Guillaume Laurant",
+"el": "Animação: vozes originais de Hakim Faris (Naoufel); Victoire Du Bois (Gabrielle); Patrick d'Assumçao; Alfonso Arfi",
+"pr": "Grande Prêmio da Semana da Crítica em Cannes 2019; indicado ao Oscar de melhor animação",
+"ba": "Livre adaptação do romance Happy Hand, de Guillaume Laurant",
+"cf": "média"
+},
+"A Tartaruga Vermelha (2016)": {
+"di": "Michaël Dudok de Wit",
+"ro": "Michaël Dudok de Wit e Pascale Ferran",
+"pr": "Prêmio Especial no Un Certain Regard em Cannes 2016; indicado ao Oscar de melhor animação",
+"cu": "Foi coproduzido pelo Studio Ghibli, com Isao Takahata como produtor artístico. Não tem diálogos."
+},
+"O Congresso Futurista (2013)": {
+"di": "Ari Folman",
+"ro": "Ari Folman",
+"el": "Robin Wright (ela mesma; Princesa Prometida, House of Cards); Harvey Keitel; Jon Hamm; Danny Huston; Paul Giamatti",
+"ba": "Livre adaptação do romance O Congresso de Futurologia, de Stanisław Lem",
+"cu": "Mistura atores reais e animação."
+},
+"Marcel the Shell (2021)": {
+"di": "Dean Fleischer Camp",
+"ro": "Dean Fleischer Camp, Jenny Slate e Nick Paley",
+"el": "Animação: vozes originais de Jenny Slate (Marcel); Isabella Rossellini (Nana Connie); Dean Fleischer Camp (ele mesmo)",
+"pr": "Indicado ao Oscar de melhor animação",
+"cu": "Nasceu de curtas virais feitos por Jenny Slate e Dean Fleischer Camp."
+},
+"Meu Amigo Robô (2023)": {
+"di": "Pablo Berger",
+"ro": "Pablo Berger",
+"pr": "Indicado ao Oscar de melhor animação",
+"ba": "História em quadrinhos de Sara Varon, Robot Dreams",
+"cu": "Não tem diálogos. A canção September, do Earth, Wind & Fire, aparece no filme."
+},
+"O Menino e o Mundo (2013)": {
+"di": "Alê Abreu",
+"ro": "Alê Abreu",
+"pr": "Prêmio principal (Cristal) do Festival de Annecy 2014; indicado ao Oscar de melhor animação",
+"cu": "Não tem diálogos. A trilha tem a participação de Naná Vasconcelos.",
+"cf": "média"
+},
+"Uma História de Amor e Fúria (2013)": {
+"di": "Luiz Bolognesi",
+"ro": "Luiz Bolognesi",
+"el": "Animação: vozes originais de Selton Mello; Camila Pitanga; Rodrigo Santoro",
+"pr": "Prêmio principal (Cristal) do Festival de Annecy 2013",
+"cf": "média"
+},
+"Festa da Salsicha (2016)": {
+"di": "Conrad Vernon e Greg Tiernan",
+"ro": "Kyle Hunter, Ariel Shaffir, Seth Rogen e Evan Goldberg",
+"el": "Animação: vozes originais de Seth Rogen (Frank); Kristen Wiig (Brenda); Jonah Hill (Carl); Bill Hader; Michael Cera; Edward Norton; Salma Hayek; Paul Rudd",
+"cu": "É uma animação feita só para adultos."
+},
+"O Homem Duplo (2006)": {
+"di": "Richard Linklater",
+"ro": "Richard Linklater",
+"el": "Keanu Reeves (protagonista; Matrix, John Wick); Robert Downey Jr. (Homem de Ferro); Woody Harrelson (Assassinos por Natureza); Winona Ryder; Rory Cochrane",
+"ba": "Romance de Philip K. Dick, A Scanner Darkly (no Brasil, O Homem Duplo)",
+"cu": "Foi filmado com atores e depois desenhado por cima, com a técnica da rotoscopia."
+},
+"Waking Life (2001)": {
+"di": "Richard Linklater",
+"ro": "Richard Linklater",
+"el": "Wiley Wiggins (protagonista); Ethan Hawke e Julie Delpy aparecem numa conversa",
+"cu": "Foi filmado com atores e depois desenhado por cima, com a técnica da rotoscopia.",
+"cf": "média"
+},
+"Monstros S.A. (2001)": {
+"di": "Pete Docter (codireção de Lee Unkrich e David Silverman)",
+"ro": "Andrew Stanton e Daniel Gerson",
+"el": "Animação: vozes originais de John Goodman (Sulley; Roseanne); Billy Crystal (Mike; Harry e Sally); Mary Gibbs (Boo); Steve Buscemi (Randall); James Coburn",
+"pr": "Oscar de melhor canção original (If I Didn't Have You, de Randy Newman)",
+"cu": "É da Pixar."
+},
+"Bee Movie: A História de uma Abelha (2007)": {
+"di": "Steve Hickner e Simon J. Smith",
+"ro": "Jerry Seinfeld, Spike Feresten, Barry Marder e Andy Robin",
+"el": "Animação: vozes originais de Jerry Seinfeld (Barry; Seinfeld); Renée Zellweger (Vanessa); Matthew Broderick; Patrick Warburton; John Goodman; Chris Rock",
+"cu": "Jerry Seinfeld também ajudou a escrever e produziu o filme."
+},
+"Ratatouille (2007)": {
+"di": "Brad Bird",
+"ro": "Brad Bird",
+"el": "Animação: vozes originais de Patton Oswalt (Remy); Lou Romano (Linguini); Ian Holm (Skinner); Peter O'Toole (Anton Ego); Janeane Garofalo (Colette); Brad Garrett (Gusteau)",
+"pr": "Oscar de melhor animação",
+"cu": "É da Pixar."
+},
+"Como Se Fosse a Primeira Vez (2004)": {
+"di": "Peter Segal",
+"ro": "George Wing",
+"el": "Adam Sandler (protagonista; O Paizão, Gente Grande); Drew Barrymore (Para Sempre Cinderela, Olha Quem Está Falando); Rob Schneider; Sean Astin; Blake Clark",
+"cu": "Reuniu Adam Sandler e Drew Barrymore depois de The Wedding Singer (1998)."
+},
+"Click (2006)": {
+"di": "Frank Coraci",
+"ro": "Steve Koren e Mark O'Keefe",
+"el": "Adam Sandler (protagonista); Kate Beckinsale (Anjos da Noite); Christopher Walken; David Hasselhoff; Henry Winkler; Sean Astin",
+"pr": "Indicado ao Oscar de melhor maquiagem"
+},
+"Fumar Provoca Tosse (2022)": {
+"di": "Quentin Dupieux",
+"ro": "Quentin Dupieux",
+"el": "Anaïs Demoustier; Gilles Lellouche; Vincent Lacoste; Jean-Pascal Zadi; Oulaya Amamra; Adèle Exarchopoulos",
+"cf": "média"
+},
+"Yannick (2023)": {
+"di": "Quentin Dupieux",
+"ro": "Quentin Dupieux",
+"el": "Raphaël Quenard (Yannick); Pio Marmaï; Blanche Gardin; Sébastien Chassagne"
+},
+"Réalité (2014)": {
+"di": "Quentin Dupieux",
+"ro": "Quentin Dupieux",
+"el": "Alain Chabat (Jason); Élodie Bouchez; Jonathan Lambert; Kyla Kenedy; John Glover",
+"cu": "Dupieux também é músico, com o nome Mr. Oizo.",
+"cf": "média"
+},
+"Daaaaaalí! (2023)": {
+"di": "Quentin Dupieux",
+"ro": "Quentin Dupieux",
+"el": "Anaïs Demoustier (a jornalista); Gilles Lellouche, Jonathan Cohen, Édouard Baer, Pio Marmaï e Didier Flamand (todos como Dalí)",
+"cf": "média"
+},
+"Tampopo (1985)": {
+"di": "Juzo Itami",
+"ro": "Juzo Itami",
+"el": "Tsutomu Yamazaki (o caminhoneiro); Nobuko Miyamoto (Tampopo); Kōji Yakusho; Ken Watanabe; Rikiya Yasuoka",
+"cu": "É chamado de 'ramen western', por brincar com o faroeste."
+},
+"O Sabor do Chá (2004)": {
+"di": "Katsuhito Ishii",
+"ro": "Katsuhito Ishii",
+"el": "Satomi Tezuka; Tadanobu Asano; Maya Banno; Takahiro Sato; Tomoko Tabata",
+"cf": "média"
+},
+"Big Man Japan (2007)": {
+"di": "Hitoshi Matsumoto",
+"ro": "Hitoshi Matsumoto e Mitsuyoshi Takasu",
+"el": "Hitoshi Matsumoto (protagonista; comediante da dupla Downtown)",
+"pr": "Exibido na Quinzena dos Realizadores em Cannes 2007",
+"cf": "média"
+},
+"Survive Style 5+ (2004)": {
+"di": "Gen Sekiguchi",
+"ro": "Taku Tada",
+"el": "Tadanobu Asano; Vinnie Jones; Kyōko Koizumi; Hiroshi Abe",
+"cf": "média"
+},
+"O Caçador de Troll (2010)": {
+"di": "André Øvredal",
+"ro": "André Øvredal",
+"el": "Otto Jespersen (Hans, o caçador); Glenn Erland Tosterud; Johanna Mørck; Tomas Alf Larsen",
+"cu": "É um falso documentário feito de imagens 'achadas', ambientado na Noruega."
+},
+"Thelma (2017)": {
+"di": "Joachim Trier",
+"ro": "Joachim Trier e Eskil Vogt",
+"el": "Eili Harboe (Thelma); Kaya Wilkins; Henrik Rafaelsen; Ellen Dorrit Petersen",
+"pr": "Foi o candidato da Noruega ao Oscar de melhor filme estrangeiro"
+},
+"Exam (2009)": {
+"di": "Stuart Hazeldine",
+"ro": "Simon Garrity e Stuart Hazeldine",
+"el": "Luke Mably; Jimi Mistry; Chukwudi Iwuji; Colin Salmon; Pollyanna McIntosh; Gemma Chan",
+"cu": "Quase todo o filme se passa numa única sala.",
+"cf": "média"
+},
+"Kumiko, a Caçadora de Tesouros (2014)": {
+"di": "David Zellner",
+"ro": "David Zellner e Nathan Zellner",
+"el": "Rinko Kikuchi (Kumiko; Babel, Círculo de Fogo); David Zellner; Nathan Zellner",
+"cu": "Foi inspirado numa lenda urbana sobre uma japonesa que teria morrido em Minnesota procurando o dinheiro de Fargo.",
+"cf": "média"
+},
+"Sombras da Vida (2017)": {
+"di": "David Lowery",
+"ro": "David Lowery",
+"el": "Casey Affleck (o fantasma; Manchester à Beira-Mar); Rooney Mara (Millennium: Os Homens que Não Amavam as Mulheres)",
+"cu": "Foi feito com orçamento pequeno, logo depois de Pete's Dragon, da Disney.",
+"cf": "média"
 }
 };
