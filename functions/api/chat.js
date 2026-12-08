@@ -7,6 +7,7 @@ import BAST from '../_bastidores.js';
 const LITP = { romance: 'no romance', novela: 'na novela', conto: 'no conto', contos: 'nos contos', livro: 'no livro', 'não ficção': 'no livro de não ficção', 'memórias': 'no livro de memórias' };
 import { FDC_TEXT, ASKS_ACCOUNT, SUGGESTIONS } from '../_fdc.js';
 import { checkRewards } from '../_creditos.js';
+import { AVISOS, custoBRL, custoMedio } from '../_avisos.js';
 import { stageText, tasteText, alreadyShown, rounds, kindOf } from '../_gosto.js';
 import { json, getUser, rpc, db, chatStatus, notify, isAdmin, canSeeCatalog, pickStatus, usePick, chatPicksLeft, filmCard, getSub, addChatCredits } from '../_lib.js';
 // Chat de indicação personalizada.
@@ -365,6 +366,21 @@ export const onRequestPost = async ({ request, env }) => {
 
   const u = j.usage || {};
   db(env, 'chat_usage', { method: 'POST', body: [{ email: user.email, in_tokens: u.input_tokens || 0, cache_read: u.cache_read_input_tokens || 0, cache_write: u.cache_creation_input_tokens || 0, out_tokens: u.output_tokens || 0 }] }).catch(() => {});
+  // Aviso por e-mail ao dono quando o custo MÉDIO por mensagem (7 dias) passa do limite. Só é conferido quando
+  // esta mensagem sozinha passou do limite, e no máximo um e-mail por dia.
+  if (custoBRL({ in_tokens: u.input_tokens, cache_read: u.cache_read_input_tokens, cache_write: u.cache_creation_input_tokens, out_tokens: u.output_tokens }) > AVISOS.CUSTO_MSG_MAX_BRL) {
+    try {
+      const sent = await db(env, `events?kind=eq.custo_chat_alto&created_at=gte.${since}&select=id&limit=1`);
+      if (!(sent && sent.length)) {
+        const rows = await db(env, `chat_usage?created_at=gte.${new Date(Date.now() - 7 * 864e5).toISOString()}&select=in_tokens,cache_read,cache_write,out_tokens&limit=100000`);
+        const c = custoMedio(rows || []);
+        if (c.n && c.media > AVISOS.CUSTO_MSG_MAX_BRL) {
+          const r$ = (v) => 'R$ ' + v.toFixed(3).replace('.', ',');
+          await notify(env, 'custo_chat_alto', `Chat: custo por mensagem passou de ${r$(AVISOS.CUSTO_MSG_MAX_BRL)}`, [`Média dos últimos 7 dias: ${r$(c.media)} por mensagem (${c.n} mensagens).`, 'O aviso também aparece no Painel de Controle. Próximo e-mail, se continuar alto, só daqui a 24 horas.']); // notify registra o evento (base do limite de 1 por dia)
+        }
+      }
+    } catch (err) { console.log('custo', String(err).slice(0, 200)); }
+  }
   // Guarda a conversa na conta da pessoa (histórico e perfil de gostos).
   db(env, 'chat_messages', { method: 'POST', body: [
     { email: user.email, role: 'user', content: msgs[msgs.length - 1].content, ...(conv ? { conv } : {}) },

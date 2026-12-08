@@ -54,10 +54,18 @@ ok(L[0].nivel === 'acao' && L[1].nivel === 'atencao' && L.slice(2).every((a) => 
   const call = async (tok, qs) => { const r = await E.onRequestGet({ request: new Request('https://site.test/api/admin/avisos?' + qs, { headers: { authorization: 'Bearer ' + tok } }), env }); return { s: r.status, j: await r.json() }; };
   ok((await call('tAna', '')).s === 403, 'avisos: só o dono');
   const r = await call('tDono', `since=${since}&put=1`), I = ids(r.j.avisos);
-  ok(r.s === 200 && ['segredo:MP_WEBHOOK_SECRET', 'segredo:GITHUB_TOKEN', 'sql:etapa3', 'sql:etapa5', 'sql:etapa6', 'sug', 'mod', 'saldoia', 'recusada', 'erros', 'nv:sub', 'nv:res', 'nv:sug', 'nv:cad'].every((k) => I.includes(k)), 'avisos: monta a lista com tabelas faltando, sem quebrar');
+  ok(r.s === 200 && ['segredo:MP_WEBHOOK_SECRET', 'segredo:GITHUB_TOKEN', 'sql:etapa3', 'sql:etapa5', 'sql:etapa6', 'sug', 'mod', 'saldoia', 'recusada', 'erros', 'nv:sub', 'nv:res', 'nv:sug', 'nv:cad', 'custo'].every((k) => I.includes(k)), 'avisos: monta a lista com tabelas faltando, sem quebrar');
   ok(!I.includes('sql:sugestoes') && !I.includes('sql:etapa2') && !I.includes('ref') && !I.includes('nv:dis'), 'avisos: não acusa o que existe; o dono não conta como novidade');
   ok(r.j.avisos.find((a) => a.id === 'nv:cad').n === 1 && r.j.avisos.find((a) => a.id === 'sug').n === 2, 'avisos: contagens certas');
 }
+
+// custo por mensagem do chat (limite de R$ 0,04, média de 7 dias)
+{ const { custoBRL, custoMedio } = await import(F + '/_avisos.js');
+  const cara = { in_tokens: 60000, cache_read: 0, cache_write: 0, out_tokens: 300 }, barata = { in_tokens: 3000, cache_read: 55000, cache_write: 0, out_tokens: 300 };
+  ok(custoBRL(cara) > 0.03 && custoBRL(barata) < 0.01, 'custo em reais: mensagem sem cache x com cache');
+  ok(ids(montarAvisos({ env: ENV_OK, custoMsg: custoMedio([cara, barata, barata]) })).length === 0, 'média abaixo de R$ 0,04: sem aviso (uma mensagem cara sozinha não dispara)');
+  const L2 = montarAvisos({ env: ENV_OK, custoMsg: { n: 10, media: 0.0412 } });
+  ok(L2[0].id === 'custo' && L2[0].nivel === 'acao' && /R\$ 0,041/.test(L2[0].texto) && /R\$ 0,040/.test(L2[0].titulo), 'média acima de R$ 0,04: aviso de ação com o valor'); }
 
 // endpoint e Painel
 const ep = fs.readFileSync(F + '/api/admin/avisos.js', 'utf8'), adm = fs.readFileSync(ROOT + '/public/admin.html', 'utf8');

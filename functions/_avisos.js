@@ -9,7 +9,14 @@ export const AVISOS = {
   TOKENS_ATENCAO: 75000,       // o Haiku 5.5 cobra 5× mais acima de 100 mil tokens por pedido
   TOKENS_ACAO: 90000,
   SALDO_IA_MIN_USD: 1,         // saldo estimado na Anthropic abaixo disso: recarregar
+  CUSTO_MSG_MAX_BRL: 0.04,     // custo MÉDIO por mensagem do chat (últimos 7 dias) acima disso: avisar (pedido do André, 08/12/2026)
+  USD_BRL: 5.30,               // dólar com IOF (o mesmo do Painel)
 };
+// Custo de uma chamada à IA em reais (preços do Haiku 5.5 até 100 mil tokens, os mesmos do Painel).
+export const custoBRL = (u) => ((u.in_tokens || 0) * 0.10 + (u.cache_read || 0) * 0.01 + (u.cache_write || 0) * 0.125 + (u.out_tokens || 0) * 0.50) / 1e6 * AVISOS.USD_BRL;
+// Média por mensagem de uma lista de linhas do chat_usage: { media, n }.
+export const custoMedio = (rows) => { const n = (rows || []).length; return { n, media: n ? rows.reduce((a, r) => a + custoBRL(r), 0) / n : 0 }; };
+const reais = (v) => 'R$ ' + v.toFixed(3).replace('.', ',');
 
 const SEGREDOS = [
   ['MP_ACCESS_TOKEN', 'Mercado Pago (assinaturas não abrem)'],
@@ -44,6 +51,7 @@ export function montarAvisos(d) {
   if (d.indicacoes > 0) add('ref', 'acao', '🤝', `${pl(d.indicacoes, 'indicação de amigo pendente', 'indicações de amigos pendentes')}`, 'Passaram do teto do mês: aprovar concede os créditos, recusar não concede.', '#creditos', d.indicacoes);
   if (d.saldoIA != null && d.saldoIA < AVISOS.SALDO_IA_MIN_USD) add('saldoia', 'acao', '💳', 'Saldo da IA (Anthropic) quase no fim', `Estimativa: US$ ${Math.max(0, d.saldoIA).toFixed(2).replace('.', ',')} restantes. Sem saldo, o chat e os cards param. Recarregue em console.anthropic.com e atualize o valor em Chat com IA.`, '#chat');
 
+  if (d.custoMsg && d.custoMsg.n && d.custoMsg.media > AVISOS.CUSTO_MSG_MAX_BRL) add('custo', 'acao', '💸', `Custo por mensagem do chat acima de ${reais(AVISOS.CUSTO_MSG_MAX_BRL)}`, `Média dos últimos 7 dias: ${reais(d.custoMsg.media)} por mensagem (${pl(d.custoMsg.n, 'mensagem', 'mensagens')}). Me mande este aviso para enxugar o que vai em cada mensagem.`, '#chat');
   if (d.erros && d.erros.length) {
     const nome = { erro_chat: 'chat com IA', erro_webhook: 'aviso de pagamento do Mercado Pago', erro_reembolso: 'devolução de cobrança' };
     const tipos = [...new Set(d.erros.map((e) => nome[e.kind] || e.kind))];

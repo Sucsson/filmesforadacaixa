@@ -3,7 +3,7 @@ import CATALOG from '../../_catalog.js';
 import FEIJAO from '../../_feijao.js';
 import { vodReport } from '../../_vod.js';
 import { PREFIXO_CHARS } from '../chat.js';
-import { montarAvisos } from '../../_avisos.js';
+import { montarAvisos, custoMedio } from '../../_avisos.js';
 // Painel > 🔔 Avisos: o que precisa da ação do dono e as novidades desde a última visita.
 // GET ?since=ISO (última visita, guardada no navegador do dono) &put=US$ colocados na Anthropic (campo de Chat com IA).
 // Cada consulta falha sozinha: se uma tabela não existe, vira aviso de "rode o SQL", nunca derruba a lista.
@@ -23,7 +23,7 @@ export const onRequestGet = async ({ request, env }) => {
   if (!sql.sugestoes) sql.etapa6 = null; // sem a tabela, o aviso é o do sugestoes.sql
   if (!sql.etapa2) sql.etapa2b = null;
   const semana = new Date(now - 7 * 864e5).toISOString();
-  const [sug, posts, reports, refs, subs, usage, novosPosts, novasSug, users, evs] = await Promise.all([
+  const [sug, posts, reports, refs, subs, usage, novosPosts, novasSug, users, evs, uso7] = await Promise.all([
     sql.sugestoes ? q('suggestions?status=eq.nova&select=id') : null,
     sql.etapa2 ? q('posts?status=eq.hidden&select=id') : null,
     sql.etapa2 ? q('posts?reports=gt.0&status=eq.ok&select=id') : null,
@@ -35,6 +35,7 @@ export const onRequestGet = async ({ request, env }) => {
     fetch(`${env.SUPABASE_URL}/auth/v1/admin/users?page=1&per_page=1000`, { headers: { apikey: env.SUPABASE_SERVICE_KEY } }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     // alertas que o site já registra (os mesmos que vão por e-mail): 7 dias para os problemas, desde a última visita para as novidades
     q(`events?created_at=gt.${enc(since < semana ? since : semana)}&kind=in.(assinatura_nova,assinatura_cancelled,assinatura_paused,cobranca_paga,cobranca_recusada,reembolso,chat_bloqueio,erro_chat,erro_webhook,erro_reembolso)&select=kind,detail,created_at&order=created_at.desc&limit=2000`),
+    q(`chat_usage?created_at=gt.${enc(semana)}&select=in_tokens,cache_read,cache_write,out_tokens&limit=100000`), // custo médio por mensagem (7 dias)
   ]);
   const E = evs || [], ev = (k, desde) => E.filter((e) => (Array.isArray(k) ? k.includes(e.kind) : e.kind === k) && e.created_at > desde);
   const notMe = (r) => !isAdminEmail(r.email, env);
@@ -56,6 +57,7 @@ export const onRequestGet = async ({ request, env }) => {
     vod: vodReport(now),
     vencendo: S.filter((s) => ativo(s) && Date.parse(s.until) - now < 5 * 864e5 && s.status !== 'authorized').length,
     prefixoChars: PREFIXO_CHARS,
+    custoMsg: uso7 ? custoMedio(uso7) : null,
     recusadas: ev('cobranca_recusada', semana).length,
     bloqueios: ev('chat_bloqueio', semana).length,
     erros: ev(['erro_chat', 'erro_webhook', 'erro_reembolso'], semana).map((e) => ({ kind: e.kind, at: e.created_at, detail: String(e.detail || '').slice(0, 200) })),

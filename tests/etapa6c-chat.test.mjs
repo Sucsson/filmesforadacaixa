@@ -129,4 +129,18 @@ ok(/id="chatShow"[^>]*><img src="\/pipoca-chat.png"/.test(IDX) && /body\.nochat 
 ok(/k: k \|\| ''/.test(APP) && /j\.k != null/.test(APP), 'app manda e guarda o tipo de cada resposta (pergunta/indicação)');
 ok(/inclusive as respostas às perguntas/.test(FDC_TEXT) && /até 2 rodadas de perguntas/.test(FDC_TEXT), 'base do FDC explica a cobrança e o jeito de conversar');
 
+// 8. Custo por mensagem acima de R$ 0,04 (média de 7 dias): e-mail ao dono, no máximo 1 por dia
+{ const f0 = globalThis.fetch; let mails = 0;
+  globalThis.fetch = async (url, init = {}) => { const u = new URL(url);
+    if (u.host === 'api.resend.com') { mails++; return J({ id: 'm' }); }
+    if (u.host === 'api.anthropic.com') { const r0 = await f0(url, init); const b0 = await r0.json(); b0.usage = { input_tokens: 90000, output_tokens: 400 }; return J(b0); }
+    return f0(url, init); };
+  env.RESEND_API_KEY = 'rk'; T.chat_usage = [];
+  T.chat_credits.find((x) => x.email === 'sub@ex.com').balance = 10;
+  AI.push('Resposta.\nFILMES: nenhum', 'Resposta.\nFILMES: nenhum');
+  await call({ messages: [{ role: 'user', content: 'é triste?' }], conv: 'convsub00010' }, 'tS'); await new Promise((res) => setTimeout(res, 30));
+  await call({ messages: [{ role: 'user', content: 'é longo?' }], conv: 'convsub00010' }, 'tS'); await new Promise((res) => setTimeout(res, 30));
+  ok(mails === 1 && T.events.filter((e) => e.kind === 'custo_chat_alto').length === 1, 'custo médio acima de R$ 0,04: 1 e-mail ao dono (não repete no mesmo dia)');
+  globalThis.fetch = f0; delete env.RESEND_API_KEY; }
+
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);
