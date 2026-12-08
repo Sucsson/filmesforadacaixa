@@ -925,6 +925,7 @@ async function drawColeta() {
     return `<li><div class="e">${esc(c.email)}<small>dada em ${dt(c.granted_at)}${c.granted_by ? ' por ' + esc(c.granted_by) : ''} · até ${dt(c.until)}${c.reason ? ' · ' + esc(c.reason) : ''}</small></div><span class="chip ${on ? 'ok' : 'off'}">${on ? 'Ativa' : 'Expirada'}</span></li>`; }).join('') + '</ul>' : '';
 }
 // Mapa "Onde assistir" (VOD): cobertura, plataformas e fila de conferência (functions/_vod.js).
+let VOD_FILA = Promise.resolve(); // gravações da conferência, uma de cada vez
 let VOD_ABERTO = null; // quadro do mapa VOD aberto (sobrevive às atualizações da tela)
 async function drawVod() {
   const el = document.getElementById('vodCard'); if (!el) return;
@@ -1003,10 +1004,15 @@ async function drawVod() {
       }
       if (!pl.length) { toast('Marque pelo menos uma plataforma, ou use "Não achei em nenhuma".'); return; }
     } else if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Toque de novo para confirmar'; return; }
-    box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-    const r = await fetch('/api/admin/vod', { method: 'POST', headers: H, body: JSON.stringify({ titulo, plataformas: pl }) }).then((x) => x.json()).catch(() => ({}));
-    if (!r.ok) { toast('Não gravou: ' + (r.msg || 'tente de novo')); box.querySelectorAll('button').forEach((b) => { b.disabled = false; }); return; }
-    box.innerHTML = `<b>${esc(titulo)}</b> <span class="chip ok">gravado</span> <small class="msg">${pl.length ? esc(pl.map((p) => p.s).join(', ')) : 'não encontrado em nenhuma plataforma'} · o site atualiza em 1 a 2 minutos</small>`;
+    // Não trava a tela: o filme entra numa fila e você já pode conferir o próximo (as gravações vão uma de cada vez)
+    const resumo = pl.length ? esc(pl.map((p) => p.s).join(', ')) : 'não encontrado em nenhuma plataforma';
+    const antes = box.innerHTML;
+    box.innerHTML = `<b>${esc(titulo)}</b> <span class="chip soon">gravando…</span> <small class="msg">${resumo}</small>`;
+    VOD_FILA = VOD_FILA.then(async () => {
+      const r = await fetch('/api/admin/vod', { method: 'POST', headers: H, body: JSON.stringify({ titulo, plataformas: pl }) }).then((x) => x.json()).catch(() => ({}));
+      if (!r.ok) { toast(`Não gravou ${titulo}: ` + (r.msg || 'tente de novo')); box.innerHTML = antes; return; }
+      box.innerHTML = `<b>${esc(titulo)}</b> <span class="chip ok">gravado</span> <small class="msg">${resumo} · o site atualiza em 1 a 2 minutos</small>`;
+    });
   };
   document.getElementById('vodCsv').onclick = () => csv(j.queue, 'fila-onde-assistir.csv');
   document.getElementById('vodAll').onclick = () => csv(j.all || [], 'catalogo-onde-assistir.csv');

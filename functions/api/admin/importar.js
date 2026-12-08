@@ -30,7 +30,7 @@ export const onRequestPost = async ({ request, env }) => {
     else {
       const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
       try {
-        const r = await commitGitHub(env, (files) => { const a = aplicarOnde(files.onde, okOnde, fonte, hoje); return { out: { onde: a.text }, n: a.n }; }, `Onde assistir: ${okOnde.length} filmes conferidos (${texto2 ? fonte + ' + ' + fonte2 : fonte}, importado pelo Painel)`);
+        const r = await commitGitHub(env, (files) => { const a = aplicarOnde(files.onde, okOnde, fonte, hoje); return { out: { onde: a.text }, n: a.n }; }, `Onde assistir: ${okOnde.length} filmes conferidos (${texto2 ? fonte + ' + ' + fonte2 : fonte}, importado pelo Painel)`, fetch, ['onde']);
         res.atualizados = r.n; res.sha = r.sha;
       } catch (e) { res.erros.push('onde assistir: ' + String(e.message || e).slice(0, 200)); }
     }

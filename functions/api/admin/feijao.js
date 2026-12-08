@@ -22,7 +22,7 @@ export const onRequestPost = async ({ request, env }) => {
   const validos = new Set(CATALOG.map((d) => d[0]));
   let n = 0;
   try {
-    const res = await commitGitHub(env, (files) => { const r = aplicarRevisoes(files.feijao, itens, validos); n = r.n; return { out: { feijao: r.text } }; }, `Grau de Feijão: ${itens.length} revisão(ões) pelo Painel`);
+    const res = await commitGitHub(env, (files) => { const r = aplicarRevisoes(files.feijao, itens, validos); n = r.n; return { out: { feijao: r.text } }; }, `Grau de Feijão: ${itens.length} revisão(ões) pelo Painel`, fetch, ['feijao']);
     return json({ ok: true, n, sha: res.sha });
   } catch (e) { return json({ error: String(e.message || e).slice(0, 220) }, 502); }
 };

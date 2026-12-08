@@ -31,7 +31,7 @@ export const onRequestPost = async ({ request, env }) => {
   if (!env.GITHUB_TOKEN) return json({ error: 'github', msg: 'Falta o segredo GITHUB_TOKEN no Cloudflare.' }, 500);
   const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
   try {
-    const r = await commitGitHub(env, (files) => ({ out: { onde: conferirOnde(files.onde, titulo, pl, hoje) } }), `Onde assistir: ${titulo} conferido pelo dono no Painel (${pl.length ? pl.map((p) => p.s).join(', ') : 'nenhuma plataforma'})`);
+    const r = await commitGitHub(env, (files) => ({ out: { onde: conferirOnde(files.onde, titulo, pl, hoje) } }), `Onde assistir: ${titulo} conferido pelo dono no Painel (${pl.length ? pl.map((p) => p.s).join(', ') : 'nenhuma plataforma'})`, fetch, ['onde']);
     return json({ ok: true, sha: r.sha });
   } catch (e) { return json({ error: 'github', msg: String(e.message || e).slice(0, 200) }, 502); }
 };

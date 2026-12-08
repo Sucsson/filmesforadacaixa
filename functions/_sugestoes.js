@@ -193,7 +193,9 @@ export function incluirNosArquivos(files, card, { date, onde, by = 'sugestão de
 
 // ---------- GitHub: um commit com todos os arquivos ----------
 export const PATHS = { feijao: 'functions/_feijao.js', catalog: 'functions/_catalog.js', curadoria: 'functions/_curadoria.js', inclusao: 'functions/_inclusao.js', onde: 'functions/_onde.js', cur: SUG.CUR_FILE };
-export async function commitGitHub(env, mutate, message, fetchFn = fetch) {
+// only = quais arquivos ler (ex.: ['onde']); sem only, lê todos. Leituras em paralelo.
+// Se outra gravação publicou no meio (ref mudou), refaz com a versão nova (até 3 vezes).
+export async function commitGitHub(env, mutate, message, fetchFn = fetch, only = null) {
   const repo = env.GITHUB_REPO || SUG.REPO, br = env.GITHUB_BRANCH || SUG.BRANCH;
   const gh = async (path, init = {}, raw = false) => {
     const r = await fetchFn(`https://api.github.com/repos/${repo}${path}`, {
@@ -205,13 +207,16 @@ export async function commitGitHub(env, mutate, message, fetchFn = fetch) {
     if (!r.ok) throw new Error(`github ${r.status} ${path.split('?')[0]}: ${txt.slice(0, 160)}`);
     return raw ? txt : JSON.parse(txt);
   };
-  const ref = await gh(`/git/ref/heads/${br}`), head = ref.object.sha;
-  const commit = await gh(`/git/commits/${head}`);
-  const files = {};
-  for (const [k, p] of Object.entries(PATHS)) files[k] = await gh(`/contents/${p}?ref=${head}`, {}, true);
-  const res = mutate(files);
-  const tree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: commit.tree.sha, tree: Object.entries(res.out).map(([k, content]) => ({ path: PATHS[k], mode: '100644', type: 'blob', content })) }) });
-  const nc = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [head] }) });
-  await gh(`/git/refs/heads/${br}`, { method: 'PATCH', body: JSON.stringify({ sha: nc.sha }) }); // sem "force": se alguém publicou no meio, falha e o dono tenta de novo
-  return { ...res, sha: nc.sha };
+  const keys = only ? Object.keys(PATHS).filter((k) => only.includes(k)) : Object.keys(PATHS);
+  for (let tent = 1; ; tent++) {
+    const ref = await gh(`/git/ref/heads/${br}`), head = ref.object.sha;
+    const [commit, ...conteudos] = await Promise.all([gh(`/git/commits/${head}`), ...keys.map((k) => gh(`/contents/${PATHS[k]}?ref=${head}`, {}, true))]);
+    const files = Object.fromEntries(keys.map((k, i) => [k, conteudos[i]]));
+    const res = mutate(files);
+    const tree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: commit.tree.sha, tree: Object.entries(res.out).map(([k, content]) => ({ path: PATHS[k], mode: '100644', type: 'blob', content })) }) });
+    const nc = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [head] }) });
+    try { await gh(`/git/refs/heads/${br}`, { method: 'PATCH', body: JSON.stringify({ sha: nc.sha }) }); } // sem "force"
+    catch (e) { if (tent < 3 && /github 422/.test(String(e.message))) continue; throw e; }
+    return { ...res, sha: nc.sha };
+  }
 }
