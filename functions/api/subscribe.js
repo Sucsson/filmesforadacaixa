@@ -24,6 +24,12 @@ const handle = async ({ request, env }) => {
     const n = await db(env, `sub_claims?email=eq.${encodeURIComponent(email)}&created_at=gt.${since}&select=token_hash`).catch(() => []);
     if (n && n.length >= 5) return json({ error: 'limite', msg: 'Muitas tentativas com este e-mail. Tente de novo daqui a pouco.' }, 429);
   }
+  // O Mercado Pago só deixa pagar se a pessoa estiver logada lá com o mesmo e-mail do payer_email.
+  // Por isso aceitamos o e-mail da conta do MP à parte; o acesso ao acervo continua no `email`
+  // (a ligação é feita pelo id da assinatura no banco, não pelo e-mail do pagador).
+  const mpRaw = lower(body.mp_email || '');
+  if (mpRaw && !EMAIL_RE.test(mpRaw)) return json({ error: 'email', msg: 'Confira o e-mail da sua conta do Mercado Pago.' }, 400);
+  const payerEmail = mpRaw || email;
   const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
   try {
     // O Mercado Pago às vezes recusa o pedido com "invalid or disallowed content".
@@ -34,7 +40,7 @@ const handle = async ({ request, env }) => {
     const base = (back, ext = ref) => ({
       reason: 'Acervo Completo - Pipoca com Feijão',
       external_reference: ext,
-      payer_email: email,
+      payer_email: payerEmail,
       back_url: back,
       status: 'pending',
       auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: PRICE, currency_id: 'BRL' },

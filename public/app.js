@@ -591,6 +591,11 @@ async function subscribe() {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { msg.textContent = 'Digite o seu e-mail para continuar.'; $('subEmail').focus(); return; }
     body.email = email; body.marketing = $('subNews').checked;
   }
+  { // e-mail da conta do Mercado Pago (o MP recusa o pagamento se for diferente do e-mail da assinatura)
+    const mpe = $('subMpEmail').value.trim().toLowerCase();
+    if (mpe && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mpe)) { msg.textContent = 'Confira o e-mail da sua conta do Mercado Pago.'; $('subMpEmail').focus(); return; }
+    if (mpe) body.mp_email = mpe;
+  }
   { const rf = LS.get('fdc:ref', null); if (rf && rf.c) body.ref = rf.c; } // veio pelo link de um amigo
   btn.classList.add('busy'); msg.textContent = 'Abrindo o Mercado Pago…';
   try {
@@ -605,6 +610,7 @@ async function subscribe() {
   btn.classList.remove('busy');
 }
 function openApoio(paywall) { track('assinar'); $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION;
+  { const me = $('subMpEmail'); if (!me.value && SESSION && SESSION.user && SESSION.user.email) me.value = SESSION.user.email; me.placeholder = SESSION ? 'E-mail da sua conta do Mercado Pago' : 'E-mail do Mercado Pago (se for diferente do de cima)'; }
   $('payHead').hidden = $('payEnd').hidden = !paywall; $('apoioT').hidden = !!paywall; openD(dApoio); }
 // Paywall: depois das 3 indicações grátis (ou ao tocar num recurso bloqueado).
 const openPaywall = () => { document.querySelectorAll('dialog[open]').forEach((d) => d.id !== 'dApoio' && d.close()); openApoio(PK().ready && !PK().left); };
