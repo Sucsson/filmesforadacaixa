@@ -90,9 +90,9 @@ const Ac = U.acervo([[A, 'o', 0, '', 2000, 'Brasil', '', 's', 'Drama', 7, 'x', 9
 ok(Ac.completude.criterios.includes('Classificação indicativa conferida') && Ac.completude.porCriterio.find((c) => c.k === 'classind').ok === 1 && /1 de 1/.test(Ac.classificacao), 'completude do catálogo conta a classificação');
 const AV = await import(F + '/_avisos.js');
 const av = AV.montarAvisos({ env: {}, ciConferir: 4 }).find((x) => x.id === 'classind');
-ok(av && av.nivel === 'acao' && av.onde === '#classind' && av.n === 4, '🔔 aviso: filmes com classificação para o dono conferir');
+ok(av && av.nivel === 'acao' && av.onde === '#sugestoes' && av.n === 4, '🔔 aviso: filmes com classificação para o dono conferir');
 const adm = fs.readFileSync(ROOT + '/public/admin.html', 'utf8');
-ok(/id="classind"/.test(adm) && /href="#classind"/.test(adm) && /\/api\/admin\/classind/.test(adm) && /ciTab\(r\.classe\)/.test(adm), 'Painel: seção Classificação e prévia da importação');
+ok(!/id="classind"/.test(adm) && !/href="#classind"/.test(adm) && /id="impCard"[^>]*><\/div><div class="card" id="ciCard"/.test(adm) && /\/api\/admin\/classind/.test(adm) && /ciTab\(r\.classe\)/.test(adm), 'Painel: sem aba própria; classificação dentro de Sugestões e importação (prévia, pedido e lista 18+)');
 const api = await import(F + '/api/admin/classind.js');
 const r403 = await api.onRequestGet({ request: new Request('https://x/api/admin/classind'), env: {} });
 ok(r403.status === 403 || r403.status === 401, 'rota do Painel só para o dono');
