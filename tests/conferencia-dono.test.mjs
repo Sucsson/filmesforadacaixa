@@ -43,4 +43,13 @@ t(card.querySelector('#vodList').innerHTML === '', 'tocar de novo fecha a lista'
 card.querySelector('.vodt button[data-f="div"]').click();
 await X.drawVod(); await new Promise((r) => setTimeout(r, 20));
 t(/Divergentes \(1\)/.test(card.querySelector('#vodList').textContent) && card.querySelector('.vodt button[data-f="div"]').getAttribute('aria-pressed') === 'true', 'lista aberta continua aberta quando o Painel recarrega o mapa');
+{
+  card.querySelector('.vodt button[data-f="div"]').click(); card.querySelector('.vodt button[data-f="div"]').click();
+  const bx2 = card.querySelector('#vodList [data-titulo]'); const n0 = posts.length;
+  const inp = bx2.querySelector('input[data-k="add"]'); t(inp && inp.getAttribute('list') === 'vodPlats' && card.querySelectorAll('#vodPlats option').length > 50, '"Outra" é um campo de digitar com sugestões de todas as plataformas');
+  inp.value = 'xyz'; bx2.querySelector('[data-a="salvar"]').click(); await new Promise((r) => setTimeout(r, 20));
+  t(posts.length === n0, 'plataforma digitada que o site não conhece não grava');
+  inp.value = 'mubi'; bx2.querySelector('[data-a="salvar"]').click(); await new Promise((r) => setTimeout(r, 20));
+  t(posts[n0] && posts[n0].plataformas.length === 1 && posts[n0].plataformas[0].s === 'MUBI', 'digitar "mubi" grava MUBI (sem diferença de maiúsculas)');
+}
 console.log(`${ok} ok, ${bad} falharam`); if (bad) process.exitCode = 1;
