@@ -144,3 +144,14 @@ if (fail) process.exit(1);
   console.log((uma.length > 0 && uma.length < dv.length && m.uma && /^Só 1 IA identificou/.test(m.div) && dv.filter((l) => !l.uma).every((l) => !/^Só 1 IA/.test(l.div)) ? 'ok' : 'FALHOU') + ' - só 1 IA identificou separado dos divergentes (' + uma.length + ' de ' + dv.length + ')');
   if (!(uma.length > 0 && uma.length < dv.length && m.uma)) process.exitCode = 1;
 }
+
+// Grok como fonte
+{
+  const { previa: pv, FONTES: F } = await import('../functions/_importar.js');
+  const fs3 = await import('fs');
+  const g = fs3.readFileSync(new URL('./fixtures/onde-gemini-2026-12-08.txt', import.meta.url), 'utf8');
+  const P = pv(g, { texto2: g, fonte: 'Grok', fonte2: 'Gemini', hoje: '2026-12-08' });
+  const okk = F.includes('Grok') && P.onde.some((l) => l.fontes.some((f) => f.fonte === 'Grok')) && !P.onde.some((l) => l.st === 'divergente');
+  console.log((okk ? 'ok' : 'FALHOU') + ' - Grok é aceito como fonte e comparado com outra IA');
+  if (!okk) process.exitCode = 1;
+}

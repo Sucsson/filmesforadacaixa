@@ -7,7 +7,7 @@ import CATALOG from './_catalog.js';
 import { PLATAFORMAS, TIPOS } from './_vod.js';
 import { noCatalogo, nrm } from './_sugestoes.js';
 
-export const FONTES = ['ChatGPT', 'Gemini', 'Outra'];
+export const FONTES = ['ChatGPT', 'Gemini', 'Grok', 'Outra'];
 // Nomes que as IAs costumam escrever -> nome padrão do site
 const ALIAS = {
   'amazon prime video': 'Prime Video', 'amazon prime': 'Prime Video', 'prime': 'Prime Video', 'amazon': 'Prime Video', 'prime video channels': 'Prime Video', 'amazon video': 'Prime Video',

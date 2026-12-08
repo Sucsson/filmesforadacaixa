@@ -13,7 +13,7 @@ export const onRequestPost = async ({ request, env }) => {
   const texto2 = String(b.texto2 || '').slice(0, 200000), fonte2 = FONTES.includes(b.fonte2) ? b.fonte2 : 'Outra';
   const sug = await db(env, 'suggestions?status=eq.nova&select=title,year&limit=5000').catch(() => []);
   const P = previa(texto, { sugeridos: sug || [], texto2, fonte, fonte2: fonte2 === fonte ? fonte2 + ' (2ª)' : fonte2, atual: ONDE });
-  if (!P.blocos) return json({ error: 'formato', msg: 'Não achei nenhum bloco "PCF-IMPORT v1" … "FIM". Cole a resposta inteira do ChatGPT ou do Gemini.' }, 400);
+  if (!P.blocos) return json({ error: 'formato', msg: 'Não achei nenhum bloco "PCF-IMPORT v1" … "FIM". Cole a resposta inteira do ChatGPT, do Gemini ou do Grok.' }, 400);
   if (b.acao !== 'importar') return json({ ok: true, ...P });
   const res = { sugestoes: 0, atualizados: 0, erros: [] };
   const novos = P.filmes.filter((f) => f.st === 'novo');

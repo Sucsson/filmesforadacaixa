@@ -1,8 +1,8 @@
-# Pedidos padrão para o ChatGPT e o Gemini (08/12/2026)
+# Pedidos padrão para o ChatGPT, o Gemini e o Grok (08/12/2026)
 
 Lista de 57 serviços para procurar (André, 08/12/2026) incluída nos dois pedidos; os nomes estão em `PLATAFORMAS` (`functions/_vod.js`) e os apelidos em `functions/_importar.js`.
 
-A pesquisa de títulos e a conferência de "onde assistir" ficam com o ChatGPT e o Gemini; completar as informações do acervo fica com o Claude.
+A pesquisa de títulos e a conferência de "onde assistir" ficam com o ChatGPT, o Gemini e o Grok; completar as informações do acervo fica com o Claude.
 As respostas são coladas em **Painel › Catálogo › Sugestões e importação › 📥 Importar pesquisa** (`functions/_importar.js`, `/api/admin/importar`).
 Filmes novos entram na fila de Sugestões (o dono gera o card e aprova); a conferência de "onde assistir" atualiza `functions/_onde.js` por commit.
 
