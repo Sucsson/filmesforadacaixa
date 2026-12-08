@@ -258,7 +258,7 @@ export default {
   "Melancolia (2011)": {"at":"2026-12-08","br":[{"s":"Prime Video","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"},{"s":"MUBI","t":"assinatura","src":"Grok (importado pelo Painel em 08/12/2026)"}],"div":"Fontes discordam (08/12/2026): Grok: Prime Video (aluguel), Apple TV (aluguel) · antes (Gemini): MUBI"},
   "O Anjo Exterminador (1962)": {"at":"2026-12-07","br":[{"s":"Cultpix","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
   "A Arte do Pensamento Negativo (2006)": {"at":"2026-12-08","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
-  "A Idade do Ouro (1930)": {"at":"2026-12-08","br":[{"s":"Plex","t":"assinatura","src":"Grok (importado pelo Painel em 08/12/2026)"}],"div":"Fontes discordam (08/12/2026): Grok: nenhuma · antes (Gemini): Plex","nota":"Claude conferiu em 08/12/2026: Não achado em Prime Video e MUBI; Plex não conferido"},
+  "A Idade do Ouro (1930)": {"at":"2026-12-08","br":[{"s":"Plex","t":"assinatura","src":"Conferido pelo dono no Painel (08/12/2026)"}],"nota":"Antes: Fontes discordam (08/12/2026): Grok: nenhuma · antes (Gemini): Plex"},
   "Via Láctea (1969)": {"at":"2026-12-07","br":[{"s":"Artiflix","t":"anuncios","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Crimes Temporais (2007)": {"at":"2026-12-08","br":[{"s":"Prime Video","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Sr. Ninguém (2009)": {"at":"2026-12-07","br":[{"s":"Diamond Films","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
