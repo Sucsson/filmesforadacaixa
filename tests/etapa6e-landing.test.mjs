@@ -8,7 +8,7 @@ const comu = IDX.slice(IDX.indexOf('<section class="comu" id="comu"'), IDX.index
 ok(/<h2 id="comuT">Comunidade PCF<\/h2>/.test(comu), 'título "Comunidade PCF"');
 const tit = [...comu.matchAll(/<div class="cmt[^"]*">[\s\S]*?<b>([^<]+)<\/b>/g)].map((m) => m[1]);
 ok(JSON.stringify(tit) === JSON.stringify(['Resenha dos usuários', 'Discussões e pontos de vista', 'Top 10 Filmes da comunidade', 'Melhores escritores', 'Ranking da comunidade', 'Reconhecimento dos membros']), 'os 6 benefícios, exatamente nesta ordem: ' + tit.join(' · '));
-ok(/Participar rende créditos/.test(comu) && /HYPAR/.test(comu), 'ranking fala dos créditos e o reconhecimento do HYPAR');
+ok(/participar vale <strong>créditos para o chat<\/strong>/.test(comu) && /HYPAR/.test(comu), 'reconhecimento: HYPAR e créditos por participar (08/12/2026: créditos saíram do ranking e foram para o item 6)');
 ok(!/class="sugb"/.test(IDX) && /data-sugerir/.test(IDX), 'seção de sugestões do fim da página removida (o botão Sugerir continua para quem entra)');
 ok(/body\.visitor header:has\(>\.acctbar:not\(\.on\)\)\{grid-template-rows:[^}]*28px auto;/.test(IDX), 'celular: vão entre a trilha e a Comunidade PCF diminuído');
 ok(/<b>ASSINAR ACERVO COMPLETO<\/b>/.test(IDX) && /id="apoiar">⭐ ASSINAR ACERVO COMPLETO/.test(IDX) && !/ASSINAR AGORA/.test(IDX), 'botões com o texto ASSINAR ACERVO COMPLETO');

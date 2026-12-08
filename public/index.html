@@ -1053,6 +1053,11 @@ main ul:has(>li>.fa)>li{filter:drop-shadow(0 6px 10px rgba(43,22,17,.16))}
 .chatfab img{object-fit:contain}
 /* 08/12/2026: sem o botão "Confira os benefícios de assinar" no topo (a assinatura continua nos outros pontos: chat, indicações, cadeados) */
 .gx2>.benhint,#apoiar{display:none!important}
+/* Comunidade: item 6 ressalta o ganho de créditos (valores públicos de functions/_creditos.js; a recompensa dos 10 HYPAR é sigilosa e não aparece) */
+.cmcr{list-style:none;margin:8px 0 10px;padding:0;display:grid;gap:6px}
+.cmcr li{display:flex;align-items:center;gap:8px;font-size:13.5px;line-height:1.3}
+.cmcv{flex:none;min-width:44px;padding:4px 8px;border-radius:999px;background:linear-gradient(180deg,#ffe58a,#f0c43c);color:#5a1300;font:800 14px/1 var(--cond);letter-spacing:.5px;text-align:center;box-shadow:0 2px 0 #c99a1c}
+.cmt6{border-color:color-mix(in oklab,#e0a526 55%,var(--line))}
 /* Comunidade: item 7 (a sétima arte) — Meu Perfil Cinematográfico, aberto a todas as contas */
 .cmt.cmt7{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;user-select:auto;border:1.5px solid #e0a526;background:linear-gradient(160deg,light-dark(#fff8e6,#2e2618),var(--card));box-shadow:0 8px 20px -14px rgba(160,100,0,.6)}
 .cmt.cmt7 .cmn{background:#e0a526;color:#5a0d12}
@@ -1182,8 +1187,8 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <div class="cmt"><span class="cmn" aria-hidden="true">2</span><span class="cmi" aria-hidden="true">💬</span><b>Discussões e pontos de vista</b><p>🔒 O fórum da comunidade: teorias, perguntas e opiniões.</p><div class="cmx tx" aria-hidden="true"><i></i><i></i><i></i></div></div>
 <div class="cmt"><span class="cmn" aria-hidden="true">3</span><span class="cmi" aria-hidden="true">🏆</span><b>Top 10 Filmes da comunidade</b><p>🔒 Os filmes que mais movimentam a comunidade.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li></ol></div>
 <div class="cmt"><span class="cmn" aria-hidden="true">4</span><span class="cmi" aria-hidden="true">🖋️</span><b>Melhores escritores</b><p>🔒 Conheça os membros que se destacam pelas suas resenhas.</p><div class="cmx av" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
-<div class="cmt"><span class="cmn" aria-hidden="true">5</span><span class="cmi" aria-hidden="true">📈</span><b>Ranking da comunidade</b><p>🔒 Participar rende créditos para o chat: sua primeira resenha e cada amigo que assinar pelo seu link.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li></ol></div>
-<div class="cmt hy"><span class="cmn" aria-hidden="true">6</span><span class="cmi" aria-hidden="true">🎖️</span><b>Reconhecimento dos membros</b><p>🔒 Com o 🔥 HYPAR, a comunidade destaca as melhores contribuições.</p><span class="cmhy" aria-hidden="true">🔥 HYPAR</span></div>
+<div class="cmt"><span class="cmn" aria-hidden="true">5</span><span class="cmi" aria-hidden="true">📈</span><b>Ranking da comunidade</b><p>🔒 Quem mais participa com resenhas e discussões aparece no topo.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li></ol></div>
+<div class="cmt hy cmt6"><span class="cmn" aria-hidden="true">6</span><span class="cmi" aria-hidden="true">🎖️</span><b>Reconhecimento dos membros</b><p>🔒 Com o 🔥 HYPAR, a comunidade destaca as melhores contribuições. E participar vale <strong>créditos para o chat</strong>:</p><ul class="cmcr"><li><span class="cmcv">+10</span>🎁 de presente ao assinar</li><li><span class="cmcv">+3</span>✍️ na sua primeira resenha</li><li><span class="cmcv">+15</span>🤝 por amigo que assinar pelo seu link</li></ul><span class="cmhy" aria-hidden="true">🔥 HYPAR</span></div>
 <button type="button" class="cmt cmt7" data-perfil><span class="cmn" aria-hidden="true">7</span><span class="cmi" aria-hidden="true">🎞️</span><b>Meu Perfil Cinematográfico</b><p>Um retrato do seu gosto que evolui com as suas conversas, avaliações e resenhas. Liberado para todas as contas.</p><span class="cm7a">Ver meu perfil →</span></button>
 </div>
 <p class="cmf">Os rankings só aparecem quando há participação real, sem resultados inventados. <button type="button" class="lnk" data-paywall>Assine para entrar na comunidade</button></p></section>
