@@ -1,6 +1,6 @@
 import { json, getUser, db, notify } from '../_lib.js';
 import { SUG, validarSugestao, noCatalogo } from '../_sugestoes.js';
-// "Sugerir um filme" (quem está logado). POST { title, year, onde? } · GET: as últimas sugestões da própria pessoa.
+// "Sugerir um filme" (quem está logado). POST { title, year, onde?, motivo?, grau? (1-10, só o Painel vê) } · GET: as últimas sugestões da própria pessoa.
 const enc = encodeURIComponent;
 
 export const onRequestGet = async ({ request, env }) => {
@@ -26,8 +26,11 @@ export const onRequestPost = async ({ request, env }) => {
     const mine = (await db(env, `suggestions?email=eq.${enc(user.email)}&created_at=gte.${since}&select=title,year`)) || [];
     if (mine.some((r) => r.title.toLowerCase() === v.title.toLowerCase() && r.year === v.year)) return json({ ok: true, repetida: true });
     if (mine.length >= SUG.LIMITE_DIA) return json({ error: 'limite', limite: SUG.LIMITE_DIA }, 429);
-    await db(env, 'suggestions', { method: 'POST', body: [{ email: user.email, title: v.title, year: v.year, onde: v.onde }] });
+    const base = { email: user.email, title: v.title, year: v.year, onde: v.onde };
+    // motivo e grau precisam do supabase/etapa6.sql; antes dele, grava só o básico.
+    try { await db(env, 'suggestions', { method: 'POST', body: [{ ...base, motivo: v.motivo || null, grau: v.grau }] }); }
+    catch (e) { await db(env, 'suggestions', { method: 'POST', body: [base] }); }
   } catch (e) { return json({ error: 'indisponivel' }, 503); }
-  await notify(env, 'sugestao', 'Nova sugestão de filme', [`${v.title} (${v.year})`, v.onde ? 'Onde assistir: ' + v.onde : 'Onde assistir: não informado', 'De: ' + user.email]);
+  await notify(env, 'sugestao', 'Nova sugestão de filme', [`${v.title} (${v.year})`, v.onde ? 'Onde assistir: ' + v.onde : 'Onde assistir: não informado', ...(v.motivo ? ['Por que sugere: ' + v.motivo] : []), ...(v.grau ? [`Grau de Feijão sugerido: ${v.grau}/10`] : []), 'De: ' + user.email]);
   return json({ ok: true });
 };

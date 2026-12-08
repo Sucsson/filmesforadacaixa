@@ -121,7 +121,7 @@ r = await call(A, 'Post', 'tDono', { action: 'adicionar', id: coh.id, card: { ..
 r = await call(A, 'Post', 'tDono', { action: 'adicionar', id: coh.id, card: { ...card, sinopse: 'Sinopse revisada pelo dono, sem spoiler.' }, onde: [{ s: 'MUBI', t: 'assinatura' }, { s: 'HBO Max', t: 'aluguel' }] });
 const paths = (GH.tree && GH.tree.tree || []).map((x) => x.path).sort();
 ok(r.s === 200 && r.j.film === 'Jantar de Cometas (2013)' && GH.moved === 'NEW1' && GH.tree.base_tree === 'TREE1' && GH.commit.parents[0] === 'HEAD1', 'adicionar: um commit no GitHub em cima do último (o Cloudflare publica sozinho)');
-ok(JSON.stringify(paths) === JSON.stringify(['curadoria/cur_sugestoes.py', 'functions/_catalog.js', 'functions/_curadoria.js', 'functions/_inclusao.js', 'functions/_onde.js']), 'commit leva catálogo, curadoria, lote, data de inclusão e onde assistir');
+ok(JSON.stringify(paths) === JSON.stringify(['curadoria/cur_sugestoes.py', 'functions/_catalog.js', 'functions/_curadoria.js', 'functions/_feijao.js', 'functions/_inclusao.js', 'functions/_onde.js']), 'commit leva catálogo, curadoria, lote, data de inclusão, onde assistir e Grau de Feijão');
 ok(GH.tree.tree.find((x) => x.path === 'functions/_catalog.js').content.includes('Sinopse revisada pelo dono, sem spoiler.'), 'o que o dono editou é o que entra');
 ok(/"Jantar de Cometas \(2013\)": \{"at":"\d{4}-\d\d-\d\d","br":\[\{"s":"MUBI"[^\n]*"s":"HBO Max","t":"aluguel"/.test(GH.tree.tree.find((x) => x.path === 'functions/_onde.js').content), 'painel grava as duas plataformas no mapa');
 ok(T.filter((x) => x.title === 'Jantar de Cometas').every((x) => x.status === 'adicionada' && x.catalog_title === 'Jantar de Cometas (2013)') && r.j.outras === 1, 'a sugestão e as outras do mesmo filme ficam "adicionada"');
@@ -131,6 +131,16 @@ r = await call(A, 'Post', 'tDono', { action: 'recusar', id: f1.id }); ok(r.j.ok 
 r = await call(A, 'Post', 'tDono', { action: 'reabrir', id: f1.id }); ok(r.j.ok && f1.status === 'nova', 'reabrir');
 r = await call(A, 'Post', 'tAna', { action: 'recusar', id: f1.id }); ok(r.s === 403 && f1.status === 'nova', 'só o dono trata sugestões');
 
+// Painel > Grau de Feijão: revisão vira um commit só com o _feijao.js
+{
+  const GA = await import(F + '/api/admin/feijao.js'), t0 = CATALOG[0][0];
+  GH = { calls: [], tree: null, moved: false };
+  let g = await call(GA, 'Get', 'tAna'); ok(g.s === 403, 'Grau de Feijão: só o dono vê');
+  g = await call(GA, 'Get', 'tDono'); ok(g.j.items.length === CATALOG.length && g.j.items[0].p >= 1, 'Grau de Feijão: lista o acervo com a proposta da IA');
+  g = await call(GA, 'Post', 'tDono', { itens: [{ t: t0, n: 9 }] });
+  const ft = GH.tree && GH.tree.tree;
+  ok(g.s === 200 && g.j.ok && ft.length === 1 && ft[0].path === 'functions/_feijao.js' && ft[0].content.includes(JSON.stringify(t0) + ': [9,9]'), 'Grau de Feijão: salvar publica a nota num commit só do _feijao.js');
+}
 // o próprio dono inclui um filme
 AI = []; GH = { calls: [], tree: null, moved: false };
 r = await call(A, 'Post', 'tAna', { action: 'criar', title: 'Outro', year: 2010 }); ok(r.s === 403, 'só o dono inclui filme por conta própria');

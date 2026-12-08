@@ -3,6 +3,7 @@
 // revisa e, com um botão, o filme entra no catálogo: o servidor grava um commit no GitHub e o Cloudflare publica sozinho.
 import CATALOG from './_catalog.js';
 import { PLATAFORMAS, TIPOS } from './_vod.js';
+import { incluirProposta, grauDe } from './_grau.js';
 
 export const SUG = {
   LIMITE_DIA: 5,            // sugestões por pessoa a cada 24 h
@@ -25,7 +26,10 @@ export function validarSugestao(b, now = Date.now()) {
   const max = new Date(now).getUTCFullYear() + 1;
   if (title.length < 2) return { error: 'titulo' };
   if (!Number.isInteger(year) || year < 1888 || year > max) return { error: 'ano' };
-  return { title, year, onde };
+  // Opcionais: por que sugere e o Grau de Feijão que a pessoa daria (fica só no Painel enquanto está em análise).
+  const motivo = clean(b && b.motivo, 400), g = Number(b && b.grau);
+  const grau = Number.isInteger(g) && g >= 1 && g <= 10 ? g : null;
+  return { title, year, onde, motivo, grau };
 }
 
 // O filme já está no acervo? Compara o nome (em português ou original) e o ano (aceita 1 ano de diferença).
@@ -148,7 +152,7 @@ export function listaOnde(onde) {
   const seen = new Set(); return L.filter((o) => { const k = o.s + '|' + o.t; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 // Recebe o texto atual de cada arquivo e devolve os novos textos. "onde" (opcional): plataformas conferidas pelo dono ({ s, t } ou lista).
-export function incluirNosArquivos(files, card, { date, onde, by = 'sugestão de assinante' } = {}) {
+export function incluirNosArquivos(files, card, { date, onde, by = 'sugestão de assinante', grau = 0 } = {}) {
   const t = tituloCatalogo(card);
   const m = /^export default (\[[\s\S]*\]);\s*$/.exec(files.catalog || '');
   if (!m) throw new Error('formato inesperado em _catalog.js');
@@ -167,6 +171,8 @@ export function incluirNosArquivos(files, card, { date, onde, by = 'sugestão de
   out.curadoria = files.curadoria.replace(/\}\s*;\s*$/, ', ' + pj(t) + ': ' + pyRow([card.experiencias, card.premissas, card.etiqueta, card.pergunta, card.premissa]) + '};\n');
   if (!/\n\};?\s*$/.test(files.inclusao || '')) throw new Error('formato inesperado em _inclusao.js');
   out.inclusao = files.inclusao.replace(/\n\};?\s*$/, `\n  ${pj(t)}: ${pj(date)},\n};\n`);
+  // Grau de Feijão: o que o dono conferiu no card sai publicado; a proposta é a nota da IA.
+  if (files.feijao != null) out.feijao = incluirProposta(files.feijao, t, card.feijao && card.feijao.nota, grauDe(grau));
   const L = listaOnde(onde);
   if (!L) throw new Error('plataforma ou tipo inválido');
   if (L.length) {
@@ -179,7 +185,7 @@ export function incluirNosArquivos(files, card, { date, onde, by = 'sugestão de
 }
 
 // ---------- GitHub: um commit com todos os arquivos ----------
-export const PATHS = { catalog: 'functions/_catalog.js', curadoria: 'functions/_curadoria.js', inclusao: 'functions/_inclusao.js', onde: 'functions/_onde.js', cur: SUG.CUR_FILE };
+export const PATHS = { feijao: 'functions/_feijao.js', catalog: 'functions/_catalog.js', curadoria: 'functions/_curadoria.js', inclusao: 'functions/_inclusao.js', onde: 'functions/_onde.js', cur: SUG.CUR_FILE };
 export async function commitGitHub(env, mutate, message, fetchFn = fetch) {
   const repo = env.GITHUB_REPO || SUG.REPO, br = env.GITHUB_BRANCH || SUG.BRANCH;
   const gh = async (path, init = {}, raw = false) => {

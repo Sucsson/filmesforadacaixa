@@ -257,10 +257,13 @@ const STAR = (w) => `<svg class="ic star${w < 20 ? ' sm' : ''}" viewBox="0 0 24 
 const TICK = '<svg class="tick" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LBL = { bom: THUMB.replace('width="20" height="20"', 'width="14" height="14"'), ruim: THUMB.replace('width="20" height="20"', 'width="14" height="14" style="transform:scaleY(-1)"') };
 
+// Grau de Feijão (d[22], 1 a 10): o quanto o filme foge do convencional. Não é nota de qualidade. 0 = ainda não revisado (não aparece).
+const GF_TIP = 'Grau de Feijão: o quanto o filme foge do cinema convencional (1 = mais perto do comum, 10 = extremamente inesperado). Não é nota de qualidade.';
+const grauHTML = (d) => { const g = +d[22] || 0; return g >= 1 && g <= 10 ? `<span class="gf g${g >= 9 ? 'h' : g >= 6 ? 'm' : 'l'}" title="${GF_TIP}" aria-label="Grau de Feijão ${g} de 10">🫘 <b>${g}</b>/10</span>` : ''; };
 function item(d) {
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]);
   const SAVEB = `<button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button>`;
-  return `<li class="${x}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}<a class="cmb" href="${fhash(d[0])}" aria-label="Resenhas e discussão">💬</a><a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a></div></li>`;
+  return `<li class="${x}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${grauHTML(d)}${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}<a class="cmb" href="${fhash(d[0])}" aria-label="Resenhas e discussão">💬</a><a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a></div></li>`;
 }
 
 function stats() {
@@ -456,7 +459,7 @@ function showPick() {
     pickEl.hidden = false; return;
   }
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
-  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${esc(meta(d))}</p>${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
+  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${esc(meta(d))}</p>${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
   pickEl.hidden = false;
 }
 showPick();
@@ -517,7 +520,7 @@ $('sgForm').addEventListener('submit', async (e) => {
   if (!/^\d{4}$/.test(year)) { m.textContent = 'Informe o ano de lançamento (ex.: 2013).'; $('sgY').focus(); return; }
   btn.disabled = true; m.textContent = 'Enviando…';
   try {
-    const r = await api('/api/sugestoes', { method: 'POST', body: JSON.stringify({ title, year, onde: $('sgO').value.trim() }) });
+    const r = await api('/api/sugestoes', { method: 'POST', body: JSON.stringify({ title, year, onde: $('sgO').value.trim(), motivo: $('sgW').value.trim(), grau: +$('sgG').value || null }) });
     const j = await r.json().catch(() => ({}));
     if (r.status === 401) { dSug.close(); askLogin('sugerir'); return; }
     if (j.ja) { m.innerHTML = `Boa escolha: esse já está no acervo, <b>${esc(j.ja)}</b>.${FULL() ? ` <button type="button" class="lnk" data-find="${esc(j.ja)}">Ver no acervo</button>` : ''}`; return; }

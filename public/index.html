@@ -480,6 +480,7 @@ header::before,header::after{background-color:#140b09}
 h2{font:italic 700 26px/1.15 var(--serif);color:var(--ink)}
 li{background:var(--card);border-color:var(--line);border-radius:6px;box-shadow:0 1px 0 var(--line),0 8px 18px -14px rgba(43,22,17,.5)}
 li .t{font:600 17px/1.28 var(--serif);font-variation-settings:'opsz' 18}
+.gf{display:inline-flex;align-items:center;gap:3px;margin:0 8px 0 0;padding:1px 8px 1px 6px;border-radius:999px;font:600 12px/1.6 Inter,sans-serif;white-space:nowrap;vertical-align:1px;cursor:help;border:1px solid #d9b98a;background:#fff6e0;color:#6b3d00}.gf b{font-size:13px}.gf.gm{background:#ffe9b8;border-color:#e0a93a;color:#6b3d00}.gf.gh{background:linear-gradient(135deg,#ffd76a,#f2a516);border-color:#c98a07;color:#4a2600;box-shadow:0 0 0 1px rgba(255,255,255,.4) inset}
 .acts .watch,.pick .row .go{background:var(--wine)!important;border-color:var(--wine)!important;color:#fff!important}
 /* filme sorteado = ingresso */
 .pick{--card:light-dark(#fbf3e2,#221915);--ink:light-dark(#2b1611,#f3e6cc);--soft:light-dark(#6e5a4c,#b9a68f);border-radius:10px;box-shadow:0 18px 40px rgba(20,4,6,.45);
@@ -904,7 +905,7 @@ body.nochat .chatfab{display:none!important}
 .sugb .sgb{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--gold);color:#5a1a10;font:800 16px var(--cond);letter-spacing:.6px;text-transform:uppercase;cursor:pointer;flex:none}
 .sugb .sgb:hover{filter:brightness(1.06)}.sugb .sgb:focus-visible{outline:3px solid #fff6e6;outline-offset:3px}
 .sugd .ok1{margin:0;font:700 12px Inter,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9c0f27}
-.sugd .lb small{font-weight:400;color:#6b5d60}.sugd .lb{display:block;font-size:14px}
+.sugd textarea,.sugd select{width:100%;box-sizing:border-box;border-radius:12px;border:1.5px solid #c9b8b0;padding:10px 14px;font:500 16px Inter,sans-serif;margin:4px 0 10px;background:#fff;color:#2a1216;color-scheme:light}.sugd select{min-height:48px;padding:0 12px}.sugd textarea{resize:vertical;min-height:76px}.sugd .gfh{margin:-4px 0 10px;font-size:12.5px;color:#6b5d60}.sugd .lb small{font-weight:400;color:#6b5d60}.sugd .lb{display:block;font-size:14px}
 .sugd .sgl{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #e6d3bf;font-size:13px}.sugd .sgl li{display:flex;justify-content:space-between;gap:8px;padding:4px 0}.sugd .sgl span{color:#6b5d60;white-space:nowrap}
 .sugd .sgl .ad{color:#1f6b3a;font-weight:600}
 .empty .sgb2{display:inline-flex;margin-left:6px;min-height:36px;align-items:center;padding:0 12px;border-radius:999px;border:1.5px solid var(--red);background:transparent;color:var(--red);font:600 13px Inter,sans-serif;cursor:pointer}
@@ -967,7 +968,7 @@ body.nochat .chatfab{display:none!important}
 </div>
 <main id="list"></main>
 <section class="cview" id="cview" hidden aria-live="polite"></section>
-<section class="sugb" aria-labelledby="sugT"><span class="sgi" aria-hidden="true">🫘</span><div class="sgt"><b id="sugT">Conhece um filme que leva feijão?</b><small>Aquele com uma ideia que foge do óbvio. Sugira para o acervo.</small></div><button type="button" class="sgb" data-sugerir>Sugerir um filme</button></section>
+<section class="sugb" aria-labelledby="sugT"><span class="sgi" aria-hidden="true">🫘</span><div class="sgt"><b id="sugT">Compartilhe com a comunidade um título curioso, insólito, inusitado.</b><small>A curadoria confere e, se tiver feijão, ele entra no acervo.</small></div><button type="button" class="sgb" data-sugerir>Sugerir um filme</button></section>
 <footer class="site"><a href="/termos.html">Termos de Uso e Privacidade</a> · <a href="mailto:contato@pipocacomfeijao.com.br">contato@pipocacomfeijao.com.br</a></footer>
 <button type="button" id="totop" class="totop" aria-label="Voltar ao topo" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
@@ -1002,11 +1003,14 @@ body.nochat .chatfab{display:none!important}
 <div id="wBody" aria-live="polite"><p class="msg">Carregando…</p></div>
 <div class="mdsp" aria-hidden="true"></div></dialog>
 <dialog class="md sugd" id="dSug" aria-labelledby="sgTit"><button type="button" class="mdx" data-close aria-label="Fechar">×</button>
-<p class="ok1">🫘 Sugerir um filme</p><h3 id="sgTit">Conhece um filme que leva feijão?</h3>
-<p>Aquele com uma ideia que foge do óbvio. Conte qual é: a curadoria confere cada sugestão e, se o filme tiver feijão, ele entra no acervo.</p>
+<p class="ok1">🫘 Sugerir um filme</p><h3 id="sgTit">Compartilhe com a comunidade um título curioso, insólito, inusitado.</h3>
+<p>A curadoria confere cada sugestão e, se o filme tiver feijão, ele entra no acervo.</p>
 <form id="sgForm" novalidate><label class="lb" for="sgT">Nome do filme</label><input id="sgT" maxlength="120" autocomplete="off" placeholder="Ex.: Borgman" required>
 <label class="lb" for="sgY">Ano de lançamento</label><input id="sgY" type="number" inputmode="numeric" min="1888" max="2100" placeholder="Ex.: 2013" required>
 <label class="lb" for="sgO">Onde assistir <small>(opcional, se souber)</small></label><input id="sgO" maxlength="160" autocomplete="off" placeholder="Ex.: MUBI, Claro tv+">
+<label class="lb" for="sgW">Por que você está sugerindo? <small>(opcional)</small></label><textarea id="sgW" maxlength="400" rows="3" placeholder="O que esse filme tem de inesperado?"></textarea>
+<label class="lb" for="sgG">Que Grau de Feijão você daria? <small>(opcional)</small></label><select id="sgG"><option value="">Não sei dizer</option><option value="1">1/10 · mais perto do convencional</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option value="10">10/10 · extremamente inesperado</option></select>
+<p class="gfh">O Grau de Feijão mede o quanto o filme foge do convencional, não se ele é bom. Sua nota fica só com a curadoria.</p>
 <p class="msg" id="sgMsg" role="status"></p><div class="bt"><button type="submit" class="ok" id="sgBtn">Enviar sugestão</button></div></form>
 <div id="sgMine"></div></dialog>
 <dialog class="md onde" id="dOnde"><button type="button" class="mdx" data-close aria-label="Fechar">×</button>

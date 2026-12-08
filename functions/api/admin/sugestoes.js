@@ -18,7 +18,7 @@ export const onRequestGet = async ({ request, env }) => {
   try { rows = (await db(env, 'suggestions?select=*&order=created_at.desc&limit=500')) || []; }
   catch (e) { return json({ missing: true, ...cfg }); }
   const n = {}; for (const r of rows) if (r.status === 'nova') n[key(r)] = (n[key(r)] || 0) + 1;
-  const items = rows.map((r) => ({ id: r.id, email: r.email, dono: isAdminEmail(r.email, env), title: r.title, year: r.year, onde: r.onde || '', status: r.status, card: r.card || null, film: r.catalog_title || '', at: r.created_at, pessoas: n[key(r)] || 1, ja: r.status === 'nova' ? noCatalogo(r.title, r.year) || '' : '' }));
+  const items = rows.map((r) => ({ id: r.id, email: r.email, dono: isAdminEmail(r.email, env), title: r.title, year: r.year, onde: r.onde || '', motivo: r.motivo || '', grau: r.grau || 0, status: r.status, card: r.card || null, film: r.catalog_title || '', at: r.created_at, pessoas: n[key(r)] || 1, ja: r.status === 'nova' ? noCatalogo(r.title, r.year) || '' : '' }));
   return json({ items, ...cfg });
 };
 
@@ -70,7 +70,7 @@ export const onRequestPost = async ({ request, env }) => {
     if (!onde) return json({ error: 'plataforma' }, 400);
     let res;
     try {
-      res = await commitGitHub(env, (files) => incluirNosArquivos(files, card, { date: hoje(), onde, by: isAdminEmail(row.email, env) ? 'curadoria' : 'sugestão de assinante' }), `Acervo: inclui "${tituloCatalogo(card)}" (${isAdminEmail(row.email, env) ? 'curadoria' : 'sugestão de assinante'}, pelo Painel)`);
+      res = await commitGitHub(env, (files) => incluirNosArquivos(files, card, { date: hoje(), onde, by: isAdminEmail(row.email, env) ? 'curadoria' : 'sugestão de assinante', grau: b.grau }), `Acervo: inclui "${tituloCatalogo(card)}" (${isAdminEmail(row.email, env) ? 'curadoria' : 'sugestão de assinante'}, pelo Painel)`);
     } catch (e) { return json({ error: String(e.message || e).slice(0, 220) }, 502); }
     // A sugestão e as outras pendentes do mesmo filme passam a "adicionada".
     const k = nrm(row.title) + '|' + row.year;
