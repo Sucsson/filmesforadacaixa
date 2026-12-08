@@ -56,6 +56,19 @@ let GOOGLE = false; // login com Google ligado no Supabase e navegador comum (Sa
 // ---------- métricas (Etapa 5B) ----------
 // Anônimas: um número aleatório por navegador, sem IP e sem e-mail (o servidor só liga a conta no evento "ativo").
 // Cada etapa conta uma vez por dia por navegador. A origem é a da primeira visita (Instagram, indicação…).
+// Membros online (08/12/2026): enquanto a aba está visível, um sinal por minuto (anônimo: sid + tipo de conta + área).
+// O dono não manda. Painel › "membros online" conta os sinais dos últimos 2 minutos.
+function pulso() {
+  try {
+    if (document.hidden || /bot|headless/i.test(UA) || ME.admin) return;
+    const k = SESSION ? (FULL() ? 'assinante' : 'gratis') : 'visitante';
+    const dlg = (id) => { const d = document.getElementById(id); return !!(d && d.open); };
+    const p = dlg('dChat') ? 'chat' : dlg('dTrilha') ? 'trilha' : document.body.classList.contains('cmode') ? 'comunidade' : 'catalogo';
+    fetch('/api/presenca', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', ...(SESSION && SESSION.access_token ? { authorization: 'Bearer ' + SESSION.access_token } : {}) }, body: JSON.stringify({ sid: MSID, k, p }) }).catch(() => {});
+  } catch (e) {}
+}
+if (!/jsdom/i.test(UA)) { setInterval(pulso, 60e3); setTimeout(pulso, 4000); } // (nos testes em jsdom o relógio não roda)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pulso(); });
 const MSID = (() => { let s = LS.get('fdc:sid', ''); if (!/^[A-Za-z0-9]{16,40}$/.test(s)) { const a = crypto.getRandomValues(new Uint8Array(16)); s = [...a].map((b) => (b % 36).toString(36)).join('') + Date.now().toString(36); LS.set('fdc:sid', s); } return s; })();
 const MSRC = (() => {
   let s = LS.get('fdc:src', ''); if (s) return s;

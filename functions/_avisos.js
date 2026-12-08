@@ -51,6 +51,7 @@ export const SQLS = [
   ['etapa11', 'supabase/etapa11.sql', 'Central de alertas com histórico', 'alerts?select=id&limit=1'],
   ['etapa12', 'supabase/etapa12.sql', 'Ano opcional nas sugestões de filmes', 'rpc/fdc_sug_ano_opcional'],
   ['etapa13', 'supabase/etapa13.sql', 'Sugestões de correção (Grau de Feijão, classificação, onde assistir)', 'corrections?select=id&limit=1'],
+  ['etapa14', 'supabase/etapa14.sql', 'Membros online no Painel', 'presence?select=sid&limit=1'],
 ];
 // SQL que depende de outro: sem o primeiro, o aviso é só o dele.
 export const SQL_DEP = { etapa6: 'sugestoes', etapa2b: 'etapa2', etapa8: 'etapa5', etapa9: 'etapa8', etapa10: 'etapa9', etapa12: 'sugestoes' };

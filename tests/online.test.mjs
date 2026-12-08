@@ -1,0 +1,21 @@
+// 🟢 Membros online (08/12/2026): sinal por minuto das abas abertas e contagem no Painel.
+import fs from 'fs';
+import { test } from 'node:test'; import assert from 'node:assert';
+const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, ''), F = ROOT + '/functions';
+let pass = 0, fail = 0; const ok = (c, n) => { c ? pass++ : fail++; console.log(c ? '✅' : '❌', n); };
+const P = await import(F + '/_presenca.js');
+ok(P.limparSinal({ sid: 'abc' }) === null && P.limparSinal({ sid: 'A'.repeat(20), k: 'hacker', p: 'x' }).kind === 'visitante' && P.limparSinal({ sid: 'A'.repeat(20), k: 'assinante', p: 'chat' }).page === 'chat', 'sinal: sid válido, tipo e área conhecidos');
+const now = Date.parse('2026-12-08T20:00:00Z'), ago = (s) => new Date(now - s * 1000).toISOString();
+const C = P.contarOnline([{ kind: 'assinante', page: 'chat', last_seen: ago(30) }, { kind: 'gratis', page: 'catalogo', last_seen: ago(100) }, { kind: 'visitante', page: 'catalogo', last_seen: ago(200) }], now);
+ok(C.total === 2 && C.tipos.assinante === 1 && C.tipos.gratis === 1 && C.tipos.visitante === 0 && C.paginas.chat === 1, 'online = sinal nos últimos 2 minutos, por tipo de conta e área');
+const AV = await import(F + '/_avisos.js');
+ok(AV.SQLS.some((x) => x[0] === 'etapa14') && /create table if not exists public.presence/.test(fs.readFileSync(ROOT + '/supabase/etapa14.sql', 'utf8')) && !/email/.test(fs.readFileSync(ROOT + '/supabase/etapa14.sql', 'utf8').replace(/--.*$/gm, '')), 'SQL registrado e sem e-mail (anônimo)');
+const api = await import(F + '/api/presenca.js'), adm = await import(F + '/api/admin/online.js');
+const r = await api.onRequestPost({ request: new Request('https://x/api/presenca', { method: 'POST', body: '{"sid":"x"}' }), env: {} });
+ok(r.status === 204, 'sinal sempre responde 204 (nunca atrapalha o site)');
+ok((await adm.onRequestGet({ request: new Request('https://x/api/admin/online'), env: {} })).status === 403, 'contagem só para o dono');
+const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8'), A = fs.readFileSync(ROOT + '/public/admin.html', 'utf8');
+ok(/function pulso\(\)/.test(app) && /ME\.admin\) return/.test(app) && /document\.hidden/.test(app) && /setInterval\(pulso, 60e3\)/.test(app) && /jsdom/.test(app), 'site: sinal por minuto só com a aba visível; o dono não manda');
+ok(/id="onl"/.test(A) && /\/api\/admin\/online/.test(A) && /setInterval\(\(\) => \{ if \(!document\.hidden\) drawOnline\(\); \}, 30e3\)/.test(A), 'Painel: "membros online" no topo, atualizando a cada 30 s');
+console.log(`\n${pass} ok, ${fail} falha(s)`);
+test('membros online', () => assert.strictEqual(fail, 0));
