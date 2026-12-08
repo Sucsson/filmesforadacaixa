@@ -225,6 +225,8 @@ details.igp summary small{flex-basis:100%;color:var(--mute);font-size:12.5px}
 .subrow{border-top:1px solid var(--line);margin:0 calc(-1 * clamp(14px,2.6vw,36px));padding:10px clamp(14px,2.6vw,36px) 12px}
 .subs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}
 .subs[hidden]{display:none}
+/* 08/12/2026: no computador as sub-guias podem ser arrastadas para mudar a ordem (fica guardada neste navegador) */
+@media(hover:hover) and (pointer:fine){.subs>a,.subs>.nva{cursor:grab}.subs>.dragging{opacity:.45;cursor:grabbing}.subs>.dropL{box-shadow:-3px 0 0 var(--mc)!important}.subs>.dropR{box-shadow:3px 0 0 var(--mc)!important}}
 .subs a,.subs .nva{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:0;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--soft);font:600 14px Inter,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;width:auto}
 .subs a i,.subs .nva i{font-style:normal}
 .subs a:hover,.subs .nva:hover{color:var(--ink);border-color:var(--mc);background:var(--card);filter:none}
@@ -1563,6 +1565,27 @@ NAV.querySelector('.tabrow').addEventListener('keydown', (e) => {
 // qualquer link interno (#secao), inclusive o sino e os "ver relatório →", abre a guia certa
 document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.getAttribute('href').slice(1); if (abrir(id)) e.preventDefault(); });
 addEventListener('hashchange', () => abrir(location.hash.slice(1)));
+// 08/12/2026 (pedido do André): no computador, arrastar as sub-guias muda a ordem; a ordem fica guardada neste navegador.
+(function subsArrastar() {
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  const KEY = 'pcf:painel:ordem', id = (el) => el.getAttribute('href') || (el.hasAttribute('data-addfilm') ? 'addfilm' : el.textContent.trim());
+  let ORD = {}; try { ORD = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  const itens = (g) => [...g.children].filter((x) => x.matches('a, .nva'));
+  GRUPOS.forEach((g) => { const o = ORD[g.dataset.m]; if (Array.isArray(o)) itens(g).sort((a, b) => { const ia = o.indexOf(id(a)), ib = o.indexOf(id(b)); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib); }).forEach((x) => g.appendChild(x)); });
+  let arr = null;
+  const limpa = () => document.querySelectorAll('.subs .dropL, .subs .dropR').forEach((x) => x.classList.remove('dropL', 'dropR'));
+  GRUPOS.forEach((g) => {
+    itens(g).forEach((el) => {
+      el.draggable = true;
+      el.addEventListener('dragstart', (e) => { arr = el; el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', id(el)); } catch (er) {} });
+      el.addEventListener('dragend', () => { el.classList.remove('dragging'); limpa(); arr = null; });
+      el.addEventListener('dragover', (e) => { if (!arr || arr === el || arr.parentNode !== g) return; e.preventDefault(); limpa(); const r = el.getBoundingClientRect(); el.classList.add(e.clientX < r.left + r.width / 2 ? 'dropL' : 'dropR'); });
+      el.addEventListener('drop', (e) => { if (!arr || arr === el || arr.parentNode !== g) return; e.preventDefault(); const r = el.getBoundingClientRect();
+        g.insertBefore(arr, e.clientX < r.left + r.width / 2 ? el : el.nextSibling); limpa();
+        ORD[g.dataset.m] = itens(g).map(id); try { localStorage.setItem(KEY, JSON.stringify(ORD)); } catch (er) {} });
+    });
+  });
+})();
 // Adicionar filme: abre Sugestões e vai até o formulário
 document.querySelector('[data-addfilm]').onclick = () => { abrir('sugestoes', false); setTimeout(() => { const f = document.getElementById('addf'); if (!f) return; f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => document.getElementById('afT').focus({ preventScroll: true }), 400); }, 60); };
 // Ao abrir: o link pedido (#supabase etc.), senão a última seção vista, senão a Visão geral (1ª guia; ordem do André em 08/12/2026)
