@@ -52,8 +52,13 @@ ok(iC >= 0 && iC < iR && iR < iD && iD < iF, 'ordem: contagem, resenhas, discuss
 if (process.env.SNAP) fs.writeFileSync(process.env.SNAP, d.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ''));
 const posts = box.querySelectorAll('.cpost');
 ok(!posts[0].querySelector('details') && /cenas marcantes/.test(posts[0].querySelector('.cb').textContent), 'resenha sem spoiler aparece inteira');
-const sp = posts[1].querySelector('details.cspo');
-ok(sp && !sp.open && /Contém spoiler · toque para ler/.test(sp.querySelector('summary').textContent), 'resenha com spoiler começa escondida');
+// 08/12/2026: escritor em destaque e texto aberto; spoiler fica desfocado até tocar no card
+ok(!!posts[0].querySelector('.crau .cav') && /^@/.test(posts[0].querySelector('.crau .cnick').textContent), 'resenha: escritor em destaque (avatar e @apelido no topo)');
+ok(!posts[0].classList.contains('cr-spo') && !/Ler completa/.test(posts[0].textContent), 'resenha sem spoiler já aberta, sem "Ler completa"');
+const sp = posts[1];
+ok(sp.classList.contains('cr-spo') && sp.classList.contains('cr-fecha') && /Contém spoiler · toque no card para ler/.test(sp.querySelector('.crx').textContent), 'resenha com spoiler começa desfocada, com aviso');
+sp.querySelector('.crb').click(); await sleep(10);
+ok(!sp.classList.contains('cr-fecha') && sp.classList.contains('cr-aberta') && !sp.querySelector('.crx'), 'um toque no card revela a resenha inteira');
 ok(!!posts[0].querySelector('[data-hype]') && !!posts[0].querySelector('[data-reply]') && !!posts[0].querySelector('[data-rep]'), 'HYPAR, responder e denunciar continuam');
 posts[0].querySelector('[data-hype]').click(); await sleep(30);
 ok(POSTS.some((p) => p.action === 'hype' && p.id === 1), 'HYPAR funciona dentro do card');

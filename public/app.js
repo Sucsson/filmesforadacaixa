@@ -11,6 +11,7 @@ addEventListener('pageshow', (e) => { if (e.persisted && !location.hash) scrollT
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+let RVC = {}; // resenhas/discussões por filme: selo do 💬 e número no alto do card (declarado cedo: o card sorteado é desenhado antes)
 const LS = {
   get(k, def) { try { const v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
@@ -463,13 +464,15 @@ const hsh = (t) => { let h = 2166136261; for (const ch of String(t)) { h ^= ch.c
 const ART = new Map();
 const premOf = (d) => [...(d[13] || 'E')].filter((c) => PREM[c]);
 function filmArt(t, prem, y, lab, big, fav) {
-  const key = [t, prem, lab, big, fav].join('|'); if (ART.has(key)) return ART.get(key);
+  // 08/12/2026: no alto do card, o número de resenhas escritas sobre o filme (no lugar do ano); sem resenha, sem número
+  const nr = (RVC[t] || {}).r || 0;
+  const key = [t, prem, lab, big, fav, nr].join('|'); if (ART.has(key)) return ART.get(key);
   const ps = [...(prem || 'E')].filter((c) => PREM[c]); if (!ps.length) ps.push('E');
   const c1 = PREM[ps[0]][0], c2 = PREM[ps[1] || ps[0]][0], h = hsh(t);
   const label = PREM[ps[0]][1]; // sempre o tipo de premissa, para não entregar nada do filme
   const tilt = (h % 13) - 6;
   const html = `<div class="fa${fav ? ' fav' : ''}" style="--c1:${c1};--c2:${c2}" title="${esc(ps.map((c) => PREM[c][1]).join(' · '))}">`
-    + (y ? `<span class="fyr" title="${y}">’${String(y).slice(2)}</span>` : '')
+    + (nr ? `<span class="fyr frv" title="${nr} ${pl(nr, 'resenha escrita', 'resenhas escritas')} sobre este filme">${nr}<small>${pl(nr, 'resenha', 'resenhas')}</small></span>` : '')
     + `<span class="fwhy">${big ? '<small>Por que leva feijão?</small>' : ''}${esc(label)}</span>`
     + `<svg class="fic" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c1);transform:rotate(${tilt}deg)">${ICON[ps[0]]}</svg>`
     + (ps[1] && ps[1] !== ps[0] ? `<svg class="fic2" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c2)">${ICON[ps[1]]}</svg>` : '')
@@ -1093,11 +1096,10 @@ function bodyHTML(p, cut) {
   return p.spoiler && !p.mine ? `<details class="cspo"><summary>⚠️ Contém spoiler · toque para ler</summary><p class="cb">${txt}</p></details>` : `<p class="cb">${p.spoiler ? '<span class="ctag">spoiler</span> ' : ''}${txt}</p>`;
 }
 function postHTML(p, o = {}) {
+  if (p.kind === 'review') return reviewHTML(p, o);
   const long = o.cut && p.body.length > 420;
   const film = o.film && p.film ? `<a class="cfl" href="${fhash(p.film)}">${esc(ctitle(p.film))}</a>` : '';
-  const hy = p.kind === 'review' ? `<button type="button" class="chy${p.hyped ? ' on' : ''}" data-hype="${p.id}" ${p.mine ? 'disabled title="Sua resenha"' : ''} aria-pressed="${p.hyped}">🔥 HYPAR <b>${p.hypes}</b></button>` : '';
-  const acts = [hy,
-    p.kind === 'review' && o.film ? `<a class="cbt" href="${fhash(p.film)}">💬 ${p.replies ? p.replies + ' ' + pl(p.replies, 'resposta', 'respostas') : 'Responder'}</a>` : '',
+  const acts = [
     long ? `<a class="cbt" href="${fhash(p.film)}">Ler completa</a>` : '',
     o.reply ? `<button type="button" class="cbt" data-reply="${p.id}">💬 Responder</button>` : '',
     p.mine ? `<button type="button" class="cbt" data-edit="${p.id}">Editar</button><button type="button" class="cbt" data-del="${p.id}">Excluir</button>` : `<button type="button" class="cbt cdn" data-rep="${p.id}">Denunciar</button>`,
@@ -1105,6 +1107,33 @@ function postHTML(p, o = {}) {
   return `<article class="cpost ${p.kind}" data-id="${p.id}">${film}<p class="cby"><a href="${ahash(p.nick)}">@${esc(p.nick)}</a> · ${when(p.at)}${p.edited ? ' · editado' : ''}</p>${bodyHTML(p, o.cut)}<div class="cacts">${acts}</div>`
     + (o.answers && o.answers.length ? `<div class="cans">${o.answers.map((a) => postHTML(a)).join('')}</div>` : '') + '</article>';
 }
+// Resenha (08/12/2026): quem escreveu em destaque e o texto já aberto para ler. Um toque no card abre o texto inteiro
+// (e revela o spoiler, quando o autor marcou). Sem "Ler completa".
+function reviewHTML(p, o = {}) {
+  const spo = p.spoiler && !p.mine, longo = p.body.length > 520;
+  const fecha = spo || longo;
+  const film = o.film && p.film ? ` sobre <a class="crf" href="${fhash(p.film)}">${esc(ctitle(p.film))}</a>` : '';
+  const hy = `<button type="button" class="chy${p.hyped ? ' on' : ''}" data-hype="${p.id}" ${p.mine ? 'disabled title="Sua resenha"' : ''} aria-pressed="${p.hyped}">🔥 HYPAR <b>${p.hypes}</b></button>`;
+  const acts = [hy,
+    o.film ? `<a class="cbt" href="${fhash(p.film)}">💬 ${p.replies ? p.replies + ' ' + pl(p.replies, 'resposta', 'respostas') : 'Responder'}</a>` : '',
+    o.reply ? `<button type="button" class="cbt" data-reply="${p.id}">💬 Responder</button>` : '',
+    p.mine ? `<button type="button" class="cbt" data-edit="${p.id}">Editar</button><button type="button" class="cbt" data-del="${p.id}">Excluir</button>` : `<button type="button" class="cbt cdn" data-rep="${p.id}">Denunciar</button>`,
+  ].join('');
+  const ini = esc(String(p.nick || '?').charAt(0).toUpperCase());
+  return `<article class="cpost review cr${fecha ? ' cr-fecha' : ''}${spo ? ' cr-spo' : ''}${longo ? ' cr-longo' : ''}" data-id="${p.id}">`
+    + `<div class="crau"><a class="cav" href="${ahash(p.nick)}" aria-hidden="true" tabindex="-1">${ini}</a><div class="crw2"><a class="cnick" href="${ahash(p.nick)}">@${esc(p.nick)}</a><p class="crm">✍️ resenha${film} · ${when(p.at)}${p.edited ? ' · editado' : ''}</p></div></div>`
+    + `<div class="crb"><p class="cb">${p.spoiler && p.mine ? '<span class="ctag">spoiler</span> ' : ''}${esc(p.body)}</p>`
+    + (fecha ? `<button type="button" class="crx" data-cropen aria-expanded="false">${spo ? '⚠️ Contém spoiler · toque no card para ler' : 'Toque no card para ler tudo ▾'}</button>` : '') + '</div>'
+    + `<div class="cacts">${acts}</div>`
+    + (o.answers && o.answers.length ? `<div class="cans">${o.answers.map((a) => postHTML(a)).join('')}</div>` : '') + '</article>';
+}
+// toque em qualquer parte da resenha (fora de botões, links e formulários) abre o texto inteiro
+document.addEventListener('click', (e) => {
+  const art = e.target.closest('.cpost.cr-fecha'); if (!art) return;
+  if (e.target.closest('a, button:not([data-cropen]), form, input, textarea, select, .cans')) return;
+  art.classList.remove('cr-fecha'); art.classList.add('cr-aberta');
+  const x = art.querySelector('.crx'); if (x) x.remove();
+});
 const topicRow = (t, showFilm = true) => `<li class="ctop"><a class="ctt" href="${thash(t.id)}">${esc(t.title || 'Discussão')}</a><p class="ctm"><a href="${ahash(t.nick)}">@${esc(t.nick)}</a>${showFilm && t.film ? ` · <a class="cftag" href="${fhash(t.film)}">🎬 ${esc(ctitle(t.film))}</a>` : ''} · 💬 ${t.replies} ${pl(t.replies, 'resposta', 'respostas')} · ${when(t.last || t.at)}</p>${t.spoiler ? '<p class="ctx"><span class="ctag">spoiler</span> conteúdo escondido</p>' : `<p class="ctx">${esc(t.body)}${t.body.length >= 220 ? '…' : ''}</p>`}</li>`;
 // Formulário de escrita. kind: review | topic | comment. o.pick = escolher o filme no próprio formulário.
 function editorHTML(kind, o = {}) {
@@ -1286,7 +1315,7 @@ $('comuBtn').addEventListener('click', (e) => {
 
 // ---------- resenhas embaixo do card do catálogo (sem sair da página) ----------
 // O 💬 do card abre, logo abaixo dele, as resenhas e discussões do filme; o card fica compacto. Mesmos dados da página do filme na comunidade.
-let RV = null, RVC = {}; // RV: painel aberto { t, j, loading, err } · RVC: resenhas/discussões por filme (selo do 💬)
+let RV = null; // RV: painel aberto { t, j, loading, err } · RVC (no início do arquivo): resenhas/discussões por filme
 const CX_RV = { data: () => RV && RV.j, redraw: () => rvPaint(), reload: () => RV && rvLoad(RV.t), isFilm: () => true, topicId: () => null };
 function rvBtn(t, link = false) {
   const n = (RVC[t] || {}).r || 0, open = !!(RV && RV.t === t);
@@ -1340,7 +1369,7 @@ async function rvLoad(t) {
 }
 async function rvCounts() {
   if (!FULL()) return;
-  try { const r = await api('/api/comunidade?counts=1'); if (!r.ok) return; RVC = (await r.json()).counts || {}; list.querySelectorAll('.acts[data-t]').forEach((a) => { const b = a.querySelector('.cmb'); if (b) b.outerHTML = rvBtn(a.dataset.t, b.tagName === 'A'); }); } catch (e) {}
+  try { const r = await api('/api/comunidade?counts=1'); if (!r.ok) return; RVC = (await r.json()).counts || {}; try { render(); if (PICK) showPick(); } catch (e) {} list.querySelectorAll('.acts[data-t]').forEach((a) => { const b = a.querySelector('.cmb'); if (b) b.outerHTML = rvBtn(a.dataset.t, b.tagName === 'A'); }); } catch (e) {}
 }
 list.addEventListener('submit', (e) => { if (e.target.closest('.rvx')) cSubmit(e, CX_RV); });
 list.addEventListener('input', (e) => { if (e.target.closest('.rvx')) cInput(e, CX_RV); });

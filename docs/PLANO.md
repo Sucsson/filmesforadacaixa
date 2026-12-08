@@ -190,3 +190,5 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - 08/12/2026: celular: subtítulo do topo sempre em 2 linhas, na largura toda (testado em 360, 390 e 430 px); os mascotes passaram para o lado do título.
 - 08/12/2026: subtítulo do topo: "ir além" inteiro em amarelo (antes só "além").
 - 08/12/2026: formulário Sugerir um filme: "se o filme tiver feijão" virou "se o filme for feijudo".
+- 08/12/2026: resenhas privilegiam o escritor: avatar com a inicial + @apelido em destaque + "✍️ resenha sobre Filme · data"; texto aberto em letra de leitura (serif 16,5 px), sem "Ler completa"; resenha longa mostra 7 linhas e spoiler fica desfocado com aviso; um toque em qualquer parte do card abre tudo (função reviewHTML no app.js; comentários e discussões continuam como antes).
+- 08/12/2026: no alto dos cards de filme, o número de resenhas escritas sobre o filme no lugar do ano ("1 resenha"); filme sem resenha fica sem número. Contagem vem de /api/comunidade?counts=1 (RVC, agora declarado no início do app.js).

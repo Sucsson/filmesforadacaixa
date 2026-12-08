@@ -946,6 +946,27 @@ li:has(>.fa)>.fa{border-bottom:2px dashed color-mix(in oklab,var(--c1) 40%,var(-
 /* sem sombra cortada pela máscara: a sombra vai para um contorno suave */
 li:has(>.fa){box-shadow:none!important;outline:1px solid transparent}
 main ul:has(>li>.fa)>li{filter:drop-shadow(0 6px 10px rgba(43,22,17,.16))}
+
+/* ===== 08/12/2026: resenha com o escritor em destaque, texto aberto para ler; toque no card abre tudo ===== */
+.cpost.cr{position:relative;padding:16px 18px 12px;border-radius:14px;cursor:default}
+.cpost.cr.cr-fecha{cursor:pointer}
+.crau{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:0;background:none;border:0}
+.cav{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#ffd76a,#e0a526);color:#4a1b06;font:800 22px/1 var(--cond);text-decoration:none;box-shadow:0 0 0 2px color-mix(in oklab,#e0a526 40%,transparent),0 4px 10px rgba(0,0,0,.18)}
+.crw2{min-width:0}
+.cnick{display:block;font:700 19px/1.15 var(--serif);color:light-dark(#9c0f27,#ffb3a7);text-decoration:none;overflow-wrap:anywhere}
+.crm{margin:3px 0 0;font-size:13px;color:var(--soft)}.crm a.crf{color:var(--ink);font-weight:600;text-decoration:none}.crm a.crf:hover{text-decoration:underline}
+.crb{position:relative}
+.cpost.cr .cb{margin:0 0 10px;font:400 16.5px/1.6 var(--serif);font-variation-settings:'opsz' 16;color:var(--ink);white-space:pre-line}
+.cpost.cr-longo.cr-fecha .cb{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.cpost.cr-spo.cr-fecha .cb{filter:blur(6px);user-select:none;-webkit-user-select:none;max-height:9.6em;overflow:hidden}
+.crx{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;margin:-4px 0 10px;padding:0 12px;border-radius:10px;border:1px dashed color-mix(in oklab,#e0a526 60%,transparent);background:color-mix(in oklab,#e0a526 12%,var(--card));color:light-dark(#7a4a00,#ffd76a);font:600 14px Inter,sans-serif;cursor:pointer}
+.cpost.cr-spo .crx{position:absolute;left:0;right:0;top:50%;transform:translateY(-60%);margin:0;background:color-mix(in oklab,var(--red2,#3d1a17) 85%,var(--card));border-style:solid;border-color:color-mix(in oklab,var(--red) 45%,transparent);color:var(--red)}
+.cpost.cr-aberta .cb{animation:crIn .35s ease-out}
+@keyframes crIn{from{opacity:.4}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.cpost.cr-aberta .cb{animation:none}}
+/* número de resenhas no alto do card (no lugar do ano) */
+.fa .fyr.frv{display:inline-flex;align-items:baseline;gap:5px}
+.fa .fyr.frv small{font:800 11px/1 var(--cond);letter-spacing:1.4px;text-transform:uppercase;font-style:normal;opacity:.85}
 /* Recém-adicionados: respiro entre título, borda e cards */
 .novos{padding:16px 18px 18px}.novos h2{margin:0 0 14px!important}.novos ul{gap:16px}
 /* Cards largos no computador (1 ou 2 novidades ocupando a linha): arte à esquerda, texto no meio, botões à direita */
@@ -1177,5 +1198,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261208lg"></script>
+<script type="module" src="/app.js?v=20261208rv"></script>
 </body></html>
