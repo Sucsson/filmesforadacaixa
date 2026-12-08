@@ -22,8 +22,8 @@ const reais = (v) => 'R$ ' + v.toFixed(3).replace('.', ',');
 // Links diretos (pedido do André: toda ação fora do Painel vem com o link do lugar exato).
 // O Cloudflare pergunta a conta uma vez (":account") e cai direto na página do projeto.
 export const LINKS = {
-  CF_SEGREDOS: 'https://dash.cloudflare.com/?to=/:account/pages/view/filmesforadacaixa/settings/environment-variables',
-  CF_DEPLOYS: 'https://dash.cloudflare.com/?to=/:account/pages/view/filmesforadacaixa',
+  CF_SEGREDOS: 'https://dash.cloudflare.com/?to=/:account/pages/view/pipocacomfeijao/settings/environment-variables',
+  CF_DEPLOYS: 'https://dash.cloudflare.com/?to=/:account/pages/view/pipocacomfeijao',
   SB_TOKENS: 'https://supabase.com/dashboard/account/tokens',
 };
 const SEGREDOS = [

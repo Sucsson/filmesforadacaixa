@@ -222,3 +222,4 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - 08/12/2026: botão 👁 ao lado do e-mail na barra da conta para ocultar/mostrar o e-mail (para gravar a tela ou tirar print). Oculto: mostra "E-mail oculto" e o avatar vira 👤. A escolha fica no aparelho (pcf:ocultarEmail).
 - 08/12/2026: e-mail oculto na barra da conta aparece como "Usuário" (antes "E-mail oculto").
 - 08/12/2026: repositório renomeado no GitHub para **Sucsson/pipocacomfeijao** (feito pelo Chrome do André). `SUG.REPO` atualizado. Sessões novas: anexar Sucsson/pipocacomfeijao.
+- 08/12/2026: projeto do Cloudflare Pages renomeado de filmesforadacaixa para pipocacomfeijao (links do painel e wrangler.toml atualizados; o endereço filmesforadacaixa.pages.dev não muda).
