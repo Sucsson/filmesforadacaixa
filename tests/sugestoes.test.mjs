@@ -84,7 +84,7 @@ globalThis.fetch = async (url, init = {}) => {
   }
   if (u.hostname === 'api.anthropic.com') { const b = JSON.parse(init.body); AI.push(b); return J(AI.length === 1 ? { stop_reason: 'pause_turn', content: [{ type: 'server_tool_use', id: 's1', name: 'web_search', input: { query: 'x' } }] } : { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Pronto:\n' + JSON.stringify(RAW) }] }); }
   if (u.hostname === 'api.github.com') {
-    GH.calls.push(m + ' ' + u.pathname); const p = u.pathname.replace('/repos/Sucsson/filmesforadacaixa', '');
+    GH.calls.push(m + ' ' + u.pathname); const p = u.pathname.replace('/repos/Sucsson/pipocacomfeijao', '');
     if (p === '/git/ref/heads/main') return J({ object: { sha: 'HEAD1' } });
     if (p === '/git/commits/HEAD1') return J({ tree: { sha: 'TREE1' } });
     if (p.startsWith('/contents/')) { const f = ROOT + '/' + p.slice(10); return fs.existsSync(f) ? new Response(fs.readFileSync(f, 'utf8')) : new Response('{"message":"Not Found"}', { status: 404 }); }
