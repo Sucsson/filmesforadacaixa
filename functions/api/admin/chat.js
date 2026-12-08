@@ -1,5 +1,5 @@
 import { json, getUser, isAdmin, db } from '../../_lib.js';
-import { lerCredito, salvarCredito, checarSaldoIA } from '../../_saldo_ia.js';
+import { lerCredito, salvarCredito, checarSaldoIA, saldoIA } from '../../_saldo_ia.js';
 // Painel do dono: uso do chat com IA (sem o texto das conversas), para acompanhar o custo.
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
@@ -12,7 +12,7 @@ export const onRequestGet = async ({ request, env }) => {
     // Outros usos da IA (custo fora do chat): cards de sugestão, Meu Perfil, roteiros do Instagram e perguntas do Painel.
     const outros = ((await db(env, 'events?kind=in.(sugestao_ia,perfil_ia,pauta_ia,painel_ia)&select=kind,detail,created_at&order=created_at.desc&limit=20000').catch(() => [])) || [])
       .map((e) => { let d = {}; try { d = JSON.parse(e.detail || '{}'); } catch (x) {} return { kind: e.kind, created_at: e.created_at, m: d.m || '', i: d.i || 0, o: d.o || 0, cr: d.cr || 0, cw: d.cw || 0, ws: d.ws || 0 }; });
-    return json({ on: !!env.ANTHROPIC_API_KEY, rows, perfil: pf, outros, credito: await lerCredito(env).catch(() => null) });
+    return json({ on: !!env.ANTHROPIC_API_KEY, rows, perfil: pf, outros, credito: await lerCredito(env).catch(() => null), saldo: await saldoIA(env).catch(() => null) });
   } catch (e) {
     return json({ on: !!env.ANTHROPIC_API_KEY, rows: [], missing: true });
   }
@@ -22,8 +22,15 @@ export const onRequestPost = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!isAdmin(user, env)) return json({ error: 'proibido' }, 403);
   const b = await request.json().catch(() => ({}));
-  const usd = Number(String(b.usd ?? '').replace(',', '.'));
-  if (!(usd > 0) || usd > 100000) return json({ error: 'valor' }, 400);
-  try { const v = await salvarCredito(env, usd); const s = await checarSaldoIA(env); return json({ ok: true, credito: v, saldo: s && s.saldo }); }
+  const n = (v) => Number(String(v ?? '').replace(',', '.'));
+  let x;
+  if (n(b.mensal) > 0) { // crédito do plano que renova todo mês + créditos comprados que restam hoje
+    if (!(n(b.mensal) <= 100000) || !(n(b.dia) >= 1 && n(b.dia) <= 31) || !(n(b.comprado) >= 0)) return json({ error: 'valor' }, 400);
+    x = { mensal: n(b.mensal), dia: n(b.dia), comprado: n(b.comprado) };
+  } else {
+    if (!(n(b.usd) > 0) || n(b.usd) > 100000) return json({ error: 'valor' }, 400);
+    x = { usd: n(b.usd) };
+  }
+  try { const v = await salvarCredito(env, x); const s = await checarSaldoIA(env); return json({ ok: true, credito: v, saldo: s }); }
   catch (e) { return json({ error: 'banco' }, 503); }
 };

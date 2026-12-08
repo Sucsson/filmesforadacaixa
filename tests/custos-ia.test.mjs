@@ -58,5 +58,21 @@ ok(/Média por mensagem: US\$ 0,100/.test(t), 'média por mensagem continua só 
   s = await SI.checarSaldoIA(env);
   ok(s.saldo === 5.34 && mails.length === 0, 'crédito menor que US$ 20 desde o início: não avisa US$ 20 à toa');
 }
+
+// ---------- renovação automática do crédito do plano (pedido do André, 08/12/2026) ----------
+{
+  const SI = await import(ROOT + '/functions/_saldo_ia.js');
+  const D = 864e5, ref = Date.parse('2026-12-08T07:30:00Z'), cred = { mensal: 100, dia: 8, comprado: 4.65, ref: new Date(ref).toISOString() };
+  ok(new Date(SI.inicioCiclo(ref, 8)).toISOString() === '2026-12-08T06:00:00.000Z' && new Date(SI.proximoCiclo(SI.inicioCiclo(ref, 8), 8)).toISOString() === '2027-01-08T06:00:00.000Z', 'ciclo do crédito: dia 8, 03:00 de Brasília, até o dia 8 do mês seguinte');
+  let r = SI.calcularSaldo(cred, [{ t: ref + D, usd: 30 }], ref + 2 * D);
+  ok(r.saldo === 74.65 && r.mensalRestante === 70 && r.compradoRestante === 4.65, 'o crédito do plano é usado primeiro; os comprados ficam intactos');
+  r = SI.calcularSaldo(cred, [{ t: ref + D, usd: 102 }], ref + 2 * D);
+  ok(r.saldo === 2.65 && r.mensalRestante === 0, 'o que passa do crédito do mês sai dos comprados');
+  r = SI.calcularSaldo(cred, [{ t: ref + D, usd: 102 }, { t: ref + 40 * D, usd: 5 }], ref + 41 * D);
+  ok(r.saldo === 97.65 && r.mensalRestante === 95 && r.renovaEm.startsWith('2027-02-08'), 'renova sozinho no mês seguinte (o que sobrou do mês anterior vence)');
+  r = SI.calcularSaldo(cred, [{ t: ref - 3600e3, usd: 50 }], ref + D);
+  ok(r.saldo === 54.65, 'gasto antes de informar os créditos no mesmo ciclo conta no mês, sem descontar duas vezes dos comprados');
+  ok(new Date(SI.inicioCiclo(Date.parse('2027-02-10T00:00:00Z'), 31)).toISOString() === '2027-01-31T06:00:00.000Z', 'dia de renovação maior que o mês curto não quebra');
+}
 console.log(`\n${pass} ok, ${fail} falharam`);
 if (fail) process.exit(1);
