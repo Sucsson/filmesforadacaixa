@@ -5,7 +5,7 @@ const mask = (t) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e-mail
 export const onRequestGet = async ({ env }) => {
   const out = {
     at: new Date().toISOString(),
-    config: { supabase: !!env.SUPABASE_URL, mercadopago: !!env.MP_ACCESS_TOKEN, resend: !!env.RESEND_API_KEY, chat: !!env.ANTHROPIC_API_KEY,
+    config: { supabase: !!env.SUPABASE_URL, mercadopago: !!env.MP_ACCESS_TOKEN, resend: !!env.RESEND_API_KEY, chat: !!env.ANTHROPIC_API_KEY, rodarSql: !!env.SUPABASE_ACCESS_TOKEN,
       // e-mails de dono configurados (mascarados: só a 1ª letra e o domínio), para conferir sem expor
       admins: adminEmails(env).map((e) => e[0] + '***' + e.slice(e.indexOf('@')) + (e.split('@')[0].includes('.') ? ' (com ponto)' : ' (sem ponto)')) },
     db: false, errors24h: [], events24h: {},
