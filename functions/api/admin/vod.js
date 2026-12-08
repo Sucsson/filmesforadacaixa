@@ -28,10 +28,11 @@ export const onRequestPost = async ({ request, env }) => {
   if (!CATALOG.some((d) => d[0] === titulo)) return json({ error: 'titulo', msg: 'Filme não está no acervo.' }, 400);
   const pl = (Array.isArray(b.plataformas) ? b.plataformas : []).slice(0, 20).map((p) => ({ s: String(p && p.s || ''), t: TIPOS.includes(p && p.t) ? p.t : 'assinatura' }));
   if (pl.some((p) => !PLATAFORMAS.includes(p.s))) return json({ error: 'plataforma', msg: 'Plataforma que o site não conhece.' }, 400);
+  const fora = (Array.isArray(b.fora) ? b.fora : []).slice(0, 10).map((f) => ({ pais: String(f && f.pais || '').trim(), s: String(f && f.s || '').trim(), u: /^https?:\/\//.test(String(f && f.u || '')) ? String(f.u) : '' })).filter((f) => f.pais && f.s);
   if (!env.GITHUB_TOKEN) return json({ error: 'github', msg: 'Falta o segredo GITHUB_TOKEN no Cloudflare.' }, 500);
   const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
   try {
-    const r = await commitGitHub(env, (files) => ({ out: { onde: conferirOnde(files.onde, titulo, pl, hoje) } }), `Onde assistir: ${titulo} conferido pelo dono no Painel (${pl.length ? pl.map((p) => p.s).join(', ') : 'nenhuma plataforma'})`, fetch, ['onde']);
+    const r = await commitGitHub(env, (files) => ({ out: { onde: conferirOnde(files.onde, titulo, pl, hoje, fora) } }), `Onde assistir: ${titulo} conferido pelo dono no Painel (${pl.length ? pl.map((p) => p.s).join(', ') : 'nenhuma plataforma no Brasil'}${fora.length ? '; fora: ' + fora.map((f) => f.pais + ' ' + f.s).join(', ') : ''})`, fetch, ['onde']);
     return json({ ok: true, sha: r.sha });
   } catch (e) { return json({ error: 'github', msg: String(e.message || e).slice(0, 200) }, 502); }
 };

@@ -37,6 +37,8 @@ export const ESTADOS = {
 };
 
 // Divergência em que só uma das fontes achou plataforma (a outra: nenhuma / não confirmou)
+// Onde foi achado fora do Brasil: "EUA: Prime Video · Itália: Disney+" (só registro interno)
+const exDe = (o) => { const e = o && o.ex; if (!e || typeof e !== 'object') return null; const t = Object.entries(e).map(([k, v]) => `${k}: ${[...new Set((v || []).map((x) => x.s))].join(', ')}`).join(' · '); return t || null; };
 export const soUma = (div) => /^Só 1 IA/.test(div || '') || /: (?:nenhuma|não confirmou)\b/.test(div || '');
 const dayMs = (s) => Date.parse(String(s) + 'T12:00:00-03:00');
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
@@ -67,7 +69,7 @@ export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATA
   for (const t of titles) {
     const v = vodStatus(t, now, O);
     const dm = demand[t] || {};
-    by[v.st].push({ t, st: v.st, at: v.at, age: v.age, p: v.p, src: v.src, div: v.div, rec: dm.rec || 0, sav: dm.sav || 0 });
+    by[v.st].push({ t, st: v.st, at: v.at, age: v.age, p: v.p, src: v.src, div: v.div, rec: dm.rec || 0, sav: dm.sav || 0, ex: exDe(O[t]) });
     if (v.st === 'confirmado') for (const s of v.p) plat[s] = (plat[s] || 0) + 1;
   }
   const total = titles.length, conf = by.confirmado.length;
@@ -91,6 +93,7 @@ export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATA
     lista: PLATAFORMAS, tipos: TIPOS,
     queue,
     // catálogo inteiro (para o CSV completo do Painel), em ordem alfabética
-    all: Object.values(by).flat().sort((a, b) => a.t.localeCompare(b.t, 'pt')).map(({ t, st, at, p, rec, sav, div }) => ({ t, st, at, p, rec, sav, div })),
+    all: Object.values(by).flat().sort((a, b) => a.t.localeCompare(b.t, 'pt')).map(({ t, st, at, p, rec, sav, div, ex }) => ({ t, st, at, p, rec, sav, div, ex })),
+    fora: by.nao_confirmado.filter((x) => x.ex).length, // não achado no Brasil, mas achado em outro país (registro interno)
   };
 }

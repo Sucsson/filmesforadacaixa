@@ -218,7 +218,8 @@ export function aplicarOnde(fileText, linhas, fonte, hoje) {
 
 // Conferência feita pelo dono no Painel: grava o resultado de UM filme (tira a marca de divergente).
 // plataformas = [{ s, t }] (vazio = não encontrou em nenhuma plataforma)
-export function conferirOnde(fileText, titulo, plataformas, hoje) {
+// fora = [{ pais, s, u }]: onde achou fora do Brasil (só registro interno, o site não mostra)
+export function conferirOnde(fileText, titulo, plataformas, hoje, fora = []) {
   const i = fileText.indexOf('export default ');
   if (i < 0) throw new Error('formato inesperado em _onde.js');
   const head = fileText.slice(0, i), obj = JSON.parse(fileText.slice(i + 15).replace(/;\s*$/, ''));
@@ -227,7 +228,9 @@ export function conferirOnde(fileText, titulo, plataformas, hoje) {
   const visto = new Set();
   const br = plataformas.filter((p) => p && p.s && !visto.has(p.s) && visto.add(p.s)).map((p) => ({ s: p.s, t: p.t, src: `Conferido pelo dono no Painel (${quando})` }));
   const e = { at: hoje, br };
-  if (prev.ex) e.ex = prev.ex;
+  const ex = { ...(prev.ex || {}) };
+  for (const f of fora) { if (!f || !f.pais || !f.s) continue; const k = String(f.pais).trim().slice(0, 30); ex[k] = [...(ex[k] || []).filter((x) => x.s !== f.s), { s: String(f.s).trim().slice(0, 60), ...(f.u ? { u: String(f.u).slice(0, 300) } : {}), src: `Conferido pelo dono no Painel (${quando})` }]; }
+  if (Object.keys(ex).length) e.ex = ex;
   if (prev.div) e.nota = `Antes: ${prev.div}`.slice(0, 400); else if (prev.nota) e.nota = prev.nota;
   obj[titulo] = e;
   const body = Object.entries(obj).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n');

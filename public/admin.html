@@ -82,7 +82,7 @@ li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 0;bo
 .e{flex:1 1 220px;min-width:0;word-break:break-all}.e small{display:block;color:var(--mute);font-size:12.5px;word-break:normal}
 .chip{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--cond);letter-spacing:1.3px;text-transform:uppercase;padding:0;background:none!important;white-space:nowrap;cursor:default;user-select:none}
 .vpl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.vp{display:inline-flex;align-items:center;gap:6px;font-size:13px}.vodt button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;color:inherit;font:inherit;cursor:pointer;min-height:0}.vodt button:hover{border-color:var(--gold2)}.vodt button[aria-pressed=true]{border-color:var(--gold2);box-shadow:0 0 0 2px color-mix(in oklab,var(--gold2) 35%,transparent)}.vplat{margin:8px 0}.vplat summary{cursor:pointer;font-size:13px;color:var(--soft)}.secd{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}.secd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.secd>summary::-webkit-details-marker{display:none}.secd>summary::before{content:'▸';color:var(--gold2);font-size:14px}.secd[open]>summary::before{content:'▾'}.secd>summary h2{margin:6px 0}.secd>summary::after{content:'toque para abrir';font-size:11px;color:var(--soft)}.secd[open]>summary::after{content:'toque para fechar'}.vlh{font-size:14px;margin:12px 0 6px}.vbusca{font-size:12px;color:var(--soft)}.vbusca a{color:var(--gold2)}
-.vp{white-space:nowrap}.vpo{flex-wrap:wrap;white-space:normal}.vadd{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}.vmais{min-height:0;padding:5px 10px;font-size:12px;border-radius:8px;background:none;border:1px dashed var(--gold2);color:var(--gold2);cursor:pointer}.vpo input[data-k=add]{width:190px;min-height:0;font-size:13px;padding:5px 8px;border-radius:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}.vp input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}.vp select{width:auto;min-width:0;min-height:0;font-size:12px;padding:3px 6px;border-radius:6px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
+.vp{white-space:nowrap}.vpo{flex-wrap:wrap;white-space:normal}.vfora{margin-top:8px}.vfora>summary{cursor:pointer;font-size:13px;color:var(--soft)}.vfora input{width:150px;min-height:0;font-size:13px;padding:5px 8px;border-radius:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}.vadd{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}.vmais{min-height:0;padding:5px 10px;font-size:12px;border-radius:8px;background:none;border:1px dashed var(--gold2);color:var(--gold2);cursor:pointer}.vpo input[data-k=add]{width:190px;min-height:0;font-size:13px;padding:5px 8px;border-radius:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}.vp input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}.vp select{width:auto;min-width:0;min-height:0;font-size:12px;padding:3px 6px;border-radius:6px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
 .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in oklab,currentColor 22%,transparent)}
 .ok{background:rgba(63,179,127,.16);color:#7fe0b1}.soon{background:rgba(240,196,60,.16);color:var(--gold2)}.off{background:rgba(255,255,255,.08);color:var(--soft)}
 .pend{background:rgba(79,163,168,.16);color:#9fd8db}.exp{background:rgba(255,143,163,.12);color:var(--rose)}.d7{background:rgba(240,196,60,.2);color:var(--gold2)}
@@ -935,24 +935,28 @@ async function drawVod() {
   const ST = { confirmado: ['Confirmado', 'ok'], nao_confirmado: ['Não encontrado em nenhuma plataforma', 'off'], pendente: ['Pendente', 'pend'], vencido: ['Vencido', 'soon'], divergente: ['Divergente', 'exp'] };
   const dt = (a) => a ? new Date(a + 'T12:00:00').toLocaleDateString('pt-BR') : 'nunca';
   const dem = (x) => [x.rec ? x.rec + ' ' + (x.rec === 1 ? 'indicação' : 'indicações') : '', x.sav ? x.sav + ' ' + (x.sav === 1 ? 'lista' : 'listas') : ''].filter(Boolean).join(' · ');
-  const row = (x) => `<li><div class="e">${esc(x.t)}<small>conferido: ${dt(x.at)}${x.p && x.p.length ? ' · ' + esc(x.p.join(', ')) : ''}${dem(x) ? ' · <b>' + dem(x) + '</b>' : ''}${x.div ? ' · ' + esc(x.div) : ''}</small></div><span class="chip ${ST[x.st][1]}">${ST[x.st][0]}</span></li>`;
+  const row = (x) => `<li><div class="e">${esc(x.t)}<small>conferido: ${dt(x.at)}${x.p && x.p.length ? ' · ' + esc(x.p.join(', ')) : ''}${dem(x) ? ' · <b>' + dem(x) + '</b>' : ''}${x.div ? ' · ' + esc(x.div) : ''}${x.ex ? ' · 🌍 ' + esc(x.ex) : ''}</small></div><span class="chip ${ST[x.st][1]}">${ST[x.st][0]}</span></li>`;
   // Pesquisa no Google: nome do filme + ano + "onde assistir"
   const busca = (t, pls = []) => { const ano = (/(\d{4})\)\s*$/.exec(t) || [])[1] || ''; const nome = t.replace(/\s*\([^)]*\)\s*$/, '').trim();
     const g = (txt) => `<a href="https://www.google.com/search?q=${encodeURIComponent(txt.replace(/\s+/g, ' ').trim())}" target="pcfbusca" rel="noopener" title="Ctrl+clique (no Mac, ⌘+clique) abre em segundo plano, sem sair do Painel">🔎 ${esc(txt.replace(/\s+/g, ' ').trim())}</a>`;
     return [g(`${nome} ${ano} onde assistir`), ...pls.map((p) => g(`${nome} ${ano} ${p}`))].join(' · ') + ' <small class="msg">(Ctrl+clique abre sem sair do Painel)</small>'; };
-  const mine = (x) => `<div class="alc" data-titulo="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b><span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span>${dem(x) ? '<small>' + dem(x) + '</small>' : ''}</div>
-    <small class="msg">${esc(x.div || '')}</small>
+  const mine = (x) => `<div class="alc" data-titulo="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b>${x.div ? `<span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span>` : `<span class="chip ${ST[x.st || 'nao_confirmado'][1]}">${ST[x.st || 'nao_confirmado'][0]}</span>`}${dem(x) ? '<small>' + dem(x) + '</small>' : ''}</div>
+    ${x.div ? `<small class="msg">${esc(x.div)}</small>` : ''}${x.ex ? `<small class="msg">🌍 Fora do Brasil: ${esc(x.ex)}</small>` : ''}
     <div class="vbusca">Pesquisar no Google: ${busca(x.t, x.br.map((b) => b.s))}</div>
     <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}"> ${esc(b.s)}</label>`).join('')}
     <span class="vp vpo vadd">Outra: <input data-k="add" list="vodPlats" placeholder="digite para achar…" aria-label="Outra plataforma" autocomplete="off"><button type="button" class="vmais" data-a="mais">+ Adicionar outra</button></span></div>
-    <div class="lbtns"><button type="button" data-a="salvar">Salvar onde achei</button><button type="button" data-a="nenhuma">Não achei em nenhuma</button></div></div>`;
+    <div class="lbtns"><button type="button" data-a="salvar">Salvar onde achei</button><button type="button" data-a="nenhuma">Não achei em nenhuma</button></div>
+    <details class="vfora"><summary>🌍 Achei só fora do Brasil</summary><div class="vpl"><span class="vp vpo">País: <input data-k="pais" list="vodPaises" placeholder="ex.: EUA" autocomplete="off"></span><span class="vp vpo">Plataforma: <input data-k="fs" list="vodPlats" placeholder="ex.: Tubi" autocomplete="off"></span><span class="vp vpo">Link (opcional): <input data-k="fu" placeholder="https://…" autocomplete="off"></span></div>
+    <p class="mnote">Fica só no registro interno (o site não mostra nem recomenda VPN). No Brasil, o filme fica como "não encontrado em nenhuma plataforma".</p>
+    <div class="lbtns"><button type="button" data-a="fora">Salvar fora do Brasil</button></div></details></div>`;
   el.innerHTML = `<h2>Mapa de disponibilidade (VOD)</h2>
-  <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (nunca conferidos)'], ['uma', n(j.uma || 0), 'apenas 1 IA identificou (conferir)'], ['div', n(c.divergente - (j.uma || 0)), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`]].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
+  <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (nunca conferidos)'], ['uma', n(j.uma || 0), 'apenas 1 IA identificou (conferir)'], ['div', n(c.divergente - (j.uma || 0)), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`], ['fora', n(j.fora || 0), 'só fora do Brasil (registro interno)']].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
   <div id="vodList"></div>
+  <datalist id="vodPaises">${['EUA', 'Reino Unido', 'Canadá', 'Portugal', 'Espanha', 'França', 'Alemanha', 'Itália', 'México', 'Argentina', 'Japão', 'Coreia do Sul', 'Austrália'].map((p) => `<option value="${p}">`).join('')}</datalist>
   <datalist id="vodPlats">${(j.lista || []).map((p) => `<option value="${esc(p)}">`).join('')}</datalist>
   <p class="msg">Conferência em dia (até ${j.validity} dias) em ${pc(j.checked)} do catálogo. "Não encontrado em nenhuma plataforma" quer dizer que, na última conferência, o filme não foi achado em plataforma alguma; não é indisponibilidade comprovada. No site aparece só o nome das plataformas confirmadas, com ✅, sem links, preços ou tipo de acesso.</p>
   
-  <p class="msg">Toque num quadro para ver a lista de filmes. Em "apenas 1 IA identificou" e "divergentes" você confere e grava cada filme.</p>
+  <p class="msg">Toque num quadro para ver a lista de filmes. Em "apenas 1 IA identificou", "divergentes" e "não encontrado" você confere e grava cada filme (inclusive quando só achou fora do Brasil).</p>
   <div class="lbtns"><button type="button" id="vodCsv">⬇️ Baixar fila de conferência (CSV)</button><button type="button" id="vodAll">⬇️ Baixar catálogo inteiro (CSV)</button></div>
   <p class="msg" style="margin-top:10px">Referência de mercado: levantamento da ANCINE (${esc(j.ancine.data)}) com ${j.ancine.plataformas} plataformas e mais de ${esc(j.ancine.obras)} obras. É um inventário, não disponibilidade em tempo real: cada filme continua sendo conferido na página da plataforma. Dados em functions/_onde.js (data e página de origem de cada confirmação).</p>`;
   // CSV: a fila (só o que falta conferir) ou o catálogo inteiro, com o estado de cada filme
@@ -964,7 +968,7 @@ async function drawVod() {
     a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
   // Contadores clicáveis: mostram a lista de filmes daquele estado (só 1 IA e divergentes já com o formulário de conferência)
-  const LT = { todos: 'Todos os filmes', confirmado: 'Com plataforma confirmada', nao_confirmado: 'Não encontrado em nenhuma plataforma', pendente: 'Pendentes (nunca conferidos)', uma: 'Apenas 1 IA identificou', div: 'Divergentes', vencido: 'Vencidos' };
+  const LT = { todos: 'Todos os filmes', confirmado: 'Com plataforma confirmada', nao_confirmado: 'Não encontrado em nenhuma plataforma', pendente: 'Pendentes (nunca conferidos)', uma: 'Apenas 1 IA identificou', div: 'Divergentes', vencido: 'Vencidos', fora: 'Só fora do Brasil (registro interno)' };
   const vl = document.getElementById('vodList');
   const abrir = (b, rolar) => {
     const was = b.getAttribute('aria-pressed') === 'true';
@@ -975,6 +979,9 @@ async function drawVod() {
     if (f === 'uma' || f === 'div') {
       const L = (j.conferir || []).filter((x) => (f === 'uma') === !!x.uma);
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3>` + (L.length ? L.map(mine).join('') : '<p class="msg">Nenhum filme aqui. 🎉</p>');
+    } else if (f === 'nao_confirmado' || f === 'fora') { // dá para conferir de novo daqui (inclusive registrar onde achou fora do Brasil)
+      const L = (j.all || []).filter((x) => x.st === 'nao_confirmado' && (f !== 'fora' || x.ex)).map((x) => ({ ...x, br: [] }));
+      vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3>` + (L.length ? L.map(mine).join('') : '<p class="msg">Nenhum filme aqui.</p>');
     } else {
       const L = (j.all || []).filter((x) => f === 'todos' || x.st === f);
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3>` + (L.length ? '<ul>' + L.map(row).join('') + '</ul>' : '<p class="msg">Nenhum filme aqui.</p>');
@@ -987,6 +994,12 @@ async function drawVod() {
   vl.onclick = async (e) => {
     const btn = e.target.closest('button[data-a]'); if (!btn) return;
     const box = btn.closest('[data-titulo]'), titulo = box.dataset.titulo;
+    let fora = [];
+    if (btn.dataset.a === 'fora') {
+      const v = (k) => box.querySelector(`input[data-k="${k}"]`).value.trim();
+      if (!v('pais') || !v('fs')) { toast('Preencha o país e a plataforma.'); return; }
+      fora = [{ pais: v('pais'), s: v('fs'), u: v('fu') }];
+    }
     if (btn.dataset.a === 'mais') { // mais um campo "Outra" para o mesmo filme
       const novo = document.createElement('input'); Object.assign(novo, { placeholder: 'digite para achar…', autocomplete: 'off' });
       novo.dataset.k = 'add'; novo.setAttribute('list', 'vodPlats'); novo.setAttribute('aria-label', 'Outra plataforma');
@@ -1003,13 +1016,13 @@ async function drawVod() {
         if (!pl.some((p) => p.s === achou)) pl.push({ s: achou });
       }
       if (!pl.length) { toast('Marque pelo menos uma plataforma, ou use "Não achei em nenhuma".'); return; }
-    } else if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Toque de novo para confirmar'; return; }
+    } else if (btn.dataset.a === 'nenhuma' && !btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Toque de novo para confirmar'; return; }
     // Não trava a tela: o filme entra numa fila e você já pode conferir o próximo (as gravações vão uma de cada vez)
-    const resumo = pl.length ? esc(pl.map((p) => p.s).join(', ')) : 'não encontrado em nenhuma plataforma';
+    const resumo = fora.length ? `🌍 fora do Brasil: ${esc(fora[0].pais)} (${esc(fora[0].s)})` : pl.length ? esc(pl.map((p) => p.s).join(', ')) : 'não encontrado em nenhuma plataforma';
     const antes = box.innerHTML;
     box.innerHTML = `<b>${esc(titulo)}</b> <span class="chip soon">gravando…</span> <small class="msg">${resumo}</small>`;
     VOD_FILA = VOD_FILA.then(async () => {
-      const r = await fetch('/api/admin/vod', { method: 'POST', headers: H, body: JSON.stringify({ titulo, plataformas: pl }) }).then((x) => x.json()).catch(() => ({}));
+      const r = await fetch('/api/admin/vod', { method: 'POST', headers: H, body: JSON.stringify({ titulo, plataformas: pl, fora }) }).then((x) => x.json()).catch(() => ({}));
       if (!r.ok) { toast(`Não gravou ${titulo}: ` + (r.msg || 'tente de novo')); box.innerHTML = antes; return; }
       box.innerHTML = `<b>${esc(titulo)}</b> <span class="chip ok">gravado</span> <small class="msg">${resumo} · o site atualiza em 1 a 2 minutos</small>`;
     });
