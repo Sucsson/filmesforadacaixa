@@ -397,7 +397,7 @@ $('clr').addEventListener('click', clearFilters);
 list.addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) clearFilters(); if (e.target.closest('[data-novos]')) { selV.value = 'novo'; KEEP.clear(); render(); list.scrollIntoView({ block: 'start' }); } });
 // botão de voltar ao topo
 const topB = $('totop');
-addEventListener('scroll', () => { const on = scrollY > 700; if (on && topB.hidden) { topB.hidden = false; requestAnimationFrame(() => topB.classList.add('on')); } else if (!on && !topB.hidden) { topB.classList.remove('on'); topB.hidden = true; } }, { passive: true });
+addEventListener('scroll', () => { const on = scrollY > 700; document.body.classList.toggle('totopon', on); if (on && topB.hidden) { topB.hidden = false; requestAnimationFrame(() => topB.classList.add('on')); } else if (!on && !topB.hidden) { topB.classList.remove('on'); topB.hidden = true; } }, { passive: true });
 topB.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
 
 // ---------- sorteio ----------
@@ -912,7 +912,10 @@ async function openChat() {
 // Esconder o chat da tela: um "×" no botão do chat; escondido, fica só uma abinha 💬 na lateral para trazer de volta.
 (function chatHide() {
   const fab = $('chatFab'), hb = $('chatHide'), sb2 = $('chatShow');
-  const off = () => !!LS.get('fdc:chathide', false);
+  // 08/12/2026 (pedido do André): no celular o chat fica SEMPRE na forma pequena (o mascote no canto); tocar já abre o chat
+  // e, ao fechar, volta para ela. Sem o botão grande arrastável e sem o "×". No computador continua como antes.
+  const mobC = matchMedia('(max-width:899px)');
+  const off = () => mobC.matches || !!LS.get('fdc:chathide', false);
   const sync = () => {
     const can = !fab.hidden || document.body.classList.contains('nochat') && CH.on; // o chat existe nesta página
     document.body.classList.toggle('nochat', off());
@@ -921,7 +924,8 @@ async function openChat() {
     if (!hb.hidden) { const r = fab.getBoundingClientRect(); hb.style.left = Math.round(r.right - 20) + 'px'; hb.style.top = Math.round(r.top - 6) + 'px'; }
   };
   hb.addEventListener('click', () => { LS.set('fdc:chathide', true); sync(); });
-  sb2.addEventListener('click', () => { LS.set('fdc:chathide', false); sync(); });
+  sb2.addEventListener('click', () => { if (mobC.matches) { openChat(); return; } LS.set('fdc:chathide', false); sync(); });
+  mobC.addEventListener('change', sync);
   new MutationObserver(sync).observe(fab, { attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
   addEventListener('resize', sync); addEventListener('scroll', sync, { passive: true }); setTimeout(sync, 300);
 })();

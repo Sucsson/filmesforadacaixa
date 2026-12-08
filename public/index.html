@@ -1006,6 +1006,13 @@ body.stuck .fkl{display:none}
 .chatshow:hover img{transform:scale(1.06)}
 body.nochat .totop{bottom:calc(88px + env(safe-area-inset-bottom))}
 body.nochat .chatfab{display:none!important}
+/* 08/12/2026: no celular o chat é sempre o mascote pequeno no canto; a seta de ir ao topo fica embaixo dele */
+@media(max-width:899px){
+ .totop,body.nochat .totop{bottom:calc(20px + env(safe-area-inset-bottom))}
+ .chatshow{bottom:calc(20px + env(safe-area-inset-bottom));transition:bottom .2s}
+ body.totopon .chatshow{bottom:calc(80px + env(safe-area-inset-bottom))}
+ .chathide{display:none!important}
+}
 @media(max-width:699px){
  .fmain{display:grid;grid-template-columns:1fr 1fr;gap:6px}
  .fmain>input,.fmain>.clr{grid-column:1/-1}
@@ -1344,5 +1351,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261208ch"></script>
+<script type="module" src="/app.js?v=20261208cs"></script>
 </body></html>
