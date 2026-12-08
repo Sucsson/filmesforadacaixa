@@ -591,7 +591,8 @@ dialog.md.chatd{background:light-dark(#fdf8ee,#1f1c19);color:light-dark(#25221f,
 @keyframes cpPip{0%,100%{transform:translateY(0) rotate(0) scale(1,1)}12%{transform:translateY(0) scale(1.03,.97)}30%{transform:translateY(-6%) rotate(-3deg) scale(.98,1.03)}48%{transform:translateY(0) rotate(0) scale(1.03,.97)}58%{transform:translateY(0) scale(1,1)}74%{transform:translateY(-2.5%) rotate(2deg)}88%{transform:translateY(0) rotate(0)}}
 @keyframes cpFei{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(-2.2deg) translateY(-1%)}55%{transform:rotate(.6deg) translateY(0)}78%{transform:rotate(1.8deg) translateY(-.6%)}}
 @media(prefers-reduced-motion:reduce){.capa img{animation:none!important}}
-@media(max-width:699px){.hd>div:has(>.capa){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s m";align-items:center}.hd>div:has(>.capa)>.sub{align-self:center}.hd>div:has(>.capa)>.sub>span{display:inline;white-space:normal}.capa{width:min(34vw,150px);margin-top:-6px}}
+/* celular: mascotes ao lado do título; subtítulo embaixo, na largura toda, sempre em 2 linhas */
+@media(max-width:699px){.hd>div:has(>.capa){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t m" "s s";align-items:center;column-gap:8px}.hd>div:has(>.capa)>.logo{font-size:min(7.3vw,42px);margin-bottom:6px}.hd>div:has(>.capa)>.sub>span{display:block;white-space:nowrap}.hd>div:has(>.capa)>.sub{font-size:min(21px,4.75vw);margin-top:6px}.capa{width:min(30vw,140px);margin:-4px 0 -8px}}
 .pop.cena{position:relative;width:clamp(170px,40vw,440px);aspect-ratio:1200/896;filter:drop-shadow(0 10px 14px rgba(0,0,0,.28));animation:none}
 .cena .cp{position:absolute;height:auto;pointer-events:none;-webkit-user-drag:none;transform-origin:50% 100%}
 .cena .a-pile{animation:pile 2.6s ease-in-out infinite}
