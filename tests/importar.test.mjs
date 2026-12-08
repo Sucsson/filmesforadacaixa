@@ -132,3 +132,15 @@ ok(/id="impCard"/.test(adm) && /drawImp\(\)/.test(adm), 'Painel: Importar pesqui
 ok(/PCF-IMPORT v1 ONDE/.test(fs.readFileSync(ROOT + '/docs/pedidos-pesquisa.md', 'utf8')), 'pedidos padrão documentados no repositório');
 console.log(`\n${pass} ok, ${fail} falharam`);
 if (fail) process.exit(1);
+
+// Só 1 IA identificou: contado à parte dos divergentes de verdade
+{
+  const { previa: pv } = await import('../functions/_importar.js');
+  const fs2 = await import('fs');
+  const c = fs2.readFileSync(new URL('./fixtures/onde-chatgpt-2026-12-08.txt', import.meta.url), 'utf8'), g = fs2.readFileSync(new URL('./fixtures/onde-gemini-2026-12-08.txt', import.meta.url), 'utf8');
+  const P = pv(c, { texto2: g, fonte: 'ChatGPT', fonte2: 'Gemini', hoje: '2026-12-08' });
+  const dv = P.onde.filter((l) => l.st === 'divergente'), uma = dv.filter((l) => l.uma);
+  const m = P.onde.find((l) => l.titulo.startsWith('Matrix'));
+  console.log((uma.length > 0 && uma.length < dv.length && m.uma && /^Só 1 IA identificou/.test(m.div) && dv.filter((l) => !l.uma).every((l) => !/^Só 1 IA/.test(l.div)) ? 'ok' : 'FALHOU') + ' - só 1 IA identificou separado dos divergentes (' + uma.length + ' de ' + dv.length + ')');
+  if (!(uma.length > 0 && uma.length < dv.length && m.uma)) process.exitCode = 1;
+}

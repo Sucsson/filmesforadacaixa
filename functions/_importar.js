@@ -118,7 +118,7 @@ export function combinarOnde(linhas, { atual = null, hoje } = {}) {
       desconhecidas: [...new Set(F.flatMap(([, v]) => v.desconhecidas))], data: ehDia(F.map(([, v]) => v.data).filter(Boolean).sort().pop(), hoje), pagina: (F.find(([, v]) => v.pagina) || [, {}])[1].pagina || '' };
     if (!g.film) { out.push({ ...base, st: 'fora', plataformas: [] }); continue; }
     const temP = (v) => v.ok.length > 0;
-    let st, plataformas = [], div = '';
+    let st, plataformas = [], div = '', uma = false;
     const desc = (n, v) => `${n}: ${v.ok.length ? v.ok.map((o) => o.s + (o.t !== 'assinatura' ? ` (${o.t})` : '') + (o.ressalva ? ' [com ressalva]' : '')).join(', ') : v.incerto ? 'não confirmou' : 'nenhuma'}`;
     if (F.length >= 2) {
       const [[n1, a], [n2, b]] = F;
@@ -126,7 +126,7 @@ export function combinarOnde(linhas, { atual = null, hoje } = {}) {
         const comum = a.ok.filter((o) => b.ok.some((x) => x.s === o.s)).map((o) => { const x = b.ok.find((y) => y.s === o.s); return { s: o.s, t: o.t !== 'assinatura' ? o.t : x.t, ...(o.u || x.u ? { u: o.u || x.u } : {}) }; });
         if (comum.length) { st = 'ok'; plataformas = comum; } else { st = 'divergente'; div = `${desc(n1, a)} · ${desc(n2, b)}`; plataformas = [...a.ok, ...b.ok]; }
       } else if (!temP(a) && !temP(b)) { st = 'ok'; plataformas = []; }
-      else { st = 'divergente'; div = `${desc(n1, a)} · ${desc(n2, b)}`; plataformas = [...a.ok, ...b.ok]; }
+      else { st = 'divergente'; uma = true; div = `Só 1 IA identificou — ${desc(n1, a)} · ${desc(n2, b)}`; plataformas = [...a.ok, ...b.ok]; }
     } else {
       const [[n1, a]] = F;
       if (temP(a) && a.ok.every((o) => o.ressalva)) { st = 'ressalva'; plataformas = a.ok; }
@@ -144,7 +144,7 @@ export function combinarOnde(linhas, { atual = null, hoje } = {}) {
         if (outra && !concorda) { st = 'divergente'; div = `${desc(n1, a)} · antes (${fonteAnt.replace(/\s*\(.*$/, '')}): ${antes.size ? [...antes].join(', ') : 'nenhuma'}`; plataformas = [...plataformas, ...(e.br || []).filter((x) => !agora.has(x.s)).map((x) => ({ s: x.s, t: x.t }))]; }
       }
     }
-    out.push({ ...base, st, plataformas: plataformas.map(({ ressalva, ...o }) => o), ...(div ? { div } : {}) });
+    out.push({ ...base, st, plataformas: plataformas.map(({ ressalva, ...o }) => o), ...(div ? { div } : {}), ...(uma ? { uma: true } : {}) });
   }
   return out;
 }
