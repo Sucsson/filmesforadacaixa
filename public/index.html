@@ -31,6 +31,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
    coisa que passe da largura da tela sem criar área de rolagem, então a barra fixa (sticky) continua funcionando. */
 html,body{max-width:100%;overflow-x:clip}
 html{touch-action:pan-x pan-y}
+/* 08/12/2026: com o chat aberto, a página de trás não é desenhada (o catálogo inteiro e a animação da capa ficavam rodando
+   embaixo da janela do chat; no iPhone isso somado ao toque no chat derrubava o Safari). Volta ao fechar, no mesmo lugar. */
+body.chatopen main,body.chatopen #cview,body.chatopen footer,body.chatopen header .capa{visibility:hidden}
+body.chatopen header .capa *{animation-play-state:paused!important}
 /* corte lateral nas seções, não no body: overflow no body quebra a barra fixa (sticky) no Safari do iPhone */
 .igb,#comu,main,.cview,.sugb,footer{overflow-x:clip}
 header{position:relative;overflow:hidden;color:#fff;padding:40px max(5vw,16px) 40px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 3px,rgba(0,0,0,0) 3px 30px,rgba(255,255,255,.06) 30px 33px,rgba(0,0,0,0) 33px 60px),radial-gradient(120% 90% at 50% -10%,#e0263f 0%,#b3122e 45%,#6e0716 100%)}
@@ -1071,9 +1075,9 @@ li:has(>.fa)::before{left:-11px}li:has(>.fa)::after{right:-11px}
 /* 08/12/2026: modos de atendimento do chat (Poca: mais personalizado · Jão: mais feijão). O texto do chat é o mesmo nos dois. */
 .chmodo{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0 4px;padding:4px;border-radius:999px;background:light-dark(#f3e6d3,#2a2622);border:1px solid light-dark(#e3cfb0,#4a4036)}
 .chmodo button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:light-dark(#5a1a10,#e8dccb);font:800 14px var(--cond);letter-spacing:1px;text-transform:uppercase;cursor:pointer;touch-action:manipulation}
-.chmodo button img{width:36px;height:36px;margin:-8px 0;object-fit:contain;transition:transform .2s}
+.chmodo button img{width:36px;height:36px;margin:-8px 0;object-fit:contain}
 .chmodo button[aria-checked=true]{background:light-dark(#fff,#3a332c);color:light-dark(#9c0f27,#ffd76a);box-shadow:0 1px 3px rgba(0,0,0,.15)}
-.chmodo button[aria-checked=true] img{transform:scale(1.12) rotate(-4deg)}
+.chmodo button[aria-checked=true] img{transform:scale(1.12)}
 .chmodo button[data-modo=jao][aria-checked=true]{color:light-dark(#7a1418,#ff9a85)}
 .chmdh{margin:0 0 8px;text-align:center;font-size:12.5px;color:light-dark(#7a4a3a,#c9b3a0)}
 .chatfab img{object-fit:contain}
@@ -1340,5 +1344,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261208rv"></script>
+<script type="module" src="/app.js?v=20261208ch"></script>
 </body></html>

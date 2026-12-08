@@ -843,9 +843,10 @@ function drawModo() {
   const m = getModo();
   document.querySelectorAll('#chModo [data-modo]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.modo === m)));
   $('chMdH').textContent = MODO_TX[m];
-  document.querySelectorAll('#chatFab img, #chatShow img').forEach((i) => { i.src = FAB_IMG(); });
-  $('chatFab').dataset.modo = m;
+  // a bolinha do chat (atrás da janela) só troca de desenho quando o chat fecha: menos trabalho para o iPhone no toque
+  if (!document.body.classList.contains('chatopen')) fabModo();
 }
+function fabModo() { const src = FAB_IMG(); document.querySelectorAll('#chatFab img, #chatShow img').forEach((i) => { if (!i.src.endsWith(src)) i.src = src; }); $('chatFab').dataset.modo = getModo(); }
 $('chModo').addEventListener('click', (e) => {
   const b = e.target.closest('[data-modo]'); if (!b) return;
   try { localStorage.setItem('pcf:modo', b.dataset.modo); } catch (er) {}
@@ -870,10 +871,10 @@ const PLOCK = { on: false, y: 0 };
 const PLOCK_CSS = ['position', 'top', 'left', 'right', 'bottom', 'width', 'overflow'];
 function lockPage() { if (PLOCK.on) return; PLOCK.on = true; PLOCK.y = scrollY;
   Object.assign(document.body.style, { position: 'fixed', top: '0', left: '0', right: '0', bottom: '0', width: '100%', overflow: 'hidden' });
-  document.body.scrollTop = PLOCK.y; }
-function unlockPage() { if (!PLOCK.on) return; PLOCK.on = false; for (const k of PLOCK_CSS) document.body.style[k] = '';
+  document.body.scrollTop = PLOCK.y; document.body.classList.add('chatopen'); }
+function unlockPage() { if (!PLOCK.on) return; PLOCK.on = false; document.body.classList.remove('chatopen'); for (const k of PLOCK_CSS) document.body.style[k] = '';
   try { scrollTo({ top: PLOCK.y, behavior: 'instant' }); } catch (e) { scrollTo(0, PLOCK.y); } }
-dChat.addEventListener('close', unlockPage);
+dChat.addEventListener('close', () => { unlockPage(); fabModo(); });
 async function openChat() {
   if (!SESSION) { askLogin('chat'); return; }
   if (SESSION && !SESSION.access_token) await READY;
