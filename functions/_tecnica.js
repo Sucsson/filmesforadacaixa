@@ -1860,5 +1860,272 @@ export default {
 "el": "Bae Doona (protagonista; Cloud Atlas, Sense8); Arata Iura; Itsuji Itao; Joe Odagiri; Yo Oizumi",
 "ba": "Mangá de Yoshiie Gōda",
 "cu": "A fotografia é de Christopher Doyle, parceiro habitual de Wong Kar-wai."
+},
+"Fish Story (2009)": {
+"di": "Yoshihiro Nakamura",
+"ba": "Romance de Kōtarō Isaka",
+"cf": "média"
+},
+"Summer Time Machine Blues (2005)": {
+"di": "Katsuyuki Motohiro",
+"cf": "baixa"
+},
+"Key of Life (2012)": {
+"di": "Kenji Uchida",
+"ro": "Kenji Uchida",
+"el": "Masato Sakai; Teruyuki Kagawa; Ryoko Hirosue",
+"cf": "média"
+},
+"Symbol (2009)": {
+"di": "Hitoshi Matsumoto",
+"ro": "Hitoshi Matsumoto",
+"el": "Hitoshi Matsumoto (também protagonista)",
+"cf": "média"
+},
+"Cure (1997)": {
+"di": "Kiyoshi Kurosawa",
+"ro": "Kiyoshi Kurosawa",
+"el": "Kōji Yakusho (protagonista; Shall We Dance?, Babel); Masato Hagiwara; Tsuyoshi Ujiki; Anna Nakagawa"
+},
+"Náufrago na Lua (2009)": {
+"di": "Lee Hae-jun",
+"ro": "Lee Hae-jun",
+"el": "Jung Jae-young; Jung Ryeo-won",
+"cf": "média"
+},
+"Casa Vazia (3-Iron, 2004)": {
+"di": "Kim Ki-duk",
+"ro": "Kim Ki-duk",
+"el": "Lee Seung-yeon; Jae Hee",
+"pr": "Leão de Prata de melhor direção no Festival de Veneza 2004"
+},
+"Um Dia Difícil (2014)": {
+"di": "Kim Seong-hun",
+"ro": "Kim Seong-hun",
+"el": "Lee Sun-kyun (Parasita); Cho Jin-woong",
+"cf": "média"
+},
+"Sede de Sangue (2009)": {
+"di": "Park Chan-wook",
+"ro": "Park Chan-wook e Jeong Seo-gyeong",
+"el": "Song Kang-ho (protagonista; Parasita, O Hospedeiro); Kim Ok-vin; Kim Hae-sook; Shin Ha-kyun",
+"pr": "Prêmio do Júri em Cannes 2009",
+"ba": "Inspirado livremente no romance Thérèse Raquin, de Émile Zola",
+"cf": "média"
+},
+"Andhadhun (2018)": {
+"di": "Sriram Raghavan",
+"el": "Ayushmann Khurrana; Tabu; Radhika Apte",
+"pr": "National Film Award de melhor filme em hindi",
+"cf": "média"
+},
+"Eega (2012)": {
+"di": "S. S. Rajamouli",
+"el": "Nani; Samantha Ruth Prabhu; Sudeepa",
+"cf": "média"
+},
+"Tumbbad (2018)": {
+"di": "Rahi Anil Barve",
+"el": "Sohum Shah",
+"cf": "média"
+},
+"Mad Detective (2007)": {
+"di": "Johnnie To e Wai Ka-fai",
+"el": "Lau Ching-wan; Andy On; Lam Ka-tung",
+"cf": "média"
+},
+"Dumplings (2004)": {
+"di": "Fruit Chan",
+"ro": "Lilian Lee",
+"el": "Bai Ling; Miriam Yeung; Tony Leung Ka-fai",
+"cf": "média"
+},
+"O Buraco (1998)": {
+"di": "Tsai Ming-liang",
+"el": "Yang Kuei-mei; Lee Kang-sheng",
+"cf": "média"
+},
+"Tio Boonmee, que Pode Recordar suas Vidas Passadas (2010)": {
+"di": "Apichatpong Weerasethakul",
+"ro": "Apichatpong Weerasethakul",
+"pr": "Palma de Ouro em Cannes 2010"
+},
+"Your Name (2016)": {
+"di": "Makoto Shinkai",
+"ro": "Makoto Shinkai",
+"el": "Animação: vozes originais de Ryunosuke Kamiki e Mone Kamishiraishi",
+"cf": "média"
+},
+"Confissões (2010)": {
+"di": "Tetsuya Nakashima",
+"ro": "Tetsuya Nakashima",
+"el": "Takako Matsu (protagonista)",
+"ba": "Romance Kokuhaku, de Kanae Minato",
+"cf": "média"
+},
+"Battle Royale (2000)": {
+"di": "Kinji Fukasaku",
+"ro": "Kenta Fukasaku",
+"el": "Tatsuya Fujiwara; Takeshi Kitano; Aki Maeda; Chiaki Kuriyama",
+"ba": "Romance Battle Royale, de Koushun Takami"
+},
+"O Hospedeiro (2006)": {
+"di": "Bong Joon-ho",
+"ro": "Bong Joon-ho, Ha Jun-won e Baek Chul-hyun",
+"el": "Song Kang-ho (protagonista; Parasita); Byun Hee-bong; Park Hae-il; Bae Doona; Go Ah-sung"
+},
+"Tokyo Sonata (2008)": {
+"di": "Kiyoshi Kurosawa",
+"el": "Teruyuki Kagawa; Kyōko Koizumi; Yu Koyanagi; Kai Inowaki",
+"pr": "Prêmio do Júri na mostra Un Certain Regard de Cannes 2008"
+},
+"Rashomon (1950)": {
+"di": "Akira Kurosawa",
+"ro": "Akira Kurosawa e Shinobu Hashimoto",
+"el": "Toshiro Mifune; Machiko Kyō; Masayuki Mori; Takashi Shimura",
+"pr": "Leão de Ouro em Veneza 1951; Oscar honorário de filme estrangeiro",
+"ba": "Contos de Ryūnosuke Akutagawa"
+},
+"O Lamento (2016)": {
+"di": "Na Hong-jin",
+"ro": "Na Hong-jin",
+"el": "Kwak Do-won; Hwang Jung-min; Jun Kunimura; Chun Woo-hee"
+},
+"Peppermint Candy (1999)": {
+"di": "Lee Chang-dong",
+"ro": "Lee Chang-dong",
+"el": "Sol Kyung-gu; Moon So-ri",
+"cf": "média"
+},
+"O Auto da Compadecida (2000)": {
+"di": "Guel Arraes",
+"ro": "Adriana Falcão, João Falcão e Guel Arraes",
+"el": "Matheus Nachtergaele (João Grilo); Selton Mello (Chicó); Fernanda Montenegro; Denise Fraga; Marco Nanini; Paulo Goulart; Diogo Vilela",
+"ba": "Peça de teatro de Ariano Suassuna"
+},
+"Ilha das Flores (1989)": {
+"di": "Jorge Furtado",
+"ro": "Jorge Furtado",
+"pr": "Urso de Prata de melhor curta em Berlim 1990"
+},
+"As Boas Maneiras (2017)": {
+"di": "Juliana Rojas e Marco Dutra",
+"ro": "Juliana Rojas e Marco Dutra",
+"el": "Isabél Zuaa; Marjorie Estiano"
+},
+"Trabalhar Cansa (2011)": {
+"di": "Juliana Rojas e Marco Dutra",
+"ro": "Juliana Rojas e Marco Dutra",
+"el": "Helena Albergaria; Marat Descartes",
+"cf": "média"
+},
+"Branco Sai, Preto Fica (2014)": {
+"di": "Adirley Queirós",
+"cf": "média"
+},
+"O Homem do Futuro (2011)": {
+"di": "Cláudio Torres",
+"el": "Wagner Moura; Alinne Moraes; Maria Luisa Mendonça; Gracindo Júnior",
+"cf": "média"
+},
+"Quanto Vale ou É por Quilo? (2005)": {
+"di": "Sérgio Bianchi",
+"cf": "média"
+},
+"Durval Discos (2002)": {
+"di": "Anna Muylaert",
+"ro": "Anna Muylaert",
+"el": "Ary França; Etty Fraser; Letícia Sabatella",
+"cf": "média"
+},
+"Morto Não Fala (2018)": {
+"di": "Dennison Ramalho",
+"el": "Daniel de Oliveira; Fabiula Nascimento",
+"cf": "média"
+},
+"Homem Olhando para o Sudeste (1986)": {
+"di": "Eliseo Subiela",
+"ro": "Eliseo Subiela",
+"cf": "média"
+},
+"O Homem ao Lado (2009)": {
+"di": "Mariano Cohn e Gastón Duprat",
+"el": "Rafael Spregelburd; Daniel Aráoz",
+"cf": "média"
+},
+"Minha Obra-Prima (2018)": {
+"di": "Gastón Duprat",
+"el": "Guillermo Francella; Luis Brandoni",
+"cf": "média"
+},
+"Histórias Extraordinárias (2008)": {
+"di": "Mariano Llinás",
+"ro": "Mariano Llinás",
+"cf": "média"
+},
+"Aterrados (2017)": {
+"di": "Demián Rugna",
+"ro": "Demián Rugna",
+"cf": "média"
+},
+"4x4 (2019)": {
+"di": "Mariano Cohn",
+"cf": "baixa"
+},
+"A Casa Lobo (2018)": {
+"di": "Joaquín Cociña e Cristóbal León",
+"cf": "média"
+},
+"Tony Manero (2008)": {
+"di": "Pablo Larraín",
+"el": "Alfredo Castro (protagonista)",
+"cf": "média"
+},
+"Whisky (2004)": {
+"di": "Juan Pablo Rebella e Pablo Stoll",
+"el": "Andrés Pazos; Mirella Pascual; Jorge Bolani",
+"cf": "média"
+},
+"Mr. Kaplan (2014)": {
+"di": "Álvaro Brechner",
+"el": "Héctor Noguera; Néstor Guzzini",
+"cf": "média"
+},
+"A Casa Muda (2010)": {
+"di": "Gustavo Hernández",
+"cf": "média"
+},
+"7 Caixas (2012)": {
+"di": "Juan Carlos Maneglia e Tana Schémbori",
+"cf": "média"
+},
+"Jojo Rabbit (2019)": {
+"di": "Taika Waititi",
+"ro": "Taika Waititi",
+"el": "Roman Griffin Davis (protagonista); Thomasin McKenzie; Scarlett Johansson; Taika Waititi (Hitler imaginário); Sam Rockwell; Rebel Wilson; Stephen Merchant",
+"pr": "Oscar de melhor roteiro adaptado",
+"ba": "Romance Caging Skies, de Christine Leunens"
+},
+"Os Parecidos (Los Parecidos, 2015)": {
+"di": "Isaac Ezban",
+"ro": "Isaac Ezban",
+"cf": "média"
+},
+"A Porta (Die Tür, 2009)": {
+"di": "Anno Saul",
+"el": "Mads Mikkelsen; Jessica Schwarz",
+"ba": "Romance de Akif Pirinçci",
+"cf": "média"
+},
+"A Face Oculta (La Cara Oculta, 2011)": {
+"di": "Andrés Baiz",
+"el": "Quim Gutiérrez; Clara Lago; Martina García",
+"cf": "média"
+},
+"Mandíbulas (2020)": {
+"di": "Quentin Dupieux",
+"ro": "Quentin Dupieux",
+"el": "Grégoire Ludig; David Marsais; Adèle Exarchopoulos",
+"cf": "média"
 }
 };

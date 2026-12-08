@@ -4857,5 +4857,90 @@ export default {
 "pq": "quem gosta de humor japonês absurdo e cult",
 "nq": "quem quer trama linear",
 "cf": "média"
+},
+"O Caçador de Troll (2010)": {
+"cl": "falso documentário de fantasia, com humor seco e clima de aventura",
+"ri": "moderado",
+"av": "violência leve, cenas de perseguição",
+"su": "alguns sustos de câmera na mão",
+"co": "com amigos ou em família de adolescentes",
+"pq": "quem gosta de found footage com humor e monstros da mitologia nórdica",
+"nq": "quem espera terror sério",
+"pa": "Bruxa de Blair, Cloverfield",
+"cf": "média"
+},
+"Thelma (2017)": {
+"cl": "suspense sobrenatural frio e contido, entre drama familiar e fantasia sombria",
+"ri": "lento",
+"av": "crises convulsivas, temas religiosos, sexualidade, cenas perturbadoras",
+"su": "poucos, o clima é de angústia",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de terror psicológico nórdico e de histórias de descoberta de si",
+"nq": "quem quer ação ou trama rápida",
+"pa": "Deixa Ela Entrar, Carrie, a Estranha",
+"cf": "média"
+},
+"Exam (2009)": {
+"cl": "suspense de sala fechada, todo em um cenário e baseado em lógica",
+"ri": "moderado",
+"av": "tensão, violência pontual",
+"su": "nenhum susto",
+"co": "com amigos, bom para discutir depois",
+"pq": "quem gosta de enigmas e de filmes de espaço único",
+"nq": "quem prefere ação ou muitos cenários",
+"pa": "O Cubo, Jogos Mortais",
+"cf": "média"
+},
+"Kumiko, a Caçadora de Tesouros (2014)": {
+"cl": "drama solitário e agridoce, entre o realismo e o devaneio",
+"ri": "lento",
+"av": "nada pesado",
+"co": "sozinho",
+"pq": "quem gosta de cinema independente e de personagens obsessivos e sonhadores",
+"nq": "quem quer trama movimentada",
+"pa": "Lost in Translation",
+"cf": "média"
+},
+"Sombras da Vida (2017)": {
+"cl": "drama fantasmagórico, contemplativo e melancólico sobre perda e tempo",
+"ri": "lento",
+"av": "luto, cenas de morte sugeridas",
+"su": "nenhum",
+"co": "sozinho",
+"pq": "quem tem paciência para cinema contemplativo e emocional",
+"nq": "quem quer diálogo e ação",
+"pa": "Manchester à Beira-Mar, Lugar Nenhum",
+"cf": "média"
+},
+"Mad God (2021)": {
+"cl": "pesadelo em stop-motion, sombrio e sem diálogos",
+"ri": "moderado",
+"av": "violência gráfica, imagens grotescas, tortura, nudez",
+"su": "muitos choques visuais",
+"co": "sozinho",
+"pq": "quem gosta de animação artesanal extrema e de imagens perturbadoras",
+"nq": "quem quer história convencional ou é sensível a gore",
+"pa": "Cidade dos Sonhos, filmes dos Irmãos Quay",
+"cf": "média"
+},
+"O Ensaio (2022)": {
+"cl": "série experimental de comédia constrangedora, entre o documentário e a ficção",
+"ri": "moderado",
+"av": "situações de constrangimento, temas familiares delicados",
+"co": "sozinho ou a dois",
+"pq": "quem gosta de humor desconfortável e de ideias absurdas levadas a sério",
+"nq": "quem não suporta vergonha alheia",
+"pa": "Nathan for You, Curb Your Enthusiasm",
+"cf": "média"
+},
+"American Vandal (2017)": {
+"cl": "falso documentário policial de comédia, com mistério de verdade",
+"ri": "moderado",
+"av": "humor com sexualidade, palavrões",
+"co": "com amigos",
+"pq": "quem gosta de true crime e de paródias bem-feitas",
+"nq": "quem não tolera humor adolescente",
+"pa": "Making a Murderer, Serial",
+"cf": "média"
 }
 };
