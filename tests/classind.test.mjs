@@ -35,7 +35,8 @@ ok(PO.onde.length === 3 && PO.classe.length === 2 && PO.classe.find((l) => l.ace
 ok(/CLASSIFICAÇÃO INDICATIVA \(L, 10, 12, 14, 16, 18/.test(fs.readFileSync(ROOT + '/docs/pedidos-pesquisa.md', 'utf8').split('## Pedido 3')[0]), 'pedido 2 (onde assistir) pede a classificação');
 
 // ---------- arquivo ----------
-const TXT0 = fs.readFileSync(F + '/_classind.js', 'utf8');
+const TXT0 = C.escreverClassind({}); // base vazia (o arquivo real já tem dados do André)
+ok(/export default \{/.test(fs.readFileSync(F + '/_classind.js', 'utf8')), '_classind.js real continua legível');
 ok(Object.keys(C.lerClassind(TXT0)).length >= 0 && /export default \{/.test(TXT0), '_classind.js lido (pode começar vazio)');
 const a1 = C.aplicarClasse(TXT0, P.classe, '2026-12-08'); const o1 = C.lerClassind(a1.text);
 ok(a1.n === 3 && o1[A].c === '14' && o1[A].f === 'ChatGPT + Gemini' && !o1[B].c && o1[B].p.Gemini === '16' && o1[Cc].p.ChatGPT === 'L' && !o1[Dd], 'grava confirmadas e respostas para conferir; incerto não entra');
