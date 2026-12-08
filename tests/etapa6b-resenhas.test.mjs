@@ -26,6 +26,7 @@ w.fetch = async (url, init = {}) => {
   if (p.startsWith('/api/catalog')) return R(rows);
   if (p.startsWith('/api/comunidade?counts=1')) return R({ counts: { [T0]: { r: FILM.reviews.length, d: 1 } } });
   if (p.startsWith('/api/comunidade?film=')) return R(FILM);
+  if (p === '/api/comunidade' && init.method === 'POST' && globalThis.FAIL_HYPE && JSON.parse(init.body).action === 'hype') return R({ error: 'perfil', msg: 'Escolha um apelido público antes de participar.' }, 400);
   if (p === '/api/comunidade' && init.method === 'POST') { const b = JSON.parse(init.body); POSTS.push(b); if (b.action === 'post' && b.kind === 'review') FILM = { ...FILM, reviews: [...FILM.reviews, rev(3, { mine: true, nick: 'eu', body: b.body })] }; return R({ ok: true, id: 3 }); }
   return R({});
 };
@@ -60,6 +61,8 @@ ok(sp.classList.contains('cr-spo') && /Contém spoiler/.test(sp.querySelector('.
 ok(!!posts[0].querySelector('[data-hype]') && !!posts[0].querySelector('[data-reply]') && !!posts[0].querySelector('[data-rep]'), 'HYPAR, responder e denunciar continuam');
 posts[0].querySelector('[data-hype]').click(); await sleep(30);
 ok(POSTS.some((p) => p.action === 'hype' && p.id === 1), 'HYPAR funciona dentro do card');
+globalThis.FAIL_HYPE = true; posts[0].querySelector('[data-hype]').click(); await sleep(30); globalThis.FAIL_HYPE = false;
+{ const m = posts[0].querySelector('.chmsg'); ok(m && /apelido público/.test(m.textContent) && !!m.querySelector('#cNick'), 'HYPAR recusado: explica o porquê na hora e, sem apelido, já mostra o formulário para escolher'); }
 // publicar resenha pelo card: recarrega e a contagem sobe
 const f = box.querySelector('.ced[data-kind=review]');
 f.querySelector('textarea').value = 'Minha resenha com bastante coisa para dizer sobre o filme e o que ele despertou em mim ao assistir.';

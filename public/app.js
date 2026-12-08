@@ -1253,8 +1253,13 @@ async function cClick(e, ctx) {
   if (b.hasAttribute('data-newtopic')) { const box = b.nextElementSibling; box.hidden = false; b.hidden = true; const f = box.querySelector('input[name=title]'); if (f) f.focus(); return; }
   if (b.dataset.hype) {
     b.disabled = true; const { r, j } = await cSend({ action: 'hype', id: +b.dataset.hype }); b.disabled = false;
-    if (r.ok) { b.classList.toggle('on', j.hyped); b.setAttribute('aria-pressed', j.hyped); b.querySelector('b').textContent = j.hypes; }
-    else if (j.msg) b.title = j.msg;
+    const old = art && art.querySelector(':scope > .chmsg'); if (old) old.remove();
+    if (r.ok) { b.classList.toggle('on', j.hyped); b.setAttribute('aria-pressed', j.hyped); b.querySelector('b').textContent = j.hypes; b.classList.remove('pop'); void b.offsetWidth; if (j.hyped) b.classList.add('pop'); return; }
+    // 08/12/2026: quando o HYPAR não passa, diz o porquê logo abaixo dos botões (antes ficava só num title invisível no celular)
+    const d = ctx.data() || {};
+    const why = r.status === 401 ? 'Entre na sua conta para dar HYPAR.' : r.status === 403 && !j.msg ? 'O HYPAR é exclusivo para assinantes.' : j.msg || 'Não consegui registrar o HYPAR agora. Tente de novo em instantes.';
+    const nick = j.error === 'perfil' && d.rules ? onboardHTML({ me: { nick: '', banned: false }, rules: d.rules }) : '';
+    if (art) art.querySelector('.cacts').insertAdjacentHTML('afterend', `<div class="chmsg" role="status"><p>🔥 ${esc(why)}</p>${nick}</div>`);
     return;
   }
   if (b.dataset.reply) { if (art.querySelector(':scope > .ced')) return; art.querySelector('.cacts').insertAdjacentHTML('afterend', editorHTML('comment', { parent: b.dataset.reply, ph: 'Responda a esta resenha…' })); art.querySelector('.ced textarea').focus(); return; }
