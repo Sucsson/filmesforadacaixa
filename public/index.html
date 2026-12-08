@@ -899,7 +899,8 @@ body.stuck .fkl{display:none}
 .moren[hidden]{display:none}
 /* Faixa compacta que aparece no topo ao rolar */
 .sstats{display:none;gap:6px;flex-wrap:wrap}
-body.stuck .sstats{display:flex}
+/* 08/12/2026: títulos, avaliados e minha lista sempre visíveis na barra de filtros (antes só quando ela grudava no topo e sumiam em alguns pontos da rolagem) */
+.sstats:not(:empty),body.stuck .sstats:not(:empty){display:flex}
 .sst{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
 .sst b{font:700 16px 'Barlow Condensed',sans-serif}
 .sst[aria-pressed=true]{background:#9c0f27;border-color:#9c0f27;color:#fff6e6}
