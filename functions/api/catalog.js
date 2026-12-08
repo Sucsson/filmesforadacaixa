@@ -12,8 +12,10 @@ const WITH_MOODS = CATALOG.map((d) => [...d, ...(CUR[d[0]] || ['', 'E', '', '', 
 import { json, getUser, canSeeCatalog, notify } from '../_lib.js';
 import { vodPublic } from '../_vod.js';
 import { grauPublico } from '../_grau.js';
+import { ciPublico } from '../_ci.js';
 // 21: plataformas com confirmação em dia no Brasil (só nomes, veja _vod.js). Calculado a cada pedido, porque a confirmação vence.
 // 22: Grau de Feijão publicado (1 a 10; 0 = ainda não revisado pelo dono, não aparece). Veja _grau.js.
+// 23: classificação indicativa brasileira confirmada ('L', '10'…'18'; '' = sem dado ou não classificado no Brasil). Veja _ci.js.
 // Acervo completo: só para assinantes ativos e para o dono.
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
@@ -21,7 +23,7 @@ export const onRequestGet = async ({ request, env }) => {
   if (!(await canSeeCatalog(user, env))) return json({ error: 'assinatura' }, 403);
   const now = Date.now();
   try {
-    return json(WITH_MOODS.map((d) => [...d, vodPublic(d[0], now).p, grauPublico(d[0])]));
+    return json(WITH_MOODS.map((d) => [...d, vodPublic(d[0], now).p, grauPublico(d[0]), ciPublico(d[0])]));
   } catch (e) { // falha ao montar o catálogo: registra para a central de alertas e devolve erro
     await notify(env, 'erro_catalogo', 'Falha ao carregar o catálogo', [String(e.message || e).slice(0, 300)], 'erro');
     return json({ error: 'catalogo' }, 500);

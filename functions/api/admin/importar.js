@@ -2,8 +2,10 @@ import { json, getUser, isAdmin, db } from '../../_lib.js';
 import { commitGitHub } from '../../_sugestoes.js';
 import { previa, linhaSugestao, aplicarOnde, FONTES } from '../../_importar.js';
 import ONDE from '../../_onde.js';
+import { aplicarClasse } from '../../_ci.js';
 // Painel do dono: importar a pesquisa do ChatGPT/Gemini (blocos PCF-IMPORT). POST { acao: 'previa' | 'importar', texto, fonte }
 // Filmes novos -> fila de Sugestões (o dono gera o card e aprova como sempre). Onde assistir -> commit em functions/_onde.js.
+// Classificação indicativa -> commit em functions/_classind.js (regras em functions/_ci.js).
 export const onRequestPost = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!isAdmin(user, env)) return json({ error: 'proibido' }, 403);
@@ -15,7 +17,7 @@ export const onRequestPost = async ({ request, env }) => {
   const P = previa(texto, { sugeridos: sug || [], texto2, fonte, fonte2: fonte2 === fonte ? fonte2 + ' (2ª)' : fonte2, atual: ONDE });
   if (!P.blocos) return json({ error: 'formato', msg: 'Não achei nenhum bloco "PCF-IMPORT v1" … "FIM". Cole a resposta inteira do ChatGPT, do Gemini ou do Grok.' }, 400);
   if (b.acao !== 'importar') return json({ ok: true, ...P });
-  const res = { sugestoes: 0, atualizados: 0, erros: [] };
+  const res = { sugestoes: 0, atualizados: 0, classificados: 0, erros: [] };
   const novos = P.filmes.filter((f) => f.st === 'novo');
   if (novos.length) {
     try { await db(env, 'suggestions', { method: 'POST', prefer: 'return=minimal', body: novos.map((f) => linhaSugestao(f, fonte, user.email)) }); res.sugestoes = novos.length; }
@@ -35,6 +37,18 @@ export const onRequestPost = async ({ request, env }) => {
       } catch (e) { res.erros.push('onde assistir: ' + String(e.message || e).slice(0, 200)); }
     }
   }
-  if (res.sugestoes || res.atualizados) await db(env, 'events', { method: 'POST', body: [{ kind: 'importacao', level: 'info', detail: `${fonte}: ${res.sugestoes} sugestões, ${res.atualizados} onde assistir` }] }).catch(() => {});
+  // Classificação indicativa: confirmadas (2 IAs iguais) e as que ficam para o dono conferir -> functions/_classind.js
+  const okCi = (P.classe || []).filter((l) => l.st === 'ok' || l.st === 'conferir');
+  if (okCi.length) {
+    if (!env.GITHUB_TOKEN) res.erros.push('classificação: falta o segredo GITHUB_TOKEN no Cloudflare');
+    else {
+      const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+      try {
+        const r = await commitGitHub(env, (files) => { const a = aplicarClasse(files.classind, okCi, hoje); return { out: { classind: a.text }, n: a.n }; }, `Classificação indicativa: ${okCi.length} filmes (${texto2 ? fonte + ' + ' + fonte2 : fonte}, importado pelo Painel)`, fetch, ['classind']);
+        res.classificados = r.n; res.sha = r.sha;
+      } catch (e) { res.erros.push('classificação: ' + String(e.message || e).slice(0, 200)); }
+    }
+  }
+  if (res.sugestoes || res.atualizados || res.classificados) await db(env, 'events', { method: 'POST', body: [{ kind: 'importacao', level: 'info', detail: `${fonte}: ${res.sugestoes} sugestões, ${res.atualizados} onde assistir, ${res.classificados} classificação` }] }).catch(() => {});
   return json({ ok: !res.erros.length, ...res, ...P });
 };

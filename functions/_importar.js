@@ -2,10 +2,13 @@
 // Os pedidos padrão (docs/pedidos-pesquisa.md) fazem as IAs responderem em blocos:
 //   PCF-IMPORT v1        -> filmes novos (viram sugestões na fila do Painel; nada entra no catálogo sem o dono aprovar)
 //   PCF-IMPORT v1 ONDE   -> conferência de "onde assistir" de filmes do acervo (atualiza functions/_onde.js por commit)
+//   PCF-IMPORT v1 CLASSIFICACAO -> classificação indicativa brasileira (atualiza functions/_classind.js; regras em _ci.js)
 // Cada bloco termina em "FIM". Uma linha por filme, campos separados por "|". "?" = dado incerto.
 import CATALOG from './_catalog.js';
 import { PLATAFORMAS, TIPOS } from './_vod.js';
 import { noCatalogo, nrm } from './_sugestoes.js';
+import { combinarClasse } from './_ci.js';
+import CLASSIND from './_classind.js';
 
 export const FONTES = ['ChatGPT', 'Gemini', 'Grok', 'Outra'];
 // Nomes que as IAs costumam escrever -> nome padrão do site
@@ -79,8 +82,8 @@ export function lerBlocos(texto) {
   const blocos = []; let cur = null;
   for (let raw of linhas) {
     const l = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').replace(/^`+|`+$/g, '').trim();
-    const h = /^PCF-IMPORT\s+v1(\s+ONDE)?\b/i.exec(l);
-    if (h) { cur = { tipo: h[1] ? 'onde' : 'filmes', linhas: [] }; blocos.push(cur); continue; }
+    const h = /^PCF-IMPORT\s+v1(?:\s+(ONDE|CLASSIFICA[CÇ][AÃ]O|CLASSIND))?\b/i.exec(l);
+    if (h) { cur = { tipo: !h[1] ? 'filmes' : /^onde$/i.test(h[1]) ? 'onde' : 'classe', linhas: [] }; blocos.push(cur); continue; }
     if (!cur) continue;
     if (/^FIM\.?$/i.test(l)) { cur = null; continue; } // só a palavra sozinha: "Fim dos Tempos (2008)" é um filme
     if (!l.includes('|')) continue;
@@ -163,9 +166,9 @@ export function combinarOnde(linhas, { atual = null, hoje } = {}) {
 }
 
 // Prévia: o que cada linha vai virar. sugeridos = [{ title, year }] já na fila.
-export function previa(texto, { sugeridos = [], texto2 = '', fonte = 'Outra', fonte2 = 'Outra', atual = null, hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10) } = {}) {
+export function previa(texto, { sugeridos = [], texto2 = '', fonte = 'Outra', fonte2 = 'Outra', atual = null, atualCi = CLASSIND, hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10) } = {}) {
   const blocos = [...lerBlocos(texto).map((b) => ({ ...b, fonte })), ...lerBlocos(texto2).map((b) => ({ ...b, fonte: fonte2 }))];
-  const filmes = [], onde = [], linhasOnde = [];
+  const filmes = [], onde = [], linhasOnde = [], linhasClasse = [];
   const jaSug = (t, y) => sugeridos.some((s) => nrm(s.title) === nrm(t) && (!y || !s.year || Math.abs(s.year - y) <= 1));
   for (const b of blocos) for (const c of b.linhas) {
     if (b.tipo === 'filmes') {
@@ -178,13 +181,17 @@ export function previa(texto, { sugeridos = [], texto2 = '', fonte = 'Outra', fo
       else if (!year || year < 1888 || year > new Date().getUTCFullYear() + 1) { st = 'erro'; obs = 'sem ano válido'; }
       else { const ja = noCatalogo(title, year) || (original ? noCatalogo(original, year) : null); if (ja) { st = 'acervo'; obs = ja; } else if (jaSug(title, year) || filmes.some((f) => f.st === 'novo' && nrm(f.title) === nrm(title) && f.year === year)) { st = 'repetido'; obs = 'já está na fila de sugestões'; } }
       filmes.push({ st, obs, title, year, original, pais, generos, dur, porque: porque.slice(0, 300), plataformas: pl.ok, desconhecidas: pl.desconhecidas, nenhuma: pl.nenhuma, data: dataOk(data), pagina });
+    } else if (b.tipo === 'classe') {
+      const [titulo, valorT, ref, data] = [...c, '', '', ''].slice(0, 4).map((x) => String(x ?? '').trim());
+      linhasClasse.push({ fonte: b.fonte, titulo, valorT, ref: vazio(ref), data: dataOk(data) });
     } else {
       const [titulo, ondeT, data, pagina] = [...c, '', '', ''].slice(0, 4).map(vazio);
       linhasOnde.push({ fonte: b.fonte, titulo, ondeT, data, pagina });
     }
   }
   onde.push(...combinarOnde(linhasOnde, { atual, hoje }));
-  return { blocos: blocos.length, filmes, onde };
+  const classe = combinarClasse(linhasClasse, { achar: acharNoAcervo, atual: atualCi });
+  return { blocos: blocos.length, filmes, onde, classe };
 }
 
 // Sugestão a gravar (tabela suggestions) a partir de uma linha "novo".

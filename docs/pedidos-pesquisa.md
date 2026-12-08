@@ -56,3 +56,27 @@ PCF-IMPORT v1 ONDE
 TÍTULO (ANO) | ONDE ASSISTIR NO BRASIL (plataformas separadas por ";") | DATA DA CONFERÊNCIA (AAAA-MM-DD) | PÁGINA CONFERIDA (link ou "—")
 FIM
 ```
+
+## Pedido 3: classificação indicativa brasileira (de 30 em 30 títulos)
+
+O Painel monta este pedido pronto, com os próximos 30 filmes sem pesquisa: **Painel › Catálogo › 🔞 Classificação › 📋 Copiar pedido**. Mande o mesmo pedido para duas IAs e cole as duas respostas em 📥 Importar pesquisa (caixa principal + "Comparar com a resposta de outra IA"). Duas IAs iguais = confirmada; só uma ou divergentes = o André confere em Catálogo › Classificação. Regras: `functions/_ci.js`.
+
+```
+Você é pesquisador do Pipoca com Feijão. Para cada filme da lista abaixo, informe a CLASSIFICAÇÃO INDICATIVA BRASILEIRA (a do Ministério da Justiça, conhecida como ClassInd): L (livre), 10, 12, 14, 16 ou 18.
+
+Regras:
+1. Só vale a classificação do Brasil. Nunca converta a de outro país (EUA: G, PG, PG-13, R, NC-17; Reino Unido; etc.) e nunca deduza pelo conteúdo do filme.
+2. Fontes aceitas: a consulta pública da Classificação Indicativa do Ministério da Justiça, o Diário Oficial da União, a página do filme numa plataforma brasileira (Netflix, Prime Video, Globoplay, MUBI, Looke…) ou o material da distribuidora no Brasil. Diga qual fonte usou.
+3. Se o filme nunca foi classificado no Brasil, escreva "não classificado". Se não conseguir confirmar, escreva "não confirmado". Nunca invente.
+4. Se fontes brasileiras discordarem (ex.: cinema 14, plataforma 16), escreva a mais recente e cite as duas na coluna da fonte.
+5. Série: a classificação da série (ou da 1ª temporada).
+
+Lista de filmes:
+[TÍTULOS, UM POR LINHA, COMO "Título (ano)"]
+
+Responda APENAS com o bloco abaixo, um filme por linha, campos separados por " | ", sem texto antes ou depois. Repita o título exatamente como veio na lista:
+
+PCF-IMPORT v1 CLASSIFICACAO
+TÍTULO (ANO) | CLASSIFICAÇÃO (L, 10, 12, 14, 16, 18, "não classificado" ou "não confirmado") | FONTE (ex.: "ClassInd", "Netflix Brasil", "DOU 2019") | DATA DA CONFERÊNCIA (AAAA-MM-DD)
+FIM
+```

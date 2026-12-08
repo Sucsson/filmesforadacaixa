@@ -1,3 +1,4 @@
+import { ciConferido } from '../../_ci.js';
 import { json, getUser, isAdmin, isAdminEmail, db, rpc, lower } from '../../_lib.js';
 import { period } from '../../_negocio.js';
 import { loadBase, ownerSkip } from '../../_negocio_dados.js';
@@ -29,7 +30,7 @@ export const onRequestGet = async ({ request, env }) => {
     ]);
     const ok = (r) => !own(r.email);
     const now2 = now;
-    const x = { cur: CUR, tec: TEC, bast: BAST, grau: (t) => grauPublico(t), vod: (t) => vodStatus(t, now2) };
+    const x = { cur: CUR, tec: TEC, bast: BAST, grau: (t) => grauPublico(t), vod: (t) => vodStatus(t, now2), ci: (t) => ciConferido(t) };
     return json({
       periodo: { label: per.label, from: per.from, to: per.to }, missing,
       uso: usoGeral(B, per, U || {}), sorteador: sorteador(B, U || {}), catalogo: catalogoUso(U || {}, posts.filter(ok)),

@@ -33,6 +33,12 @@ const FULL = () => ME.admin || ME.active;
 // Filtro da curadoria por Grau de Feijão: faixas 1–3, 4–6, 7–8, 9–10 (só filmes com grau publicado)
 const GF_FX = { 1: [1, 3], 4: [4, 6], 7: [7, 8], 9: [9, 10] };
 const gfFaixa = (d, v) => { const g = +d[22] || 0, f = GF_FX[v]; return !!f && g >= f[0] && g <= f[1]; };
+// Classificação indicativa brasileira (d[23]: 'L', '10'…'18'; '' = sem dado). Filtro "até X anos": inclui as menores.
+const CI_V = ['L', '10', '12', '14', '16', '18'];
+const ciOf = (d) => (CI_V.includes(d && d[23]) ? d[23] : '');
+const ciOk = (d, v) => { const c = ciOf(d); if (!v) return true; if (!c) return false; return v === '18' ? c === '18' : CI_V.indexOf(c) <= CI_V.indexOf(v); };
+const ciHTML = (d) => { const c = ciOf(d); if (!c) return ''; const t = c === 'L' ? 'Classificação indicativa: livre para todos os públicos' : `Classificação indicativa: não recomendado para menores de ${c} anos`;
+  return `<span class="ci ci${c}" title="${t}" aria-label="${t}">${c}</span>`; };
 
 // ---------- Supabase ----------
 let sb = null;
@@ -194,7 +200,7 @@ async function loadFavs() {
 }
 
 // ---------- catálogo: filtros ----------
-const list = $('list'), q = $('q'), selP = $('pais'), selA = $('ano'), selG = $('grp'), selV = $('vis'), selGe = $('gen'), selN = $('nota'), selC = $('cont'), selDu = $('dur'), selS = $('sent'), selPr = $('prem'), selGf = $('feij'), selO = $('orig'), selW = $('onde');
+const list = $('list'), q = $('q'), selP = $('pais'), selA = $('ano'), selG = $('grp'), selV = $('vis'), selGe = $('gen'), selN = $('nota'), selC = $('cont'), selDu = $('dur'), selS = $('sent'), selPr = $('prem'), selGf = $('feij'), selO = $('orig'), selW = $('onde'), selCi = $('cind');
 const CONT = { 'EUA': 'América do Norte', 'Canadá': 'América do Norte', 'México': 'América do Norte', 'Brasil': 'América do Sul', 'Argentina': 'América do Sul', 'Chile': 'América do Sul', 'Uruguai': 'América do Sul', 'Paraguai': 'América do Sul', 'Colômbia': 'América do Sul', 'Peru': 'América do Sul', 'Japão': 'Ásia', 'Coreia do Sul': 'Ásia', 'Hong Kong': 'Ásia', 'China': 'Ásia', 'Índia': 'Ásia', 'Taiwan': 'Ásia', 'Tailândia': 'Ásia', 'Irã': 'Ásia', 'Austrália': 'Oceania', 'Israel': 'Ásia', 'Nova Zelândia': 'Oceania' };
 const ctry = (d) => d[5].split(', ');
 const conts = (d) => [...new Set(ctry(d).filter((c) => c !== 'Não identificado').map((c) => CONT[c] || 'Europa'))];
@@ -244,6 +250,9 @@ function initFilters() {
   for (const o of selPr.options) { if (!o.dataset.l) o.dataset.l = o.textContent; o.textContent = o.dataset.l + (o.value ? NC(D.filter((d) => (d[13] || '').includes(o.value)).length) : ''); }
   for (const o of selO.options) { if (!o.dataset.l) o.dataset.l = o.textContent; o.textContent = o.dataset.l + (o.value ? NC(D.filter((d) => d[18]).length) : ''); }
   for (const o of selV.options) if (o.value === 'novo') { if (!o.dataset.l) o.dataset.l = o.textContent; o.textContent = o.dataset.l + NC(D.filter(isNew).length); }
+  { const L = { '': 'Todas as idades', L: 'Livre', '10': 'Até 10 anos', '12': 'Até 12 anos', '14': 'Até 14 anos', '16': 'Até 16 anos', '18': '18 anos' };
+    for (const o of selCi.options) o.textContent = (o.value ? '🔞 ' : '') + L[o.value] + NC(D.filter((d) => ciOk(d, o.value)).length);
+    selCi.hidden = !D.some((d) => ciOf(d)) && !selCi.value; } // sem nenhum filme classificado, o filtro não aparece
   { const L = { '': 'Todas as durações', c: 'Curtas (até 40 min)', '90': 'Até 1h30', '120': 'De 1h30 a 2h', '121': 'Mais de 2h', s: 'Séries' };
     for (const o of selDu.options) o.textContent = L[o.value] + NC(D.filter((d) => durOk(d, o.value)).length); }
 }
@@ -259,6 +268,7 @@ function ok(d, t) {
   if (tab === 'lista' && !SV.has(d[0]) && !KEEP.has(d[0])) return false;
   if (selGe.value && !gens(d).includes(selGe.value)) return false;
   if (!durOk(d, selDu.value)) return false;
+  if (!ciOk(d, selCi.value)) return false;
   if (selS.value && !(d[12] || '').includes(selS.value)) return false;
   if (selPr.value && !(d[13] || '').includes(selPr.value)) return false;
   if (selGf.value && !gfFaixa(d, selGf.value)) return false;
@@ -296,7 +306,7 @@ function item(d, muralArg) { const mural = muralArg === true; // mural: o 💬 l
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]);
   const SAVEB = `<button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button>`;
   const rvo = !mural && RV && RV.t === d[0];
-  return `<li class="${x}${rvo ? ' rvopen' : ''}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${grauHTML(d)}${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}${rvBtn(d[0], mural)}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a></div>${rvo ? `<div class="rvx">${rvInner()}</div>` : ''}</li>`;
+  return `<li class="${x}${rvo ? ' rvopen' : ''}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}${rvBtn(d[0], mural)}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a></div>${rvo ? `<div class="rvx">${rvInner()}</div>` : ''}</li>`;
 }
 
 function stats() {
@@ -370,18 +380,18 @@ const onTab = (e) => { const b = e.target.closest('[data-tab]'); if (!b) return;
 $('stats').addEventListener('click', onTab); $('sstats').addEventListener('click', onTab);
 $('avf').addEventListener('click', (e) => { const b = e.target.closest('[data-avf]'); if (!b) return; AVF = b.dataset.avf; KEEP.clear(); render(); });
 // Filtros avançados: abre e fecha; mostra quantos estão em uso
-const MORE = [selC, selP, selA, selGe, selDu, selN, selV, selO, selG];
+const MORE = [selC, selP, selA, selGe, selDu, selCi, selN, selV, selO, selG];
 function moreCount() { const n = MORE.filter((x) => x !== selG && x.value).length + (selG.value && selG.value !== 'fonte' ? 1 : 0); $('moreN').textContent = n ? n : ''; $('moreN').hidden = !n; }
 $('more').addEventListener('click', () => { const box = $('fmore'), open = box.hidden; box.hidden = !open; $('more').setAttribute('aria-expanded', open); });
 // Ao rolar e os cards do topo sumirem, a faixa compacta aparece na barra fixa
 if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => document.body.classList.toggle('stuck', !en.isIntersecting && en.boundingClientRect.top < 0)).observe($('stats'));
-const FILT = [selPr, selS, selGf, selP, selA, selV, selGe, selN, selC, selW, selDu, selO];
+const FILT = [selPr, selS, selGf, selP, selA, selV, selGe, selN, selC, selW, selDu, selCi, selO];
 function showClr() { $('clr').hidden = !(q.value.trim() || FILT.some((x) => x.value)); moreCount(); }
 function clearFilters() { q.value = ''; FILT.forEach((x) => { x.value = ''; }); render(); }
 // Busca e filtros (Fase 2 do painel): a busca conta quando a pessoa para de digitar; o filtro, quando escolhe um valor.
 let QT = 0;
 q.addEventListener('input', () => { render(); clearTimeout(QT); QT = setTimeout(() => { const v = q.value.trim(); if (v.length >= 2) track('busca', 0, v); }, 1500); });
-[selPr, selS, selGf, selP, selA, selG, selV, selGe, selN, selC, selW, selDu, selO].forEach((x) => x.addEventListener('change', () => { render(); if (x.value) track('filtro', 0, (x.id || 'filtro') + '=' + x.value); }));
+[selPr, selS, selGf, selP, selA, selG, selV, selGe, selN, selC, selW, selDu, selCi, selO].forEach((x) => x.addEventListener('change', () => { render(); if (x.value) track('filtro', 0, (x.id || 'filtro') + '=' + x.value); }));
 $('clr').addEventListener('click', clearFilters);
 list.addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) clearFilters(); if (e.target.closest('[data-novos]')) { selV.value = 'novo'; KEEP.clear(); render(); list.scrollIntoView({ block: 'start' }); } });
 // botão de voltar ao topo
@@ -500,7 +510,7 @@ function showPick() {
     pickEl.hidden = false; track('paywall', 2); return;
   }
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
-  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${esc(meta(d))}</p>${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
+  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</p>${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
   pickEl.hidden = false;
 }
 showPick();

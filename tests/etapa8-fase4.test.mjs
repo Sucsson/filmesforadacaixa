@@ -56,7 +56,7 @@ const x = { cur: { 'Filme A (2001)': [] }, tec: {}, bast: { 'Filme A (2001)': 'x
 const A = X.acervo(cat, x);
 ok(A.total === 3 && A.generos[0].k === 'Drama' && A.generos[0].n === 2 && A.paises.length === 1 && A.decadas.map((d) => d.k).join() === '1990s,2000s', 'acervo por gênero, país (sem "Não identificado") e década');
 ok(A.disponibilidade.estados.confirmado === 2 && A.disponibilidade.plataformas[0].k === 'MUBI' && A.desatualizados === 1, 'disponibilidade em streaming e desatualizados');
-ok(A.completude.criterios.length === 11 && A.completude.piores[0].t === 'Outro (1995)' && A.completude.piores[0].faltam.includes('Sinopse') && A.completude.porCriterio.find((c) => c.k === 'sinopse').falta === 1, 'completude por critérios explícitos, com o que falta em cada filme');
+ok(A.completude.criterios.length === 12 && A.completude.piores[0].t === 'Outro (1995)' && A.completude.piores[0].faltam.includes('Sinopse') && A.completude.porCriterio.find((c) => c.k === 'sinopse').falta === 1, 'completude por critérios explícitos, com o que falta em cada filme');
 ok(A.duplicados.length === 1 && A.duplicados[0][0] === 'Filme A (2001) ×2', 'possíveis duplicados (título repetido aparece com ×2)');
 ok(/Não se aplica/.test(A.semImagem) && /classificação/.test(A.classificacao), 'imagem e classificação explicadas (não existem no acervo)');
 const real = X.acervo((await import(F + '/_catalog.js')).default, { cur: (await import(F + '/_curadoria.js')).default, tec: (await import(F + '/_tecnica.js')).default, bast: (await import(F + '/_bastidores.js')).default, grau: (await import(F + '/_grau.js')).grauPublico, vod: (t) => ({ st: 'pendente', p: [] }) });

@@ -103,7 +103,7 @@ export function gratuita(B, per) {
 }
 
 // ---------- catálogo: acervo e completude ----------
-// cat: linhas de _catalog.js · extra: { cur, tec, bast, grau(t)->n, vod(t)->{st,p} }
+// cat: linhas de _catalog.js · extra: { cur, tec, bast, grau(t)->n, vod(t)->{st,p}, ci(t)->bool (classificação conferida) }
 export const CRITERIOS = [
   ['sinopse', 'Sinopse', (d) => !!String(d[7] || '').trim()],
   ['genero', 'Gênero', (d) => !!d[8] && d[8] !== 'Indefinido'],
@@ -116,6 +116,7 @@ export const CRITERIOS = [
   ['bastidores', 'Bastidores', (d, x) => !!x.bast[d[0]]],
   ['grau', 'Grau de Feijão publicado', (d, x) => x.grau(d[0]) > 0],
   ['onde', 'Onde assistir confirmado em dia', (d, x) => x.vod(d[0]).st === 'confirmado'],
+  ['classind', 'Classificação indicativa conferida', (d, x) => !!(x.ci && x.ci(d[0]))],
 ];
 export function acervo(cat, x) {
   const by = (f) => { const m = {}; for (const d of cat) for (const k of f(d)) m[k] = (m[k] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), 'pt')).map(([k, n]) => ({ k, n })); };
@@ -146,7 +147,7 @@ export function acervo(cat, x) {
       criterios: CRITERIOS.map(([k, nome]) => nome) },
     duplicados: dupU, desatualizados: (vst.vencido || 0) + (vst.divergente || 0),
     semImagem: 'Não se aplica: a arte de cada filme é gerada pelo site a partir do tipo de premissa (não há imagem cadastrada).',
-    classificacao: 'O acervo não guarda classificação indicativa; a distribuição por nota IMDb aparece no lugar.',
+    classificacao: x.ci ? `Classificação indicativa brasileira conferida em ${cat.filter((d) => x.ci(d[0])).length} de ${cat.length} filmes (inclui os não classificados no Brasil); detalhes e pendências em Catálogo › Classificação.` : 'A classificação indicativa ainda não foi informada.',
   };
 }
 

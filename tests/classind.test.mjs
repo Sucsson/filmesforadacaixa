@@ -1,0 +1,115 @@
+// Classificação indicativa brasileira (08/12/2026): leitura das respostas das IAs, comparação entre duas IAs,
+// decisões do dono, arquivo _classind.js, campo 23 do catálogo, chat, completude, aviso e tela (selo + filtro "Até X anos").
+// Parte de tela precisa do jsdom: npm i --no-save jsdom
+import fs from 'fs';
+import { test } from 'node:test'; import assert from 'node:assert';
+const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+const F = ROOT + '/functions';
+let pass = 0, fail = 0; const ok = (c, n) => { c ? pass++ : fail++; console.log(c ? '✅' : '❌', n); };
+
+const C = await import(F + '/_ci.js');
+const I = await import(F + '/_importar.js');
+const CATALOG = (await import(F + '/_catalog.js')).default;
+const [A, B, Cc, Dd] = CATALOG.filter((d) => /\(\d{4}\)$/.test(d[0])).slice(0, 4).map((d) => d[0]);
+
+// ---------- leitura das respostas ----------
+const N = { 'L': 'L', 'Livre': 'L', 'livre para todos os públicos': 'L', 'AL': 'L', '14': '14', '14 anos': '14', 'Não recomendado para menores de 16 anos': '16', 'A12': '12', '+18': '18', '16 (Netflix Brasil)': '16',
+  'não classificado': 'NC', 'Não classificado no Brasil': 'NC', 'sem classificação no Brasil': 'NC', 'não confirmado': '', '?': '', 'R': '', 'PG-13': '', '14 ou 16': '', 'não encontrado': '', '': '' };
+ok(Object.entries(N).every(([t, v]) => C.ciNorm(t) === v), 'lê L, idades, "não classificado"; ignora "não confirmado", classificação de outro país (R, PG-13) e dúvida (14 ou 16)');
+
+// ---------- comparação ----------
+const txt1 = `Aqui está:\nPCF-IMPORT v1 CLASSIFICACAO\nTÍTULO (ANO) | CLASSIFICAÇÃO | FONTE | DATA\n${A} | 14 | ClassInd | 2026-12-08\n${B} | 16 | Netflix Brasil | 2026-12-08\n${Cc} | L | ClassInd | 2026-12-08\n${Dd} | não confirmado | — | 2026-12-08\nFilme Que Não Existe (1999) | 12 | x | 2026-12-08\nFIM`;
+const txt2 = `PCF-IMPORT v1 CLASSIFICAÇÃO\n${A} | 14 anos | DOU | 2026-12-08\n${B} | 18 | ClassInd | 2026-12-08\nFIM`;
+ok(I.lerBlocos(txt1)[0].tipo === 'classe' && I.lerBlocos(txt2)[0].tipo === 'classe' && I.lerBlocos('PCF-IMPORT v1 ONDE\nx (2000) | Netflix\nFIM')[0].tipo === 'onde', 'bloco "PCF-IMPORT v1 CLASSIFICACAO" (com ou sem acento) é reconhecido e não vira filme novo');
+const P = I.previa(txt1, { texto2: txt2, fonte: 'ChatGPT', fonte2: 'Gemini', atualCi: {} });
+const st = (t) => P.classe.find((l) => l.acervo === t);
+ok(P.filmes.length === 0 && P.onde.length === 0 && P.classe.length === 5, 'prévia separa a classificação (nada vira sugestão nem "onde assistir")');
+ok(st(A).st === 'ok' && st(A).c === '14', 'duas IAs iguais = confirmada');
+ok(st(B).st === 'conferir' && /ChatGPT: 16 anos · Gemini: 18 anos/.test(st(B).div), 'duas IAs diferentes = divergente (dono confere)');
+ok(st(Cc).st === 'conferir' && st(Cc).uma, 'só uma IA = dono confere');
+ok(st(Dd).st === 'incerto' && P.classe.some((l) => l.st === 'fora'), '"não confirmado" não grava; título fora do acervo é ignorado');
+
+// ---------- arquivo ----------
+const TXT0 = fs.readFileSync(F + '/_classind.js', 'utf8');
+ok(Object.keys(C.lerClassind(TXT0)).length >= 0 && /export default \{/.test(TXT0), '_classind.js lido (pode começar vazio)');
+const a1 = C.aplicarClasse(TXT0, P.classe, '2026-12-08'); const o1 = C.lerClassind(a1.text);
+ok(a1.n === 3 && o1[A].c === '14' && o1[A].f === 'ChatGPT + Gemini' && !o1[B].c && o1[B].p.Gemini === '18' && o1[Cc].p.ChatGPT === 'L' && !o1[Dd], 'grava confirmadas e respostas para conferir; incerto não entra');
+ok(C.ciPublico(A, o1) === '14' && C.ciPublico(B, o1) === '' && C.ciStatus(B, o1).div && C.ciStatus(Cc, o1).st === 'conferir', 'só a confirmada vai para o site');
+// Outro dia, a segunda IA responde sobre o filme que só tinha uma resposta: confirma se concordar
+const P2 = I.previa(`PCF-IMPORT v1 CLASSIFICACAO\n${Cc} | Livre | ClassInd | 2026-12-09\nFIM`, { fonte: 'Gemini', atualCi: o1 });
+ok(P2.classe[0].st === 'ok' && P2.classe[0].junto.includes('ChatGPT'), 'resposta de outra IA em outro dia confirma a anterior quando concorda');
+const o2 = C.lerClassind(C.aplicarClasse(a1.text, P2.classe, '2026-12-09').text);
+ok(o2[Cc].c === 'L' && o2[Cc].f === 'ChatGPT + Gemini', 'confirmação junta as duas fontes');
+const P3 = I.previa(`PCF-IMPORT v1 CLASSIFICACAO\n${A} | 16 | x | 2026-12-10\nFIM`, { fonte: 'Grok', atualCi: o2 });
+ok(P3.classe[0].st === 'conferir' && /já registrado/.test(P3.classe[0].div), 'IA que discorda de uma confirmação de IA vira "conferir" (sai do site até o dono decidir)');
+// dono decide
+const validos = new Set(CATALOG.map((d) => d[0]));
+const r1 = C.aplicarRevisaoCi(a1.text, [{ t: B, c: '16' }, { t: Dd, c: 'NC' }, { t: 'Inventado (2000)', c: '12' }, { t: A, c: 'X' }], validos, '2026-12-08'); const o3 = C.lerClassind(r1.text);
+ok(r1.n === 2 && o3[B].c === '16' && o3[B].f === 'dono' && o3[Dd].c === 'NC' && C.ciPublico(Dd, o3) === '' && C.ciConferido(Dd, o3), 'dono confirma (inclusive "não classificado", que não mostra selo); ignora valores e títulos inválidos');
+const P4 = I.previa(`PCF-IMPORT v1 CLASSIFICACAO\n${B} | 18 | x | 2026-12-10\nFIM`, { fonte: 'Grok', atualCi: o3 });
+ok(P4.classe[0].st === 'dono' && C.lerClassind(C.aplicarClasse(r1.text, P4.classe, '2026-12-10').text)[B].c === '16', 'IA nunca muda a decisão do dono');
+const r2 = C.aplicarRevisaoCi(r1.text, [{ t: B, c: '' }], validos, '2026-12-11');
+ok(C.ciStatus(B, C.lerClassind(r2.text)).st === 'conferir', 'dono pode tirar a confirmação (volta a "conferir")');
+ok(C.escreverClassind(C.lerClassind(r1.text)) === r1.text && C.escreverClassind({}) .includes('export default {\n};'), 'arquivo estável (ler e escrever dá o mesmo texto)');
+const R = C.ciResumo([A, B, Cc, Dd], o3);
+ok(R.confirmados === 3 && R.noSite === 2 && R.nc === 1 && R.conferir === 1 && R.sem === 0, 'resumo: com selo, não classificados, para conferir, sem pesquisa');
+
+// ---------- pedido ----------
+const ped = C.pedidoClasse([A, B]);
+ok(/PCF-IMPORT v1 CLASSIFICACAO/.test(ped) && /Nunca converta/.test(ped) && ped.includes(A) && /não classificado/.test(ped) && /^FIM$/m.test(ped), 'pedido padrão: só classificação brasileira, nunca converter a de outro país, bloco PCF-IMPORT');
+const semAno = CATALOG.find((d) => !/\(\d{4}\)\s*$/.test(d[0]) && d[4]);
+ok(!semAno || (C.tituloPedido(semAno) === `${semAno[0]} (${semAno[4]})` && I.acharNoAcervo(C.tituloPedido(semAno)) === semAno[0]), 'título sem ano no acervo vai no pedido com o ano e volta para o filme certo');
+const doc = fs.readFileSync(ROOT + '/docs/pedidos-pesquisa.md', 'utf8');
+ok(/PCF-IMPORT v1 CLASSIFICACAO/.test(doc), 'pedido registrado em docs/pedidos-pesquisa.md');
+
+// ---------- servidor ----------
+const S = await import(F + '/_sugestoes.js');
+ok(S.PATHS.classind === 'functions/_classind.js', 'commit do Painel conhece o arquivo da classificação');
+const cat = fs.readFileSync(F + '/api/catalog.js', 'utf8'), chat = fs.readFileSync(F + '/api/chat.js', 'utf8');
+ok(/ciPublico\(d\[0\]\)\]/.test(cat), 'catálogo do assinante: campo 23 = classificação confirmada');
+ok(/'classificação ' \+ ciPublico/.test(chat) && /nunca deduza nem use a classificação de outro país/.test(chat), 'chat recebe a classificação conferida e não chuta quando falta');
+const U = await import(F + '/_uso.js');
+const Ac = U.acervo([[A, 'o', 0, '', 2000, 'Brasil', '', 's', 'Drama', 7, 'x', 90]], { cur: {}, tec: {}, bast: {}, grau: () => 0, vod: () => ({ st: 'pendente', p: [] }), ci: () => true });
+ok(Ac.completude.criterios.includes('Classificação indicativa conferida') && Ac.completude.porCriterio.find((c) => c.k === 'classind').ok === 1 && /1 de 1/.test(Ac.classificacao), 'completude do catálogo conta a classificação');
+const AV = await import(F + '/_avisos.js');
+const av = AV.montarAvisos({ env: {}, ciConferir: 4 }).find((x) => x.id === 'classind');
+ok(av && av.nivel === 'acao' && av.onde === '#classind' && av.n === 4, '🔔 aviso: filmes com classificação para o dono conferir');
+const adm = fs.readFileSync(ROOT + '/public/admin.html', 'utf8');
+ok(/id="classind"/.test(adm) && /href="#classind"/.test(adm) && /\/api\/admin\/classind/.test(adm) && /ciTab\(r\.classe\)/.test(adm), 'Painel: seção Classificação e prévia da importação');
+const api = await import(F + '/api/admin/classind.js');
+const r403 = await api.onRequestGet({ request: new Request('https://x/api/admin/classind'), env: {} });
+ok(r403.status === 403 || r403.status === 401, 'rota do Painel só para o dono');
+
+// ---------- tela (jsdom) ----------
+let JSDOM = null; try { ({ JSDOM } = await import('jsdom')); } catch (e) {}
+if (JSDOM) {
+  const rows = CATALOG.slice(0, 6).map((d, i) => [...d, '', 'E', '', '', '', '', '', '', '', [], 0, ['L', '12', '16', '', '18', '10'][i]]);
+  const html = fs.readFileSync(ROOT + '/public/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '');
+  const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8').replace(/^const SB_LIB = .*$/m, 'const SB_LIB = async () => () => window.__sb;');
+  const dom = new JSDOM(html, { url: 'https://pipocacomfeijao.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
+  const w = dom.window, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  w.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'tok', user: { id: 'u1', email: 'sub@ex.com' } } } }), onAuthStateChange() {}, signOut: async () => {} }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }), upsert: async () => ({}) }) };
+  const Rr = (b, s = 200) => ({ ok: s < 400, status: s, json: async () => b, text: async () => JSON.stringify(b) });
+  w.fetch = async (url) => { const p = String(url); if (p.startsWith('/api/config')) return Rr({ supabaseUrl: 'x', supabaseAnonKey: 'y' }); if (p.startsWith('/api/me')) return Rr({ loggedIn: true, active: true, email: 'sub@ex.com' }); if (p.startsWith('/api/catalog')) return Rr(rows); return Rr({}); };
+  w.HTMLDialogElement.prototype.showModal = function () { this.open = true; }; w.HTMLDialogElement.prototype.close = function () { this.open = false; };
+  w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} }); w.IntersectionObserver = class { observe() {} disconnect() {} };
+  w.scrollTo = () => {}; w.HTMLElement.prototype.scrollIntoView = () => {}; w.requestAnimationFrame = (f) => setTimeout(f, 0);
+  try { w.eval(app); } catch (e) { console.log('erro ao carregar:', e.message); }
+  await sleep(500);
+  const d = w.document, chips = () => [...d.querySelectorAll('#list .m .ci')].map((x) => x.textContent);
+  ok(chips().sort().join() === ['10', '12', '16', '18', 'L'].sort().join(), 'selo da classificação no card (filme sem dado fica sem selo)');
+  const c16 = d.querySelector('#list .ci16');
+  ok(c16 && /menores de 16 anos/.test(c16.getAttribute('title')) && d.querySelector('#list .ciL').getAttribute('title').includes('livre'), 'selo explica a classificação (dica e leitor de tela)');
+  const sel = d.getElementById('cind');
+  ok(sel && !sel.hidden && sel.closest('#fmore'), 'filtro de classificação nos Filtros avançados');
+  sel.value = '12'; sel.dispatchEvent(new w.Event('change')); await sleep(50);
+  ok(chips().sort().join() === ['10', '12', 'L'].sort().join(), 'filtro "Até 12 anos" mostra L, 10 e 12 (e esconde os sem dado)');
+  sel.value = '18'; sel.dispatchEvent(new w.Event('change')); await sleep(50);
+  ok(chips().join() === '18', 'filtro "18 anos" mostra só os de 18');
+  ok(!d.getElementById('moreN').hidden, 'contador de Filtros avançados conta a classificação');
+  d.getElementById('clr').click(); await sleep(50);
+  ok(sel.value === '' && chips().length === 5, '"Limpar filtros" limpa a classificação');
+} else console.log('(jsdom ausente: parte de tela pulada)');
+
+console.log(`\n${pass} ok, ${fail} falha(s)`);
+test('classificação indicativa', () => assert.strictEqual(fail, 0));
