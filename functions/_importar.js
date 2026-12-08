@@ -27,7 +27,7 @@ const vazio = (v) => { const t = String(v ?? '').trim(); return !t || t === '?' 
 // Respostas que querem dizer "nenhuma plataforma" (as IAs escrevem de vários jeitos, ex.: "Sem streaming no Brasil")
 const NAO = /^(?:n\/a|nada|nenhum[ao]?\b.*|.*\bn[aã]o encontrad[oa]s?\b.*|.*\bsem (?:streaming|plataformas?|disponibilidade)\b.*|.*\bindispon[ií]ve(?:l|is)\b.*|.*\bn[aã]o (?:est[aá] |h[aá] )?(?:dispon[ií]vel|em (?:nenhuma|streaming))\b.*|.*\bsaiu d[oa]\b.*)$/i;
 // "Não confirmado": a IA não conseguiu verificar. NÃO é o mesmo que "não encontrado" (não grava nada).
-const INCERTO = /^n[aã]o confirmad|outras plataformas n[aã]o confirmadas/i;
+const INCERTO = /^n[aã]o confirmad|outras plataformas n[aã]o confirmadas|^n[aã]o encontrad[oa] em assinatura/i;
 const NEGA = /indispon|n[aã]o (?:est[aá] |consta )?dispon|consta indispon|informa indispon|indica indispon|n[aã]o est[aá] mais|saiu d/i;
 const RESSALVA = /pendente|indicad[oa]|localizad[oa]|a confirmar|confirmar cat|registro de disponibilidade anterior|aten[cç][aã]o/i;
 // A própria IA avisa que achou outra obra (ex.: uma série com o mesmo nome): a plataforma não vale para o filme.
@@ -41,28 +41,30 @@ function nomePlataforma(nome) {
 // "Prime Video (aluguel); Netflix" ou texto livre ("Apple TV Store — página localizada; Netflix indisponível")
 // -> { ok: [{ s, t, ressalva }], desconhecidas, negadas, nenhuma, incerto }
 const limpaNome = (n) => n.replace(/\s+(?:indispon[ií]vel.*|n[aã]o dispon[ií]vel.*|consta indispon.*|informa indispon.*)$/i, '').replace(/^p[aá]gina\s+(?:d[oa]\s+)?/i, '').replace(/\s+consultada.*$/i, '').trim();
-const nomes0 = (cabeca) => cabeca.split(/,|\s+e\s+(?=[A-Z])/).map((x) => x.trim()).filter(Boolean);
+const nomes0 = (cabeca) => cabeca.split(/,|\s+e\s+(?=[A-Z])|\s+ou\s+/).map((x) => x.trim()).filter(Boolean);
 export function lerPlataformas(txt) {
   const t = vazio(txt);
   const out = { ok: [], desconhecidas: [], negadas: [], nenhuma: false, incerto: false };
   if (!t) return out;
   if (INCERTO.test(t) || OUTRA_OBRA.test(t)) { out.incerto = true; return out; } // achou outra obra: nada vale para o filme
-  for (const seg of t.split(/;|\n/).map((x) => x.trim()).filter(Boolean)) {
-    const [cabeca, ...resto] = seg.split(/\s+[—–]\s+|\s+-\s+/);
+  for (const seg of t.split(/;|\n|\s+\/\s+/).map((x) => x.trim()).filter(Boolean)) {
+    const TALVEZ = /^(?:[àa]s vezes|talvez|poss[ií]vel(?:mente)?|eventualmente)\s+/i, segTalvez = TALVEZ.test(seg);
+    const [cabeca, ...resto] = seg.replace(TALVEZ, '').split(/\s+[—–]\s+|\s+-\s+/);
     const coment = resto.join(' — ');
     const tipoSeg = tipoDe(coment), ressalva = RESSALVA.test(coment);
     // "não encontrado", "sem streaming…" sem citar plataforma: nenhuma ("Netflix indisponível" é tratado abaixo, como negada)
     if (NAO.test(cabeca) && !nomes0(cabeca).some((n) => nomePlataforma(limpaNome(n)).s)) { out.nenhuma = true; continue; }
     const nomes = nomes0(cabeca);
     for (const raw of nomes) {
-      const m = /^(.*?)\s*(?:\(([^)]*)\))?\s*$/.exec(raw);
+      const talvez = segTalvez || TALVEZ.test(raw);
+      const m = /^(.*?)\s*(?:\(([^)]*)\))?\s*$/.exec(raw.replace(TALVEZ, ''));
       const neg = NEGA.test(m[1]) || NEGA.test(coment);
       const nomeLimpo = limpaNome(m[1]);
       const p = nomePlataforma(nomeLimpo);
       if (!p.s) { if (!neg && !NAO.test(raw)) out.desconhecidas.push(p.nome); continue; }
       if (neg) { out.negadas.push(p.s); continue; }
       const tipo = tipoDe(m[2] || '') || tipoSeg || (p.loja ? 'aluguel' : 'assinatura');
-      if (!out.ok.some((o) => o.s === p.s)) out.ok.push({ s: p.s, t: TIPOS.includes(tipo) ? tipo : 'assinatura', ...(ressalva ? { ressalva: true } : {}) });
+      if (!out.ok.some((o) => o.s === p.s)) out.ok.push({ s: p.s, t: TIPOS.includes(tipo) ? tipo : 'assinatura', ...(ressalva || talvez ? { ressalva: true } : {}) });
     }
   }
   if (!out.ok.length && (out.negadas.length || NAO.test(t))) out.nenhuma = true;
@@ -85,6 +87,17 @@ export function lerBlocos(texto) {
     const cols = l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
     if (linhaHeader(cols) || cols.every((c) => /^:?-{2,}:?$/.test(c) || !c)) continue;
     cur.linhas.push(cols);
+  }
+  // Sem o cabeçalho "PCF-IMPORT" (ex.: o Grok responde numa tabela): linhas "Título (ano) | onde assistir | …" viram um bloco ONDE
+  if (!blocos.length) {
+    const sem = { tipo: 'onde', linhas: [] };
+    for (const raw of linhas) {
+      const l = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').replace(/^`+|`+$/g, '').trim();
+      if (!l.includes('|')) continue;
+      const cols = l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      if (cols.length >= 2 && /\(\d{4}\)\s*$/.test(cols[0]) && !linhaHeader(cols)) sem.linhas.push(cols);
+    }
+    if (sem.linhas.length) blocos.push(sem);
   }
   return blocos;
 }

@@ -155,3 +155,15 @@ if (fail) process.exit(1);
   console.log((okk ? 'ok' : 'FALHOU') + ' - Grok é aceito como fonte e comparado com outra IA');
   if (!okk) process.exitCode = 1;
 }
+
+// Resposta em tabela sem o cabeçalho PCF-IMPORT (como o Grok respondeu em 08/12/2026)
+{
+  const { previa: pv } = await import('../functions/_importar.js');
+  const T = `Aqui está:\n| Título | Onde assistir | Observação | Link |\n|---|---|---|---|\n| O Chamado (2002) | Amazon Video / Apple TV Store / às vezes Globoplay ou Max | Versão americana |\n| Celular – Um Grito de Socorro (2004) | Amazon Video / Apple TV Store | — |\n| 5,000 Fingers of Dr. T (1953) | Não encontrado | — |\n| Viagens Alucinantes (1980) | Não encontrado em assinatura | possível Oldflix ou aluguel |`;
+  const P = pv(T, { fonte: 'Grok', hoje: '2026-12-08' });
+  const f = (t) => P.onde.find((l) => l.titulo.startsWith(t));
+  const okk = P.blocos === 1 && P.onde.length === 4 && f('O Chamado').plataformas.map((p) => p.s + ':' + p.t).join() === 'Prime Video:aluguel,Apple TV:aluguel'
+    && f('5,000').st === 'ok' && !f('5,000').plataformas.length && f('Viagens').st === 'incerto';
+  console.log((okk ? 'ok' : 'FALHOU') + ' - tabela sem cabeçalho: lê as linhas, " / " separa plataformas, "às vezes" não confirma, "não encontrado em assinatura" não grava');
+  if (!okk) process.exitCode = 1;
+}
