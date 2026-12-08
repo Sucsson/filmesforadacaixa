@@ -111,7 +111,7 @@ ok(AV.SQLS.some(([k]) => k === 'etapa11'), 'etapa11.sql na aba 🗄️ Supabase'
 
 // ---------- Painel ----------
 const adm = fs.readFileSync(P + '/admin.html', 'utf8');
-const ng = [...adm.matchAll(/<p class="ng">([^<]+)<\/p>/g)].map((x) => x[1]);
+const ng = [...adm.matchAll(/class="ng" role="tab"[^>]*title="([^"]+)"/g)].map((x) => x[1]); // guias temáticas (08/12/2026)
 ok(ng.length === 10 && /Visão geral/.test(ng[0]) && /Financeiro/.test(ng[1]) && /Assinantes/.test(ng[2]) && /Funil/.test(ng[3]) && /Aquisição/.test(ng[4]) && /uso/.test(ng[5]) && /Catálogo/.test(ng[6]) && /Comunidade/.test(ng[7]) && /Cortesias/.test(ng[8]) && /Alertas/.test(ng[9]) && !/Configura|Cupo/.test(ng.join()), 'menu nos 10 módulos (sem Configurações e sem cupons)');
 const hrefs = [...adm.slice(adm.indexOf('<nav class="nav"'), adm.indexOf('</nav>')).matchAll(/href="#([a-z]+)"/g)].map((x) => x[1]);
 ok(hrefs.every((h) => adm.includes(`id="${h}"`)) && ['ferramentas', 'sugestoes', 'grau', 'vod', 'instagram', 'chat', 'creditos', 'leads', 'assinaturas', 'comunidade', 'supabase', 'coleta', 'metricas'].every((h) => hrefs.includes(h)), 'todas as seções antigas continuam no menu e todo item leva a uma seção existente');

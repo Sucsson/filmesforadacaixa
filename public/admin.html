@@ -194,25 +194,53 @@ details.igp summary small{flex-basis:100%;color:var(--mute);font-size:12.5px}
 .chg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}.chg h3{margin:0 0 6px;font-size:14px}.chg svg{width:100%;height:auto;display:block}.chg .lg{display:flex;gap:14px;font-size:12px;color:var(--soft);margin:2px 0 6px}.chg .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .low{display:inline-block;font-size:11px;color:var(--gold2);border:1px solid rgba(240,196,60,.4);border-radius:999px;padding:1px 8px;margin-left:6px}
 .coh td{text-align:center!important}.coh td.c0{text-align:left!important}.fich{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);font-size:13px}.fich h4{margin:10px 0 4px;font-size:13px;color:var(--gold2)}.lst button.lnk{background:none;border:0;padding:0;margin:0;min-height:0;color:var(--gold2);font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:underline}
+
+/* ===== 08/12/2026: guias temáticas no topo (no lugar do menu lateral) e uma seção por vez, na largura toda ===== */
+.shell{display:block!important;min-height:100vh}
+.side,.drawer,.mbtn,.scrim{display:none!important}
+.phead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:18px clamp(14px,2.6vw,36px) 6px}
+.phead .brand{display:flex;flex-direction:column;gap:2px;padding:0;border:0}
+.phead .brand b{display:flex;flex-direction:row;gap:.3em;font:italic 800 20px/1 var(--cond);letter-spacing:.6px;text-transform:uppercase;color:var(--ink)}.phead .brand b em{font-style:inherit;color:var(--gold)}
+.phead h1{margin:2px 0 0;font:italic 700 clamp(24px,2.6vw,32px)/1.1 var(--serif);color:var(--ink)}
+.phead #upd{margin:2px 0 0;color:var(--soft);font-size:13px}
+.phead .acts{display:flex;flex-wrap:wrap;gap:8px}
+.nav{position:sticky;top:0;z-index:20;display:block!important;padding:12px clamp(14px,2.6vw,36px) 0;background:linear-gradient(180deg,rgba(17,12,13,.97),rgba(17,12,13,.92));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-top:2px}
+/* guia em forma de ingresso: picote dos dois lados e faixa da cor do módulo */
+.nav .ng{position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:46px;margin:0;padding:0 18px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:linear-gradient(180deg,var(--card2),var(--card));box-shadow:inset 0 3px 0 var(--mc);color:var(--soft);font:800 14.5px/1 var(--cond);letter-spacing:1.3px;text-transform:uppercase;cursor:pointer;filter:none;-webkit-mask:radial-gradient(circle 5px at 0 62%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 62%,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 5px at 0 62%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 62%,#0000 96%,#000) right/51% 100% no-repeat}
+.nav .ng i{font-style:normal;font-size:17px}
+.nav .ng:hover{color:var(--ink);background:linear-gradient(180deg,color-mix(in oklab,var(--mc) 12%,var(--card2)),var(--card))}
+.nav .ng[aria-selected=true]{color:#fff;background:linear-gradient(180deg,color-mix(in oklab,var(--mc) 34%,var(--card2)),color-mix(in oklab,var(--mc) 14%,var(--card)));box-shadow:inset 0 4px 0 var(--mc)}
+.nav .ng:focus-visible{outline:2px solid var(--mc);outline-offset:-4px}
+.tabrow .ng.alert::after{content:"";position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 2px var(--card2)}
+.subrow{border-top:1px solid var(--line);margin:0 calc(-1 * clamp(14px,2.6vw,36px));padding:10px clamp(14px,2.6vw,36px) 12px}
+.subs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}
+.subs[hidden]{display:none}
+.subs a,.subs .nva{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:0;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--soft);font:600 14px Inter,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;width:auto}
+.subs a i,.subs .nva i{font-style:normal}
+.subs a:hover,.subs .nva:hover{color:var(--ink);border-color:var(--mc);background:var(--card);filter:none}
+.subs a.on{color:var(--ink);border-color:var(--mc);background:color-mix(in oklab,var(--mc) 22%,var(--card));box-shadow:0 0 0 1px var(--mc) inset}
+.subs .nva{border-style:dashed;color:var(--gold2)}
+main{padding:22px clamp(14px,2.6vw,36px) 18vh!important;max-width:none!important}
+#app .sec[hidden]{display:none!important}
+.board{display:block!important}.board>.sec{grid-area:auto!important}
+#app .sec{margin:0}
+/* seção na largura toda: listas mais altas e cartões lado a lado quando couber */
+#leadsCard ul,#cardCard ul,#modCard ul,#vodCard ul{max-height:min(70vh,760px)}
+@media(min-width:1100px){.s-tools .grid2{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:700px){.phead{padding-top:12px}.phead h1{font-size:22px}.phead .acts .btn{min-height:38px;padding:0 12px}.nav .ng{min-height:42px;padding:0 14px;font-size:13.5px}}
+.phead .brand b>*{display:inline!important;margin:0}
+@media(min-width:900px){
+ .tabrow{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;overflow:visible}
+ .nav .ng{flex-direction:column;justify-content:center;gap:5px;min-height:66px;padding:8px 6px 9px;font-size:clamp(12px,.95vw,14.5px);letter-spacing:1.1px;text-align:center}
+ .nav .ng i{font-size:20px;line-height:1}
+ .nav .ng span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
 </style></head><body><div class="shell">
-<aside class="side"><div class="brand"><b><span class="b1">Pipoca</span><em>com Feijão</em></b><span>Painel de Controle</span></div>
-<button type="button" class="mbtn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-<div class="drawer" id="drawer"><div class="dhead"><b>Menu</b><button type="button" class="mclose" id="menuX" aria-label="Fechar menu">✕</button></div>
-<a class="back" href="/">← Voltar ao site</a>
-<nav class="nav" id="nav" aria-label="Seções do painel">
-<p class="ng">1 · Visão geral</p><a href="#visao"><i>📊</i>Visão geral</a><a href="#comparativos"><i>🔁</i>Comparativos</a><a href="#ia"><i>🤖</i>Pergunte aos dados</a>
-<p class="ng">2 · Financeiro</p><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#creditos"><i>🪙</i>Créditos do chat</a>
-<p class="ng">3 · Assinantes</p><a href="#assinantes"><i>👤</i>Assinantes</a><a href="#assinaturas"><i>💳</i>Cobranças no cartão</a><a href="#leads"><i>👥</i>Leads</a>
-<p class="ng">4 · Funil de conversão</p><a href="#funil"><i>🎯</i>Funil de conversão</a><a href="#metricas"><i>📈</i>Funil da trilha</a>
-<p class="ng">5 · Aquisição e marketing</p><a href="#aquisicao"><i>📣</i>Canais e campanhas</a><a href="#instagram"><i>📸</i>Instagram</a>
-<p class="ng">6 · Inteligência de uso</p><a href="#uso"><i>🧭</i>Uso e produto</a><a href="#chat"><i>🤖</i>Chat com IA</a>
-<p class="ng">7 · Catálogo</p><a href="#acervo"><i>📚</i>Acervo e completude</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#sugestoes"><i>🫘</i>Sugestões e importação</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
-<p class="ng">8 · Comunidade</p><a href="#comunidade"><i>💬</i>Moderação</a>
-<p class="ng">9 · Cortesias</p><a href="#ferramentas"><i>🎁</i>Cortesias e créditos</a>
-<p class="ng">10 · Alertas e sistema</p><a href="#avisos"><i>🔔</i>Avisos</a><a href="#alertas"><i>🚨</i>Alertas<b class="sqn" id="alN" hidden></b></a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#coleta"><i>🧪</i>Coleta de dados</a></nav></div>
-</aside><div class="scrim" id="scrim" hidden></div>
+<header class="phead"><div class="brand"><b><span class="b1">Pipoca</span><em>com Feijão</em></b><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><a class="btn bell" href="#avisos" id="bell" aria-label="Avisos">🔔<b id="bellN" hidden></b></a><a class="btn" href="/" id="backSite">← Voltar ao site</a><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></header>
+<nav class="nav" id="nav" aria-label="Guias do painel"><div class="tabrow" role="tablist" aria-label="Módulos"><button type="button" class="ng" role="tab" data-m="1" style="--mc:#f0c43c" aria-selected="false" title="Visão geral" aria-label="Visão geral"><i aria-hidden="true">📊</i><span>Visão geral</span></button><button type="button" class="ng" role="tab" data-m="2" style="--mc:#3fb37f" aria-selected="false" title="Financeiro" aria-label="Financeiro"><i aria-hidden="true">💰</i><span>Financeiro</span></button><button type="button" class="ng" role="tab" data-m="3" style="--mc:#4fa3a8" aria-selected="false" title="Assinantes" aria-label="Assinantes"><i aria-hidden="true">👤</i><span>Assinantes</span></button><button type="button" class="ng" role="tab" data-m="4" style="--mc:#ff8fa3" aria-selected="false" title="Funil de conversão" aria-label="Funil de conversão"><i aria-hidden="true">🎯</i><span>Funil</span></button><button type="button" class="ng" role="tab" data-m="5" style="--mc:#f08a3c" aria-selected="false" title="Aquisição e marketing" aria-label="Aquisição e marketing"><i aria-hidden="true">📣</i><span>Marketing</span></button><button type="button" class="ng" role="tab" data-m="6" style="--mc:#7aa7ff" aria-selected="false" title="Inteligência de uso" aria-label="Inteligência de uso"><i aria-hidden="true">🧭</i><span>Uso</span></button><button type="button" class="ng" role="tab" data-m="7" style="--mc:#e0525c" aria-selected="false" title="Catálogo" aria-label="Catálogo"><i aria-hidden="true">🎬</i><span>Catálogo</span></button><button type="button" class="ng" role="tab" data-m="8" style="--mc:#b48cff" aria-selected="false" title="Comunidade" aria-label="Comunidade"><i aria-hidden="true">💬</i><span>Comunidade</span></button><button type="button" class="ng" role="tab" data-m="9" style="--mc:#ff7ac2" aria-selected="false" title="Cortesias" aria-label="Cortesias"><i aria-hidden="true">🎁</i><span>Cortesias</span></button><button type="button" class="ng" role="tab" data-m="10" style="--mc:#a9a09a" aria-selected="false" title="Alertas e sistema" aria-label="Alertas e sistema"><i aria-hidden="true">🔔</i><span>Alertas</span></button></div>
+<div class="subrow"><div class="subs" data-m="1" style="--mc:#f0c43c" hidden><a href="#visao"><i>📊</i>Visão geral</a><a href="#comparativos"><i>🔁</i>Comparativos</a><a href="#ia"><i>🤖</i>Pergunte aos dados</a></div><div class="subs" data-m="2" style="--mc:#3fb37f" hidden><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#creditos"><i>🪙</i>Créditos do chat</a></div><div class="subs" data-m="3" style="--mc:#4fa3a8" hidden><a href="#assinantes"><i>👤</i>Assinantes</a><a href="#assinaturas"><i>💳</i>Cobranças no cartão</a><a href="#leads"><i>👥</i>Leads</a></div><div class="subs" data-m="4" style="--mc:#ff8fa3" hidden><a href="#funil"><i>🎯</i>Funil de conversão</a><a href="#metricas"><i>📈</i>Funil da trilha</a></div><div class="subs" data-m="5" style="--mc:#f08a3c" hidden><a href="#aquisicao"><i>📣</i>Canais e campanhas</a><a href="#instagram"><i>📸</i>Instagram</a></div><div class="subs" data-m="6" style="--mc:#7aa7ff" hidden><a href="#uso"><i>🧭</i>Uso e produto</a><a href="#chat"><i>🤖</i>Chat com IA</a></div><div class="subs" data-m="7" style="--mc:#e0525c" hidden><a href="#acervo"><i>📚</i>Acervo e completude</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#sugestoes"><i>🫘</i>Sugestões e importação</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button></div><div class="subs" data-m="8" style="--mc:#b48cff" hidden><a href="#comunidade"><i>💬</i>Moderação</a></div><div class="subs" data-m="9" style="--mc:#ff7ac2" hidden><a href="#ferramentas"><i>🎁</i>Cortesias e créditos</a></div><div class="subs" data-m="10" style="--mc:#a9a09a" hidden><a href="#avisos"><i>🔔</i>Avisos</a><a href="#alertas"><i>🚨</i>Alertas<b class="sqn" id="alN" hidden></b></a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#coleta"><i>🧪</i>Coleta de dados</a></div></div></nav>
 <main>
-<div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><a class="btn bell" href="#avisos" id="bell" aria-label="Avisos">🔔<b id="bellN" hidden></b></a><a class="btn" href="/" id="backSite">← Voltar ao site</a><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
 <div id="app"><p class="empty">Carregando…</p></div>
 </main></div>
 <script type="module">
@@ -1353,6 +1381,7 @@ async function load(openGift = false) {
   <label for="cge">E-mail</label><input id="cge" type="email" placeholder="cliente@email.com">
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
+  if (window.__painelTab) window.__painelTab();
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawImp(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
@@ -1374,36 +1403,46 @@ load();
 // menu: destaca a seção visível e o botão Atualizar recarrega os números
 document.getElementById('reload').onclick = () => load();
 // Atalho do topo: leva ao formulário "Adicionar um filme ao catálogo" (seção Sugestões).
-// Menu (☰) no celular: gaveta vertical à direita, com as seções em grupos.
-const drawer = document.getElementById('drawer'), menuBtn = document.getElementById('menuBtn'), scrim = document.getElementById('scrim');
-const menu = (open) => { drawer.classList.toggle('open', open); scrim.hidden = !open; document.body.classList.toggle('menu-open', open); menuBtn.setAttribute('aria-expanded', open); menuBtn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu'); if (open) setTimeout(() => document.getElementById('menuX').focus(), 50); };
-menuBtn.onclick = () => menu(!drawer.classList.contains('open'));
-document.getElementById('menuX').onclick = () => { menu(false); menuBtn.focus(); };
-scrim.onclick = () => menu(false);
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.classList.contains('open')) { menu(false); menuBtn.focus(); } });
-drawer.addEventListener('click', (e) => { if (e.target.closest('#nav a, [data-addfilm]')) menu(false); });
-document.querySelector('[data-addfilm]').onclick = () => { const f = document.getElementById('addf'); if (!f) return; f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => document.getElementById('afT').focus({ preventScroll: true }), 400); };
-const navA = [...document.querySelectorAll('#nav a')];
-let navLock = 0;
-const mark = (cur) => navA.forEach((a) => a.classList.toggle('on', a === cur));
-const spy = () => {
-  if (Date.now() < navLock) return; // logo depois de um clique, mantém o item clicado
-  let cur = navA[0]; for (const a of navA) { const el = document.querySelector(a.getAttribute('href')); if (el && el.getBoundingClientRect().top < 140) cur = a; }
-  if (scrollY > 200 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = navA[navA.length - 1]; // rolou até o fim
-  mark(cur);
-};
-navA.forEach((a) => a.addEventListener('click', (e) => {
-  const el = document.querySelector(a.getAttribute('href')); if (!el) return;
-  e.preventDefault(); mark(a); navLock = Date.now() + 1200;
-  const r = el.getBoundingClientRect(), bar = matchMedia('(max-width:999px)').matches ? document.querySelector('.side').offsetHeight : 0;
-  const room = innerHeight - bar;
-  const y = scrollY + r.top - bar - (r.height < room - 40 ? (room - r.height) / 2 : 16);
-  scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-}));
-// Ao abrir ou atualizar a página: começa do topo, com "Visão geral" marcado.
-if (location.hash) history.replaceState(null, '', location.pathname);
+// Guias temáticas (08/12/2026): módulo no topo, seções do módulo como sub-guias; mostra uma seção por vez, na largura toda.
+const NAV = document.getElementById('nav'), TABS = [...NAV.querySelectorAll('.ng')], GRUPOS = [...NAV.querySelectorAll('.subs')], navA = [...NAV.querySelectorAll('.subs a')];
+const ULT = {}; let CUR = '';
+try { Object.assign(ULT, JSON.parse(localStorage.getItem('pcf:painel:ult') || '{}')); } catch (e) {}
+function abrir(id, rolar = true) {
+  const a = navA.find((x) => x.getAttribute('href') === '#' + id); if (!a) return false;
+  const g = a.closest('.subs'), m = g.dataset.m; CUR = id; ULT[m] = id; ULT._ = id;
+  try { localStorage.setItem('pcf:painel:ult', JSON.stringify(ULT)); } catch (e) {}
+  TABS.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.m === m)));
+  GRUPOS.forEach((x) => { x.hidden = x.dataset.m !== m; });
+  navA.forEach((x) => { x.classList.toggle('on', x === a); if (x === a) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+  aplicar();
+  const tb = TABS.find((b) => b.dataset.m === m); if (tb) tb.scrollIntoView({ block: 'nearest', inline: 'nearest' }); a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (rolar) scrollTo({ top: 0, behavior: 'smooth' });
+  history.replaceState(null, '', '#' + id);
+  return true;
+}
+// mostra só a seção escolhida (chamada também depois de cada carregamento dos números)
+function aplicar() {
+  document.querySelectorAll('#app .sec').forEach((s) => { s.hidden = s.id !== CUR; });
+  const el = document.getElementById(CUR); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  // bolinha na guia quando há aviso pendente dentro dela
+  TABS.forEach((b) => { const g = GRUPOS.find((x) => x.dataset.m === b.dataset.m); b.classList.toggle('alert', !!(g && g.querySelector('.sqn:not([hidden])'))); });
+}
+window.__painelTab = aplicar;
+TABS.forEach((b) => b.addEventListener('click', () => { const g = GRUPOS.find((x) => x.dataset.m === b.dataset.m); const ult = ULT[b.dataset.m]; abrir(ult && g.querySelector(`a[href="#${ult}"]`) ? ult : g.querySelector('a').getAttribute('href').slice(1)); }));
+// setas do teclado nas guias
+NAV.querySelector('.tabrow').addEventListener('keydown', (e) => {
+  const i = TABS.indexOf(document.activeElement); if (i < 0 || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault(); const n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length]; n.focus(); n.click();
+});
+// qualquer link interno (#secao), inclusive o sino e os "ver relatório →", abre a guia certa
+document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.getAttribute('href').slice(1); if (abrir(id)) e.preventDefault(); });
+addEventListener('hashchange', () => abrir(location.hash.slice(1)));
+// Adicionar filme: abre Sugestões e vai até o formulário
+document.querySelector('[data-addfilm]').onclick = () => { abrir('sugestoes', false); setTimeout(() => { const f = document.getElementById('addf'); if (!f) return; f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => document.getElementById('afT').focus({ preventScroll: true }), 400); }, 60); };
+// Ao abrir: o link pedido (#supabase etc.), senão a última seção vista, senão a Visão geral
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-scrollTo(0, 0); mark(navA[0]);
-addEventListener('scroll', spy, { passive: true });
+if (!abrir(location.hash.slice(1), false) && !abrir(ULT._ || '', false)) abrir('visao', false);
+scrollTo(0, 0);
+// a cada 2 s confere as bolinhas de aviso (os números chegam depois)
+setInterval(() => TABS.forEach((b) => { const g = GRUPOS.find((x) => x.dataset.m === b.dataset.m); b.classList.toggle('alert', !!(g && g.querySelector('.sqn:not([hidden])'))); }), 2000);
 </script></body></html>
