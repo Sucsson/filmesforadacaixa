@@ -817,9 +817,9 @@ function chDraw() {
   $('chatFab').dataset.modo = getModo();
   $('chatFab').innerHTML = `<img src="${FAB_IMG()}" alt="" width="40" height="40" draggable="false">` + '<span class="ft">Não sei o que assistir</span>' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
 }
-// Modos de atendimento (08/12/2026): Poca (mais personalizado) e Jão (mais feijão). A escolha fica no aparelho,
+// Modos de atendimento (08/12/2026): pipoca (mais personalizado) e feijão (mais feijão). Sem nomes de personagem na tela. A escolha fica no aparelho,
 // vai junto de cada mensagem e troca o desenho da bolinha do chat (pipoca ou feijão).
-const MODO_TX = { poca: 'Poca: indicações mais personalizadas, a partir do seu gosto.', jao: 'Jão: filmes com mais feijão, os mais fora do convencional.' };
+const MODO_TX = { poca: 'Indicações mais personalizadas, a partir do seu gosto.', jao: 'Filmes com mais feijão, os mais fora do convencional.' };
 function getModo() { try { return localStorage.getItem('pcf:modo') === 'jao' ? 'jao' : 'poca'; } catch (e) { return 'poca'; } }
 function FAB_IMG() { return getModo() === 'jao' ? '/cena/fab-jao.webp' : '/cena/fab-poca.webp'; }
 function drawModo() {
@@ -827,7 +827,7 @@ function drawModo() {
   document.querySelectorAll('#chModo [data-modo]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.modo === m)));
   $('chMdH').textContent = MODO_TX[m];
   document.querySelectorAll('#chatFab img, #chatShow img').forEach((i) => { i.src = FAB_IMG(); });
-  $('chatFab').dataset.modo = m; // animação da bolinha: Poca saltita, Jão balança
+  $('chatFab').dataset.modo = m;
 }
 $('chModo').addEventListener('click', (e) => {
   const b = e.target.closest('[data-modo]'); if (!b) return;

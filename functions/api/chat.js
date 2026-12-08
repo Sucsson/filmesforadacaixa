@@ -84,11 +84,11 @@ Cada linha do catálogo: número | título | título original | país | gêneros
 // Tamanho do texto fixo que vai em toda chamada (o Painel avisa quando se aproxima dos 100 mil tokens, onde o Haiku 5.5 cobra 5× mais).
 // Modos de atendimento (08/12/2026), escolhidos pela pessoa no chat. Mudam só o CRITÉRIO de escolha; o jeito de escrever é o mesmo.
 export const MODOS = {
-  poca: 'MODO DE ATENDIMENTO: Poca. Priorize a indicação mais PERSONALIZADA possível: apoie-se no que a pessoa contou nesta conversa, no PERFIL DE GOSTO e nas reações às indicações anteriores, e deixe claro por que o filme combina com ELA. O Grau de Feijão é critério secundário.',
-  jao: 'MODO DE ATENDIMENTO: Jão. Priorize filmes com Grau de Feijão ALTO (de preferência 9 ou 10; no mínimo 7), os mais fora do convencional do catálogo, sem deixar de atender o pedido e as restrições da pessoa. Ao indicar, você pode citar o grau ("feijão 9/10"). Se nenhum filme de grau alto servir para o pedido, indique o de maior grau que sirva.',
+  poca: 'MODO DE ATENDIMENTO: personalizado. Priorize a indicação mais PERSONALIZADA possível: apoie-se no que a pessoa contou nesta conversa, no PERFIL DE GOSTO e nas reações às indicações anteriores, e deixe claro por que o filme combina com ELA. O Grau de Feijão é critério secundário.',
+  jao: 'MODO DE ATENDIMENTO: mais feijão. Priorize filmes com Grau de Feijão ALTO (de preferência 9 ou 10; no mínimo 7), os mais fora do convencional do catálogo, sem deixar de atender o pedido e as restrições da pessoa. Ao indicar, você pode citar o grau ("feijão 9/10"). Se nenhum filme de grau alto servir para o pedido, indique o de maior grau que sirva.',
 };
 export const modoDe = (v) => (v === 'jao' ? 'jao' : 'poca');
-const MODO_NEUTRO = 'O modo muda só o critério de escolha dos filmes: escreva como sempre, em tom neutro, sem personagem e sem falar do modo.';
+const MODO_NEUTRO = 'O modo muda só o critério de escolha dos filmes: escreva como sempre, em tom neutro, sem personagem e sem falar do modo nem dar nome a ele.';
 
 export const PREFIXO_CHARS = INSTRUCTIONS.length + FDC_TEXT.length + CATALOG_TEXT.length;
 

@@ -1045,7 +1045,7 @@ main ul:has(>li>.fa)>li{filter:drop-shadow(0 6px 10px rgba(43,22,17,.16))}
 /* 08/12/2026: modos de atendimento do chat (Poca: mais personalizado · Jão: mais feijão). O texto do chat é o mesmo nos dois. */
 .chmodo{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0 4px;padding:4px;border-radius:999px;background:light-dark(#f3e6d3,#2a2622);border:1px solid light-dark(#e3cfb0,#4a4036)}
 .chmodo button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:light-dark(#5a1a10,#e8dccb);font:800 14px var(--cond);letter-spacing:1px;text-transform:uppercase;cursor:pointer;touch-action:manipulation}
-.chmodo button img{width:30px;height:30px;margin:-6px 0;object-fit:contain;transition:transform .2s}
+.chmodo button img{width:36px;height:36px;margin:-8px 0;object-fit:contain;transition:transform .2s}
 .chmodo button[aria-checked=true]{background:light-dark(#fff,#3a332c);color:light-dark(#9c0f27,#ffd76a);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .chmodo button[aria-checked=true] img{transform:scale(1.12) rotate(-4deg)}
 .chmodo button[data-modo=jao][aria-checked=true]{color:light-dark(#7a1418,#ff9a85)}
@@ -1254,7 +1254,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <button type="button" id="chatFab" class="chatfab" hidden aria-label="Pergunte ao PCF: indicação personalizada"><img src="/cena/fab-poca.webp" alt="" width="40" height="40" draggable="false"><span class="ft">Não sei o que assistir</span></button>
 <dialog class="md chatd" id="dChat"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Pergunte ao PCF</h3>
 <p class="chsub">Converse com o curador: conte um filme que marcou você, o que quer sentir hoje ou o que não quer ver de jeito nenhum. Ele entende o seu gosto antes de indicar.</p>
-<div class="chmodo" id="chModo" role="radiogroup" aria-label="Modo de atendimento"><button type="button" role="radio" data-modo="poca" aria-checked="true"><img src="/cena/fab-poca.webp" alt="" width="30" height="30">Modo Poca</button><button type="button" role="radio" data-modo="jao" aria-checked="false"><img src="/cena/fab-jao.webp" alt="" width="30" height="30">Modo Jão</button></div><p class="chmdh" id="chMdH"></p>
+<div class="chmodo" id="chModo" role="radiogroup" aria-label="Modo de atendimento"><button type="button" role="radio" data-modo="poca" aria-checked="true" aria-label="Modo pipoca: indicações mais personalizadas">Modo<img src="/cena/fab-poca.webp" alt="" width="34" height="34"></button><button type="button" role="radio" data-modo="jao" aria-checked="false" aria-label="Modo feijão: filmes com mais feijão">Modo<img src="/cena/fab-jao.webp" alt="" width="34" height="34"></button></div><p class="chmdh" id="chMdH"></p>
 <p class="chbal" id="chBal"></p>
 <div class="chtop" id="chTop"><button type="button" class="chtb" data-wallet id="chWal">🪙 Carteira</button><button type="button" class="chtb" data-perfil id="chPf">🎞️ Meu perfil</button><button type="button" class="chtb chnew" id="chNew" hidden>＋ Nova conversa</button><button type="button" class="chclr" id="chClr" hidden>Apagar histórico</button></div>
 <p class="chdone" id="chDone" hidden></p>
