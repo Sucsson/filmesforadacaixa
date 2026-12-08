@@ -7,7 +7,7 @@ import { incluirProposta, grauDe } from './_grau.js';
 
 export const SUG = {
   LIMITE_DIA: 5,            // sugestões por pessoa a cada 24 h
-  REPO: 'Sucsson/pipocacomfeijao', // renomeado em 08/12/2026 (antes Sucsson/filmesforadacaixa; o GitHub redireciona o nome antigo)
+  REPO: 'Sucsson/filmesforadacaixa', // funciona antes e depois de renomear para Sucsson/pipocacomfeijao (o GitHub redireciona o nome antigo)
   BRANCH: 'main',
   CUR_FILE: 'curadoria/cur_sugestoes.py', // lote de curadoria das sugestões (curadoria/build.py lê todos os cur*.py)
 };

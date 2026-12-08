@@ -19,7 +19,7 @@ ok((await call('ana')).s === 403, 'só o dono');
 let r = await call('dono');
 const st = Object.fromEntries(r.j.files.map((f) => [f.k, f.st]));
 ok(st.etapa6d === 'pendente' && st.etapa5 === 'pendente' && st.etapa1 === 'ok' && st.sugestoes === 'pendente' && st.etapa6 === 'depende', 'situação de cada arquivo: pendente, rodado ou esperando outro');
-ok(r.j.editor === 'https://supabase.com/dashboard/project/abcxyz/sql/new' && r.j.github.includes('Sucsson/pipocacomfeijao/blob/main/'), 'link direto do SQL Editor do projeto e do GitHub');
+ok(r.j.editor === 'https://supabase.com/dashboard/project/abcxyz/sql/new' && r.j.github.includes('Sucsson/filmesforadacaixa/blob/main/'), 'link direto do SQL Editor do projeto e do GitHub');
 r = await call('dono', '?f=etapa6d');
 ok(r.s === 200 && /cine_profiles/.test(r.j.sql) && GH[0].url.includes('/contents/supabase/etapa6d.sql?ref=main') && GH[0].h.authorization === 'Bearer gh', 'Copiar SQL: texto do arquivo vem do GitHub');
 ok((await call('dono', '?f=../../segredo')).s === 404, 'só arquivos da lista (nada de caminho solto)');
