@@ -1015,12 +1015,20 @@ body.nochat .chatfab{display:none!important}
 .novos .nvs{margin:0 0 8px;font-size:13.5px;color:var(--soft)}
 .novos ul{margin-top:0!important}
 
-/* 08/12/2026: recorte de ingresso de cinema (picote) SÓ nos cards de Recém Adicionados do Mês (o filme sorteado tem o seu, em .pick). Os cards do catálogo voltaram ao formato normal. */
+/* 08/12/2026: recorte de ingresso de cinema (picote). Celular: em todos os cards. Computador: SÓ nos Recém Adicionados do Mês
+   (o filme sorteado tem o seu, em .pick); os cards do catálogo no computador ficam no formato normal. */
 .novos li:has(>.fa){border-radius:8px;-webkit-mask:radial-gradient(circle 10px at 0 74px,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 74px,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 10px at 0 74px,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 74px,#0000 96%,#000) right/51% 100% no-repeat}
 .novos li:has(>.fa)>.fa{border-bottom:2px dashed color-mix(in oklab,var(--c1) 40%,var(--card))}
 /* sem sombra cortada pela máscara: a sombra vai para um contorno suave */
 .novos li:has(>.fa){box-shadow:none!important;outline:1px solid transparent}
 .novos ul:has(>li>.fa)>li{filter:drop-shadow(0 6px 10px rgba(43,22,17,.16))}
+@media(max-width:899px){
+li:has(>.fa){border-radius:8px;-webkit-mask:radial-gradient(circle 10px at 0 74px,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 74px,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 10px at 0 74px,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 74px,#0000 96%,#000) right/51% 100% no-repeat}
+li:has(>.fa)>.fa{border-bottom:2px dashed color-mix(in oklab,var(--c1) 40%,var(--card))}
+/* sem sombra cortada pela máscara: a sombra vai para um contorno suave */
+li:has(>.fa){box-shadow:none!important;outline:1px solid transparent}
+main ul:has(>li>.fa)>li{filter:drop-shadow(0 6px 10px rgba(43,22,17,.16))}
+}
 
 /* ===== 08/12/2026: resenha leve e moderna: topo limpo com o escritor em destaque e o texto como protagonista ===== */
 .cpost.cr{position:relative;padding:18px 20px 14px;border:1px solid var(--line);border-left:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 1px 0 rgba(0,0,0,.03),0 12px 30px -18px rgba(60,10,20,.35)}
