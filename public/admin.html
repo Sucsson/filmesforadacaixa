@@ -1262,7 +1262,7 @@ async function drawGrau(reload = true) {
 }
 // Classificação indicativa (functions/api/admin/classind.js + functions/_ci.js): as IAs respondem pelo pedido padrão
 // (colado em Sugestões e importação › Importar pesquisa); 2 IAs iguais confirmam; o resto o dono confere aqui.
-let CI = null, CI_TAB = 'conf', CI_Q = ''; const CI_DIRTY = new Map();
+let CI = null, CI_TAB = 'conf', CI_Q = '', CI18_TXT = ''; const CI_DIRTY = new Map();
 const CI_OPT = [['', '— sem confirmação —'], ['L', 'L · Livre'], ['10', '10 anos'], ['12', '12 anos'], ['14', '14 anos'], ['16', '16 anos'], ['18', '18 anos'], ['NC', 'Não classificado no Brasil']];
 const ciChip = (c) => (c ? `<span class="ci ci${c}" title="${c === 'NC' ? 'Não classificado no Brasil' : c === 'L' ? 'Livre' : c + ' anos'}">${c === 'NC' ? 'NC' : c}</span>` : '');
 async function drawCi(reload = true) {
@@ -1280,6 +1280,9 @@ async function drawCi(reload = true) {
   <div class="tot"><div><b>${R.porValor ? R.porValor['18'] : 0}</b><span>com selo 18 no site</span></div><div><b>${R.noSite}</b><span>com classificação confirmada</span></div><div><b>${R.nc}</b><span>não classificados no Brasil</span></div><div><b>${R.conferir18}</b><span>possível 18 para você conferir</span></div><div><b>${R.conferir - R.conferir18}</b><span>outras dúvidas (só chat)</span></div><div><b>${R.sem}</b><span>sem pesquisa</span></div><div><b>${Math.round((R.confirmados / Math.max(1, R.total)) * 100)}%</b><span>do acervo conferido</span></div></div>
   <div class="ped"><b>📋 Pedido para as IAs</b><p class="msg" style="margin:4px 0 0">Copia o pedido padrão com os próximos 30 filmes sem pesquisa. Mande o MESMO pedido para duas IAs (ex.: ChatGPT e Gemini) e cole as duas respostas em <a href="#sugestoes">Sugestões e importação › 📥 Importar pesquisa</a> (caixa principal + "Comparar com a resposta de outra IA").</p>
     <button type="button" id="ciPed"${semL.length ? '' : ' disabled'}>📋 Copiar pedido (${Math.min(30, semL.length)} filmes)</button><span class="msg" id="ciPedMsg"></span></div>
+  <div class="ped"><b>🔞 Lista de filmes 18+</b><p class="msg" style="margin:4px 0 0">Cole a lista que a IA deu (um filme por linha, com ou sem o ano). Veja a prévia e importe: os filmes encontrados no catálogo já entram como <b>18</b>, com o selo no site.</p>
+    <textarea id="ci18T" rows="5" style="width:100%;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:10px;font:500 13px ui-monospace,monospace" placeholder="Irreversível (2002)&#10;Enter the Void (2009)&#10;Anticristo"></textarea>
+    <button type="button" id="ci18Pv">Ver prévia</button> <button type="button" id="ci18Go" class="sec2" hidden>Importar</button><div id="ci18Out"></div></div>
   <div class="stabs" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px">${[['conf', `Possível 18 (${R.conferir18})`], ['duv', `Outras dúvidas (${R.conferir - R.conferir18})`], ['ok', `Confirmados (${R.confirmados})`], ['sem', `Sem pesquisa (${R.sem})`], ['all', 'Todos']].map(([k, t]) => `<button type="button" class="sec2" data-ct="${k}" aria-pressed="${CI_TAB === k}" style="margin:0;min-height:34px;padding:0 13px;font-size:12.5px">${t}</button>`).join('')}</div>
   <div class="gtools"><input id="ciQ" type="search" placeholder="Buscar filme" value="${esc(CI_Q)}"></div>
   ${list.length ? '<ul>' + list.slice(0, 600).map(row).join('') + '</ul>' : '<p class="msg">Nenhum filme aqui.</p>'}
@@ -1290,6 +1293,15 @@ async function drawCi(reload = true) {
   document.getElementById('ciPed').onclick = async () => { const m = document.getElementById('ciPedMsg'), txt = CI.pedido.replace('{{LISTA}}', semL.slice(0, 30).map((x) => x.q).join('\n'));
     try { await navigator.clipboard.writeText(txt); m.textContent = ' ✓ Copiado. Cole no ChatGPT e no Gemini.'; } catch (e) { m.textContent = ' Não deu para copiar.'; } };
   const u = document.getElementById('ciUndo'); if (u) u.onclick = () => { CI_DIRTY.clear(); drawCi(false); };
+  const t18 = document.getElementById('ci18T'); if (CI18_TXT) t18.value = CI18_TXT; t18.oninput = () => { CI18_TXT = t18.value; document.getElementById('ci18Go').hidden = true; };
+  const run18 = async (previa) => { const out = document.getElementById('ci18Out'), go = document.getElementById('ci18Go'); out.innerHTML = '<p class="msg">' + (previa ? 'Procurando no catálogo…' : 'Gravando…') + '</p>';
+    const k = await fetch('/api/admin/classind', { method: 'POST', headers: H, body: JSON.stringify({ lista18: t18.value, previa }) }).then((x) => x.json()).catch(() => ({ error: 'conexão' }));
+    if (k.error) { out.innerHTML = `<p class="msg">⚠️ ${k.error === 'github' ? 'Falta o segredo GITHUB_TOKEN no Cloudflare.' : 'Erro: ' + esc(k.error)}</p>`; return; }
+    if (previa) { out.innerHTML = `<p class="msg" style="margin-top:8px"><b>${k.ok.length}</b> ${k.ok.length === 1 ? 'filme encontrado' : 'filmes encontrados'} no catálogo${k.fora.length ? ` · <b>${k.fora.length}</b> não encontrados (ficam de fora)` : ''}.</p>${k.ok.length ? '<ul class="mnote" style="margin:4px 0 0 18px;padding:0">' + k.ok.map((x) => `<li>${ciChip('18')} ${esc(x.t)}</li>`).join('') + '</ul>' : ''}${k.fora.length ? '<details style="margin-top:6px"><summary class="msg">Não encontrados</summary><ul class="mnote" style="margin:4px 0 0 18px;padding:0">' + k.fora.map((x) => `<li>${esc(x)}</li>`).join('') + '</ul></details>' : ''}`;
+      go.hidden = !k.ok.length; go.textContent = `Importar ${k.ok.length} como 18`; return; }
+    CI18_TXT = ''; out.innerHTML = `<p class="avok" style="margin-top:8px">✅ ${k.n} ${k.n === 1 ? 'filme marcado' : 'filmes marcados'} como 18. O selo aparece no site em 1 ou 2 minutos.</p>`; go.hidden = true; t18.value = '';
+    setTimeout(() => drawCi(), 1500); };
+  document.getElementById('ci18Pv').onclick = () => run18(true); document.getElementById('ci18Go').onclick = () => run18(false);
   document.getElementById('ciSave').onclick = async () => {
     const m = document.getElementById('ciMsg'), btn = document.getElementById('ciSave'), itens = [...CI_DIRTY].map(([t, c]) => ({ t, c }));
     btn.disabled = true; m.textContent = 'Gravando…';

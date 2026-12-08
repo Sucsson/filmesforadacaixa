@@ -84,6 +84,8 @@ export function combinarClasse(linhas, { achar, atual = CLASSIND } = {}) {
     const base = { titulo: g.titulo, acervo: g.acervo, respostas: g.respostas, ref: g.ref };
     if (!fontes.length) { out.push({ ...base, st: 'incerto' }); continue; }
     if (a.st === 'confirmado' && a.f === 'dono') { out.push({ ...base, st: 'dono', c: a.c }); continue; }
+    // Decisão do André (08/12/2026): se alguma IA disser 18, o filme já entra como 18 (selo no site), sem esperar a 2ª IA.
+    if (vals.includes('18')) { out.push({ ...base, st: a.st === 'confirmado' && a.c === '18' ? 'mantido' : 'ok', c: '18', por18: true }); continue; }
     if (vals.length > 1) { out.push({ ...base, st: 'conferir', div: fontes.map((f) => `${f}: ${CI_NOME[g.respostas[f]]}`).join(' · ') }); continue; }
     const v = vals[0];
     if (a.st === 'confirmado') {
@@ -145,6 +147,27 @@ export function aplicarRevisaoCi(text, itens, validos, hoje) {
     obj[t] = e; n++;
   }
   return { text: escreverClassind(obj), n };
+}
+
+// ---------- lista simples de filmes 18+ (colada pelo dono no Painel: um filme por linha, com ou sem ano) ----------
+const nn = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export function acharLista(texto, cat) {
+  const base = (t) => String(t).replace(/\s*\(\d{4}\)\s*$/, '');
+  const idx = cat.map((d) => ({ t: d[0], b: nn(base(d[0])), o: nn(d[10] || ''), y: d[4] || +((/\((\d{4})\)\s*$/.exec(d[0]) || [])[1]) || null }));
+  const ok = [], fora = [], vistos = new Set();
+  for (let raw of String(texto || '').replace(/\r/g, '').split('\n')) {
+    let l = raw.replace(/^\s*(?:[-*•]|\d+[.)-])\s*/, '').replace(/\*\*/g, '').replace(/`/g, '').trim();
+    if (!l || /^(?:pcf-import|fim\.?$|t[ií]tulo)/i.test(l)) continue;
+    l = l.split('|')[0].split(/\s+[—–]\s+|\s+-\s+/)[0].trim();
+    const ym = /\((\d{4})\)|\b(19\d\d|20\d\d)\b/.exec(l), y = ym ? +(ym[1] || ym[2]) : null;
+    const tt = nn(l.replace(/\(.*?\)/g, '').replace(/\b(19\d\d|20\d\d)\b/, ''));
+    if (!tt) continue;
+    let c = idx.filter((x) => (x.b === tt || x.o === tt) && (!y || !x.y || Math.abs(x.y - y) <= 1));
+    if (c.length > 1 && y) c = c.filter((x) => x.y === y);
+    if (c.length === 1) { if (!vistos.has(c[0].t)) { vistos.add(c[0].t); ok.push({ linha: raw.trim(), t: c[0].t }); } }
+    else fora.push(raw.trim());
+  }
+  return { ok, fora };
 }
 
 // ---------- pedido padrão para as IAs (o Painel monta com os próximos títulos sem classificação) ----------

@@ -18,14 +18,14 @@ const N = { 'L': 'L', 'Livre': 'L', 'livre para todos os públicos': 'L', 'AL': 
 ok(Object.entries(N).every(([t, v]) => C.ciNorm(t) === v), 'lê L, idades, "não classificado"; ignora "não confirmado", classificação de outro país (R, PG-13) e dúvida (14 ou 16)');
 
 // ---------- comparação ----------
-const txt1 = `Aqui está:\nPCF-IMPORT v1 CLASSIFICACAO\nTÍTULO (ANO) | CLASSIFICAÇÃO | FONTE | DATA\n${A} | 14 | ClassInd | 2026-12-08\n${B} | 16 | Netflix Brasil | 2026-12-08\n${Cc} | L | ClassInd | 2026-12-08\n${Dd} | não confirmado | — | 2026-12-08\nFilme Que Não Existe (1999) | 12 | x | 2026-12-08\nFIM`;
-const txt2 = `PCF-IMPORT v1 CLASSIFICAÇÃO\n${A} | 14 anos | DOU | 2026-12-08\n${B} | 18 | ClassInd | 2026-12-08\nFIM`;
+const txt1 = `Aqui está:\nPCF-IMPORT v1 CLASSIFICACAO\nTÍTULO (ANO) | CLASSIFICAÇÃO | FONTE | DATA\n${A} | 14 | ClassInd | 2026-12-08\n${B} | 14 | Netflix Brasil | 2026-12-08\n${Cc} | L | ClassInd | 2026-12-08\n${Dd} | não confirmado | — | 2026-12-08\nFilme Que Não Existe (1999) | 12 | x | 2026-12-08\nFIM`;
+const txt2 = `PCF-IMPORT v1 CLASSIFICAÇÃO\n${A} | 14 anos | DOU | 2026-12-08\n${B} | 16 | ClassInd | 2026-12-08\nFIM`;
 ok(I.lerBlocos(txt1)[0].tipo === 'classe' && I.lerBlocos(txt2)[0].tipo === 'classe' && I.lerBlocos('PCF-IMPORT v1 ONDE\nx (2000) | Netflix\nFIM')[0].tipo === 'onde', 'bloco "PCF-IMPORT v1 CLASSIFICACAO" (com ou sem acento) é reconhecido e não vira filme novo');
 const P = I.previa(txt1, { texto2: txt2, fonte: 'ChatGPT', fonte2: 'Gemini', atualCi: {} });
 const st = (t) => P.classe.find((l) => l.acervo === t);
 ok(P.filmes.length === 0 && P.onde.length === 0 && P.classe.length === 5, 'prévia separa a classificação (nada vira sugestão nem "onde assistir")');
 ok(st(A).st === 'ok' && st(A).c === '14', 'duas IAs iguais = confirmada');
-ok(st(B).st === 'conferir' && /ChatGPT: 16 anos · Gemini: 18 anos/.test(st(B).div), 'duas IAs diferentes = divergente (dono confere)');
+ok(st(B).st === 'conferir' && /ChatGPT: 14 anos · Gemini: 16 anos/.test(st(B).div), 'duas IAs diferentes = divergente (dono confere)');
 ok(st(Cc).st === 'conferir' && st(Cc).uma, 'só uma IA = dono confere');
 ok(st(Dd).st === 'incerto' && P.classe.some((l) => l.st === 'fora'), '"não confirmado" não grava; título fora do acervo é ignorado');
 
@@ -33,7 +33,7 @@ ok(st(Dd).st === 'incerto' && P.classe.some((l) => l.st === 'fora'), '"não conf
 const TXT0 = fs.readFileSync(F + '/_classind.js', 'utf8');
 ok(Object.keys(C.lerClassind(TXT0)).length >= 0 && /export default \{/.test(TXT0), '_classind.js lido (pode começar vazio)');
 const a1 = C.aplicarClasse(TXT0, P.classe, '2026-12-08'); const o1 = C.lerClassind(a1.text);
-ok(a1.n === 3 && o1[A].c === '14' && o1[A].f === 'ChatGPT + Gemini' && !o1[B].c && o1[B].p.Gemini === '18' && o1[Cc].p.ChatGPT === 'L' && !o1[Dd], 'grava confirmadas e respostas para conferir; incerto não entra');
+ok(a1.n === 3 && o1[A].c === '14' && o1[A].f === 'ChatGPT + Gemini' && !o1[B].c && o1[B].p.Gemini === '16' && o1[Cc].p.ChatGPT === 'L' && !o1[Dd], 'grava confirmadas e respostas para conferir; incerto não entra');
 ok(C.ciPublico(A, o1) === '14' && C.ciPublico(B, o1) === '' && C.ciStatus(B, o1).div && C.ciStatus(Cc, o1).st === 'conferir', 'só a confirmada vai para o site');
 // Outro dia, a segunda IA responde sobre o filme que só tinha uma resposta: confirma se concordar
 const P2 = I.previa(`PCF-IMPORT v1 CLASSIFICACAO\n${Cc} | Livre | ClassInd | 2026-12-09\nFIM`, { fonte: 'Gemini', atualCi: o1 });
@@ -67,8 +67,16 @@ const S = await import(F + '/_sugestoes.js');
 ok(S.PATHS.classind === 'functions/_classind.js', 'commit do Painel conhece o arquivo da classificação');
 const cat = fs.readFileSync(F + '/api/catalog.js', 'utf8'), chat = fs.readFileSync(F + '/api/chat.js', 'utf8');
 ok(/ciSelo\(d\[0\]\)\]/.test(cat) && C.ciSelo(A, o1) === '' && C.ciSelo('X', { X: { c: '18', f: 'dono' } }) === '18', 'catálogo do assinante: campo 23 = só o selo 18 confirmado (decisão do André)');
-ok(/ciChat\(d\[0\]\)/.test(chat) && /nunca deduza pelo conteúdo nem use a classificação de outro país/.test(chat) && C.ciChat(A, o1) === 'classificação 14' && /NÃO confirmada \(fontes: 16 ou 18\)/.test(C.ciChat(B, o1)) && C.ciChat(Dd, o1) === '', 'chat recebe todas as faixas (confirmadas ou com aviso de incerteza) e não chuta quando falta');
-ok(C.ciPendente18(B, o1) && !C.ciPendente18(Cc, o1) && C.ciResumo([A, B, Cc], o1).conferir18 === 1, 'dono só precisa conferir os casos em que alguma IA disse 18');
+ok(/ciChat\(d\[0\]\)/.test(chat) && /nunca deduza pelo conteúdo nem use a classificação de outro país/.test(chat) && C.ciChat(A, o1) === 'classificação 14' && /NÃO confirmada \(fontes: 14 ou 16\)/.test(C.ciChat(B, o1)) && C.ciChat(Dd, o1) === '', 'chat recebe todas as faixas (confirmadas ou com aviso de incerteza) e não chuta quando falta');
+ok(!C.ciPendente18(B, o1) && C.ciPendente18('X', { X: { p: { ChatGPT: '18' } } }) && C.ciResumo([A, B, Cc], o1).conferir18 === 0, 'dono só precisaria conferir 18 em dados antigos (o 18 agora entra direto)');
+// Decisão do André: se uma IA disser 18, já entra como 18 (selo no site), mesmo sozinha ou discordando da outra
+const P18 = I.previa(`PCF-IMPORT v1 CLASSIFICACAO\n${Dd} | 18 | ClassInd | 2026-12-08\n${Cc} | 16 | x | 2026-12-08\nFIM`, { fonte: 'Gemini', texto2: `PCF-IMPORT v1 CLASSIFICACAO\n${Cc} | 18 | x | 2026-12-08\nFIM`, fonte2: 'ChatGPT', atualCi: {} });
+const o18 = C.lerClassind(C.aplicarClasse(TXT0, P18.classe, '2026-12-08').text);
+ok(P18.classe.every((l) => l.st === 'ok' && l.c === '18') && C.ciSelo(Dd, o18) === '18' && C.ciSelo(Cc, o18) === '18', 'uma IA dizendo 18 já registra o filme como 18 (selo no site)');
+// Lista simples colada no Painel (um filme por linha, com ou sem ano, com marcadores)
+const semAnoL = CATALOG.find((d) => d[0] !== A && d[0] !== B && d[10] && d[10] !== d[0].replace(/\s*\(\d{4}\)$/, '') && /\(\d{4}\)$/.test(d[0]));
+const Lst = C.acharLista(`1. ${A}\n- **${B.replace(/\s*\(\d{4}\)$/, '')}** — terror pesado\n${semAnoL[10]} (${semAnoL[4]})\nFilme Inventado Que Não Existe (1999)\n${A}`, CATALOG);
+ok(Lst.ok.map((x) => x.t).join('|') === [A, B, semAnoL[0]].join('|') && Lst.fora.length === 1, 'lista 18+: acha pelo título (com ou sem ano), pelo título original, ignora marcadores, repetidos e o que não está no catálogo');
 const U = await import(F + '/_uso.js');
 const Ac = U.acervo([[A, 'o', 0, '', 2000, 'Brasil', '', 's', 'Drama', 7, 'x', 90]], { cur: {}, tec: {}, bast: {}, grau: () => 0, vod: () => ({ st: 'pendente', p: [] }), ci: () => true });
 ok(Ac.completude.criterios.includes('Classificação indicativa conferida') && Ac.completude.porCriterio.find((c) => c.k === 'classind').ok === 1 && /1 de 1/.test(Ac.classificacao), 'completude do catálogo conta a classificação');
