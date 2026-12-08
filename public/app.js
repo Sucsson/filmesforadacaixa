@@ -814,8 +814,25 @@ function chDraw() {
   $('chSug').hidden = convMsgs().length > 0 || buy || pay; document.querySelector('.chrule').hidden = buy || pay || !CH.on; $('chForm').hidden = buy || pay || !CH.on;
   $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Escolha um pacote, pago no Pix:' : 'Cada mensagem ao chat usa 1 crédito. Escolha um pacote, pago no Pix:';
   $('chSubB').parentElement.hidden = FULL();
-  $('chatFab').innerHTML = '<img src="/pipoca-chat.png" alt="" width="40" height="40" draggable="false"><span class="ft">Não sei o que assistir</span>' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
+  $('chatFab').innerHTML = `<img src="${FAB_IMG()}" alt="" width="40" height="40" draggable="false">` + '<span class="ft">Não sei o que assistir</span>' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
 }
+// Modos de atendimento (08/12/2026): Poca (mais personalizado) e Jão (mais feijão). A escolha fica no aparelho,
+// vai junto de cada mensagem e troca o desenho da bolinha do chat (pipoca ou feijão).
+const MODO_TX = { poca: 'Poca: indicações mais personalizadas, a partir do seu gosto.', jao: 'Jão: filmes com mais feijão, os mais fora do convencional.' };
+const getModo = () => { try { return localStorage.getItem('pcf:modo') === 'jao' ? 'jao' : 'poca'; } catch (e) { return 'poca'; } };
+const FAB_IMG = () => (getModo() === 'jao' ? '/cena/fab-jao.webp' : '/cena/fab-poca.webp');
+function drawModo() {
+  const m = getModo();
+  document.querySelectorAll('#chModo [data-modo]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.modo === m)));
+  $('chMdH').textContent = MODO_TX[m];
+  document.querySelectorAll('#chatFab img, #chatShow img').forEach((i) => { i.src = FAB_IMG(); });
+}
+$('chModo').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-modo]'); if (!b) return;
+  try { localStorage.setItem('pcf:modo', b.dataset.modo); } catch (er) {}
+  drawModo();
+});
+drawModo();
 $('chNew').addEventListener('click', () => { CONV = newConv(); CHQ = false; $('chMsg').textContent = FREECHAT() ? '' : 'Conversa nova: o curador começa do zero, mas continua lembrando do seu gosto.'; chDrawLog(); chDraw(); if (CH.chat > 0) setTimeout(() => chIn.focus({ preventScroll: true }), 60); });
 async function chLoad() {
   if (!SESSION || !SESSION.access_token) { chDraw(); return; }
@@ -954,7 +971,7 @@ $('chForm').addEventListener('submit', async (e) => {
   const wait = chSay('a', 'O curador está pensando…', 'w'); $('chSend').disabled = true; $('chMsg').textContent = '';
   try {
     const hist = CHM.filter((m) => m.conv === conv); // só a conversa atual (Nova indicação ou 3 h parado começam outra)
-    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: hist.slice(-10).map(({ role, content, k }) => (role === 'assistant' ? { role, content, k: k || '' } : { role, content })), lastClarify: CHQ, conv }) });
+    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: hist.slice(-10).map(({ role, content, k }) => (role === 'assistant' ? { role, content, k: k || '' } : { role, content })), lastClarify: CHQ, conv, modo: getModo() }) });
     const j = await r.json().catch(() => ({}));
     wait.remove();
     if ('chat' in j) CH.chat = j.chat;

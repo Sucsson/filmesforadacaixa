@@ -9,6 +9,7 @@ import { FDC_TEXT, ASKS_ACCOUNT, SUGGESTIONS } from '../_fdc.js';
 import { checkRewards } from '../_creditos.js';
 import { AVISOS, custoBRL, custoMedio } from '../_avisos.js';
 import { perfilParaChat } from '../_perfil.js';
+import { grauPublico } from '../_grau.js';
 import { stageText, tasteText, alreadyShown, rounds, kindOf } from '../_gosto.js';
 import { checarSaldoIA } from '../_saldo_ia.js';
 import { json, getUser, rpc, db, chatStatus, notify, isAdmin, canSeeCatalog, pickStatus, usePick, chatPicksLeft, filmCard, getSub, addChatCredits } from '../_lib.js';
@@ -32,7 +33,7 @@ const cur = (t) => CUR[t] || ['', 'E', '', '', ''];
 // Catálogo em texto, uma linha por filme. É sempre igual, então fica no cache da IA.
 const CATALOG_TEXT = CATALOG.map((d, i) => [
   i, d[0], d[10] && d[10] !== d[0] ? d[10] : '', d[5], d[8], d[11] ? d[11] + ' min' : '',
-  d[9] != null ? 'IMDb ' + d[9] : '', [...cur(d[0])[0]].map((c) => EXP[c]).join(', '), [cur(d[0])[2], ...[...cur(d[0])[1]].map((c) => PREM[c])].filter(Boolean).join(', '), d[7] + (ADAPT[d[0]] ? ` [adaptação literária: ${ADAPT[d[0]][1]}, de ${ADAPT[d[0]][2]}]` : ''),
+  d[9] != null ? 'IMDb ' + d[9] : '', grauPublico(d[0]) ? 'feijão ' + grauPublico(d[0]) + '/10' : '', [...cur(d[0])[0]].map((c) => EXP[c]).join(', '), [cur(d[0])[2], ...[...cur(d[0])[1]].map((c) => PREM[c])].filter(Boolean).join(', '), d[7] + (ADAPT[d[0]] ? ` [adaptação literária: ${ADAPT[d[0]][1]}, de ${ADAPT[d[0]][2]}]` : ''),
 ].join(' | ')).join('\n');
 
 const INSTRUCTIONS = `Você é o curador e o atendimento do Pipoca com Feijão (o nome da plataforma é sempre "Pipoca com Feijão", com artigo masculino: "o Pipoca com Feijão", "no Pipoca com Feijão"; o antigo nome era Filmes Fora da Caixa), um catálogo brasileiro de filmes com ideias extraordinárias: premissas improváveis que fazem a pessoa pensar "como assim existe um filme sobre isso?". Pode ser comédia, romance, animação, drama, suspense ou terror; o que une todos é a premissa fora do comum.
@@ -79,8 +80,16 @@ Linhas finais (sempre, nesta ordem, cada uma numa linha própria):
 - SUGESTÕES: até duas respostas ou perguntas curtas (até 6 palavras cada) que a pessoa poderia mandar em seguida, na voz dela, separadas por " | " (ex.: SUGESTÕES: Quem é o diretor? | Tem algo mais leve?). Se você acabou de fazer uma pergunta de descoberta, sugira respostas possíveis a ela. Sugira só o que você saberia responder. São só um empurrão: a ideia é a pessoa escrever do jeito dela.
 - A ÚLTIMA linha deve ser exatamente: FILMES: seguido dos números dos filmes indicados, separados por vírgula (ex.: FILMES: 12, 87). Se não indicar nenhum, escreva FILMES: nenhum.
 
-Cada linha do catálogo: número | título | título original | país | gêneros | duração | nota IMDb | bom para | o que tem de fora do óbvio | sinopse.`;
+Cada linha do catálogo: número | título | título original | país | gêneros | duração | nota IMDb | Grau de Feijão (1 a 10: o quanto foge do cinema convencional; não é nota de qualidade; vazio = ainda sem grau) | bom para | o que tem de fora do óbvio | sinopse.`;
 // Tamanho do texto fixo que vai em toda chamada (o Painel avisa quando se aproxima dos 100 mil tokens, onde o Haiku 5.5 cobra 5× mais).
+// Modos de atendimento (08/12/2026), escolhidos pela pessoa no chat. Mudam só o CRITÉRIO de escolha; o jeito de escrever é o mesmo.
+export const MODOS = {
+  poca: 'MODO DE ATENDIMENTO: Poca. Priorize a indicação mais PERSONALIZADA possível: apoie-se no que a pessoa contou nesta conversa, no PERFIL DE GOSTO e nas reações às indicações anteriores, e deixe claro por que o filme combina com ELA. O Grau de Feijão é critério secundário.',
+  jao: 'MODO DE ATENDIMENTO: Jão. Priorize filmes com Grau de Feijão ALTO (de preferência 9 ou 10; no mínimo 7), os mais fora do convencional do catálogo, sem deixar de atender o pedido e as restrições da pessoa. Ao indicar, você pode citar o grau ("feijão 9/10"). Se nenhum filme de grau alto servir para o pedido, indique o de maior grau que sirva.',
+};
+export const modoDe = (v) => (v === 'jao' ? 'jao' : 'poca');
+const MODO_NEUTRO = 'O modo muda só o critério de escolha dos filmes: escreva como sempre, em tom neutro, sem personagem e sem falar do modo.';
+
 export const PREFIXO_CHARS = INSTRUCTIONS.length + FDC_TEXT.length + CATALOG_TEXT.length;
 
 // Acha os filmes citados na conversa, para mandar a ficha deles junto.
@@ -278,6 +287,7 @@ export const onRequestPost = async ({ request, env, waitUntil }) => {
     ...(taste ? [{ type: 'text', text: taste }] : []),
     ...(cited.length ? [{ type: 'text', text: 'FICHAS DOS FILMES CITADOS:\n\n' + cited.slice(0, 4).map(fichaText).join('\n\n') }] : []),
     { type: 'text', text: free ? (done ? FREE_DONE(done) : FREE_NEW(asks)) : stageText(msgs) },
+    { type: 'text', text: MODOS[modoDe(body.modo)] + ' ' + MODO_NEUTRO },
   ];
   const callAI = async (sys) => {
     try {

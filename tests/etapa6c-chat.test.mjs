@@ -125,7 +125,7 @@ ok(r.s === 200 && r.j.clarify && r.j.picks.used === 0 && /MODO CONTA GRÁTIS/.te
 
 // 7. Interface e textos
 ok(/<h3>Pergunte ao PCF<\/h3>/.test(IDX) && /id="chMore"/.test(IDX) && /id="chHelp" hidden/.test(IDX) && /id="chWal"/.test(IDX), 'chat: título, dúvidas recolhidas e Carteira abaixo do saldo');
-ok(/id="chatShow"[^>]*><img src="\/pipoca-chat.png"/.test(IDX) && /body\.nochat \.totop\{bottom:calc\(88px/.test(IDX) && /\.chatshow\{position:fixed;right:14px;bottom:calc\(20px/.test(IDX), 'chat escondido: pipoca de fones logo abaixo da seta de voltar ao topo');
+ok(/id="chatShow"[^>]*><img src="\/cena\/fab-poca.webp"/.test(IDX) && /body\.nochat \.totop\{bottom:calc\(88px/.test(IDX) && /\.chatshow\{position:fixed;right:14px;bottom:calc\(20px/.test(IDX), 'chat escondido: pipoca de fones logo abaixo da seta de voltar ao topo');
 ok(/k: k \|\| ''/.test(APP) && /j\.k != null/.test(APP), 'app manda e guarda o tipo de cada resposta (pergunta/indicação)');
 ok(/inclusive as respostas às perguntas/.test(FDC_TEXT) && /até 2 rodadas de perguntas/.test(FDC_TEXT), 'base do FDC explica a cobrança e o jeito de conversar');
 

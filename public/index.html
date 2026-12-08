@@ -986,6 +986,15 @@ main ul:has(>li>.fa)>li{filter:drop-shadow(0 6px 10px rgba(43,22,17,.16))}
 /* toque sem a espera de ~300 ms do iPhone nos botões da comunidade e da resenha */
 .cpost button,.cpost a,.cacts button,.cacts a,.crx,.cmb{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cacts button:active,.cacts a:active,.crx:active{transform:scale(.96)}
+/* 08/12/2026: modos de atendimento do chat (Poca: mais personalizado · Jão: mais feijão). O texto do chat é o mesmo nos dois. */
+.chmodo{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0 4px;padding:4px;border-radius:999px;background:light-dark(#f3e6d3,#2a2622);border:1px solid light-dark(#e3cfb0,#4a4036)}
+.chmodo button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:light-dark(#5a1a10,#e8dccb);font:800 14px var(--cond);letter-spacing:1px;text-transform:uppercase;cursor:pointer;touch-action:manipulation}
+.chmodo button img{width:30px;height:30px;margin:-6px 0;object-fit:contain;transition:transform .2s}
+.chmodo button[aria-checked=true]{background:light-dark(#fff,#3a332c);color:light-dark(#9c0f27,#ffd76a);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.chmodo button[aria-checked=true] img{transform:scale(1.12) rotate(-4deg)}
+.chmodo button[data-modo=jao][aria-checked=true]{color:light-dark(#7a1418,#ff9a85)}
+.chmdh{margin:0 0 8px;text-align:center;font-size:12.5px;color:light-dark(#7a4a3a,#c9b3a0)}
+.chatfab img{object-fit:contain}
 /* número de resenhas no alto do card (no lugar do ano) */
 .fa .fyr.frv{display:inline-flex;align-items:baseline;gap:5px}
 .fa .fyr.frv small{font:800 11px/1 var(--cond);letter-spacing:1.4px;text-transform:uppercase;font-style:normal;opacity:.85}
@@ -1165,10 +1174,11 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="tip">Pagamento seguro pelo Mercado Pago. O acesso é liberado na hora e vale em qualquer aparelho em que você entrar com o seu e-mail. Cancele quando quiser.</p>
 <div class="bt"><button type="button" class="cl" data-close>Fechar</button></div><div class="mdsp" aria-hidden="true"></div></dialog>
 
-<button type="button" id="chatHide" class="chathide" hidden aria-label="Esconder o chat" title="Esconder o chat">×</button><button type="button" id="chatShow" class="chatshow" hidden aria-label="Mostrar o chat Pergunte ao PCF" title="Pergunte ao PCF"><img src="/pipoca-chat.png" alt="" width="52" height="52" draggable="false"></button>
-<button type="button" id="chatFab" class="chatfab" hidden aria-label="Pergunte ao PCF: indicação personalizada"><img src="/pipoca-chat.png" alt="" width="40" height="40" draggable="false"><span class="ft">Não sei o que assistir</span></button>
+<button type="button" id="chatHide" class="chathide" hidden aria-label="Esconder o chat" title="Esconder o chat">×</button><button type="button" id="chatShow" class="chatshow" hidden aria-label="Mostrar o chat Pergunte ao PCF" title="Pergunte ao PCF"><img src="/cena/fab-poca.webp" alt="" width="52" height="52" draggable="false"></button>
+<button type="button" id="chatFab" class="chatfab" hidden aria-label="Pergunte ao PCF: indicação personalizada"><img src="/cena/fab-poca.webp" alt="" width="40" height="40" draggable="false"><span class="ft">Não sei o que assistir</span></button>
 <dialog class="md chatd" id="dChat"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Pergunte ao PCF</h3>
 <p class="chsub">Converse com o curador: conte um filme que marcou você, o que quer sentir hoje ou o que não quer ver de jeito nenhum. Ele entende o seu gosto antes de indicar.</p>
+<div class="chmodo" id="chModo" role="radiogroup" aria-label="Modo de atendimento"><button type="button" role="radio" data-modo="poca" aria-checked="true"><img src="/cena/fab-poca.webp" alt="" width="30" height="30">Modo Poca</button><button type="button" role="radio" data-modo="jao" aria-checked="false"><img src="/cena/fab-jao.webp" alt="" width="30" height="30">Modo Jão</button></div><p class="chmdh" id="chMdH"></p>
 <p class="chbal" id="chBal"></p>
 <div class="chtop" id="chTop"><button type="button" class="chtb" data-wallet id="chWal">🪙 Carteira</button><button type="button" class="chtb" data-perfil id="chPf">🎞️ Meu perfil</button><button type="button" class="chtb chnew" id="chNew" hidden>＋ Nova conversa</button><button type="button" class="chclr" id="chClr" hidden>Apagar histórico</button></div>
 <p class="chdone" id="chDone" hidden></p>
@@ -1222,5 +1232,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261208hy2"></script>
+<script type="module" src="/app.js?v=20261208md"></script>
 </body></html>
