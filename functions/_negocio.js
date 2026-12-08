@@ -125,8 +125,10 @@ export function overview(B, per) {
   const end = Math.min(per.t1, B.now) - 1, endPrev = per.prev.t1 - 1;
   const pagNow = payingNow(B).length;
   const pagEnd = per.t1 >= B.now ? pagNow : payingAt(B, end).size, pagEndPrev = payingAt(B, endPrev).size;
-  // ARPU: receita recorrente líquida dos 30 dias até o fim do período ÷ média de pagantes (início, meio, fim)
-  const arpuAt = (tEnd) => { const a = tEnd - 30 * DAY; const fl = flow(B, a, tEnd); const avg = (payingAt(B, a).size + payingAt(B, a + 15 * DAY).size + payingAt(B, tEnd - 1).size) / 3; return avg ? r2((fl.bruto - fl.taxas - fl.reembolsos - fl.estornos) / avg) : null; };
+  // ARPU (mensal): receita recorrente líquida dos 30 dias até o fim do período ÷ assinantes-mês cobrados nesses dias.
+  // Plano mensal: cada cobrança = 1 assinante por 1 mês. Dividir pela média de pagantes inflaria o valor enquanto a base cresce
+  // (quem assina no fim da janela paga o mês inteiro mas quase não entra na média).
+  const arpuAt = (tEnd) => { const fl = flow(B, tEnd - 30 * DAY, tEnd); return fl.cobrancas ? r2((fl.bruto - fl.taxas - fl.reembolsos - fl.estornos) / fl.cobrancas) : null; };
   const arpu = arpuAt(end + 1), arpuPrev = arpuAt(endPrev + 1);
   // churn mensal (90 dias) para o LTV e as projeções
   const c90 = churnMensal(B, end + 1);

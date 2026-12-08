@@ -574,7 +574,7 @@ function drawBizKpis(j) {
     ${card('👋', 'Cancelamentos', nf(K.cancelamentos.v), K.cancelamentos, 'no período', { inv: true, c: 'var(--rose)', link: '#assinantes' })}
     ${card('📉', 'Churn', pc(K.churn.v), K.churn, `${nf(K.churn.n)} de ${nf(K.churn.base)} pagantes do início ${low}`, { inv: true, c: 'var(--rose)', link: '#assinantes' })}
     ${card('🔁', 'Retenção', pc(K.retencao.v), K.retencao, 'pagantes do início que ficaram', { c: 'var(--teal)', link: '#assinantes' })}
-    ${card('💵', 'ARPU', brl2(K.arpu.v), K.arpu, 'líquido por pagante · 30 dias até o fim', { money: true, c: 'var(--teal)', link: '#financeiro' })}
+    ${card('💵', 'ARPU', brl2(K.arpu.v), K.arpu, 'líquido por assinante-mês · 30 dias até o fim', { money: true, c: 'var(--teal)', link: '#financeiro' })}
     ${card('💎', 'LTV', brl2(K.ltv.v), K.ltv, K.ltv.v == null ? (K.ltv.minimo != null ? `sem cancelamentos suficientes; já gerado em média: ${brl(K.ltv.minimo)}` : 'ainda sem pagamentos') : `líquido por mês ÷ churn mensal <span class="low">estimativa de ${K.ltv.confianca} confiança</span>`, { tag: 'estimativa', noDelta: true, c: 'var(--wine2)', link: '#financeiro' })}
     ${card('🎯', 'CAC', brl2(K.cac.v), K.cac, K.cac.custo ? `${brl(K.cac.custo)} ÷ ${nf(K.cac.novos)} ${K.cac.novos === 1 ? 'novo' : 'novos'}` : 'lance os custos de marketing no Financeiro', { money: true, inv: true, c: 'var(--rose)', link: '#financeiro' })}
     ${card('🟢', 'Ativos 7 dias', nf(K.ativos7.v), K.ativos7, 'pessoas logadas até o fim do período', { c: 'var(--teal)', link: '#metricas' })}

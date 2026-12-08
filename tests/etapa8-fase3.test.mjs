@@ -54,6 +54,7 @@ ok(K.mrr.prev === 19.98 && K.mrr.delta === 9.99 && K.mrr.deltaPct === 50, 'varia
 ok(K.novos.tipo === 'fluxo' && K.cancelamentos.v === 1 && K.cadastros.v === 3, 'fluxos do período marcados como fluxo');
 ok(K.ltv.tipo === 'estimativa' && K.ltv.confianca === 'baixa' && K.ltv.amostra === 3, 'LTV sempre como estimativa; baixa confiança com amostra pequena');
 ok(K.cac.custo === 8 && K.cac.v === 8 && K.cac.novos === 1, 'CAC: custo do mês proporcional aos dias do período (8 de 31 dias de dezembro) ÷ novos');
+ok(K.arpu.v === 6.16 && K.arpu.prev === 9.49, 'ARPU mensal = líquido ÷ cobranças (assinante-mês), sem inflar quando a base cresce');
 ok(K.ativos7.v === 2 && K.ativos30.v === 2, 'ativos 7 e 30 dias contados pelos dias logados');
 ok(K.conversao.tipo === 'coorte' && K.conversao.v === 0, 'conversão = cadastros do período que já pagaram');
 

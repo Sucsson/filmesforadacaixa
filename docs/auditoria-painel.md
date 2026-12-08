@@ -120,7 +120,7 @@ Código: `functions/_negocio.js`. Tudo em horário de Brasília, sem as contas d
 | Churn de assinantes | cancelados no período que eram pagantes no início ÷ pagantes no início |
 | Churn de receita | MRR perdido por esses cancelamentos ÷ MRR do início (igual ao de assinantes enquanto houver um só plano) |
 | Retenção | 100% − churn |
-| ARPU | líquido recebido nos 30 dias até o fim do período ÷ média de pagantes (início, meio e fim desses 30 dias) |
+| ARPU (mensal) | líquido recebido nos 30 dias até o fim do período ÷ cobranças pagas nesses dias (= assinantes-mês, plano mensal). A divisão pela média de pagantes inflava o valor com a base crescendo (quem assina no fim da janela paga o mês inteiro) |
 | LTV (estimativa) | líquido médio por cobrança ÷ churn mensal (90 dias). Sem cancelamentos, mostra o já gerado em média (líquido × meses de permanência). Baixa confiança abaixo de 30 pagantes |
 | CAC | custos de marketing do período (cada lançamento mensal entra proporcional aos dias do mês dentro do período) ÷ novos assinantes; por canal, pela origem da 1ª visita de quem assinou |
 | Recebido × previsto | recebido = cobrado no mês; previsto = pagantes no início do mês × R$ 9,99 |
