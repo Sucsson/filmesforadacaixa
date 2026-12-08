@@ -720,6 +720,10 @@ const newConv = () => { const c = (crypto.randomUUID ? crypto.randomUUID() : Str
 let CONV = LS.get('fdc:conv', '') || newConv();
 const FREECHAT = () => CH.mode === 'picks';
 const convMsgs = () => CHM.filter((m) => m.conv === CONV);
+// Assinante: depois de 3 horas parado, a conversa recomeça do zero: a IA esquece as mensagens anteriores
+// (que continuam na tela, acima de "Nova conversa", e guardadas na conta).
+const CHAT_TTL = 3 * 3600e3;
+const chFresh = () => { if (FREECHAT()) return false; /* conta grátis: a conversa é a da indicação (dúvidas sobre o filme seguem sem gastar) */ const last = CHM[CHM.length - 1], t = last && Date.parse(last.at || ''); if (Number.isFinite(t) && Date.now() - t > CHAT_TTL) { CONV = newConv(); return true; } return false; };
 const convFilm = () => { const m = convMsgs().find((x) => x.role === 'assistant' && x.films && x.films.length); return m ? m.films[0] : null; };
 const chSay = (role, html, cls = '') => { const el = document.createElement('div'); el.className = 'chm ' + role + (cls ? ' ' + cls : ''); el.innerHTML = html; chLog.append(el); chLog.scrollTop = chLog.scrollHeight; return el; };
 const chFilm = (f) => { const el = document.createElement('div'); el.className = 'chf';
@@ -859,7 +863,7 @@ const SURP = [
 ];
 function surprise(step = 0, ans = []) {
   if (!(CH.chat > 0)) { chDraw(); return; }
-  if (step === 0 && FREECHAT() && convMsgs().length) { CONV = newConv(); chDrawLog(); }
+  if (step === 0 && ((FREECHAT() && convMsgs().length) || chFresh())) { if (FREECHAT()) CONV = newConv(); chDrawLog(); }
   if (step === 0) { $('chSug').hidden = true; $('chMsg').textContent = ''; chSay('u', '🎲 Me surpreenda!'); }
   if (step === SURP.length) {
     const txt = `Me surpreenda! Hoje estou ${ans[0].toLowerCase()}, vou assistir ${ans[1].toLowerCase()}, tenho ${ans[2].toLowerCase()}, quero ${ans[3].toLowerCase()} e, sobre ser pesado: ${ans[4].toLowerCase()}. Escolha o filme ideal para mim.`;
@@ -880,11 +884,12 @@ $('chForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const t = chIn.value.trim(); if (!t) return;
   if (!(CH.chat > 0) && !(FREECHAT() && convFilm())) { chDraw(); return; }
+  if (chFresh()) chDrawLog();
   const conv = CONV;
-  CHM.push({ role: 'user', content: t, conv }); chIn.value = ''; $('chSug').hidden = true; chLog.querySelectorAll('.chnext').forEach((x) => x.remove()); chSay('u', esc(t));
+  CHM.push({ role: 'user', content: t, conv, at: new Date().toISOString() }); chIn.value = ''; $('chSug').hidden = true; chLog.querySelectorAll('.chnext').forEach((x) => x.remove()); chSay('u', esc(t));
   const wait = chSay('a', 'Procurando no catálogo…', 'w'); $('chSend').disabled = true; $('chMsg').textContent = '';
   try {
-    const hist = FREECHAT() ? CHM.filter((m) => m.conv === conv) : CHM; // conta grátis: só a conversa atual
+    const hist = CHM.filter((m) => m.conv === conv); // só a conversa atual (Nova indicação ou 3 h parado começam outra)
     const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: hist.slice(-8).map(({ role, content }) => ({ role, content })), lastClarify: CHQ, conv }) });
     const j = await r.json().catch(() => ({}));
     wait.remove();
@@ -896,7 +901,7 @@ $('chForm').addEventListener('submit', async (e) => {
       $('chMsg').textContent = r.status === 402 ? '' : r.status === 429 ? (LIM[j.error] || '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras. Volte amanhã para pedir suas indicações.') : FREECHAT() ? 'Não consegui responder agora. Nenhuma indicação foi gasta; tente de novo.' : 'Não consegui responder agora. Seu crédito não foi descontado; tente de novo.';
       chDrawLog(); chIn.value = t;
     } else {
-      CHM.push({ role: 'assistant', content: j.reply || '', films: j.films || [], conv });
+      CHM.push({ role: 'assistant', content: j.reply || '', films: j.films || [], conv, at: new Date().toISOString() });
       chSay('a', md(j.reply || '')); (j.films || []).forEach(chFilm); chNext(j.next);
       CHQ = !!j.clarify; $('chClr').hidden = false;
       CHM = CHM.slice(-60); LS.set('fdc:chat', CHM.slice(-30));

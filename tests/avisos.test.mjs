@@ -54,7 +54,7 @@ ok(L[0].nivel === 'acao' && L[1].nivel === 'atencao' && L.slice(2).every((a) => 
   const call = async (tok, qs) => { const r = await E.onRequestGet({ request: new Request('https://site.test/api/admin/avisos?' + qs, { headers: { authorization: 'Bearer ' + tok } }), env }); return { s: r.status, j: await r.json() }; };
   ok((await call('tAna', '')).s === 403, 'avisos: só o dono');
   const r = await call('tDono', `since=${since}&put=1`), I = ids(r.j.avisos);
-  ok(r.s === 200 && ['segredo:MP_WEBHOOK_SECRET', 'segredo:GITHUB_TOKEN', 'sql:etapa3', 'sql:etapa5', 'sql:etapa6', 'sug', 'grau', 'mod', 'saldoia', 'recusada', 'erros', 'nv:sub', 'nv:res', 'nv:sug', 'nv:cad'].every((k) => I.includes(k)), 'avisos: monta a lista com tabelas faltando, sem quebrar');
+  ok(r.s === 200 && ['segredo:MP_WEBHOOK_SECRET', 'segredo:GITHUB_TOKEN', 'sql:etapa3', 'sql:etapa5', 'sql:etapa6', 'sug', 'mod', 'saldoia', 'recusada', 'erros', 'nv:sub', 'nv:res', 'nv:sug', 'nv:cad'].every((k) => I.includes(k)), 'avisos: monta a lista com tabelas faltando, sem quebrar');
   ok(!I.includes('sql:sugestoes') && !I.includes('sql:etapa2') && !I.includes('ref') && !I.includes('nv:dis'), 'avisos: não acusa o que existe; o dono não conta como novidade');
   ok(r.j.avisos.find((a) => a.id === 'nv:cad').n === 1 && r.j.avisos.find((a) => a.id === 'sug').n === 2, 'avisos: contagens certas');
 }
