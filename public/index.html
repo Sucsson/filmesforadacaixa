@@ -1023,12 +1023,15 @@ body.nochat .chatfab{display:none!important}
 .novos li:has(>.fa){box-shadow:none!important;outline:1px solid transparent}
 .novos ul:has(>li>.fa)>li{filter:drop-shadow(0 6px 10px rgba(43,22,17,.16))}
 @media(max-width:899px){
-li:has(>.fa){border-radius:8px;-webkit-mask:radial-gradient(circle 10px at 0 74px,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 74px,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 10px at 0 74px,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 74px,#0000 96%,#000) right/51% 100% no-repeat}
+/* 08/12/2026: o picote do celular NÃO usa mask nem filter: com 508 cards, mask + drop-shadow em cada um estourava a memória
+   do Safari do iPhone ("Um problema ocorreu repetidamente"). Agora são dois círculos da cor do fundo nas laterais (barato). */
+li:has(>.fa){position:relative;overflow:hidden;border-radius:8px}
 li:has(>.fa)>.fa{border-bottom:2px dashed color-mix(in oklab,var(--c1) 40%,var(--card))}
-/* sem sombra cortada pela máscara: a sombra vai para um contorno suave */
-li:has(>.fa){box-shadow:none!important;outline:1px solid transparent}
-main ul:has(>li>.fa)>li{filter:drop-shadow(0 6px 10px rgba(43,22,17,.16))}
+li:has(>.fa)::before,li:has(>.fa)::after{content:"";position:absolute;top:64px;width:20px;height:20px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);pointer-events:none;z-index:1}
+li:has(>.fa)::before{left:-11px}li:has(>.fa)::after{right:-11px}
 }
+/* desenha só os cards perto da tela (o resto é calculado quando a pessoa rola): menos memória no celular */
+#list li{content-visibility:auto;contain-intrinsic-size:auto 560px}
 
 /* ===== 08/12/2026: resenha leve e moderna: topo limpo com o escritor em destaque e o texto como protagonista ===== */
 .cpost.cr{position:relative;padding:18px 20px 14px;border:1px solid var(--line);border-left:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 1px 0 rgba(0,0,0,.03),0 12px 30px -18px rgba(60,10,20,.35)}
@@ -1333,5 +1336,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261208zm"></script>
+<script type="module" src="/app.js?v=20261208mem"></script>
 </body></html>
