@@ -61,7 +61,10 @@ ok(sp.classList.contains('cr-spo') && /Contém spoiler/.test(sp.querySelector('.
 ok(!!posts[0].querySelector('[data-hype]') && !!posts[0].querySelector('[data-reply]') && !!posts[0].querySelector('[data-rep]'), 'HYPAR, responder e denunciar continuam');
 posts[0].querySelector('[data-hype]').click(); await sleep(30);
 ok(POSTS.some((p) => p.action === 'hype' && p.id === 1), 'HYPAR funciona dentro do card');
-globalThis.FAIL_HYPE = true; posts[0].querySelector('[data-hype]').click(); await sleep(30); globalThis.FAIL_HYPE = false;
+{ const hb = posts[0].querySelector('[data-hype]'); ok(hb.classList.contains('on') && hb.querySelector('b').textContent === '3', 'HYPAR responde na hora (acende e soma no toque)'); }
+const hb0 = posts[0].querySelector('[data-hype]'), st0 = hb0.classList.contains('on'), n0 = hb0.querySelector('b').textContent;
+globalThis.FAIL_HYPE = true; hb0.click(); await sleep(30); globalThis.FAIL_HYPE = false;
+ok(hb0.classList.contains('on') === st0 && hb0.querySelector('b').textContent === n0, 'HYPAR recusado: o botão volta como estava');
 { const m = posts[0].querySelector('.chmsg'); ok(m && /apelido público/.test(m.textContent) && !!m.querySelector('#cNick'), 'HYPAR recusado: explica o porquê na hora e, sem apelido, já mostra o formulário para escolher'); }
 // publicar resenha pelo card: recarrega e a contagem sobe
 const f = box.querySelector('.ced[data-kind=review]');

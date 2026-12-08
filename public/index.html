@@ -973,6 +973,9 @@ main ul:has(>li>.fa)>li{filter:drop-shadow(0 6px 10px rgba(43,22,17,.16))}
 @media(max-width:560px){.cpost.cr{padding:14px 12px 12px;border-radius:16px}.cav{width:40px;height:40px;font-size:20px}.cnick{font-size:21px}.crb{margin-top:12px;padding:14px 12px 2px 10px}.crb::before{left:6px;top:4px;font-size:44px}.cpost.cr .cb{font-size:16.5px;line-height:1.62;padding-left:18px}.rvx .cpost.cr{margin-left:-4px;margin-right:-4px}}
 .chmsg{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#fff3d1,#3a2c12);border:1px solid light-dark(#f0cf72,#6b5220);color:light-dark(#6a3d00,#ffe3a0);font-size:14px}.chmsg>p{margin:0}.chmsg .cme{margin:10px 0 0}
 .chy.pop{animation:chyPop .45s ease-out}@keyframes chyPop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.chy.pop{animation:none}}
+/* toque sem a espera de ~300 ms do iPhone nos botões da comunidade e da resenha */
+.cpost button,.cpost a,.cacts button,.cacts a,.crx,.cmb{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cacts button:active,.cacts a:active,.crx:active{transform:scale(.96)}
 /* número de resenhas no alto do card (no lugar do ano) */
 .fa .fyr.frv{display:inline-flex;align-items:baseline;gap:5px}
 .fa .fyr.frv small{font:800 11px/1 var(--cond);letter-spacing:1.4px;text-transform:uppercase;font-style:normal;opacity:.85}
@@ -1207,5 +1210,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261208hy"></script>
+<script type="module" src="/app.js?v=20261208hy2"></script>
 </body></html>

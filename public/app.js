@@ -1252,12 +1252,19 @@ async function cClick(e, ctx) {
   const art = b.closest('.cpost');
   if (b.hasAttribute('data-newtopic')) { const box = b.nextElementSibling; box.hidden = false; b.hidden = true; const f = box.querySelector('input[name=title]'); if (f) f.focus(); return; }
   if (b.dataset.hype) {
-    b.disabled = true; const { r, j } = await cSend({ action: 'hype', id: +b.dataset.hype }); b.disabled = false;
+    // 08/12/2026: resposta na hora (otimista): acende e conta no toque; o servidor confirma em segundo plano e, se recusar, volta atrás
+    if (b.dataset.busy) return;
+    const was = b.classList.contains('on'), nb = b.querySelector('b'), n0 = +nb.textContent || 0;
+    const set = (on, n) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); nb.textContent = n; };
     const old = art && art.querySelector(':scope > .chmsg'); if (old) old.remove();
-    if (r.ok) { b.classList.toggle('on', j.hyped); b.setAttribute('aria-pressed', j.hyped); b.querySelector('b').textContent = j.hypes; b.classList.remove('pop'); void b.offsetWidth; if (j.hyped) b.classList.add('pop'); return; }
-    // 08/12/2026: quando o HYPAR não passa, diz o porquê logo abaixo dos botões (antes ficava só num title invisível no celular)
+    set(!was, Math.max(0, n0 + (was ? -1 : 1))); b.classList.remove('pop'); void b.offsetWidth; if (!was) b.classList.add('pop');
+    b.dataset.busy = '1';
+    let r, j; try { ({ r, j } = await cSend({ action: 'hype', id: +b.dataset.hype })); } catch (err) { r = { ok: false, status: 0 }; j = {}; }
+    delete b.dataset.busy;
+    if (r.ok) { if (typeof j.hyped === 'boolean' && Number.isFinite(+j.hypes)) set(j.hyped, +j.hypes); return; }
+    set(was, n0); // não passou: volta como estava e explica o porquê logo abaixo dos botões
     const d = ctx.data() || {};
-    const why = r.status === 401 ? 'Entre na sua conta para dar HYPAR.' : r.status === 403 && !j.msg ? 'O HYPAR é exclusivo para assinantes.' : j.msg || 'Não consegui registrar o HYPAR agora. Tente de novo em instantes.';
+    const why = r.status === 401 ? 'Entre na sua conta para dar HYPAR.' : r.status === 403 && !j.msg ? 'O HYPAR é exclusivo para assinantes.' : r.status === 0 ? 'Sem conexão. Tente de novo em instantes.' : j.msg || 'Não consegui registrar o HYPAR agora. Tente de novo em instantes.';
     const nick = j.error === 'perfil' && d.rules ? onboardHTML({ me: { nick: '', banned: false }, rules: d.rules }) : '';
     if (art) art.querySelector('.cacts').insertAdjacentHTML('afterend', `<div class="chmsg" role="status"><p>🔥 ${esc(why)}</p>${nick}</div>`);
     return;
