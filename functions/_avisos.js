@@ -1,0 +1,80 @@
+// Central de avisos do Painel de Controle: o que precisa da ação do dono e o que aconteceu de novo.
+// montarAvisos recebe os números já levantados (veja /api/admin/avisos) e devolve a lista pronta, sem acessar nada.
+// Cada aviso: { id, nivel: 'acao' | 'atencao' | 'novidade', icone, titulo, texto, onde (âncora da seção; '' = fora do Painel), n? }
+// id é estável: o Painel lembra quais o dono já marcou como vistos (novidades) e mostra de novo se o número mudar.
+
+export const AVISOS = {
+  COBERTURA_META: 80,          // % do catálogo com "onde assistir" confirmado (meta do lançamento)
+  CHARS_POR_TOKEN: 3,          // estimativa conservadora para português
+  TOKENS_ATENCAO: 75000,       // o Haiku 5.5 cobra 5× mais acima de 100 mil tokens por pedido
+  TOKENS_ACAO: 90000,
+  SALDO_IA_MIN_USD: 1,         // saldo estimado na Anthropic abaixo disso: recarregar
+};
+
+const SEGREDOS = [
+  ['MP_ACCESS_TOKEN', 'Mercado Pago (assinaturas não abrem)'],
+  ['MP_WEBHOOK_SECRET', 'a conferência de segurança do aviso de pagamento do Mercado Pago (sem ele, o site aceita avisos sem checar a assinatura digital)'],
+  ['RESEND_API_KEY', 'envio de e-mails (link de acesso, boas-vindas, alertas)'],
+  ['ANTHROPIC_API_KEY', 'chat com IA e cards das sugestões'],
+  ['GITHUB_TOKEN', 'adicionar filmes e salvar o Grau de Feijão pelo Painel'],
+];
+// Arquivo SQL que liga cada parte (o Painel testa se a tabela/coluna existe).
+export const SQLS = [
+  ['sugestoes', 'supabase/sugestoes.sql', 'Sugestões de filmes'],
+  ['etapa1', 'supabase/etapa1.sql', 'Trilha e indicações grátis'],
+  ['etapa2', 'supabase/etapa2.sql', 'Comunidade'],
+  ['etapa2b', 'supabase/etapa2b.sql', 'Fórum da comunidade'],
+  ['etapa3', 'supabase/etapa3.sql', 'Carteira de créditos e indicação de amigos'],
+  ['etapa5', 'supabase/etapa5.sql', 'Métricas'],
+  ['etapa6', 'supabase/etapa6.sql', 'Motivo e Grau de Feijão das sugestões'],
+];
+const pl = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+export function montarAvisos(d) {
+  const A = [];
+  const add = (id, nivel, icone, titulo, texto, onde, n) => A.push({ id, nivel, icone, titulo, texto, onde, ...(n != null ? { n } : {}) });
+  const env = d.env || {};
+
+  // ---------- você precisa agir ----------
+  for (const [k, uso] of SEGREDOS) if (!env[k]) add('segredo:' + k, 'acao', '🔑', `Falta o segredo ${k} no Cloudflare`, `Ele cuida de: ${uso}. Cadastre em Cloudflare > Pages > Settings > Variables and Secrets.`, '');
+  for (const [k, arq, parte] of SQLS) if (d.sql && d.sql[k] === false) add('sql:' + k, 'acao', '🗄️', `Rode o ${arq} no Supabase`, `${parte} depende dele. Abra o Supabase > SQL Editor > New query, cole o arquivo e toque em Run (não apaga nada).`, '');
+  if (d.sugNovas > 0) add('sug', 'acao', '🫘', pl(d.sugNovas, 'sugestão de filme esperando análise', 'sugestões de filmes esperando análise'), 'Gere o card, confira o Grau de Feijão e adicione ao catálogo, ou recuse.', '#sugestoes', d.sugNovas);
+  if (d.grauPendentes > 0) add('grau', d.grauPublicados ? 'atencao' : 'acao', '🌶️', `${pl(d.grauPendentes, 'filme', 'filmes')} sem Grau de Feijão publicado`, d.grauPublicados ? 'O selo só aparece no card depois da sua revisão.' : 'A IA já propôs as notas. Nenhum selo aparece no site até você revisar e salvar.', '#grau', d.grauPendentes);
+  if (d.moderacao > 0) add('mod', 'acao', '🚩', `${pl(d.moderacao, 'publicação', 'publicações')} da comunidade para moderar`, 'Denunciadas ou ocultadas automaticamente: decida se mantém, restaura ou remove.', '#comunidade', d.moderacao);
+  if (d.indicacoes > 0) add('ref', 'acao', '🤝', `${pl(d.indicacoes, 'indicação de amigo pendente', 'indicações de amigos pendentes')}`, 'Passaram do teto do mês: aprovar concede os créditos, recusar não concede.', '#creditos', d.indicacoes);
+  if (d.saldoIA != null && d.saldoIA < AVISOS.SALDO_IA_MIN_USD) add('saldoia', 'acao', '💳', 'Saldo da IA (Anthropic) quase no fim', `Estimativa: US$ ${Math.max(0, d.saldoIA).toFixed(2).replace('.', ',')} restantes. Sem saldo, o chat e os cards param. Recarregue em console.anthropic.com e atualize o valor em Chat com IA.`, '#chat');
+
+  if (d.erros && d.erros.length) {
+    const nome = { erro_chat: 'chat com IA', erro_webhook: 'aviso de pagamento do Mercado Pago', erro_reembolso: 'devolução de cobrança' };
+    const tipos = [...new Set(d.erros.map((e) => nome[e.kind] || e.kind))];
+    add('erros', 'acao', '🛠️', `${pl(d.erros.length, 'erro', 'erros')} no sistema nos últimos 7 dias`, `Onde: ${tipos.join(', ')}. Último: ${d.erros[0].detail || 'sem detalhe'}. Se repetir, me mande este aviso.`, d.erros.some((e) => e.kind !== 'erro_chat') ? '#financeiro' : '#chat', d.erros.length);
+  }
+  if (d.recusadas > 0) add('recusada', 'acao', '💳', `${pl(d.recusadas, 'cobrança recusada', 'cobranças recusadas')} no cartão (7 dias)`, 'O Mercado Pago tenta de novo sozinho; se continuar, vale avisar a pessoa para trocar o cartão.', '#assinaturas', d.recusadas);
+  // ---------- atenção ----------
+  if (d.vod) {
+    const { divergente = 0, vencido = 0 } = d.vod.counts || {};
+    if (divergente) add('vod:div', 'acao', '⚠️', `${pl(divergente, 'filme', 'filmes')} com "onde assistir" divergente`, 'Fontes diferentes dizem coisas diferentes: confira e corrija.', '#vod', divergente);
+    if (vencido) add('vod:venc', 'atencao', '🎞️', `${pl(vencido, 'filme', 'filmes')} com "onde assistir" vencido`, 'A conferência passou de 30 dias e o filme saiu do filtro. Mande a lista para a nova conferência.', '#vod', vencido);
+    if (d.vod.coverage < AVISOS.COBERTURA_META) add('vod:meta', 'atencao', '🎯', `Cobertura de "onde assistir": ${String(d.vod.coverage).replace('.', ',')}%`, `A meta para o lançamento é ${AVISOS.COBERTURA_META}% do catálogo com plataforma confirmada.`, '#vod');
+  }
+  if (d.bloqueios > 0) add('bloqueio', 'atencao', '🚫', `${pl(d.bloqueios, 'pessoa teve', 'pessoas tiveram')} o chat pausado por abuso (7 dias)`, 'O chat volta sozinho em 24 h. Veja se é caso de suspender a conta.', '#chat', d.bloqueios);
+  if (d.vencendo > 0) add('venc', 'atencao', '⏳', `${pl(d.vencendo, 'acesso vence', 'acessos vencem')} em até 5 dias`, 'Cortesias e assinaturas sem renovação confirmada. Veja se precisa estender alguma cortesia.', '#assinaturas', d.vencendo);
+  if (d.prefixoChars) {
+    const tk = Math.round(d.prefixoChars / AVISOS.CHARS_POR_TOKEN);
+    if (tk >= AVISOS.TOKENS_ATENCAO) add('prefixo', tk >= AVISOS.TOKENS_ACAO ? 'acao' : 'atencao', '📏', 'O texto fixo do chat está perto do limite de 100 mil tokens', `Estimativa: ${Math.round(tk / 1000)} mil tokens por pedido. Acima de 100 mil, o Haiku 5.5 cobra 5× mais. Peça para enxugar o catálogo enviado ao chat.`, '#chat');
+  }
+
+  // ---------- novidades desde a sua última visita ----------
+  const nv = d.novidades || {};
+  if (nv.assinaturas > 0) add('nv:sub', 'novidade', '🎉', pl(nv.assinaturas, 'assinatura nova', 'assinaturas novas'), 'Desde a sua última visita.', '#assinaturas', nv.assinaturas);
+  if (nv.cancelamentos > 0) add('nv:canc', 'novidade', '👋', pl(nv.cancelamentos, 'assinatura cancelada ou pausada', 'assinaturas canceladas ou pausadas'), 'Desde a sua última visita. O acesso continua até o fim do período pago.', '#assinaturas', nv.cancelamentos);
+  if (nv.renovacoes > 0) add('nv:ren', 'novidade', '🔁', pl(nv.renovacoes, 'renovação mensal paga', 'renovações mensais pagas'), 'Desde a sua última visita.', '#financeiro', nv.renovacoes);
+  if (nv.reembolsos > 0) add('nv:reemb', 'novidade', '↩️', pl(nv.reembolsos, 'cobrança devolvida', 'cobranças devolvidas'), 'Desde a sua última visita.', '#financeiro', nv.reembolsos);
+  if (nv.resenhas > 0) add('nv:res', 'novidade', '✍️', pl(nv.resenhas, 'resenha nova', 'resenhas novas'), 'Desde a sua última visita.', '#comunidade', nv.resenhas);
+  if (nv.discussoes > 0) add('nv:dis', 'novidade', '💬', pl(nv.discussoes, 'discussão ou resposta nova', 'discussões e respostas novas'), 'Desde a sua última visita.', '#comunidade', nv.discussoes);
+  if (nv.sugestoes > 0) add('nv:sug', 'novidade', '🫘', pl(nv.sugestoes, 'sugestão de filme recebida', 'sugestões de filmes recebidas'), 'Desde a sua última visita.', '#sugestoes', nv.sugestoes);
+  if (nv.cadastros > 0) add('nv:cad', 'novidade', '👥', pl(nv.cadastros, 'cadastro novo', 'cadastros novos'), 'Desde a sua última visita.', '#leads', nv.cadastros);
+
+  const ord = { acao: 0, atencao: 1, novidade: 2 };
+  return A.sort((a, b) => ord[a.nivel] - ord[b.nivel]);
+}

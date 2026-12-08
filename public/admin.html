@@ -149,6 +149,15 @@ main{max-width:none}
 #sugCard .orow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px) 44px;gap:8px;align-items:center;margin-bottom:8px}#sugCard .orow select{min-width:0;padding:0 8px}#sugCard .orow .rmo{margin:0;min-height:44px;width:44px;padding:0;background:var(--card2);color:var(--soft);border:1px solid var(--line)}@media(max-width:520px){#sugCard .orow{grid-template-columns:minmax(0,1fr) 44px}#sugCard .orow select[data-o=s]{grid-column:1/-1}#sugCard .orow{margin-bottom:16px}}#sugCard .addo{margin:0 0 4px;min-height:36px;padding:0 13px;font-size:12.5px;background:var(--card2);color:var(--ink);border:1px solid var(--line)}
 #sugCard .addf{background:var(--bg2);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin-bottom:4px}#sugCard .addf h2{margin-top:0}
 .top .acts{display:flex;gap:8px;flex-wrap:wrap}
+/* Avisos */
+.bell{position:relative}.bell b{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--wine2);color:#fff;font:700 11.5px/20px Inter,sans-serif;text-align:center;box-sizing:border-box}
+#avCard .avl{list-style:none;margin:0;padding:0;display:grid;gap:8px}#avCard .av{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+#avCard .av>i{font-style:normal;font-size:22px;line-height:1.2;text-align:center}#avCard .av b{display:block;font:600 15px/1.35 Inter,sans-serif;color:var(--ink)}#avCard .av p{margin:3px 0 0;font-size:13px;line-height:1.45;color:var(--soft)}
+#avCard .av.acao{border-color:rgba(200,40,58,.55);background:linear-gradient(90deg,rgba(200,40,58,.16),var(--card2) 60%)}#avCard .av.atencao{border-color:rgba(240,196,60,.45);background:linear-gradient(90deg,rgba(240,196,60,.10),var(--card2) 60%)}#avCard .av.novidade{border-color:rgba(79,163,168,.45)}
+#avCard .avb{display:flex;flex-direction:column;gap:6px;align-items:flex-end}#avCard .avb a,#avCard .avb button{margin:0;min-height:34px;padding:0 12px;font-size:12.5px;white-space:nowrap;border-radius:10px;display:inline-flex;align-items:center}#avCard .avb a{background:var(--gold);color:#1a1205;text-decoration:none;font-weight:700}#avCard .avb button{background:transparent;color:var(--mute);border:1px solid var(--line)}
+#avCard .avh{margin:14px 0 6px;font:700 12px Inter,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute)}#avCard .avh:first-child{margin-top:0}
+#avCard .avok{padding:14px;border-radius:14px;background:rgba(63,179,127,.1);border:1px solid rgba(63,179,127,.4);color:var(--ink)}
+@media(max-width:560px){#avCard .av{grid-template-columns:28px minmax(0,1fr)}#avCard .avb{grid-column:2;flex-direction:row;align-items:center}}
 /* Grau de Feijão */
 #grauCard .gtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}#grauCard .gtools input{flex:1 1 220px;margin:0}#grauCard .gtools button{margin:0;min-height:38px;padding:0 13px;font-size:12.5px}
 #grauCard [data-gt][aria-pressed=true]{background:rgba(240,196,60,.14);color:var(--gold2);border-color:var(--gold)}
@@ -162,14 +171,14 @@ main{max-width:none}
 <div class="drawer" id="drawer"><div class="dhead"><b>Menu</b><button type="button" class="mclose" id="menuX" aria-label="Fechar menu">✕</button></div>
 <a class="back" href="/">← Voltar ao site</a>
 <nav class="nav" id="nav" aria-label="Seções do painel">
-<p class="ng">Geral</p><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
+<p class="ng">Geral</p><a href="#avisos"><i>🔔</i>Avisos</a><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
 <p class="ng">Dinheiro</p><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#creditos"><i>🪙</i>Créditos</a>
 <p class="ng">Pessoas</p><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a>
 <p class="ng">Acervo</p><a href="#sugestoes"><i>🫘</i>Sugestões</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><a href="#vod"><i>🎞️</i>Onde assistir</a>
 <p class="ng">Ações rápidas</p><a href="#ferramentas"><i>🎁</i>Cortesias e créditos</a></nav></div>
 </aside><div class="scrim" id="scrim" hidden></div>
 <main>
-<div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><a class="btn" href="/" id="backSite">← Voltar ao site</a><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
+<div class="top"><div><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p></div><div class="acts"><a class="btn bell" href="#avisos" id="bell" aria-label="Avisos">🔔<b id="bellN" hidden></b></a><a class="btn" href="/" id="backSite">← Voltar ao site</a><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></div>
 <div id="app"><p class="empty">Carregando…</p></div>
 </main></div>
 <script type="module">
@@ -485,6 +494,30 @@ function toast(msg) {
   let t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
   t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 4500);
 }
+// 🔔 Avisos (functions/api/admin/avisos.js + functions/_avisos.js): o que precisa de você e as novidades desde a última visita.
+// No navegador ficam: a última visita (para as novidades) e os avisos dispensados (voltam se o número mudar).
+const AV_LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let AV_SINCE = null;
+async function drawAvisos() {
+  const el = document.getElementById('avCard'); if (!el) return;
+  if (AV_SINCE == null) { AV_SINCE = AV_LS.get('fdc:avSeen', ''); AV_LS.set('fdc:avSeen', new Date().toISOString()); } // novidades = desde a visita anterior
+  let put = 5; try { put = +localStorage.getItem('fdc:aiput') || 5; } catch (e) {}
+  const j = await fetch(`/api/admin/avisos?since=${encodeURIComponent(AV_SINCE)}&put=${put}`, { headers: H }).then((x) => x.json()).catch(() => null);
+  if (!j || !j.avisos) { el.innerHTML = '<p class="msg">Não consegui carregar os avisos agora. Toque em ↻ Atualizar.</p>'; return; }
+  const off = AV_LS.get('fdc:avOff', {}); // { id: n dispensado }
+  const keyN = (a) => String(a.n ?? 1);
+  const vis = j.avisos.filter((a) => off[a.id] !== keyN(a));
+  const nAcao = vis.filter((a) => a.nivel === 'acao').length;
+  const bn = document.getElementById('bellN'); bn.hidden = !vis.length; bn.textContent = vis.length; bn.style.background = nAcao ? '' : 'var(--teal)';
+  document.getElementById('bell').title = nAcao ? `${nAcao} aviso(s) pedem sua ação` : vis.length ? 'Novidades' : 'Nenhum aviso';
+  const grupo = (nivel, t) => { const L = vis.filter((a) => a.nivel === nivel); return L.length ? `<p class="avh">${t}</p><ul class="avl">${L.map((a) => `<li class="av ${a.nivel}"><i aria-hidden="true">${a.icone}</i><div><b>${esc(a.titulo)}</b><p>${esc(a.texto)}</p></div><div class="avb">${a.onde ? `<a href="${esc(a.onde)}">Ir para →</a>` : ''}<button type="button" data-avx="${esc(a.id)}" data-n="${esc(keyN(a))}">${a.nivel === 'novidade' ? 'Visto' : 'Dispensar'}</button></div></li>`).join('')}</ul>` : ''; };
+  const desde = AV_SINCE ? new Date(AV_SINCE).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'as últimas 24 h';
+  const dispensados = j.avisos.length - vis.length;
+  el.innerHTML = (vis.length ? grupo('acao', '⚡ Precisa de você') + grupo('atencao', '👀 Fique de olho') + grupo('novidade', `✨ Novidades desde ${AV_SINCE ? 'a sua última visita (' + desde + ')' : desde}`) : '<div class="avok">✅ Tudo em ordem. Nenhum aviso agora.</div>')
+    + (dispensados ? `<p class="msg" style="margin-top:10px">${dispensados} dispensado(s). <button type="button" class="lnk" id="avAll" style="margin:0;min-height:0;padding:0;background:none;border:0;color:var(--gold2);text-decoration:underline;font-size:inherit">Mostrar de novo</button></p>` : '');
+  el.querySelectorAll('[data-avx]').forEach((b) => b.onclick = () => { const o = AV_LS.get('fdc:avOff', {}); o[b.dataset.avx] = b.dataset.n; AV_LS.set('fdc:avOff', o); drawAvisos(); });
+  const all = document.getElementById('avAll'); if (all) all.onclick = () => { AV_LS.set('fdc:avOff', {}); drawAvisos(); };
+}
 // Grau de Feijão (functions/api/admin/feijao.js): a IA propôs uma nota de 1 a 10 para cada filme; só a nota publicada aparece no site.
 let GR = null, GR_TAB = 'rev', GR_Q = ''; const GR_DIRTY = new Map();
 async function drawGrau(reload = true) {
@@ -639,7 +672,8 @@ async function load(openGift = false) {
   const paying = act.filter((x) => x.status === 'authorized'), L = Array.isArray(ld) ? ld : [], curM = mkey(new Date().toISOString());
   const novos = L.filter((x) => mkey(x.created_at) === curM).length, conv = L.length ? (paying.length / L.length) * 100 : 0;
   const kpi = (icon, k, v, d, c, hl) => `<div class="kpi${hl ? ' hl' : ''}" style="--c:${c}"><div class="k"><i>${icon}</i>${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
-  app.innerHTML = `<section class="sec" id="visao"><div class="kpis">
+  app.innerHTML = `<section class="sec" id="avisos"><div class="sech"><h2>🔔 Avisos</h2><span>o que precisa de você e as novidades</span></div><div class="card" id="avCard"><p class="msg">Carregando…</p></div></section>
+  <section class="sec" id="visao"><div class="kpis">
   ${kpi('💳', 'Assinantes pagantes', paying.length, `${soon.length ? '<b>' + soon.length + '</b> ' + (soon.length === 1 ? 'vence' : 'vencem') + ' em 5 dias' : 'nenhum vencendo em 5 dias'}`, 'var(--green)', true)}
   ${kpi('📈', 'Receita mensal recorrente', brl(paying.length * 9.99), 'estimada · R$ 9,99 por assinante', 'var(--gold)')}
   ${kpi('💰', 'Receita total', brl(gross), `líquido <b>${brl(netAll)}</b>`, 'var(--gold)')}
@@ -671,7 +705,7 @@ async function load(openGift = false) {
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod(); drawVod(); drawSug(); drawGrau(); drawMet(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawMet(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';

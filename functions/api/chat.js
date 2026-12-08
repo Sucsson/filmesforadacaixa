@@ -65,6 +65,8 @@ Linhas finais (sempre, nesta ordem, cada uma numa linha própria):
 - A ÚLTIMA linha deve ser exatamente: FILMES: seguido dos números dos filmes indicados, separados por vírgula (ex.: FILMES: 12, 87). Se não indicar nenhum, escreva FILMES: nenhum.
 
 Cada linha do catálogo: número | título | título original | país | gêneros | duração | nota IMDb | bom para | o que tem de fora do óbvio | sinopse.`;
+// Tamanho do texto fixo que vai em toda chamada (o Painel avisa quando se aproxima dos 100 mil tokens, onde o Haiku 5.5 cobra 5× mais).
+export const PREFIXO_CHARS = INSTRUCTIONS.length + FDC_TEXT.length + CATALOG_TEXT.length;
 
 // Acha os filmes citados na conversa, para mandar a ficha deles junto.
 const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
