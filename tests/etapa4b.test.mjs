@@ -51,7 +51,7 @@ for (const f of ['admin.html', 'termos.html']) ok(/favicon/.test(fs.readFileSync
 
 // ---------- interface ----------
 const page = fs.readFileSync(P + '/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '');
-const app = fs.readFileSync(P + '/app.js', 'utf8').replace(/^import \{ createClient \}.*$/m, 'const createClient = () => window.__sb;');
+const app = fs.readFileSync(P + '/app.js', 'utf8').replace(/^const SB_LIB = .*$/m, 'const SB_LIB = async () => () => window.__sb;');
 const dom = new JSDOM(page, { url: 'https://pipocacomfeijao.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
 const w = dom.window;
 w.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'tok', user: { id: 'u1', email: 'sub@ex.com' } } } }), onAuthStateChange() {}, signOut: async () => {} }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }), upsert: async () => ({}) }) };

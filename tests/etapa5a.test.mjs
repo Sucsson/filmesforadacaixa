@@ -96,7 +96,7 @@ const page2 = html.replace(/<script type="module"[^>]*><\/script>/, '');
 ok(/<div class="fkey"[\s\S]*?<\/div>\s*<select id="onde"/.test(page2) && /<div class="fmore" id="fmore"[^>]*>\s*<select id="cont"/.test(page2), 'filtro "Onde assistir" fica nos filtros principais; continentes dentro de "Filtros avançados"');
 
 const page = html.replace(/<script type="module"[^>]*><\/script>/, '');
-const appJs = app.replace(/^import \{ createClient \}.*$/m, 'const createClient = () => window.__sb;');
+const appJs = app.replace(/^const SB_LIB = .*$/m, 'const SB_LIB = async () => () => window.__sb;');
 const dom = new JSDOM(page, { url: 'https://pipocacomfeijao.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
 const w = dom.window;
 w.__sb = { auth: { getSession: async () => ({ data: { session: { access_token: 'tok', user: { id: 'u1', email: 'sub@ex.com' } } } }), onAuthStateChange() {}, signOut: async () => {} }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }), upsert: async () => ({}) }) };

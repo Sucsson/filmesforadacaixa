@@ -74,7 +74,7 @@ ok(/Métricas de uso/.test(fs.readFileSync(P + '/termos.html', 'utf8')), 'Polít
 // ---------- site (jsdom) ----------
 async function site(url, sess, ua) {
   const page = fs.readFileSync(P + '/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '');
-  const app = fs.readFileSync(P + '/app.js', 'utf8').replace(/^import \{ createClient \}.*$/m, 'const createClient = () => window.__sb;');
+  const app = fs.readFileSync(P + '/app.js', 'utf8').replace(/^const SB_LIB = .*$/m, 'const SB_LIB = async () => () => window.__sb;');
   const dom = new JSDOM(page, { url, runScripts: 'outside-only', pretendToBeVisual: true, beforeParse: (win) => Object.defineProperty(win.navigator, 'userAgent', { get: () => ua || 'Mozilla/5.0 (iPhone) Safari' }) });
   const w = dom.window, sent = [];
   w.__sb = { auth: { getSession: async () => ({ data: { session: sess } }), onAuthStateChange() {}, signOut: async () => {}, refreshSession: async () => ({ data: { session: null } }) }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }), upsert: async () => ({}) }) };

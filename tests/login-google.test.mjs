@@ -19,7 +19,7 @@ ok((await (await cfgMod.onRequestGet({ env })).json()).google === false, 'config
 
 // ---------- interface ----------
 const html = fs.readFileSync(ROOT + '/public/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '');
-const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8').replace(/^import \{ createClient \}.*$/m, 'const createClient = () => window.__sb;');
+const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8').replace(/^const SB_LIB = .*$/m, 'const SB_LIB = async () => () => window.__sb;');
 const UAS = {
   chromeAndroid: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36',
   safariIphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',

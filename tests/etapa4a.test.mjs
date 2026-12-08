@@ -65,7 +65,7 @@ ok(/Recém Adicionados do Mês/.test(FDC_TEXT) && /Adaptação literária/.test(
 
 // ---------- interface (jsdom) ----------
 const html = fs.readFileSync(ROOT + '/public/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '');
-const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8').replace(/^import \{ createClient \}.*$/m, 'const createClient = () => window.__sb;');
+const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8').replace(/^const SB_LIB = .*$/m, 'const SB_LIB = async () => () => window.__sb;');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const day = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
 async function page(catRows, me = { loggedIn: true, active: true, email: 'sub@ex.com' }) {

@@ -1,4 +1,6 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// Biblioteca de login carregada só quando precisa (08/12/2026): antes, o import no topo travava o app.js inteiro até a CDN responder,
+// e a página aparecia como visitante por alguns instantes ao atualizar.
+const SB_LIB = () => import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then((m) => m.createClient);
 
 // ---------- utilidades ----------
 if (location.hostname.endsWith('.pages.dev')) location.replace('https://pipocacomfeijao.com.br' + location.pathname + location.search + location.hash);
@@ -83,7 +85,7 @@ function track(k, s = 0, r = '') {
   } catch (e) {}
 }
 async function initSupabase() {
-  const cfg = await fetch('/api/config').then((r) => r.json());
+  const [cfg, createClient] = await Promise.all([fetch('/api/config').then((r) => r.json()), SB_LIB()]);
   CH.on = cfg.chat !== false; $('chatFab').hidden = !CH.on; if (cfg.rewards) RWD = cfg.rewards;
   GCID = cfg.googleClientId || '';
   GOOGLE = !!cfg.google && !IN_APP; document.querySelectorAll('[data-gsi]').forEach((x) => { x.hidden = !GOOGLE; });
@@ -1473,6 +1475,7 @@ $('trBack').addEventListener('click', () => {
 });
 
 function setMode() {
+  document.body.classList.remove('pre'); // estado de login já aplicado (ver script no início do index.html)
   const full = FULL();
   document.body.classList.toggle('guest', !full);
   document.body.classList.toggle('admin', !!ME.admin);

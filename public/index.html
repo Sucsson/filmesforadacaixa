@@ -1034,9 +1034,12 @@ dialog.md.apoio{max-width:620px;width:calc(100% - 24px)}
 /* 6F: a rolagem da conversa não passa para a página */
 .chlog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 dialog.md.chatd{overscroll-behavior:contain}
+
+/* enquanto o app.js não confirma o login salvo: esconde "Entrar" e o herói de visitante */
+body.pre #entrar,body.pre #hero{visibility:hidden}
 </style>
 </head>
-<body class="guest visitor"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
+<body class="guest visitor"><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
 <header>
   <div class="hd"><div><h1 class="logo" aria-label="Pipoca com Feijão"><span aria-hidden="true"><span class="l1">Pipoca</span> <span class="l2"><em>c<svg class="reel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="currentColor"/><circle cx="20" cy="20" r="3.4" fill="#6c0f16"/><circle cx="20" cy="9.5" r="5" fill="#6c0f16"/><circle cx="20" cy="30.5" r="5" fill="#6c0f16"/><circle cx="9.5" cy="20" r="5" fill="#6c0f16"/><circle cx="30.5" cy="20" r="5" fill="#6c0f16"/></svg>m</em> Feijão</span></span><svg class="brush" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9C60 4 150 2 296 6C220 8 120 10 30 12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></h1>
   <p class="sub"><span>Pra quem <i>já enjoou</i> de feijão com arroz</span> <span>e quer ir <i>além</i> da pipoca com sal</span></p><span class="capa" role="img" aria-label="Os mascotes do Pipoca com Feijão: a pipoca com fone e claquete e o feijão com cachecol segurando um rolo de filme"><img class="cpf" src="/cena/feijao.webp?v=1" alt="" width="700" height="560"><img class="cpp" src="/cena/pipoca.webp?v=1" alt="" width="700" height="560"></span></div></div>
@@ -1173,5 +1176,5 @@ dialog.md.chatd{overscroll-behavior:contain}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261208gf3"></script>
+<script type="module" src="/app.js?v=20261208lg"></script>
 </body></html>

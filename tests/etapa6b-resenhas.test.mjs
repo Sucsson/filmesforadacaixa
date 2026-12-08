@@ -10,7 +10,7 @@ const CATALOG = (await import(F + '/_catalog.js')).default;
 const rows = CATALOG.slice(0, 12).map((d) => [...d, '', 'E', '', '', '', '', '', '', '', [], 7]);
 const T0 = rows[2][0];
 const html = fs.readFileSync(ROOT + '/public/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '');
-const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8').replace(/^import \{ createClient \}.*$/m, 'const createClient = () => window.__sb;');
+const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8').replace(/^const SB_LIB = .*$/m, 'const SB_LIB = async () => () => window.__sb;');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rev = (id, o = {}) => ({ id, nick: 'ana', film: T0, kind: 'review', body: 'Uma resenha longa o bastante sobre o filme, com impressões e cenas marcantes. '.repeat(2), spoiler: false, hypes: 2, at: new Date().toISOString(), mine: false, hyped: false, replies: 0, answers: [], ...o });
 let FILM = { me: { nick: 'eu', banned: false }, rules: ['seja gentil'], cfg: { REVIEW_MIN: 80 }, film: { t: T0 }, reviews: [rev(1), rev(2, { spoiler: true, body: 'O final revela que tudo era um sonho. '.repeat(3) })], topics: [{ id: 9, title: 'Teoria do final', nick: 'bia', film: T0, replies: 1, at: new Date().toISOString(), body: 'x' }] };

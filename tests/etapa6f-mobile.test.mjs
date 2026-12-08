@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom';
 import fs from 'fs';
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const html = fs.readFileSync(ROOT + '/public/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '');
-const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8').replace(/^import \{ createClient \}.*$/m, 'const createClient = () => window.__sb;');
+const app = fs.readFileSync(ROOT + '/public/app.js', 'utf8').replace(/^const SB_LIB = .*$/m, 'const SB_LIB = async () => () => window.__sb;');
 const dom = new JSDOM(html, { url: 'https://pipocacomfeijao.com.br/?ref=abcd2345', runScripts: 'outside-only', pretendToBeVisual: true });
 const w = dom.window;
 const SUG = (await import(ROOT + '/functions/_fdc.js')).SUGGESTIONS;
