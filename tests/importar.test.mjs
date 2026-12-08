@@ -38,6 +38,7 @@ ok(I.aplicarOnde(ONDE, [], 'Gemini', '2026-12-08').text === ONDE, 'sem mudanças
 const { vodStatus } = await import(ROOT + '/functions/_vod.js');
 ok(vodStatus('Perfect Blue (1997)', Date.parse('2026-12-08T12:00:00-03:00'), obj).st === 'confirmado' && vodStatus('Pi (1998)', Date.parse('2026-12-08T12:00:00-03:00'), obj).st === 'nao_confirmado', 'o site passa a mostrar o filme confirmado (e o "não encontrado" como sem confirmação)');
 ok(['Sem streaming no Brasil', 'Não disponível no Brasil', 'Indisponível', 'Nenhuma plataforma', 'não encontrado', 'N/A'].every((t) => I.lerPlataformas(t).nenhuma) && !I.lerPlataformas('Netflix').nenhuma, 'entende os jeitos de dizer "nenhuma plataforma" (ex.: Sem streaming no Brasil)');
+ok(I.previa('PCF-IMPORT v1 ONDE\nPi (1998) | MUBI | 2026-12-08 | —\nFim dos Tempos (2008) | Netflix | 2026-12-08 | —\nRubber (2010) | não encontrado | 2026-12-08 | —\nFIM').onde.length === 3, 'título que começa com "Fim" não encerra o bloco (só a linha FIM sozinha)');
 ok(I.previa('sem bloco nenhum').blocos === 0, 'texto sem bloco: nada');
 ok(I.lerPlataformas('Apple TV+ (compra); Globo Play; YouTube Filmes (grátis)').ok.map((p) => p.s + ':' + p.t).join() === 'Apple TV:compra,Globoplay:assinatura,YouTube:gratis', 'mais apelidos de plataformas');
 

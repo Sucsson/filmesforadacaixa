@@ -49,7 +49,7 @@ export function lerBlocos(texto) {
     const h = /^PCF-IMPORT\s+v1(\s+ONDE)?\b/i.exec(l);
     if (h) { cur = { tipo: h[1] ? 'onde' : 'filmes', linhas: [] }; blocos.push(cur); continue; }
     if (!cur) continue;
-    if (/^FIM\b/i.test(l)) { cur = null; continue; }
+    if (/^FIM\.?$/i.test(l)) { cur = null; continue; } // só a palavra sozinha: "Fim dos Tempos (2008)" é um filme
     if (!l.includes('|')) continue;
     const cols = l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
     if (linhaHeader(cols) || cols.every((c) => /^:?-{2,}:?$/.test(c) || !c)) continue;
