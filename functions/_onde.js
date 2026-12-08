@@ -426,7 +426,7 @@ export default {
   "Four Lions (2010)": {"at":"2026-12-07","br":[{"s":"Prime Video","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Filmelier Plus","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Free Guy: Assumindo o Controle (2021)": {"at":"2026-12-07","br":[{"s":"Disney+","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Ficção Americana (2023)": {"at":"2026-12-08","br":[],"nota":"Claude conferiu em 08/12/2026: Não achado no Prime Video nem na MUBI"},
-  "A Morte Lhe Cai Bem (1992)": {"at":"2026-12-08","br":[{"s":"Telecine","t":"assinatura","src":"Gemini (importado pelo Painel em 08/12/2026)"}],"div":"Fontes discordam (08/12/2026): Gemini: nenhuma · antes (Claude, na página da plataforma): Telecine"},
+  "A Morte Lhe Cai Bem (1992)": {"at":"2026-12-08","br":[{"s":"Telecine","t":"assinatura","src":"Conferido pelo dono no Painel (08/12/2026)"},{"s":"Prime Video","t":"assinatura","src":"Conferido pelo dono no Painel (08/12/2026)"},{"s":"Apple TV","t":"assinatura","src":"Conferido pelo dono no Painel (08/12/2026)"},{"s":"Claro tv+","t":"assinatura","src":"Conferido pelo dono no Painel (08/12/2026)"}],"nota":"Antes: Fontes discordam (08/12/2026): Gemini: nenhuma · antes (Claude, na página da plataforma): Telecine"},
   "O Jantar dos Malas (1998)": {"at":"2026-12-08","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Os Visitantes (1993)": {"at":"2026-12-08","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Kung Fu Futebol Clube (2001)": {"at":"2026-12-07","br":[{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
