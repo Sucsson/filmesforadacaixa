@@ -1110,8 +1110,8 @@ function postHTML(p, o = {}) {
 // Resenha (08/12/2026): quem escreveu em destaque e o texto já aberto para ler. Um toque no card abre o texto inteiro
 // (e revela o spoiler, quando o autor marcou). Sem "Ler completa".
 function reviewHTML(p, o = {}) {
-  const spo = p.spoiler && !p.mine, longo = p.body.length > 520;
-  const fecha = spo || longo;
+  // 08/12/2026: "Contém spoiler" é uma etiqueta logo abaixo do apelido (o texto fica aberto); só a resenha longa fica recolhida até o toque
+  const longo = p.body.length > 520, fecha = longo;
   const film = o.film && p.film ? ` sobre <a class="crf" href="${fhash(p.film)}">${esc(ctitle(p.film))}</a>` : '';
   const hy = `<button type="button" class="chy${p.hyped ? ' on' : ''}" data-hype="${p.id}" ${p.mine ? 'disabled title="Sua resenha"' : ''} aria-pressed="${p.hyped}">🔥 HYPAR <b>${p.hypes}</b></button>`;
   const acts = [hy,
@@ -1120,10 +1120,11 @@ function reviewHTML(p, o = {}) {
     p.mine ? `<button type="button" class="cbt" data-edit="${p.id}">Editar</button><button type="button" class="cbt" data-del="${p.id}">Excluir</button>` : `<button type="button" class="cbt cdn" data-rep="${p.id}">Denunciar</button>`,
   ].join('');
   const ini = esc(String(p.nick || '?').charAt(0).toUpperCase());
-  return `<article class="cpost review cr${fecha ? ' cr-fecha' : ''}${spo ? ' cr-spo' : ''}${longo ? ' cr-longo' : ''}" data-id="${p.id}">`
-    + `<div class="crau"><a class="cav" href="${ahash(p.nick)}" aria-hidden="true" tabindex="-1">${ini}</a><div class="crw2"><a class="cnick" href="${ahash(p.nick)}">@${esc(p.nick)}</a><p class="crm">✍️ resenha${film} · ${when(p.at)}${p.edited ? ' · editado' : ''}</p></div></div>`
-    + `<div class="crb"><p class="cb">${p.spoiler && p.mine ? '<span class="ctag">spoiler</span> ' : ''}${esc(p.body)}</p>`
-    + (fecha ? `<button type="button" class="crx" data-cropen aria-expanded="false">${spo ? '⚠️ Contém spoiler · toque no card para ler' : 'Toque no card para ler tudo ▾'}</button>` : '') + '</div>'
+  const tags = (p.spoiler ? '<span class="crtag spo">⚠️ Contém spoiler</span>' : '') + (p.mine ? '<span class="crtag eu">Sua resenha</span>' : '');
+  return `<article class="cpost review cr${fecha ? ' cr-fecha cr-longo' : ''}${p.spoiler ? ' cr-spo' : ''}" data-id="${p.id}">`
+    + `<div class="crau"><a class="cav" href="${ahash(p.nick)}" aria-hidden="true" tabindex="-1">${ini}</a><div class="crw2"><a class="cnick" href="${ahash(p.nick)}">@${esc(p.nick)}</a>${tags ? `<p class="crtags">${tags}</p>` : ''}<p class="crm">✍️ resenha${film} · ${when(p.at)}${p.edited ? ' · editado' : ''}</p></div></div>`
+    + `<div class="crb"><p class="cb">${esc(p.body)}</p>`
+    + (fecha ? '<button type="button" class="crx" data-cropen aria-expanded="false">Toque no card para ler tudo ▾</button>' : '') + '</div>'
     + `<div class="cacts">${acts}</div>`
     + (o.answers && o.answers.length ? `<div class="cans">${o.answers.map((a) => postHTML(a)).join('')}</div>` : '') + '</article>';
 }

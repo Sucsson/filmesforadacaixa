@@ -56,9 +56,7 @@ ok(!posts[0].querySelector('details') && /cenas marcantes/.test(posts[0].querySe
 ok(!!posts[0].querySelector('.crau .cav') && /^@/.test(posts[0].querySelector('.crau .cnick').textContent), 'resenha: escritor em destaque (avatar e @apelido no topo)');
 ok(!posts[0].classList.contains('cr-spo') && !/Ler completa/.test(posts[0].textContent), 'resenha sem spoiler já aberta, sem "Ler completa"');
 const sp = posts[1];
-ok(sp.classList.contains('cr-spo') && sp.classList.contains('cr-fecha') && /Contém spoiler · toque no card para ler/.test(sp.querySelector('.crx').textContent), 'resenha com spoiler começa desfocada, com aviso');
-sp.querySelector('.crb').click(); await sleep(10);
-ok(!sp.classList.contains('cr-fecha') && sp.classList.contains('cr-aberta') && !sp.querySelector('.crx'), 'um toque no card revela a resenha inteira');
+ok(sp.classList.contains('cr-spo') && /Contém spoiler/.test(sp.querySelector('.crau .crtags .crtag.spo').textContent) && !sp.querySelector('.crx'), 'spoiler: etiqueta logo abaixo do apelido, texto aberto');
 ok(!!posts[0].querySelector('[data-hype]') && !!posts[0].querySelector('[data-reply]') && !!posts[0].querySelector('[data-rep]'), 'HYPAR, responder e denunciar continuam');
 posts[0].querySelector('[data-hype]').click(); await sleep(30);
 ok(POSTS.some((p) => p.action === 'hype' && p.id === 1), 'HYPAR funciona dentro do card');
