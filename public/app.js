@@ -8,6 +8,8 @@ if (location.hostname.endsWith('.pages.dev')) location.replace('https://pipocaco
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
 if (!location.hash) scrollTo(0, 0);
 addEventListener('pageshow', (e) => { if (e.persisted && !location.hash) scrollTo(0, 0); });
+// 08/12/2026: sem zoom de pinça no iPhone (o Safari ignora user-scalable=no; o gesto é cancelado aqui)
+for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
