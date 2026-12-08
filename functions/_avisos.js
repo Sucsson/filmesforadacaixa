@@ -56,7 +56,7 @@ export function montarAvisos(d) {
 
   // ---------- você precisa agir ----------
   for (const [k, uso] of SEGREDOS) if (!env[k]) add('segredo:' + k, 'acao', '🔑', `Falta o segredo ${k} no Cloudflare`, `Ele cuida de: ${uso}. Cadastre em Cloudflare > Pages > Settings > Variables and Secrets.`, '');
-  for (const [k, arq, parte] of SQLS) if (d.sql && d.sql[k] === false) add('sql:' + k, 'acao', '🗄️', `Rode o ${arq} no Supabase`, `${parte} depende dele. Na aba 🗄️ Supabase do Painel: toque em Copiar SQL, cole no SQL Editor do Supabase e toque em Run (não apaga nada).`, '#supabase');
+  for (const [k, arq, parte] of SQLS) if (d.sql && d.sql[k] === false) add('sql:' + k, 'acao', '🗄️', `Rode o ${arq} no Supabase`, `${parte} depende dele. Na aba 🗄️ Supabase do Painel, toque em ▶️ Rodar no Supabase (ou 📋 Colar no Supabase). Não apaga nada.`, '#supabase');
   if (d.sugNovas > 0) add('sug', 'acao', '🫘', pl(d.sugNovas, 'sugestão de filme esperando análise', 'sugestões de filmes esperando análise'), 'Gere o card, confira o Grau de Feijão e adicione ao catálogo, ou recuse.', '#sugestoes', d.sugNovas);
   if (d.grauPendentes > 0) add('grau', d.grauPublicados ? 'atencao' : 'acao', '🌶️', `${pl(d.grauPendentes, 'filme', 'filmes')} sem Grau de Feijão publicado`, d.grauPublicados ? 'O selo só aparece no card depois da sua revisão.' : 'A IA já propôs as notas. Nenhum selo aparece no site até você revisar e salvar.', '#grau', d.grauPendentes);
   if (d.moderacao > 0) add('mod', 'acao', '🚩', `${pl(d.moderacao, 'publicação', 'publicações')} da comunidade para moderar`, 'Denunciadas ou ocultadas automaticamente: decida se mantém, restaura ou remove.', '#comunidade', d.moderacao);

@@ -168,7 +168,7 @@ main{max-width:none}
 .sqn{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--wine2);color:#fff;font:700 11.5px/20px Inter,sans-serif;text-align:center;box-sizing:border-box}.sqn[hidden]{display:none}
 .sqh{font-weight:700;margin:0 0 6px}.sqp li{display:list-item;border:0;padding:2px 0}.sqp{margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.6}
 .sql{list-style:none;margin:0;padding:0}.sql .sqf{display:block;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}.sqf b{font:700 15px ui-monospace,Menlo,monospace}.sqf p{margin:4px 0 8px;font-size:13px}
-.sqb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sqb button,.sqb .btn{margin:0}.sqg{font-size:12.5px;color:var(--mute)}
+.sqb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sqb button,.sqb .btn{margin:0}.sqg{font-size:12.5px;color:var(--mute)}.sqp1{font-size:13.5px;margin:0 0 10px}.sqset{margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:14px;font-size:13.5px}.sqset[hidden]{display:none}.sqset ol{margin:8px 0;padding-left:20px;line-height:1.6}.sqset li{display:list-item;border:0;padding:2px 0}
 .sqd{margin-top:12px;font-size:13.5px}.sqd ul{list-style:none;padding:0;margin:6px 0 0}.sqd li{display:block;border:0;padding:3px 0}
 /* 📸 Instagram */
 .iglink{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px;font-size:13px}.iglink code{background:var(--card2);padding:4px 8px;border-radius:8px;font-size:12px;word-break:break-all}.iglink button{margin:0}
@@ -577,23 +577,40 @@ async function drawSql(msg = '') {
   const pend = j.files.filter((f) => f.st === 'pendente'), feitos = j.files.filter((f) => f.st === 'ok'), dep = j.files.filter((f) => f.st === 'depende');
   const n = document.getElementById('sqlN'); n.hidden = !pend.length; n.textContent = pend.length;
   const card = (f) => `<li class="sqf"><div><b>${esc(f.arq.replace('supabase/', ''))}</b><p>${esc(f.parte)} depende dele. Não apaga nada.</p></div>
-    <div class="sqb"><button type="button" data-sqc="${esc(f.k)}">📋 Copiar SQL</button><a class="btn" href="${esc(j.editor)}" target="_blank" rel="noopener">Abrir o SQL Editor ↗</a><button type="button" class="sec2" data-sqok>✓ Já rodei, conferir</button><a href="${esc(j.github + f.arq)}" target="_blank" rel="noopener" class="sqg">ver no GitHub</a></div><p class="msg" data-sqm="${esc(f.k)}"></p></li>`;
+    <div class="sqb"><button type="button" class="sqrun" data-sqr="${esc(f.k)}">▶️ Rodar no Supabase</button><button type="button" class="sec2" data-sqc="${esc(f.k)}">📋 Colar no Supabase</button><a href="${esc(j.github + f.arq)}" target="_blank" rel="noopener" class="sqg">ver no GitHub</a></div><p class="msg" data-sqm="${esc(f.k)}"></p></li>`;
+  const setup = `<div class="sqset" id="sqSet"${j.rodar ? ' hidden' : ''}><b>⚙️ Para o ▶️ Rodar funcionar (uma vez só):</b><ol>
+    <li>No Supabase, abra <a href="https://supabase.com/dashboard/account/tokens" target="_blank" rel="noopener">Account › Access Tokens ↗</a> e toque em <b>Generate new token</b> (nome: <i>painel-pipoca</i>). Copie o token.</li>
+    <li>No Cloudflare: Pages › o projeto do site › Settings › Variables and Secrets › <b>Add</b>, tipo <b>Secret</b>, nome <code>SUPABASE_ACCESS_TOKEN</code>, cole o token e salve.</li>
+    <li>Ainda no Cloudflare, em <b>Deployments</b>, toque nos <b>⋯</b> da publicação mais recente e em <b>Retry deployment</b> (o segredo só passa a valer depois de publicar de novo). Espere 1 a 2 minutos e toque em ↻ Atualizar aqui no Painel.</li></ol><p class="msg">Enquanto isso, use 📋 Colar no Supabase.</p></div>`;
   el.innerHTML = (pend.length ? `<div class="sqh">⚡ ${pend.length === 1 ? '1 arquivo para rodar' : pend.length + ' arquivos para rodar'}</div>
-    <ol class="sqp"><li>Toque em <b>📋 Copiar SQL</b>.</li><li>Toque em <b>Abrir o SQL Editor</b> (abre o Supabase numa consulta nova).</li><li>Cole (segure e "Colar", ou Ctrl+V) e toque em <b>Run</b>.</li><li>Volte aqui e toque em <b>✓ Já rodei, conferir</b>.</li></ol><ul class="sql">${pend.map(card).join('')}</ul>`
+    <p class="sqp1">${j.rodar ? 'Toque em <b>▶️ Rodar no Supabase</b> e pronto: o Painel roda o arquivo e confere sozinho.' : 'Toque em <b>📋 Colar no Supabase</b>: o texto é copiado e o SQL Editor abre. Lá, toque na área de texto, <b>Colar</b> e <b>Run</b>. (Para fazer tudo com um toque, ligue o ▶️ Rodar abaixo.)'}</p>
+    <ul class="sql">${pend.map(card).join('')}</ul>${setup}`
     : '<div class="avok">✅ Nenhum arquivo para rodar no Supabase. Quando eu criar um novo, ele aparece aqui e no 🔔.</div>')
     + (dep.length ? `<p class="msg">Esperando outro arquivo antes: ${dep.map((f) => esc(f.arq.replace('supabase/', ''))).join(', ')}.</p>` : '')
     + (feitos.length ? `<details class="sqd"><summary>Já rodados (${feitos.length})</summary><ul>${feitos.map((f) => `<li>✅ ${esc(f.arq.replace('supabase/', ''))} <small>· ${esc(f.parte)}</small></li>`).join('')}</ul></details>` : '')
     + (msg ? `<p class="msg" role="status">${esc(msg)}</p>` : '');
-  el.querySelectorAll('[data-sqc]').forEach((b) => b.onclick = async () => {
-    const m = el.querySelector(`[data-sqm="${b.dataset.sqc}"]`); b.disabled = true; m.textContent = 'Buscando no GitHub…';
-    const r = await fetch('/api/admin/sql?f=' + encodeURIComponent(b.dataset.sqc), { headers: H }).then((x) => x.json()).catch(() => null);
-    b.disabled = false;
-    if (!r || !r.sql) { m.textContent = 'Não consegui buscar o arquivo. Use "ver no GitHub" e copie de lá.'; return; }
-    try { await navigator.clipboard.writeText(r.sql); b.textContent = '✓ Copiado!'; m.textContent = 'Copiado. Agora abra o SQL Editor, cole e toque em Run.'; }
-    catch (e) { m.innerHTML = 'Não deu para copiar sozinho. Selecione o texto abaixo e copie:<textarea readonly style="width:100%;min-height:140px;margin-top:6px;font:12px monospace">' + esc(r.sql) + '</textarea>'; }
+  // ▶️ Rodar: o servidor lê o arquivo no GitHub e roda no Supabase (precisa do SUPABASE_ACCESS_TOKEN)
+  el.querySelectorAll('[data-sqr]').forEach((b) => b.onclick = async () => {
+    const m = el.querySelector(`[data-sqm="${b.dataset.sqr}"]`);
+    if (!j.rodar) { const st = document.getElementById('sqSet'); st.hidden = false; st.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); m.textContent = 'O ▶️ Rodar ainda não está ligado: veja os 3 passos abaixo.'; return; }
+    b.disabled = true; b.textContent = '⏳ Rodando…'; m.textContent = '';
+    const r = await fetch('/api/admin/sql', { method: 'POST', headers: H, body: JSON.stringify({ f: b.dataset.sqr }) }).then(async (x) => ({ ok: x.ok, s: x.status, j: await x.json().catch(() => ({})) })).catch(() => ({ ok: false, j: {} }));
+    if (r.ok) { await drawSql(r.j.conferido ? `✅ ${r.j.file} rodado e conferido.` : `${r.j.file} rodou, mas ainda não encontrei a tabela. Toque em ↻ Atualizar em instantes.`); drawAvisos(); return; }
+    b.disabled = false; b.textContent = '▶️ Rodar no Supabase';
+    m.textContent = r.s === 401 ? 'O Supabase recusou o token. Gere um novo e troque o SUPABASE_ACCESS_TOKEN no Cloudflare.' : r.j.error === 'github' ? 'Não consegui ler o arquivo no GitHub. Tente de novo.' : 'O Supabase devolveu um erro: ' + (r.j.msg || 'sem detalhe') + '. Me mande esta mensagem.';
   });
-  el.querySelectorAll('[data-sqok]').forEach((b) => b.onclick = async () => { b.disabled = true; b.textContent = 'Conferindo…'; const antes = pend.length; const agora = await drawSql();
-    if (agora >= antes) { const m2 = document.createElement('p'); m2.className = 'msg'; m2.textContent = 'Ainda não encontrei a tabela no Supabase. Confira se apareceu "Success" depois do Run e tente de novo.'; el.append(m2); } else drawAvisos(); });
+  // 📋 Colar no Supabase: copia o texto e abre o SQL Editor numa consulta nova (o navegador não deixa um site colar dentro de outro)
+  el.querySelectorAll('[data-sqc]').forEach((b) => b.onclick = async () => {
+    const m = el.querySelector(`[data-sqm="${b.dataset.sqc}"]`);
+    const win = window.open('about:blank', '_blank'); // abre já no toque (no celular, abrir depois de esperar é bloqueado)
+    m.textContent = 'Buscando no GitHub…';
+    const r = await fetch('/api/admin/sql?f=' + encodeURIComponent(b.dataset.sqc), { headers: H }).then((x) => x.json()).catch(() => null);
+    if (!r || !r.sql) { if (win) win.close(); m.textContent = 'Não consegui buscar o arquivo. Use "ver no GitHub" e copie de lá.'; return; }
+    let copiado = true; try { await navigator.clipboard.writeText(r.sql); } catch (e) { copiado = false; }
+    if (win) win.location.href = j.editor; else window.open(j.editor, '_blank');
+    if (copiado) { b.textContent = '✓ Copiado'; m.innerHTML = 'Copiado! No Supabase que abriu: toque na área de texto, <b>Colar</b> e <b>Run</b>. Depois volte e toque em ↻ Atualizar.'; }
+    else m.innerHTML = 'Não deu para copiar sozinho. Selecione o texto abaixo, copie e cole no Supabase:<textarea readonly style="width:100%;min-height:140px;margin-top:6px;font:12px monospace">' + esc(r.sql) + '</textarea>';
+  });
   return pend.length;
 }
 // 📸 Instagram (functions/api/admin/pautas.js + functions/_pautas.js): fluxo editorial do documento-mestre (seção 35).
