@@ -144,4 +144,16 @@ const fs = await import('fs');
 const IDX = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 ok(/id="pfBtn" data-perfil/.test(IDX) && /id="chPf"/.test(IDX) && /<h3 id="pfTit">Meu Perfil Cinematográfico<\/h3>/.test(IDX) && /não gasta créditos/.test(IDX), 'botão "Meu perfil" no topo e no chat; janela privada sem gastar créditos');
 ok(/Meu Perfil Cinematográfico/.test(FDC_TEXT), 'chat sabe explicar o Meu Perfil');
+// Conta grátis (decisão do André, 08/12/2026): o Meu Perfil continua disponível sem assinatura
+T.chat_messages.push({ email: 'ana@ex.com', role: 'user', content: 'gostei de Vivarium, a sensação de estar preso', created_at: '2026-12-02' }, { email: 'ana@ex.com', role: 'assistant', content: 'O que te pegou?', created_at: '2026-12-02' }, { email: 'ana@ex.com', role: 'user', content: 'o absurdo do subúrbio', created_at: '2026-12-02' });
+ok(!T.subscriptions.some((x) => x.email === 'ana@ex.com'), 'ana é conta grátis (sem assinatura)');
+AI.push(raw); calls = aiCalls;
+r = await pcall('GET', 'tA');
+ok(r.s === 200 && r.j.ready && r.j.gerado && r.j.perfil.itens.length >= 1 && aiCalls === calls + 1, 'conta grátis: consulta e gera o Meu Perfil');
+r = await pcall('POST', 'tA', { action: 'nuance', txt: 'curto absurdo sem sangue' });
+ok(r.s === 200, 'conta grátis: pode responder ao perfil (nuance)');
+const API_SRC = fs.readFileSync(new URL('../functions/api/perfil.js', import.meta.url), 'utf8');
+ok(!/canSeeCatalog|subActive|getSub|assinatura/.test(API_SRC.replace(/^\s*\/\/.*$/gm, '')), 'servidor do perfil não exige assinatura');
+const APP = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+ok(/\$\('pfBtn'\)\.hidden = !SESSION;/.test(APP) && !/\$\('chPf'\)\.hidden/.test(APP) && /liberado para TODAS as contas, inclusive a conta grátis/.test(FDC_TEXT), 'botão aparece para qualquer conta logada (grátis inclusive) e o chat sabe que é liberado na conta grátis');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);

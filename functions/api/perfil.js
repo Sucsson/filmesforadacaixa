@@ -1,6 +1,7 @@
 import { json, getUser, db } from '../_lib.js';
 import { PERFIL, INSTR, evidencia, limpar, paraTela, anotar, nuance, baseOf, temBase, deveGerar } from '../_perfil.js';
 // Etapa 6D: Meu Perfil Cinematográfico (área privada; nunca gasta créditos).
+// Decisão do André (08/12/2026): fica disponível na CONTA GRÁTIS também. Não exigir assinatura aqui (teste em tests/etapa6d-perfil.test.mjs).
 // GET  (?force=1): devolve o perfil; gera/atualiza com a IA quando há histórico novo (processamento interno, sem cobrança).
 // POST { action: 'item', id, s: 'ok'|'fix'|'no'|'', txt } ou { action: 'nuance', txt }: respostas da pessoa ao perfil.
 // DELETE: apaga o perfil e as respostas (direito do titular, LGPD).
