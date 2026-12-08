@@ -27,7 +27,7 @@ export default {
   "Divino Amor (2019)": {"at":"2026-12-07","br":[{"s":"Globoplay","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Claro tv+","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Recife Frio (2009)": {"at":"2026-12-07","br":[{"s":"Looke","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"MUBI","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Prime Video","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Nimic (2019)": {"at":"2026-12-07","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
-  "The Cured (2018)": {"at":"2026-12-07","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
+  "The Cured (2018)": {"at":"2026-12-08","br":[{"s":"Prime Video","t":"assinatura","src":"ChatGPT (importado pelo Painel em 08/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "A Chegada (2016)": {"at":"2026-12-07","br":[{"s":"HBO Max","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Birth/Rebirth (2023)": {"at":"2026-12-07","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "O Sétimo Selo (1957)": {"at":"2026-12-07","br":[{"s":"MUBI","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
