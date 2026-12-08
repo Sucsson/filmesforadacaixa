@@ -176,7 +176,7 @@ for (const k of ['limite', 'paywall', 'bastidores', 'onde', 'busca', 'filtro', '
 ok(/body\.sid = MSID; body\.src = MSRC; body\.a = MATTR/.test(app), 'assinatura leva o id do navegador e a origem (checkout e origem da conta)');
 ok(/utm_medium/.test(app) && /utm_campaign/.test(app) && /utm_content/.test(app) && /utm_term/.test(app), 'site lê os 5 parâmetros UTM');
 const html = fs.readFileSync(P + '/index.html', 'utf8');
-ok(/app\.js\?v=20261208p2/.test(html), 'versão do app.js subiu (cache)');
+ok(/app\.js\?v=20261208(p2|gf)/.test(html), 'versão do app.js subiu (cache)');
 ok(/tipo de aparelho/.test(fs.readFileSync(P + '/termos.html', 'utf8')), 'Política de Privacidade explica a coleta nova');
 
 // track() no navegador: manda ref/dev, origem só na visita e no login, e não repete no mesmo dia
