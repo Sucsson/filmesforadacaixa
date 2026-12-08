@@ -12,11 +12,12 @@ export const FONTES = ['ChatGPT', 'Gemini', 'Outra'];
 const ALIAS = {
   'amazon prime video': 'Prime Video', 'amazon prime': 'Prime Video', 'prime': 'Prime Video', 'amazon': 'Prime Video', 'prime video channels': 'Prime Video', 'amazon video': 'Prime Video',
   'max': 'HBO Max', 'hbo': 'HBO Max', 'hbomax': 'HBO Max', 'apple tv+': 'Apple TV', 'apple tv plus': 'Apple TV', 'itunes': 'Apple TV', 'apple tv store': 'Apple TV', 'apple tv app': 'Apple TV',
-  'disney plus': 'Disney+', 'paramount plus': 'Paramount+', 'globo play': 'Globoplay', 'claro tv+': 'Claro tv+', 'claro tv': 'Claro tv+', 'claro video': 'Claro tv+',
+  'disney plus': 'Disney+', 'paramount plus': 'Paramount+', 'globo play': 'Globoplay', 'claro tv+': 'Claro tv+', 'claro tv': 'Claro tv+',
   'google play filmes': 'Google Play', 'google tv': 'Google Play', 'youtube filmes': 'YouTube', 'youtube movies': 'YouTube', 'mubi': 'MUBI',
   'telecine play': 'Telecine', 'pluto': 'Pluto TV', 'belas artes a la carte': 'Belas Artes à La Carte', 'itau cultural play': 'Itaú Cultural Play', 'spcine': 'Spcine Play',
   'mgm': 'MGM+', 'mgm plus': 'MGM+', 'lionsgate plus': 'Lionsgate+', 'universal plus': 'Universal+', 'mercado livre': 'Mercado Play', 'vivo play': 'Vivo Play',
-  'filmelier+': 'Filmelier Plus', 'filmelier': 'Filmelier Plus', 'reserva imovision amazon': 'Reserva Imovision', 'filmbox': 'FilmBox+', 'filmbox+': 'FilmBox+',
+  'filmelier+': 'Filmelier Plus', 'filmelier': 'Filmelier Plus', 'reserva imovision amazon': 'Reserva Imovision', 'filmbox': 'FilmBox+', 'filmbox+': 'FilmBox+', 'paramount+ premium': 'Paramount+', 'paramount premium': 'Paramount+', 'justwatch tv beta': 'JustWatch TV',
+  'docalliance': 'DocAlliance Films', 'doc alliance films': 'DocAlliance Films', 'curiositystream': 'Curiosity Stream', 'magellantv': 'Magellan TV', 'wow presents': 'WOW Presents Plus', 'broadway hd': 'BroadwayHD', 'gospel play': 'GOSPEL PLAY', 'sun nxt': 'Sun Nxt', 'sunnxt': 'Sun Nxt', 'lente curta': 'Lente Curta+', 'caixaforum': 'CaixaForum+', 'tv brasil': 'TV Brasil Play', 'found tv': 'FOUND TV',
 };
 // Lojas: sem outra indicação, o tipo é aluguel/compra (não assinatura)
 const LOJA = /^(apple tv store|amazon video|google play( filmes)?|claro video|itunes|youtube filmes)$/;

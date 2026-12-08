@@ -1,5 +1,7 @@
 # Pedidos padrão para o ChatGPT e o Gemini (08/12/2026)
 
+Lista de 57 serviços para procurar (André, 08/12/2026) incluída nos dois pedidos; os nomes estão em `PLATAFORMAS` (`functions/_vod.js`) e os apelidos em `functions/_importar.js`.
+
 A pesquisa de títulos e a conferência de "onde assistir" ficam com o ChatGPT e o Gemini; completar as informações do acervo fica com o Claude.
 As respostas são coladas em **Painel › Catálogo › Sugestões e importação › 📥 Importar pesquisa** (`functions/_importar.js`, `/api/admin/importar`).
 Filmes novos entram na fila de Sugestões (o dono gera o card e aprova); a conferência de "onde assistir" atualiza `functions/_onde.js` por commit.
@@ -17,6 +19,14 @@ Regras:
 3. Onde assistir: confira na página da própria plataforma, no Brasil. Não use JustWatch. Liste só plataformas confirmadas hoje; se for aluguel, compra ou grátis, escreva entre parênteses depois do nome, ex.: "Prime Video (aluguel)". Se não achar nenhuma, escreva "não encontrado".
 4. Não repita filmes muito conhecidos do grande público (ex.: Matrix, A Origem, Clube da Luta).
 
+Procure em TODAS estas plataformas (e em outras que encontrar no Brasil):
+- Generalistas: Netflix; Amazon Prime Video; HBO Max; Disney+; Apple TV; Paramount+; Globoplay; Claro video; Claro tv+.
+- Independente, autoral e curadoria: MUBI; Belas Artes à La Carte; Reserva Imovision; Filmicca; Looke; Oldflix; MovieSaints; DOCSVILLE; DocAlliance Films; True Story; Eventive; Pijama Films; Lente Curta+; Takflix.
+- Especializadas e internacionais: Cultpix; Dekkoo; Kocowa; Hoichoi; Sun Nxt; Tencent Video; Shahid VIP; Curiosity Stream; Magellan TV; Crunchyroll; Revry; WOW Presents Plus; BroadwayHD; GOSPEL PLAY; Univer Video; KableOne; Bloodstream; FOUND TV; MovieMe.
+- Gratuitas, com anúncios ou acesso aberto: Plex; Pluto TV; Runtime; Mercado Play; NetMovies; Libreflix; Filmzie; Artiflix; Artify; CaixaForum+; TV Brasil Play; JustWatch TV Beta.
+- Lojas (aluguel/compra): Apple TV Store; Amazon Video; Paramount+ Premium.
+Escreva o nome da plataforma como está nesta lista. Nas lojas, diga se é aluguel ou compra, ex.: "Apple TV Store (aluguel)". O JustWatch TV Beta é uma plataforma de filmes; o site/agregador JustWatch continua NÃO valendo como fonte.
+
 Responda APENAS com o bloco abaixo, um filme por linha, campos separados por " | ", sem texto antes ou depois:
 
 PCF-IMPORT v1
@@ -29,7 +39,15 @@ FIM
 ```
 Você é pesquisador do Pipoca com Feijão. Confira onde cada filme da lista abaixo está disponível HOJE no Brasil (assinatura, aluguel, compra ou grátis), olhando a página da própria plataforma. Não use JustWatch. Plataformas pequenas e de nicho contam. Se for aluguel, compra ou grátis, escreva entre parênteses depois do nome, ex.: "Prime Video (aluguel)"; assinatura não precisa. Se não encontrar em nenhuma, escreva "não encontrado". Nunca invente.
 
-Lista:
+Procure em TODAS estas plataformas (e em outras que encontrar no Brasil):
+- Generalistas: Netflix; Amazon Prime Video; HBO Max; Disney+; Apple TV; Paramount+; Globoplay; Claro video; Claro tv+.
+- Independente, autoral e curadoria: MUBI; Belas Artes à La Carte; Reserva Imovision; Filmicca; Looke; Oldflix; MovieSaints; DOCSVILLE; DocAlliance Films; True Story; Eventive; Pijama Films; Lente Curta+; Takflix.
+- Especializadas e internacionais: Cultpix; Dekkoo; Kocowa; Hoichoi; Sun Nxt; Tencent Video; Shahid VIP; Curiosity Stream; Magellan TV; Crunchyroll; Revry; WOW Presents Plus; BroadwayHD; GOSPEL PLAY; Univer Video; KableOne; Bloodstream; FOUND TV; MovieMe.
+- Gratuitas, com anúncios ou acesso aberto: Plex; Pluto TV; Runtime; Mercado Play; NetMovies; Libreflix; Filmzie; Artiflix; Artify; CaixaForum+; TV Brasil Play; JustWatch TV Beta.
+- Lojas (aluguel/compra): Apple TV Store; Amazon Video; Paramount+ Premium.
+Escreva o nome da plataforma como está nesta lista. Nas lojas, diga se é aluguel ou compra, ex.: "Apple TV Store (aluguel)". O JustWatch TV Beta é uma plataforma de filmes; o site/agregador JustWatch continua NÃO valendo como fonte.
+
+Lista de filmes:
 [TÍTULOS, UM POR LINHA, COMO "Título (ano)"]
 
 Responda APENAS com o bloco abaixo, um filme por linha, campos separados por " | ", sem texto antes ou depois. Repita o título exatamente como veio na lista:
