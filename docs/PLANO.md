@@ -212,3 +212,4 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - 08/12/2026: créditos do item 6 da Comunidade em ordem do maior para o menor (+15 amigo, +10 presente, +3 primeira resenha).
 - 08/12/2026: item 6 da Comunidade ganhou o 4º ganho: "🏆 Todo mês, novos créditos para os melhores do ranking". ATENÇÃO: é só o texto; ainda NÃO existe crédito mensal automático para o ranking (falta o André definir quantos do topo e quantos créditos; depois implementar a concessão mensal).
 - 08/12/2026: Comunidade: Meu Perfil Cinematográfico passou a ser o item 1 (no topo, linha inteira, dourado); os demais viraram 2 a 7 (Resenha, Discussões, Top 10, Melhores escritores, Ranking, Reconhecimento dos membros).
+- 08/12/2026: Comunidade: Reconhecimento dos membros virou o item 2 (logo depois do Meu Perfil); Resenha 3, Discussões 4, Top 10 5, Melhores escritores 6, Ranking 7.

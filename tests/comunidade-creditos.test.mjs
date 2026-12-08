@@ -1,4 +1,4 @@
-// 08/12/2026: o item Reconhecimento dos membros (nº 7) da Comunidade ressalta os créditos com os valores públicos reais; a recompensa dos 10 HYPAR (sigilosa) nunca aparece.
+// 08/12/2026: o item Reconhecimento dos membros (nº 2) da Comunidade ressalta os créditos com os valores públicos reais; a recompensa dos 10 HYPAR (sigilosa) nunca aparece.
 import fs from 'fs';
 const ROOT = new URL('..', import.meta.url).pathname;
 let f = 0; const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) f++; };
