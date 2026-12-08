@@ -32,7 +32,7 @@ export const PLATAFORMAS = ['Netflix', 'Prime Video', 'HBO Max', 'Disney+', 'App
   'BroadwayHD', 'GOSPEL PLAY', 'KableOne', 'FOUND TV', 'MovieMe', 'Filmzie', 'Artify', 'CaixaForum+', 'TV Brasil Play', 'JustWatch TV'];
 export const TIPOS = ['assinatura', 'aluguel', 'compra', 'gratis', 'anuncios'];
 export const ESTADOS = {
-  confirmado: 'Confirmado', nao_confirmado: 'Sem confirmação', pendente: 'Pendente',
+  confirmado: 'Confirmado', nao_confirmado: 'Não encontrado em nenhuma plataforma', pendente: 'Pendente',
   vencido: 'Vencido', divergente: 'Divergente',
 };
 
