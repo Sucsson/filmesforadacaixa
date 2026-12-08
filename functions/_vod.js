@@ -75,7 +75,7 @@ export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATA
     .sort((a, b) => (b.rec * 2 + b.sav) - (a.rec * 2 + a.sav) || W[b.st] - W[a.st] || a.t.localeCompare(b.t, 'pt'));
   return {
     total,
-    counts: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, v.length])),
+    counts: { ...Object.fromEntries(Object.entries(by).map(([k, v]) => [k, v.length])), uma: by.divergente.filter((x) => /^Só 1 IA/.test(x.div || '')).length },
     coverage: total ? Math.round((conf / total) * 1000) / 10 : 0,       // % com plataforma confirmada
     checked: total ? Math.round(((conf + by.nao_confirmado.length) / total) * 1000) / 10 : 0, // % conferido e em dia
     platforms: Object.entries(plat).sort((a, b) => b[1] - a[1]).map(([s, n]) => ({ s, n })),
