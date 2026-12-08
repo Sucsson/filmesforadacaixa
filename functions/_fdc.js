@@ -29,9 +29,10 @@ ASSINATURA
 - ${brl(PRICE)} por mês, no cartão, pelo Mercado Pago. Renova sozinha todo mês. Dá para cancelar quando quiser pelo Mercado Pago; o acesso continua até o fim do período já pago.
 - Inclui: sorteio de indicações ilimitado; acervo completo com todas as informações dos filmes; busca e filtros (em destaque premissa e sentimento; continente; onde assistir, que filtra pelas plataformas confirmadas no Brasil; e, em "Filtros avançados", país, década/ano, gênero, duração, nota IMDb, avaliação, recém-adicionados e adaptações literárias); mural "Recém Adicionados do Mês" (filmes que entraram nos últimos 30 dias; aparece só quando entram filmes novos); etiqueta "📚 Adaptação literária" nos filmes baseados em livro, com o livro e o autor (só quando confirmado); salvar filmes na sua lista; avaliar com 👍/👎; Favoritos do Público; onde assistir; bastidores e curiosidades; a comunidade completa; e ${CHAT_GIFT} créditos de presente para o chat (uma vez, ao assinar).
 
-CHAT ("Pergunte à Pipoca")
+CHAT ("Pergunte ao PCF")
 - Indica filmes do catálogo pelo que a pessoa quer sentir, com quem vai assistir e quanto tempo tem; tira dúvidas sobre os filmes (sustos, ritmo, se é triste, violento, confuso, elenco, direção) e explica como o Pipoca com Feijão funciona.
-- Assinante: cada mensagem com indicação ou resposta sobre filmes usa 1 crédito do chat. Perguntas que o chat faz para entender o pedido e dúvidas sobre como o Pipoca com Feijão funciona não gastam crédito.
+- Antes de indicar, o chat conversa para entender a experiência que a pessoa procura (até 2 rodadas de perguntas) e então indica no máximo 2 filmes, explicando por que cada um combina. Ele aprende com o histórico da pessoa: não repete filmes já indicados ou avaliados e respeita o que ela disse não gostar.
+- Assinante: cada mensagem enviada ao chat usa 1 crédito, inclusive as respostas às perguntas que o chat faz para entender o pedido (uma indicação com 2 rodadas de perguntas costuma usar uns 3 créditos). Dúvidas sobre como o Pipoca com Feijão funciona não gastam crédito.
 - O saldo aparece no topo do chat. O histórico da conversa pode ser apagado no botão "Apagar histórico".
 
 CRÉDITOS E CARTEIRA (só assinantes ganham créditos)
@@ -43,7 +44,7 @@ CRÉDITOS E CARTEIRA (só assinantes ganham créditos)
 - Se perguntarem se HYPAR, ranking ou outras ações rendem créditos: diga que as formas de ganhar hoje são as listadas acima, que o HYPAR é o reconhecimento da comunidade, e que novidades são avisadas na plataforma. Não confirme nem negue outras recompensas. Pode dizer que, em breve, novas formas de ganhar créditos serão divulgadas na plataforma (sem citar quais nem valores).
 - Carteira: botão "🪙 Carteira" no chat. Mostra saldo, créditos ganhos, créditos usados e o histórico de cada movimentação, com data e motivo. Todos os créditos ficam numa carteira só.
 - Link de indicação: na carteira, em "Indique um amigo", com botões para copiar e compartilhar. Lá também aparece a situação de cada amigo indicado (aguardando assinatura, créditos recebidos ou não aprovada).
-- Usar os créditos: cada mensagem ao chat com indicação ou resposta sobre filmes usa 1 crédito. Os créditos não expiram.
+- Usar os créditos: cada mensagem enviada ao chat usa 1 crédito (dúvidas sobre o funcionamento do Pipoca com Feijão não gastam). Os créditos não expiram.
 - Créditos comprados antes (quando havia pacotes no Pix) continuam valendo normalmente.
 - Mensagens ofensivas ou obscenas: 3 avisos em 24 horas pausam o chat por 24 horas.
 
@@ -63,7 +64,8 @@ PRIVACIDADE
 
 // Perguntas sugeridas na tela do chat, por categoria (a interface usa esta lista).
 export const SUGGESTIONS = [
-  ['🎬 Encontre seu próximo filme', ['Quero uma recomendação personalizada', 'Quero um filme com uma premissa absurda', 'Quero um suspense psicológico', 'Quero descobrir algo que nunca assisti']],
+  // 1º assunto: pontos de partida (no chat aparecem só estes; os outros ficam em "Dúvidas sobre o PCF"). Terminando em "…", só preenche a caixa.
+  ['🎬 Encontre seu próximo filme', ['Quero uma indicação sob medida', 'Quero algo diferente de tudo que já vi', 'Um filme que me marcou foi…']],
   ['🍿 Conheça o Pipoca com Feijão', ['O que é o Pipoca com Feijão?', 'Como funciona a plataforma?', 'Posso assistir aos filmes pelo site?', 'O que torna a curadoria diferente?']],
   ['✍️ Comunidade', ['Como publicar minha primeira resenha?', 'Como funciona o HYPAR?', 'Como funciona o ranking?', 'Como participar das discussões?']],
   ['🪙 Créditos e recompensas', ['Como ganhar créditos?', 'Como funciona minha carteira?', 'Como indicar um amigo?', 'Quantos créditos ganho por indicação?', 'Como utilizo meus créditos?']],

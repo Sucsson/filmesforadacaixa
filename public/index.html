@@ -424,6 +424,15 @@ dialog.md.chatd{max-width:560px;width:calc(100% - 24px)}
 .chv{width:36px;height:36px;border-radius:50%;border:1px solid #ead9c1;background:#fff;font-size:16px;cursor:pointer;filter:grayscale(1);opacity:.75}.chv.on{filter:none;opacity:1;border-color:#b3142f;background:#fbe9ec}
 .chf a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#b3142f;color:#fff;font:600 13px Inter,sans-serif;text-decoration:none}
 .chrule{margin:8px 0 0;font-size:12.5px;color:#7a4a3a}
+.chbal{margin:0 0 6px}
+.chtop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}.chtop .chclr{margin-left:auto}
+.chtb{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #d9b98a;background:#fff6e6;color:#5a1a10;font:600 12.5px Inter,sans-serif;cursor:pointer}
+.chhint{margin:0 0 6px;font-size:13px;opacity:.8}
+.chmore{display:block;margin:10px 0 0;padding:4px 0;min-height:0;border:0;background:none;color:#9c0f27;font:600 12.5px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.chhelp{margin-top:8px;padding:8px;border-radius:12px;border:1px dashed #d9b98a}.chhelp[hidden]{display:none}
+.chsug .chqs button.fill{border-style:dashed}
+.chtop .chnew{margin-left:0}
+
 .chsug{margin:0 0 10px}.chcats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:thin}.chcats button{flex:none;min-height:30px!important;font-size:12px!important;font-weight:600!important;opacity:.75}.chcats button.on{opacity:1;background:#9c0f27!important;color:#fff!important;border-color:#9c0f27!important}.chqs{display:flex;flex-wrap:wrap;gap:6px}.chnext{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:100%;margin:-2px 0 4px}.chnext button{min-height:30px;padding:0 11px;border-radius:999px;border:1px dashed #9c0f27;background:transparent;color:#9c0f27;font:500 12.5px Inter,sans-serif;cursor:pointer}
 .chsug .surp{background:linear-gradient(180deg,#ffe58a,#f0c43c)!important;border-color:#c99a1c!important;color:#3b1a05!important;font-weight:700!important}
 .chq{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:100%}.chq button{min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #9c0f27;background:#fff;color:#9c0f27;font:600 13px Inter,sans-serif;cursor:pointer}.chq button:disabled{opacity:.45;cursor:default}.chq button.on{background:#9c0f27;color:#fff;opacity:1}
@@ -537,7 +546,7 @@ dialog.md.chatd{background:light-dark(#fdf8ee,#1f1c19);color:light-dark(#25221f,
 .wal .wnew{color:light-dark(#3b1a05,#ffe9c2)}
 .wal li.wsoon{border:1.5px dashed light-dark(#e0a526,#8a6a1c);border-radius:12px;padding:9px 12px;margin-top:8px;background:light-dark(#fff8dc,#2a2414)}
 .md.wal .wlink input{background:light-dark(#fff,#151311);color:light-dark(#2a1216,#f3e7cf);border-color:light-dark(#c9b8b0,#4a4036);color-scheme:light dark}
-.chatd .chrule{color:light-dark(#7a4a3a,#c9b3a0)}.chatd .chclr{color:light-dark(#8a6f5a,#b9ad9c)}
+.chatd .chrule{color:light-dark(#7a4a3a,#c9b3a0)}.chatd .chtb{background:light-dark(#fff6e6,#2a2622);color:light-dark(#5a1a10,#f3e7cf);border-color:light-dark(#d9b98a,#4a4036)}.chatd .chmore{color:light-dark(#9c0f27,#ff9a85)}.chatd .chclr{color:light-dark(#8a6f5a,#b9ad9c)}
 .chatd .chm.a{background:light-dark(#f3e6d3,#2c2824);color:light-dark(#25221f,#f3e7cf)}
 .chatd .chf{--card:light-dark(#fffaf0,#2a2622);--ink:light-dark(#25221f,#f3e7cf);background:var(--card);color:var(--ink);border-color:light-dark(#ead9c1,#3b352f)}
 .chatd .chf b{color:var(--ink)}.chatd .chact{color:light-dark(#6b5546,#b9ad9c)}
@@ -879,7 +888,11 @@ body.stuck .sstats{display:flex}
 /* Chat: dá para esconder */
 .chathide{position:fixed;z-index:7;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:0;background:#2a1216;color:#fff;font:700 14px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .chathide[hidden],.chatshow[hidden]{display:none}
-.chatshow{position:fixed;right:0;bottom:calc(90px + env(safe-area-inset-bottom));z-index:6;min-height:0;padding:8px 8px 8px 10px;border:0;border-radius:14px 0 0 14px;background:#ffd76a;color:#3b1a05;font:700 12px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+/* Chat escondido: a pipoca de fones fica pequena, logo abaixo da seta de voltar ao topo (6C) */
+.chatshow{position:fixed;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;width:52px;height:52px;min-height:0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chatshow img{width:52px;height:52px;display:block;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 4px 8px rgba(0,0,0,.35));transition:transform .15s}
+.chatshow:hover img{transform:scale(1.06)}
+body.nochat .totop{bottom:calc(88px + env(safe-area-inset-bottom))}
 body.nochat .chatfab{display:none!important}
 @media(max-width:699px){
  .fmain{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -928,6 +941,7 @@ body.nochat .chatfab{display:none!important}
 .sugd .sgl{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #e6d3bf;font-size:13px}.sugd .sgl li{display:flex;justify-content:space-between;gap:8px;padding:4px 0}.sugd .sgl span{color:#6b5d60;white-space:nowrap}
 .sugd .sgl .ad{color:#1f6b3a;font-weight:600}
 .empty .sgb2{display:inline-flex;margin-left:6px;min-height:36px;align-items:center;padding:0 12px;border-radius:999px;border:1.5px solid var(--red);background:transparent;color:var(--red);font:600 13px Inter,sans-serif;cursor:pointer}
+.chatd .chsug button.chmore{display:block;min-height:0;padding:4px 0;border:0;border-radius:0;background:none!important;color:light-dark(#9c0f27,#ff9a85);font:600 12.5px Inter,sans-serif;text-decoration:underline}
 </style>
 </head>
 <body class="guest visitor"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -1002,15 +1016,16 @@ body.nochat .chatfab{display:none!important}
 <p class="tip">Pagamento seguro pelo Mercado Pago. O acesso é liberado na hora e vale em qualquer aparelho em que você entrar com o seu e-mail. Cancele quando quiser.</p>
 <div class="bt"><button type="button" class="cl" data-close>Fechar</button></div><div class="mdsp" aria-hidden="true"></div></dialog>
 
-<button type="button" id="chatHide" class="chathide" hidden aria-label="Esconder o chat" title="Esconder o chat">×</button><button type="button" id="chatShow" class="chatshow" hidden aria-label="Mostrar o chat">💬</button>
-<button type="button" id="chatFab" class="chatfab" hidden aria-label="Não sei o que assistir: indicação personalizada"><img src="/pipoca-chat.png" alt="" width="40" height="40" draggable="false"><span class="ft">Não sei o que assistir</span></button>
-<dialog class="md chatd" id="dChat"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Pergunte à Pipoca</h3>
-<p class="chsub">Conte o que você está a fim de sentir ou assistir e receba filmes do catálogo sob medida. Também tiro dúvidas sobre os filmes (elenco, direção, sustos, ritmo) e sobre como o Pipoca com Feijão funciona.</p>
-<div class="chtop"><p class="chbal" id="chBal"></p><button type="button" class="chnew" id="chNew" hidden>＋ Nova indicação</button><button type="button" class="chclr" id="chClr" hidden>Apagar histórico</button></div>
+<button type="button" id="chatHide" class="chathide" hidden aria-label="Esconder o chat" title="Esconder o chat">×</button><button type="button" id="chatShow" class="chatshow" hidden aria-label="Mostrar o chat Pergunte ao PCF" title="Pergunte ao PCF"><img src="/pipoca-chat.png" alt="" width="52" height="52" draggable="false"></button>
+<button type="button" id="chatFab" class="chatfab" hidden aria-label="Pergunte ao PCF: indicação personalizada"><img src="/pipoca-chat.png" alt="" width="40" height="40" draggable="false"><span class="ft">Não sei o que assistir</span></button>
+<dialog class="md chatd" id="dChat"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Pergunte ao PCF</h3>
+<p class="chsub">Converse com o curador: conte um filme que marcou você, o que quer sentir hoje ou o que não quer ver de jeito nenhum. Ele entende o seu gosto antes de indicar.</p>
+<p class="chbal" id="chBal"></p>
+<div class="chtop" id="chTop"><button type="button" class="chtb" data-wallet id="chWal">🪙 Carteira</button><button type="button" class="chtb chnew" id="chNew" hidden>＋ Nova conversa</button><button type="button" class="chclr" id="chClr" hidden>Apagar histórico</button></div>
 <p class="chdone" id="chDone" hidden></p>
 <div class="chlog" id="chLog" aria-live="polite"></div>
-<div class="chsug" id="chSug"><div class="chcats" id="chCats" role="tablist" aria-label="Assuntos"></div><div class="chqs" id="chQs"></div></div>
-<form id="chForm" class="chform"><textarea id="chIn" rows="2" maxlength="500" placeholder="Ex.: quero algo estranho, curto e que me faça rir" aria-label="Sua mensagem"></textarea><button type="submit" class="ok" id="chSend">Enviar</button></form>
+<div class="chsug" id="chSug"><p class="chhint">Escreva do seu jeito. Se quiser um empurrão:</p><div class="chqs" id="chQs"></div><button type="button" class="chmore" id="chMore" aria-expanded="false" aria-controls="chHelp">❓ Dúvidas sobre o Pipoca com Feijão</button><div class="chhelp" id="chHelp" hidden><div class="chcats" id="chCats" role="tablist" aria-label="Assuntos"></div><div class="chqs" id="chHq"></div></div></div>
+<form id="chForm" class="chform"><textarea id="chIn" rows="2" maxlength="500" placeholder="Ex.: vi Borgman e não paro de pensar nele" aria-label="Sua mensagem"></textarea><button type="submit" class="ok" id="chSend">Enviar</button></form>
 <p class="chrule">⚠️ Mensagens ofensivas ou obscenas pausam o chat por 24 horas.</p>
 <div class="chbuy" id="chBuy" hidden><p id="chBuyTx"><b>Seus créditos acabaram.</b> Seus créditos são conquistados aqui dentro: participe da comunidade, compartilhe suas descobertas e ajude outras pessoas a encontrar seus próximos filmes.</p>
 <button type="button" class="ok wide" data-wallet>🪙 Ver como ganhar créditos</button>
@@ -1055,5 +1070,5 @@ body.nochat .chatfab{display:none!important}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261207pcf"></script>
+<script type="module" src="/app.js?v=20261208c6"></script>
 </body></html>

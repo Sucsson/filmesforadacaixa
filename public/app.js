@@ -765,7 +765,8 @@ function chDraw() {
   $('chBal').textContent = n == null ? '' : free ? (n > 0 ? `🎟️ ${n} ${pl(n, 'indicação disponível', 'indicações disponíveis')} pelo chat` : '🎟️ Sem indicações grátis no chat') : n > 0 ? `💬 Você tem ${n} ${pl(n, 'crédito', 'créditos')}` : '🔒 Você não tem créditos disponíveis';
   $('chDone').hidden = !done;
   if (done) $('chDone').innerHTML = `🎟️ Esta conversa já trouxe sua indicação: <b>${esc(done.t)}</b>. Tire dúvidas sobre ela à vontade, sem gastar nada${n > 0 ? ', ou toque em <b>Nova indicação</b>' : ''}.`;
-  $('chNew').hidden = !free || !convMsgs().length;
+  $('chNew').hidden = !convMsgs().length; $('chNew').textContent = free ? '＋ Nova indicação' : '＋ Nova conversa';
+  $('chWal').hidden = free;
   const pay = free && !can && CH.on, buy = !free && n === 0 && CH.on;
   $('chPay').hidden = !pay; $('chBuy').hidden = !buy;
   $('chSug').hidden = convMsgs().length > 0 || buy || pay; document.querySelector('.chrule').hidden = buy || pay || !CH.on; $('chForm').hidden = buy || pay || !CH.on;
@@ -773,7 +774,7 @@ function chDraw() {
   $('chSubB').parentElement.hidden = FULL();
   $('chatFab').innerHTML = '<img src="/pipoca-chat.png" alt="" width="40" height="40" draggable="false"><span class="ft">Não sei o que assistir</span>' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
 }
-$('chNew').addEventListener('click', () => { CONV = newConv(); CHQ = false; $('chMsg').textContent = ''; chDrawLog(); chDraw(); if (CH.chat > 0) setTimeout(() => chIn.focus(), 60); });
+$('chNew').addEventListener('click', () => { CONV = newConv(); CHQ = false; $('chMsg').textContent = FREECHAT() ? '' : 'Conversa nova: o curador começa do zero, mas continua lembrando do seu gosto.'; chDrawLog(); chDraw(); if (CH.chat > 0) setTimeout(() => chIn.focus(), 60); });
 async function chLoad() {
   if (!SESSION || !SESSION.access_token) { chDraw(); return; }
   try { const j = await api('/api/chat').then((x) => x.json()); if (j && 'chat' in j) { CH = j; if (j.picks) { ME.picks = j.picks; showQuota(); }
@@ -833,17 +834,23 @@ $('chClr').addEventListener('click', async () => {
   await api('/api/chat', { method: 'DELETE' }).catch(() => {});
   CHM = []; CHQ = false; LS.set('fdc:chat', []); chDrawLog(); chDraw(); $('chMsg').textContent = 'Histórico apagado.';
 });
-// Perguntas sugeridas por assunto (a lista vem do servidor, em functions/_fdc.js). Tocar numa pergunta já envia.
-const SUGF = [['🎬 Encontre seu próximo filme', ['Quero uma recomendação personalizada', 'Quero um filme com uma premissa absurda', 'Quero um suspense psicológico', 'Quero descobrir algo que nunca assisti']]];
-let CHCAT = 0;
+// Pontos de partida enxutos (6C): o 1º assunto da lista do servidor (functions/_fdc.js) + "Me surpreenda!".
+// Os outros assuntos (dúvidas sobre o PCF) ficam recolhidos em "Dúvidas sobre o Pipoca com Feijão".
+// Tocar numa pergunta já envia; as que terminam em "…" só preenchem a caixa para a pessoa completar.
+const SUGF = [['🎬 Encontre seu próximo filme', ['Quero uma indicação sob medida', 'Quero algo diferente de tudo que já vi', 'Um filme que me marcou foi…']]];
+let CHCAT = 1;
+const sugBtn = (q) => `<button type="button" data-q${/…$/.test(q) ? ' class="fill"' : ''}>${esc(q)}</button>`;
 function chSugDraw() {
-  const S = (CH.sug && CH.sug.length ? CH.sug : SUGF); if (CHCAT >= S.length) CHCAT = 0;
-  $('chCats').innerHTML = S.map(([t], i) => `<button type="button" role="tab" aria-selected="${i === CHCAT}" class="${i === CHCAT ? 'on' : ''}" data-cat="${i}">${esc(t)}</button>`).join('');
-  $('chQs').innerHTML = (CHCAT === 0 ? '<button type="button" class="surp" data-surp>🎲 Me surpreenda!</button>' : '') + S[CHCAT][1].map((q) => `<button type="button" data-q>${esc(q)}</button>`).join('');
+  const S = (CH.sug && CH.sug.length ? CH.sug : SUGF), H = S.slice(1); if (CHCAT < 1 || CHCAT >= S.length) CHCAT = 1;
+  $('chQs').innerHTML = '<button type="button" class="surp" data-surp>🎲 Me surpreenda!</button>' + S[0][1].slice(0, 3).map(sugBtn).join('');
+  $('chMore').hidden = !H.length;
+  $('chCats').innerHTML = H.map(([t], i) => `<button type="button" role="tab" aria-selected="${i + 1 === CHCAT}" class="${i + 1 === CHCAT ? 'on' : ''}" data-cat="${i + 1}">${esc(t)}</button>`).join('');
+  $('chHq').innerHTML = H.length ? S[CHCAT][1].map(sugBtn).join('') : '';
 }
 chSugDraw();
-const chAsk = (q) => { if (!q) return; chIn.value = q; $('chForm').requestSubmit(); };
-$('chSug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
+const chAsk = (q) => { if (!q) return; if (/…$/.test(q)) { chIn.value = q.replace(/…$/, ' '); chIn.focus(); chIn.setSelectionRange(chIn.value.length, chIn.value.length); return; } chIn.value = q; $('chForm').requestSubmit(); };
+$('chMore').addEventListener('click', () => { const h = $('chHelp'); h.hidden = !h.hidden; $('chMore').setAttribute('aria-expanded', String(!h.hidden)); });
+$('chSug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.id === 'chMore') return;
   if (b.hasAttribute('data-cat')) { CHCAT = +b.dataset.cat; chSugDraw(); return; }
   if (b.hasAttribute('data-surp')) { surprise(); return; }
   chAsk(b.textContent); });
@@ -890,10 +897,10 @@ $('chForm').addEventListener('submit', async (e) => {
   if (chFresh()) chDrawLog();
   const conv = CONV;
   CHM.push({ role: 'user', content: t, conv, at: new Date().toISOString() }); chIn.value = ''; $('chSug').hidden = true; chLog.querySelectorAll('.chnext').forEach((x) => x.remove()); chSay('u', esc(t));
-  const wait = chSay('a', 'Procurando no catálogo…', 'w'); $('chSend').disabled = true; $('chMsg').textContent = '';
+  const wait = chSay('a', 'O curador está pensando…', 'w'); $('chSend').disabled = true; $('chMsg').textContent = '';
   try {
     const hist = CHM.filter((m) => m.conv === conv); // só a conversa atual (Nova indicação ou 3 h parado começam outra)
-    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: hist.slice(-8).map(({ role, content }) => ({ role, content })), lastClarify: CHQ, conv }) });
+    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: hist.slice(-10).map(({ role, content, k }) => (role === 'assistant' ? { role, content, k: k || '' } : { role, content })), lastClarify: CHQ, conv }) });
     const j = await r.json().catch(() => ({}));
     wait.remove();
     if ('chat' in j) CH.chat = j.chat;
@@ -904,11 +911,11 @@ $('chForm').addEventListener('submit', async (e) => {
       $('chMsg').textContent = r.status === 402 ? '' : r.status === 429 ? (LIM[j.error] || '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras. Volte amanhã para pedir suas indicações.') : FREECHAT() ? 'Não consegui responder agora. Nenhuma indicação foi gasta; tente de novo.' : 'Não consegui responder agora. Seu crédito não foi descontado; tente de novo.';
       chDrawLog(); chIn.value = t;
     } else {
-      CHM.push({ role: 'assistant', content: j.reply || '', films: j.films || [], conv, at: new Date().toISOString() });
+      CHM.push({ role: 'assistant', content: j.reply || '', films: j.films || [], k: j.k != null ? j.k : (j.films || []).length ? 'r' : j.clarify ? 'q' : '', conv, at: new Date().toISOString() });
       chSay('a', md(j.reply || '')); (j.films || []).forEach(chFilm); chNext(j.next);
       CHQ = !!j.clarify; $('chClr').hidden = false;
       CHM = CHM.slice(-60); LS.set('fdc:chat', CHM.slice(-30));
-      if (j.clarify) $('chMsg').textContent = FREECHAT() ? 'Essa pergunta para entender seu pedido não gasta indicação.' : 'Não descontamos crédito por essa pergunta para entender seu pedido.';
+      if (j.clarify && FREECHAT()) $('chMsg').textContent = 'Essa pergunta para entender seu pedido não gasta indicação.';
       else if (j.fdc && !FREECHAT() && j.chat >= 0) $('chMsg').textContent = 'Dúvidas sobre o funcionamento do Pipoca com Feijão não gastam crédito.';
       if (j.picked) $('chMsg').textContent = '🎟️ Indicação registrada. Pode tirar dúvidas sobre o filme nesta conversa, sem gastar nada.';
       if (j.warn) $('chMsg').textContent = j.warn >= 3 ? '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras.' : `⚠️ Aviso ${j.warn} de 3.`;
