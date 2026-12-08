@@ -188,3 +188,4 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - 08/12/2026: barra de filtros: "títulos · avaliados · minha lista" sempre visíveis (antes só quando a barra grudava no topo, e sumiam em alguns pontos da rolagem).
 - 08/12/2026: ao atualizar a página, o login não pisca mais como visitante: (1) script curto logo após `<body>` aplica o último login salvo (sb-*-auth-token + fdc:me) antes do primeiro desenho, com a classe `pre` escondendo "Entrar" e o herói até o app.js confirmar; (2) a biblioteca do Supabase deixou de ser `import` no topo do app.js (travava o arquivo inteiro até a CDN responder) e virou `SB_LIB()` carregada dentro de `initSupabase`. Testes passam a trocar `SB_LIB` pela simulação.
 - 08/12/2026: celular: subtítulo do topo sempre em 2 linhas, na largura toda (testado em 360, 390 e 430 px); os mascotes passaram para o lado do título.
+- 08/12/2026: subtítulo do topo: "ir além" inteiro em amarelo (antes só "além").
