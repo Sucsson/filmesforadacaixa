@@ -2127,5 +2127,296 @@ export default {
 "ro": "Quentin Dupieux",
 "el": "Grégoire Ludig; David Marsais; Adèle Exarchopoulos",
 "cf": "média"
+},
+"The Lure (2015)": {
+"di": "Agnieszka Smoczyńska",
+"el": "Marta Mazurek; Michalina Olszańska",
+"cf": "média"
+},
+"Uzumaki (2000)": {
+"di": "Higuchinsky",
+"ba": "Mangá de Junji Ito",
+"cf": "média"
+},
+"The Quiet Family (1998)": {
+"di": "Kim Jee-woon",
+"el": "Choi Min-sik; Song Kang-ho",
+"cf": "média"
+},
+"Super Deluxe (2019)": {
+"di": "Thiagarajan Kumararaja",
+"el": "Vijay Sethupathi; Fahadh Faasil; Samantha Akkineni; Ramya Krishnan",
+"cf": "média"
+},
+"Sauna (2008)": {
+"di": "Antti-Jussi Annila",
+"el": "Ville Virtanen; Tommi Eronen",
+"cf": "média"
+},
+"O Sanatório da Clepsidra (1973)": {
+"di": "Wojciech Has",
+"el": "Jan Nowicki",
+"pr": "Prêmio do Júri em Cannes 1973",
+"ba": "Contos de Bruno Schulz",
+"cf": "média"
+},
+"Balada Triste de Trompeta (2010)": {
+"di": "Álex de la Iglesia",
+"ro": "Álex de la Iglesia",
+"el": "Carlos Areces; Antonio de la Torre; Carolina Bang",
+"pr": "Leão de Prata de melhor direção no Festival de Veneza 2010",
+"cf": "média"
+},
+"Rare Exports (2010)": {
+"di": "Jalmari Helander",
+"ro": "Jalmari Helander",
+"el": "Onni Tommila; Jorma Tommila; Tommi Korpela",
+"cf": "média"
+},
+"The Innocents (2021)": {
+"di": "Eskil Vogt",
+"ro": "Eskil Vogt",
+"el": "Rakel Lenora Fløttum; Alva Brynsmo Ramstad; Sam Ashraf; Mina Yasmin Bremseth Asheim",
+"cu": "O diretor também é corroteirista de A Pior Pessoa do Mundo",
+"cf": "média"
+},
+"Reality (2012)": {
+"di": "Matteo Garrone",
+"el": "Aniello Arena; Loredana Simioli",
+"pr": "Grande Prêmio do Júri em Cannes 2012",
+"cf": "média"
+},
+"O Cremador (1969)": {
+"di": "Juraj Herz",
+"el": "Rudolf Hrušínský",
+"ba": "Romance de Ladislav Fuks",
+"cf": "média"
+},
+"Forgotten (2017)": {
+"di": "Jang Hang-jun",
+"el": "Kang Ha-neul; Kim Mu-yeol",
+"cf": "média"
+},
+"A Besta (La Bête, 2023)": {
+"di": "Bertrand Bonello",
+"el": "Léa Seydoux; George MacKay",
+"ba": "Inspirado na novela A Besta na Selva, de Henry James",
+"cf": "média"
+},
+"Corra, Lola, Corra (1998)": {
+"di": "Tom Tykwer",
+"ro": "Tom Tykwer",
+"el": "Franka Potente (Bourne: A Identidade); Moritz Bleibtreu; Herbert Knaup"
+},
+"Filhos da Esperança (2006)": {
+"di": "Alfonso Cuarón",
+"el": "Clive Owen; Julianne Moore; Michael Caine; Chiwetel Ejiofor; Claire-Hope Ashitey",
+"pr": "Indicado ao Oscar de roteiro adaptado, fotografia e montagem",
+"ba": "Romance de P. D. James"
+},
+"Corpo e Alma (2017)": {
+"di": "Ildikó Enyedi",
+"ro": "Ildikó Enyedi",
+"el": "Géza Morcsányi; Alexandra Borbély",
+"pr": "Urso de Ouro no Festival de Berlim 2017; indicado ao Oscar de filme estrangeiro"
+},
+"O Homem Ideal (Ich bin dein Mensch, 2021)": {
+"di": "Maria Schrader",
+"ro": "Maria Schrader e Jan Schomburg",
+"el": "Maren Eggert; Dan Stevens; Sandra Hüller",
+"pr": "Maren Eggert ganhou o Urso de Prata de melhor atuação em Berlim 2021",
+"ba": "Conto de Emma Braslavsky",
+"cf": "média"
+},
+"Deixa Ela Entrar (2008)": {
+"di": "Tomas Alfredson",
+"ro": "John Ajvide Lindqvist",
+"el": "Kåre Hedebrant; Lina Leandersson; Per Ragnar",
+"ba": "Romance de John Ajvide Lindqvist"
+},
+"Caché (2005)": {
+"di": "Michael Haneke",
+"ro": "Michael Haneke",
+"el": "Daniel Auteuil; Juliette Binoche; Maurice Bénichou",
+"pr": "Melhor direção em Cannes 2005"
+},
+"O Discreto Charme da Burguesia (1972)": {
+"di": "Luis Buñuel",
+"ro": "Luis Buñuel e Jean-Claude Carrière",
+"el": "Fernando Rey; Delphine Seyrig; Stéphane Audran; Bulle Ogier; Jean-Pierre Cassel",
+"pr": "Oscar de filme estrangeiro"
+},
+"O Fantasma da Liberdade (1974)": {
+"di": "Luis Buñuel",
+"ro": "Luis Buñuel e Jean-Claude Carrière",
+"el": "Jean-Claude Brialy; Michel Piccoli; Monica Vitti",
+"cf": "média"
+},
+"Cronos (1993)": {
+"di": "Guillermo del Toro",
+"ro": "Guillermo del Toro",
+"el": "Federico Luppi; Ron Perlman; Claudio Brook; Tamara Shanath",
+"pr": "Prêmio da Semana da Crítica em Cannes 1993",
+"cu": "Primeiro longa-metragem de Guillermo del Toro",
+"cf": "média"
+},
+"Os Tigres Não Têm Medo (2017)": {
+"di": "Issa López",
+"ro": "Issa López",
+"el": "Paola Lara; Juan Ramón López; Hanssel Casillas",
+"cf": "média"
+},
+"Zelig (1983)": {
+"di": "Woody Allen",
+"ro": "Woody Allen",
+"el": "Woody Allen; Mia Farrow"
+},
+"Meia-Noite em Paris (2011)": {
+"di": "Woody Allen",
+"ro": "Woody Allen",
+"el": "Owen Wilson; Rachel McAdams; Marion Cotillard; Léa Seydoux; Kathy Bates; Adrien Brody; Michael Sheen",
+"pr": "Oscar de roteiro original"
+},
+"Os 12 Macacos (1995)": {
+"di": "Terry Gilliam",
+"ro": "David Peoples e Janet Peoples",
+"el": "Bruce Willis; Madeleine Stowe; Brad Pitt; Christopher Plummer",
+"pr": "Brad Pitt ganhou o Globo de Ouro de ator coadjuvante e foi indicado ao Oscar",
+"ba": "Inspirado no curta La Jetée, de Chris Marker"
+},
+"Contra o Tempo (2011)": {
+"di": "Duncan Jones",
+"ro": "Ben Ripley",
+"el": "Jake Gyllenhaal; Michelle Monaghan; Vera Farmiga; Jeffrey Wright"
+},
+"Gattaca (1997)": {
+"di": "Andrew Niccol",
+"ro": "Andrew Niccol",
+"el": "Ethan Hawke; Uma Thurman; Jude Law; Loren Dean; Gore Vidal; Alan Arkin"
+},
+"Corra! (2017)": {
+"di": "Jordan Peele",
+"ro": "Jordan Peele",
+"el": "Daniel Kaluuya; Allison Williams; Catherine Keener; Bradley Whitford; Lil Rel Howery; Lakeith Stanfield",
+"pr": "Oscar de roteiro original; indicado também a filme, direção e ator"
+},
+"Nós (2019)": {
+"di": "Jordan Peele",
+"ro": "Jordan Peele",
+"el": "Lupita Nyong'o; Winston Duke; Elisabeth Moss; Tim Heidecker"
+},
+"O Menu (2022)": {
+"di": "Mark Mylod",
+"ro": "Seth Reiss e Will Tracy",
+"el": "Ralph Fiennes; Anya Taylor-Joy; Nicholas Hoult; Hong Chau; John Leguizamo; Janet McTeer"
+},
+"Noites Brutais (2022)": {
+"di": "Zach Cregger",
+"ro": "Zach Cregger",
+"el": "Georgina Campbell; Bill Skarsgård; Justin Long",
+"cu": "Cregger vem da comédia, do grupo The Whitest Kids U' Know"
+},
+"Aniquilação (2018)": {
+"di": "Alex Garland",
+"ro": "Alex Garland",
+"el": "Natalie Portman; Jennifer Jason Leigh; Tessa Thompson; Gina Rodriguez; Oscar Isaac; Tuva Novotny",
+"ba": "Romance de Jeff VanderMeer"
+},
+"A Garota Ideal (Lars and the Real Girl, 2007)": {
+"di": "Craig Gillespie",
+"ro": "Nancy Oliver",
+"el": "Ryan Gosling; Emily Mortimer; Paul Schneider; Patricia Clarkson; Kelli Garner",
+"pr": "Indicado ao Oscar de roteiro original"
+},
+"Ruby Sparks (2012)": {
+"di": "Jonathan Dayton e Valerie Faris (de Pequena Miss Sunshine)",
+"ro": "Zoe Kazan",
+"el": "Paul Dano; Zoe Kazan; Antonio Banderas; Annette Bening; Chris Messina",
+"cu": "Paul Dano e Zoe Kazan são casal na vida real"
+},
+"Sem Segurança Nenhuma (Safety Not Guaranteed, 2012)": {
+"di": "Colin Trevorrow",
+"ro": "Derek Connolly",
+"el": "Aubrey Plaza; Mark Duplass; Jake Johnson; Karan Soni",
+"cu": "Partiu de um classificado real sobre viagem no tempo; Trevorrow dirigiu depois Jurassic World"
+},
+"Matrix (1999)": {
+"di": "Lana e Lilly Wachowski",
+"ro": "Lana e Lilly Wachowski",
+"el": "Keanu Reeves; Laurence Fishburne; Carrie-Anne Moss; Hugo Weaving; Joe Pantoliano",
+"pr": "Quatro Oscars: montagem, efeitos visuais, som e edição de som"
+},
+"As Maçãs de Adão (2005)": {
+"di": "Anders Thomas Jensen",
+"ro": "Anders Thomas Jensen",
+"el": "Ulrich Thomsen; Mads Mikkelsen; Nicolas Bro; Paprika Steen; Ali Kazim"
+},
+"Primavera, Verão, Outono, Inverno... e Primavera (2003)": {
+"di": "Kim Ki-duk",
+"ro": "Kim Ki-duk",
+"el": "Oh Young-soo; Kim Ki-duk; Kim Young-min; Seo Jae-kyeong; Ha Yeo-jin",
+"cf": "média"
+},
+"A Viagem de Chihiro (2001)": {
+"di": "Hayao Miyazaki",
+"ro": "Hayao Miyazaki",
+"el": "Animação: vozes originais de Rumi Hiiragi; Miyu Irino; Mari Natsuki",
+"pr": "Oscar de animação e Urso de Ouro em Berlim"
+},
+"Te Peguei! (2018)": {
+"di": "Jeff Tomsic",
+"ro": "Rob McKittrick e Mark Steilen",
+"el": "Ed Helms; Jon Hamm; Jeremy Renner; Jake Johnson; Hannibal Buress; Annabelle Wallis; Isla Fisher",
+"ba": "Inspirado numa reportagem do Wall Street Journal"
+},
+"Quero Ser Grande (1988)": {
+"di": "Penny Marshall",
+"ro": "Gary Ross e Anne Spielberg",
+"el": "Tom Hanks; Elizabeth Perkins; Robert Loggia; John Heard",
+"pr": "Tom Hanks foi indicado ao Oscar de melhor ator"
+},
+"O Mentiroso (1997)": {
+"di": "Tom Shadyac",
+"ro": "Paul Guay e Stephen Mazur",
+"el": "Jim Carrey; Maura Tierney; Jennifer Tilly; Justin Cooper"
+},
+"Os Fantasmas se Divertem (1988)": {
+"di": "Tim Burton",
+"el": "Michael Keaton; Alec Baldwin; Geena Davis; Winona Ryder; Catherine O'Hara; Jeffrey Jones",
+"pr": "Oscar de maquiagem"
+},
+"Heróis Fora de Órbita (1999)": {
+"di": "Dean Parisot",
+"ro": "David Howard e Robert Gordon",
+"el": "Tim Allen; Sigourney Weaver; Alan Rickman; Tony Shalhoub; Sam Rockwell; Daryl Mitchell"
+},
+"Todo Mundo Quase Morto (2004)": {
+"di": "Edgar Wright",
+"ro": "Edgar Wright e Simon Pegg",
+"el": "Simon Pegg; Nick Frost; Kate Ashfield; Lucy Davis; Dylan Moran; Bill Nighy"
+},
+"Heróis de Ressaca (2013)": {
+"di": "Edgar Wright",
+"ro": "Edgar Wright e Simon Pegg",
+"el": "Simon Pegg; Nick Frost; Paddy Considine; Martin Freeman; Eddie Marsan; Rosamund Pike; Pierce Brosnan",
+"cu": "Fecha a Trilogia do Cornetto, depois de Todo Mundo Quase Morto e Chumbo Grosso"
+},
+"A Vida de Brian (1979)": {
+"di": "Terry Jones",
+"ro": "Os integrantes do Monty Python",
+"el": "Graham Chapman; John Cleese; Michael Palin; Eric Idle; Terry Gilliam; Terry Jones"
+},
+"Dr. Fantástico (1964)": {
+"di": "Stanley Kubrick",
+"ro": "Stanley Kubrick, Terry Southern e Peter George",
+"el": "Peter Sellers (três papéis); George C. Scott; Sterling Hayden; Slim Pickens; Keenan Wynn",
+"pr": "Indicado ao Oscar de filme, direção, ator e roteiro adaptado",
+"ba": "Romance Red Alert, de Peter George"
+},
+"Four Lions (2010)": {
+"di": "Chris Morris",
+"ro": "Chris Morris, Sam Bain e Jesse Armstrong",
+"el": "Riz Ahmed; Kayvan Novak; Nigel Lindsay; Arsher Ali; Adeel Akhtar",
+"cf": "média"
 }
 };
