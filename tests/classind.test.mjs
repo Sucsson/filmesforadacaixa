@@ -29,6 +29,11 @@ ok(st(B).st === 'conferir' && /ChatGPT: 14 anos · Gemini: 16 anos/.test(st(B).d
 ok(st(Cc).st === 'conferir' && st(Cc).uma, 'só uma IA = dono confere');
 ok(st(Dd).st === 'incerto' && P.classe.some((l) => l.st === 'fora'), '"não confirmado" não grava; título fora do acervo é ignorado');
 
+// pedido de "onde assistir" com a classificação na 5ª coluna
+const PO = I.previa(`PCF-IMPORT v1 ONDE\n${A} | MUBI | 2026-12-08 | — | 16\n${B} | não encontrado | 2026-12-08 | — | 18\n${Cc} | Netflix | 2026-12-08 | —\nFIM`, { fonte: 'Gemini', atualCi: {} });
+ok(PO.onde.length === 3 && PO.classe.length === 2 && PO.classe.find((l) => l.acervo === A).st === 'conferir' && PO.classe.find((l) => l.acervo === B).c === '18', 'pedido de "onde assistir" também traz a classificação (5ª coluna, opcional); 18 entra direto');
+ok(/CLASSIFICAÇÃO INDICATIVA \(L, 10, 12, 14, 16, 18/.test(fs.readFileSync(ROOT + '/docs/pedidos-pesquisa.md', 'utf8').split('## Pedido 3')[0]), 'pedido 2 (onde assistir) pede a classificação');
+
 // ---------- arquivo ----------
 const TXT0 = fs.readFileSync(F + '/_classind.js', 'utf8');
 ok(Object.keys(C.lerClassind(TXT0)).length >= 0 && /export default \{/.test(TXT0), '_classind.js lido (pode começar vazio)');

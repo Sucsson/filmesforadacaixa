@@ -1,7 +1,8 @@
 // Importar a pesquisa feita no ChatGPT ou no Gemini (pedido do André, 08/12/2026).
 // Os pedidos padrão (docs/pedidos-pesquisa.md) fazem as IAs responderem em blocos:
 //   PCF-IMPORT v1        -> filmes novos (viram sugestões na fila do Painel; nada entra no catálogo sem o dono aprovar)
-//   PCF-IMPORT v1 ONDE   -> conferência de "onde assistir" de filmes do acervo (atualiza functions/_onde.js por commit)
+//   PCF-IMPORT v1 ONDE   -> conferência de "onde assistir" de filmes do acervo (atualiza functions/_onde.js por commit);
+//                           5ª coluna opcional = classificação indicativa (vai para functions/_classind.js, regras de _ci.js)
 //   PCF-IMPORT v1 CLASSIFICACAO -> classificação indicativa brasileira (atualiza functions/_classind.js; regras em _ci.js)
 // Cada bloco termina em "FIM". Uma linha por filme, campos separados por "|". "?" = dado incerto.
 import CATALOG from './_catalog.js';
@@ -185,8 +186,10 @@ export function previa(texto, { sugeridos = [], texto2 = '', fonte = 'Outra', fo
       const [titulo, valorT, ref, data] = [...c, '', '', ''].slice(0, 4).map((x) => String(x ?? '').trim());
       linhasClasse.push({ fonte: b.fonte, titulo, valorT, ref: vazio(ref), data: dataOk(data) });
     } else {
-      const [titulo, ondeT, data, pagina] = [...c, '', '', ''].slice(0, 4).map(vazio);
+      const [titulo, ondeT, data, pagina, classeT] = [...c, '', '', '', ''].slice(0, 5).map(vazio);
       linhasOnde.push({ fonte: b.fonte, titulo, ondeT, data, pagina });
+      // 08/12/2026: o pedido de "onde assistir" também traz a classificação indicativa (5ª coluna, opcional)
+      if (b.tipo === 'onde' && classeT) linhasClasse.push({ fonte: b.fonte, titulo, valorT: classeT, ref: '', data: dataOk(data) });
     }
   }
   onde.push(...combinarOnde(linhasOnde, { atual, hoje }));
