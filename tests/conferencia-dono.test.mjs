@@ -52,4 +52,13 @@ t(/Divergentes \(1\)/.test(card.querySelector('#vodList').textContent) && card.q
   inp.value = 'mubi'; bx2.querySelector('[data-a="salvar"]').click(); await new Promise((r) => setTimeout(r, 20));
   t(posts[n0] && posts[n0].plataformas.length === 1 && posts[n0].plataformas[0].s === 'MUBI', 'digitar "mubi" grava MUBI (sem diferença de maiúsculas)');
 }
+{
+  card.querySelector('.vodt button[data-f="div"]').click(); card.querySelector('.vodt button[data-f="div"]').click();
+  const bx3 = card.querySelector('#vodList [data-titulo]'); const n0 = posts.length;
+  bx3.querySelector('[data-a="mais"]').click();
+  const ins = bx3.querySelectorAll('input[data-k="add"]'); t(ins.length === 2, '"+ Adicionar outra" cria mais um campo');
+  ins[0].value = 'Looke'; ins[1].value = 'netflix'; bx3.querySelector('input[data-s="HBO Max"]').checked = true;
+  bx3.querySelector('[data-a="salvar"]').click(); await new Promise((r) => setTimeout(r, 20));
+  t(posts[n0] && posts[n0].plataformas.map((p) => p.s).join() === 'HBO Max,Looke,Netflix', 'salva a marcada e todas as digitadas');
+}
 console.log(`${ok} ok, ${bad} falharam`); if (bad) process.exitCode = 1;

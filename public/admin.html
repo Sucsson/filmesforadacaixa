@@ -82,7 +82,7 @@ li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 0;bo
 .e{flex:1 1 220px;min-width:0;word-break:break-all}.e small{display:block;color:var(--mute);font-size:12.5px;word-break:normal}
 .chip{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--cond);letter-spacing:1.3px;text-transform:uppercase;padding:0;background:none!important;white-space:nowrap;cursor:default;user-select:none}
 .vpl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.vp{display:inline-flex;align-items:center;gap:6px;font-size:13px}.vodt button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;color:inherit;font:inherit;cursor:pointer;min-height:0}.vodt button:hover{border-color:var(--gold2)}.vodt button[aria-pressed=true]{border-color:var(--gold2);box-shadow:0 0 0 2px color-mix(in oklab,var(--gold2) 35%,transparent)}.vplat{margin:8px 0}.vplat summary{cursor:pointer;font-size:13px;color:var(--soft)}.secd{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}.secd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.secd>summary::-webkit-details-marker{display:none}.secd>summary::before{content:'▸';color:var(--gold2);font-size:14px}.secd[open]>summary::before{content:'▾'}.secd>summary h2{margin:6px 0}.secd>summary::after{content:'toque para abrir';font-size:11px;color:var(--soft)}.secd[open]>summary::after{content:'toque para fechar'}.vlh{font-size:14px;margin:12px 0 6px}.vbusca{font-size:12px;color:var(--soft)}.vbusca a{color:var(--gold2)}
-.vp{white-space:nowrap}.vpo{flex-wrap:wrap;white-space:normal}.vpo input[data-k=add]{width:190px;min-height:0;font-size:13px;padding:5px 8px;border-radius:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}.vp input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}.vp select{width:auto;min-width:0;min-height:0;font-size:12px;padding:3px 6px;border-radius:6px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
+.vp{white-space:nowrap}.vpo{flex-wrap:wrap;white-space:normal}.vadd{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}.vmais{min-height:0;padding:5px 10px;font-size:12px;border-radius:8px;background:none;border:1px dashed var(--gold2);color:var(--gold2);cursor:pointer}.vpo input[data-k=add]{width:190px;min-height:0;font-size:13px;padding:5px 8px;border-radius:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}.vp input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}.vp select{width:auto;min-width:0;min-height:0;font-size:12px;padding:3px 6px;border-radius:6px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
 .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in oklab,currentColor 22%,transparent)}
 .ok{background:rgba(63,179,127,.16);color:#7fe0b1}.soon{background:rgba(240,196,60,.16);color:var(--gold2)}.off{background:rgba(255,255,255,.08);color:var(--soft)}
 .pend{background:rgba(79,163,168,.16);color:#9fd8db}.exp{background:rgba(255,143,163,.12);color:var(--rose)}.d7{background:rgba(240,196,60,.2);color:var(--gold2)}
@@ -941,7 +941,7 @@ async function drawVod() {
     <small class="msg">${esc(x.div || '')}</small>
     <div class="vbusca">${busca(x.t)}</div>
     <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}"> ${esc(b.s)}</label>`).join('')}
-    <label class="vp vpo">Outra: <input data-k="add" list="vodPlats" placeholder="digite para achar…" aria-label="Outra plataforma" autocomplete="off"></label></div>
+    <span class="vp vpo vadd">Outra: <input data-k="add" list="vodPlats" placeholder="digite para achar…" aria-label="Outra plataforma" autocomplete="off"><button type="button" class="vmais" data-a="mais">+ Adicionar outra</button></span></div>
     <div class="lbtns"><button type="button" data-a="salvar">Salvar onde achei</button><button type="button" data-a="nenhuma">Não achei em nenhuma</button></div></div>`;
   el.innerHTML = `<h2>Mapa de disponibilidade (VOD)</h2>
   <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (nunca conferidos)'], ['uma', n(j.uma || 0), 'apenas 1 IA identificou (conferir)'], ['div', n(c.divergente - (j.uma || 0)), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`]].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
@@ -984,12 +984,17 @@ async function drawVod() {
   vl.onclick = async (e) => {
     const btn = e.target.closest('button[data-a]'); if (!btn) return;
     const box = btn.closest('[data-titulo]'), titulo = box.dataset.titulo;
+    if (btn.dataset.a === 'mais') { // mais um campo "Outra" para o mesmo filme
+      const novo = document.createElement('input'); Object.assign(novo, { placeholder: 'digite para achar…', autocomplete: 'off' });
+      novo.dataset.k = 'add'; novo.setAttribute('list', 'vodPlats'); novo.setAttribute('aria-label', 'Outra plataforma');
+      btn.before(novo); novo.focus(); return;
+    }
     let pl = [];
     if (btn.dataset.a === 'salvar') {
       pl = [...box.querySelectorAll('input[data-s]:checked')].map((i) => ({ s: i.dataset.s }));
-      const add = box.querySelector('input[data-k="add"]'), dig = add.value.trim();
-      if (dig) {
-        const nr = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9+]/g, '');
+      const nr = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9+]/g, '');
+      for (const add of box.querySelectorAll('input[data-k="add"]')) {
+        const dig = add.value.trim(); if (!dig) continue;
         const achou = (j.lista || []).find((p) => nr(p) === nr(dig));
         if (!achou) { toast(`"${dig}" não está na lista de plataformas do site. Escolha uma das sugestões enquanto digita.`); add.focus(); return; }
         if (!pl.some((p) => p.s === achou)) pl.push({ s: achou });
