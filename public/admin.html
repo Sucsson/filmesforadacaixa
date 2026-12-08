@@ -936,11 +936,11 @@ async function drawVod() {
   const dem = (x) => [x.rec ? x.rec + ' ' + (x.rec === 1 ? 'indicação' : 'indicações') : '', x.sav ? x.sav + ' ' + (x.sav === 1 ? 'lista' : 'listas') : ''].filter(Boolean).join(' · ');
   const row = (x) => `<li><div class="e">${esc(x.t)}<small>conferido: ${dt(x.at)}${x.p && x.p.length ? ' · ' + esc(x.p.join(', ')) : ''}${dem(x) ? ' · <b>' + dem(x) + '</b>' : ''}${x.div ? ' · ' + esc(x.div) : ''}</small></div><span class="chip ${ST[x.st][1]}">${ST[x.st][0]}</span></li>`;
   const tsel = (v) => `<select data-k="t" aria-label="Tipo">${(j.tipos || ['assinatura']).map((t) => `<option${t === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
-  const BUSCA = [['Prime Video', 'https://www.primevideo.com/search/ref=atv_nb_sug?phrase='], ['Netflix', 'https://www.netflix.com/search?q='], ['HBO Max', 'https://play.hbomax.com/search?q='], ['Disney+', 'https://www.disneyplus.com/pt-br/search?q='], ['Apple TV', 'https://tv.apple.com/br/search?term='], ['Globoplay', 'https://globoplay.globo.com/busca/?q='], ['MUBI', 'https://mubi.com/pt/br/search/films?query='], ['Looke', 'https://www.looke.com.br/search?q='], ['Google', 'https://www.google.com/search?q=onde+assistir+']];
-  const busca = (t) => { const q = encodeURIComponent(t.replace(/\s*\(\d{4}\)\s*$/, '').replace(/\s*\([^)]*,\s*\d{4}\)\s*$/, '')); return BUSCA.map(([nm, u]) => `<a href="${u}${q}" target="_blank" rel="noopener">${nm}</a>`).join(' · '); };
+  // Pesquisa no Google: nome do filme + ano + "onde assistir"
+  const busca = (t) => { const ano = (/(\d{4})\)\s*$/.exec(t) || [])[1] || ''; const nome = t.replace(/\s*\([^)]*\)\s*$/, '').trim(); const q = encodeURIComponent(`${nome} ${ano} onde assistir`.replace(/\s+/g, ' ').trim()); return `<a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">🔎 Pesquisar no Google: ${esc(nome)} ${ano} onde assistir</a>`; };
   const mine = (x) => `<div class="alc" data-titulo="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b><span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span>${dem(x) ? '<small>' + dem(x) + '</small>' : ''}</div>
     <small class="msg">${esc(x.div || '')}</small>
-    <div class="vbusca">Buscar: ${busca(x.t)}</div>
+    <div class="vbusca">${busca(x.t)}</div>
     <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}"> ${esc(b.s)} ${tsel(b.t)}</label>`).join('')}
     <label class="vp vpo">Outra: <select data-k="add" aria-label="Outra plataforma"><option value="">—</option>${(j.lista || []).filter((s) => !x.br.some((b) => b.s === s)).map((s) => `<option>${esc(s)}</option>`).join('')}</select> ${tsel('assinatura')}</label></div>
     <div class="lbtns"><button type="button" data-a="salvar">Salvar onde achei</button><button type="button" data-a="nenhuma">Não achei em nenhuma</button></div></div>`;
