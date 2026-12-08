@@ -165,13 +165,18 @@ main{max-width:none}
 #grauCard .gsel{display:flex;gap:8px;align-items:center;flex:none}#grauCard .gsel select{margin:0;min-height:38px;width:84px}#grauCard .gsel label{display:flex;gap:6px;align-items:center;margin:0;font-size:12.5px;white-space:nowrap}
 #grauCard li.dirty{background:rgba(240,196,60,.08)}#grauCard .ia{font-size:11.5px;color:var(--mute);white-space:nowrap}
 #grauCard .gsave{position:sticky;bottom:0;background:var(--card);padding:10px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#grauCard .gsave button{margin:0}
+.sqn{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--wine2);color:#fff;font:700 11.5px/20px Inter,sans-serif;text-align:center;box-sizing:border-box}.sqn[hidden]{display:none}
+.sqh{font-weight:700;margin:0 0 6px}.sqp li{display:list-item;border:0;padding:2px 0}.sqp{margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.6}
+.sql{list-style:none;margin:0;padding:0}.sql .sqf{display:block;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}.sqf b{font:700 15px ui-monospace,Menlo,monospace}.sqf p{margin:4px 0 8px;font-size:13px}
+.sqb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sqb button,.sqb .btn{margin:0}.sqg{font-size:12.5px;color:var(--mute)}
+.sqd{margin-top:12px;font-size:13.5px}.sqd ul{list-style:none;padding:0;margin:6px 0 0}.sqd li{display:block;border:0;padding:3px 0}
 </style></head><body><div class="shell">
 <aside class="side"><div class="brand"><b><span class="b1">Pipoca</span><em>com Feijão</em></b><span>Painel de Controle</span></div>
 <button type="button" class="mbtn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 <div class="drawer" id="drawer"><div class="dhead"><b>Menu</b><button type="button" class="mclose" id="menuX" aria-label="Fechar menu">✕</button></div>
 <a class="back" href="/">← Voltar ao site</a>
 <nav class="nav" id="nav" aria-label="Seções do painel">
-<p class="ng">Geral</p><a href="#avisos"><i>🔔</i>Avisos</a><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
+<p class="ng">Geral</p><a href="#avisos"><i>🔔</i>Avisos</a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
 <p class="ng">Dinheiro</p><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#creditos"><i>🪙</i>Créditos</a>
 <p class="ng">Pessoas</p><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a>
 <p class="ng">Acervo</p><a href="#sugestoes"><i>🫘</i>Sugestões</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><a href="#vod"><i>🎞️</i>Onde assistir</a>
@@ -549,6 +554,34 @@ async function drawAvisos() {
   el.querySelectorAll('[data-avx]').forEach((b) => b.onclick = () => { const o = AV_LS.get('fdc:avOff', {}); o[b.dataset.avx] = b.dataset.n; AV_LS.set('fdc:avOff', o); drawAvisos(); });
   const all = document.getElementById('avAll'); if (all) all.onclick = () => { AV_LS.set('fdc:avOff', {}); drawAvisos(); };
 }
+// 🗄️ Supabase (functions/api/admin/sql.js): cada arquivo SQL que precisa ser rodado. Copiar SQL traz o texto do GitHub
+// para a área de transferência; depois é só colar no SQL Editor e tocar em Run. "Já rodei" confere de novo.
+async function drawSql(msg = '') {
+  const el = document.getElementById('sqlCard'); if (!el) return;
+  const j = await fetch('/api/admin/sql', { headers: H }).then((x) => x.json()).catch(() => null);
+  if (!j || !j.files) { el.innerHTML = '<p class="msg">Não consegui conferir agora. Toque em ↻ Atualizar.</p>'; return 0; }
+  const pend = j.files.filter((f) => f.st === 'pendente'), feitos = j.files.filter((f) => f.st === 'ok'), dep = j.files.filter((f) => f.st === 'depende');
+  const n = document.getElementById('sqlN'); n.hidden = !pend.length; n.textContent = pend.length;
+  const card = (f) => `<li class="sqf"><div><b>${esc(f.arq.replace('supabase/', ''))}</b><p>${esc(f.parte)} depende dele. Não apaga nada.</p></div>
+    <div class="sqb"><button type="button" data-sqc="${esc(f.k)}">📋 Copiar SQL</button><a class="btn" href="${esc(j.editor)}" target="_blank" rel="noopener">Abrir o SQL Editor ↗</a><button type="button" class="sec2" data-sqok>✓ Já rodei, conferir</button><a href="${esc(j.github + f.arq)}" target="_blank" rel="noopener" class="sqg">ver no GitHub</a></div><p class="msg" data-sqm="${esc(f.k)}"></p></li>`;
+  el.innerHTML = (pend.length ? `<div class="sqh">⚡ ${pend.length === 1 ? '1 arquivo para rodar' : pend.length + ' arquivos para rodar'}</div>
+    <ol class="sqp"><li>Toque em <b>📋 Copiar SQL</b>.</li><li>Toque em <b>Abrir o SQL Editor</b> (abre o Supabase numa consulta nova).</li><li>Cole (segure e "Colar", ou Ctrl+V) e toque em <b>Run</b>.</li><li>Volte aqui e toque em <b>✓ Já rodei, conferir</b>.</li></ol><ul class="sql">${pend.map(card).join('')}</ul>`
+    : '<div class="avok">✅ Nenhum arquivo para rodar no Supabase. Quando eu criar um novo, ele aparece aqui e no 🔔.</div>')
+    + (dep.length ? `<p class="msg">Esperando outro arquivo antes: ${dep.map((f) => esc(f.arq.replace('supabase/', ''))).join(', ')}.</p>` : '')
+    + (feitos.length ? `<details class="sqd"><summary>Já rodados (${feitos.length})</summary><ul>${feitos.map((f) => `<li>✅ ${esc(f.arq.replace('supabase/', ''))} <small>· ${esc(f.parte)}</small></li>`).join('')}</ul></details>` : '')
+    + (msg ? `<p class="msg" role="status">${esc(msg)}</p>` : '');
+  el.querySelectorAll('[data-sqc]').forEach((b) => b.onclick = async () => {
+    const m = el.querySelector(`[data-sqm="${b.dataset.sqc}"]`); b.disabled = true; m.textContent = 'Buscando no GitHub…';
+    const r = await fetch('/api/admin/sql?f=' + encodeURIComponent(b.dataset.sqc), { headers: H }).then((x) => x.json()).catch(() => null);
+    b.disabled = false;
+    if (!r || !r.sql) { m.textContent = 'Não consegui buscar o arquivo. Use "ver no GitHub" e copie de lá.'; return; }
+    try { await navigator.clipboard.writeText(r.sql); b.textContent = '✓ Copiado!'; m.textContent = 'Copiado. Agora abra o SQL Editor, cole e toque em Run.'; }
+    catch (e) { m.innerHTML = 'Não deu para copiar sozinho. Selecione o texto abaixo e copie:<textarea readonly style="width:100%;min-height:140px;margin-top:6px;font:12px monospace">' + esc(r.sql) + '</textarea>'; }
+  });
+  el.querySelectorAll('[data-sqok]').forEach((b) => b.onclick = async () => { b.disabled = true; b.textContent = 'Conferindo…'; const antes = pend.length; const agora = await drawSql();
+    if (agora >= antes) { const m2 = document.createElement('p'); m2.className = 'msg'; m2.textContent = 'Ainda não encontrei a tabela no Supabase. Confira se apareceu "Success" depois do Run e tente de novo.'; el.append(m2); } else drawAvisos(); });
+  return pend.length;
+}
 // Grau de Feijão (functions/api/admin/feijao.js): a IA propôs uma nota de 1 a 10 para cada filme; só a nota publicada aparece no site.
 let GR = null, GR_TAB = 'rev', GR_Q = ''; const GR_DIRTY = new Map();
 async function drawGrau(reload = true) {
@@ -704,6 +737,7 @@ async function load(openGift = false) {
   const novos = L.filter((x) => mkey(x.created_at) === curM).length, conv = L.length ? (paying.length / L.length) * 100 : 0;
   const kpi = (icon, k, v, d, c, hl) => `<div class="kpi${hl ? ' hl' : ''}" style="--c:${c}"><div class="k"><i>${icon}</i>${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
   app.innerHTML = `<section class="sec" id="avisos"><div class="sech"><h2>🔔 Avisos</h2><span>o que precisa de você e as novidades</span></div><div class="card" id="avCard"><p class="msg">Carregando…</p></div></section>
+  <section class="sec" id="supabase"><div class="sech"><h2>🗄️ Supabase</h2><span>arquivos para copiar do GitHub e colar no SQL Editor</span></div><div class="card" id="sqlCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="visao"><div class="kpis">
   ${kpi('💳', 'Assinantes pagantes', paying.length, `${soon.length ? '<b>' + soon.length + '</b> ' + (soon.length === 1 ? 'vence' : 'vencem') + ' em 5 dias' : 'nenhum vencendo em 5 dias'}`, 'var(--green)', true)}
   ${kpi('📈', 'Receita mensal recorrente', brl(paying.length * 9.99), 'estimada · R$ 9,99 por assinante', 'var(--gold)')}
@@ -736,7 +770,7 @@ async function load(openGift = false) {
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawMet(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawSql(); drawMet(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';

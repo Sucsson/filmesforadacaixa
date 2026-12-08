@@ -25,17 +25,27 @@ const SEGREDOS = [
   ['ANTHROPIC_API_KEY', 'chat com IA e cards das sugestões'],
   ['GITHUB_TOKEN', 'adicionar filmes e salvar o Grau de Feijão pelo Painel'],
 ];
-// Arquivo SQL que liga cada parte (o Painel testa se a tabela/coluna existe).
+// Arquivo SQL que liga cada parte: [chave, arquivo, o que liga, consulta-prova (tabela/coluna que ele cria; se falha, não foi rodado)].
+// Ao criar um SQL novo, acrescente aqui: ele aparece sozinho na aba 🗄️ Supabase do Painel e nos Avisos.
 export const SQLS = [
-  ['sugestoes', 'supabase/sugestoes.sql', 'Sugestões de filmes'],
-  ['etapa1', 'supabase/etapa1.sql', 'Trilha e indicações grátis'],
-  ['etapa2', 'supabase/etapa2.sql', 'Comunidade'],
-  ['etapa2b', 'supabase/etapa2b.sql', 'Fórum da comunidade'],
-  ['etapa3', 'supabase/etapa3.sql', 'Carteira de créditos e indicação de amigos'],
-  ['etapa5', 'supabase/etapa5.sql', 'Métricas'],
-  ['etapa6', 'supabase/etapa6.sql', 'Motivo e Grau de Feijão das sugestões'],
-  ['etapa6d', 'supabase/etapa6d.sql', 'Meu Perfil Cinematográfico'],
+  ['sugestoes', 'supabase/sugestoes.sql', 'Sugestões de filmes', 'suggestions?select=id&limit=1'],
+  ['etapa1', 'supabase/etapa1.sql', 'Trilha e indicações grátis', 'free_picks?select=email&limit=1'],
+  ['etapa2', 'supabase/etapa2.sql', 'Comunidade', 'posts?select=id&limit=1'],
+  ['etapa2b', 'supabase/etapa2b.sql', 'Fórum da comunidade', 'posts?select=title&limit=1'],
+  ['etapa3', 'supabase/etapa3.sql', 'Carteira de créditos e indicação de amigos', 'credit_ledger?select=email&limit=1'],
+  ['etapa5', 'supabase/etapa5.sql', 'Métricas', 'metrics?select=id&limit=1'],
+  ['etapa6', 'supabase/etapa6.sql', 'Motivo e Grau de Feijão das sugestões', 'suggestions?select=motivo,grau&limit=1'],
+  ['etapa6d', 'supabase/etapa6d.sql', 'Meu Perfil Cinematográfico', 'cine_profiles?select=email&limit=1'],
 ];
+// SQL que depende de outro: sem o primeiro, o aviso é só o dele.
+export const SQL_DEP = { etapa6: 'sugestoes', etapa2b: 'etapa2' };
+// Quais SQL já foram rodados. q(path) devolve null quando a consulta falha. Resultado: { chave: true | false | null (depende de outro) }.
+export async function sqlStatus(q) {
+  const sql = {};
+  await Promise.all(SQLS.map(async ([k, , , prova]) => { sql[k] = (await q(prova)) !== null; }));
+  for (const [k, dep] of Object.entries(SQL_DEP)) if (!sql[dep]) sql[k] = null;
+  return sql;
+}
 const pl = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 export function montarAvisos(d) {
@@ -45,7 +55,7 @@ export function montarAvisos(d) {
 
   // ---------- você precisa agir ----------
   for (const [k, uso] of SEGREDOS) if (!env[k]) add('segredo:' + k, 'acao', '🔑', `Falta o segredo ${k} no Cloudflare`, `Ele cuida de: ${uso}. Cadastre em Cloudflare > Pages > Settings > Variables and Secrets.`, '');
-  for (const [k, arq, parte] of SQLS) if (d.sql && d.sql[k] === false) add('sql:' + k, 'acao', '🗄️', `Rode o ${arq} no Supabase`, `${parte} depende dele. Abra o Supabase > SQL Editor > New query, cole o arquivo e toque em Run (não apaga nada).`, '');
+  for (const [k, arq, parte] of SQLS) if (d.sql && d.sql[k] === false) add('sql:' + k, 'acao', '🗄️', `Rode o ${arq} no Supabase`, `${parte} depende dele. Na aba 🗄️ Supabase do Painel: toque em Copiar SQL, cole no SQL Editor do Supabase e toque em Run (não apaga nada).`, '#supabase');
   if (d.sugNovas > 0) add('sug', 'acao', '🫘', pl(d.sugNovas, 'sugestão de filme esperando análise', 'sugestões de filmes esperando análise'), 'Gere o card, confira o Grau de Feijão e adicione ao catálogo, ou recuse.', '#sugestoes', d.sugNovas);
   if (d.grauPendentes > 0) add('grau', d.grauPublicados ? 'atencao' : 'acao', '🌶️', `${pl(d.grauPendentes, 'filme', 'filmes')} sem Grau de Feijão publicado`, d.grauPublicados ? 'O selo só aparece no card depois da sua revisão.' : 'A IA já propôs as notas. Nenhum selo aparece no site até você revisar e salvar.', '#grau', d.grauPendentes);
   if (d.moderacao > 0) add('mod', 'acao', '🚩', `${pl(d.moderacao, 'publicação', 'publicações')} da comunidade para moderar`, 'Denunciadas ou ocultadas automaticamente: decida se mantém, restaura ou remove.', '#comunidade', d.moderacao);

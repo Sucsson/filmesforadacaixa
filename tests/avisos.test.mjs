@@ -16,7 +16,7 @@ let L = montarAvisos({ env: { ...ENV_OK, GITHUB_TOKEN: 0 }, sql: { etapa6: false
 ok(['segredo:GITHUB_TOKEN', 'sql:etapa6', 'sug', 'grau', 'mod', 'ref', 'saldoia', 'recusada', 'erros'].every((k) => ids(L).includes(k)), 'segredo, SQL, sugestões, grau, moderação, indicações, saldo da IA, cobrança recusada e erros pedem ação');
 ok(!ids(L).includes('sql:etapa3') && !ids(L).includes('sql:etapa2b'), 'SQL rodado (ou dependente de outro) não vira aviso');
 ok(L.filter((a) => a.nivel === 'acao').length === L.length, 'todos são de ação');
-ok(L.find((a) => a.id === 'sug').onde === '#sugestoes' && L.find((a) => a.id === 'grau').onde === '#grau' && L.find((a) => a.id === 'sql:etapa6').onde === '', 'cada aviso leva à seção certa (SQL e segredos ficam fora do Painel)');
+ok(L.find((a) => a.id === 'sug').onde === '#sugestoes' && L.find((a) => a.id === 'grau').onde === '#grau' && L.find((a) => a.id === 'sql:etapa6').onde === '#supabase' && L.find((a) => a.id === 'segredo:GITHUB_TOKEN').onde === '', 'cada aviso leva à seção certa (SQL vai para a aba Supabase; segredos ficam fora do Painel)');
 ok(/2 sugestões/.test(L.find((a) => a.id === 'sug').titulo) && /1 publicação/.test(L.find((a) => a.id === 'mod').titulo), 'singular e plural');
 ok(montarAvisos({ env: ENV_OK, grauPendentes: 3, grauPublicados: 505 })[0].nivel === 'atencao', 'grau: depois da primeira revisão, os novos filmes viram só atenção');
 

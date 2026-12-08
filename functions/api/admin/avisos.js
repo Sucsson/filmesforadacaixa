@@ -3,14 +3,11 @@ import CATALOG from '../../_catalog.js';
 import FEIJAO from '../../_feijao.js';
 import { vodReport } from '../../_vod.js';
 import { PREFIXO_CHARS } from '../chat.js';
-import { montarAvisos, custoMedio } from '../../_avisos.js';
+import { montarAvisos, custoMedio, sqlStatus } from '../../_avisos.js';
 // Painel > 🔔 Avisos: o que precisa da ação do dono e as novidades desde a última visita.
 // GET ?since=ISO (última visita, guardada no navegador do dono) &put=US$ colocados na Anthropic (campo de Chat com IA).
 // Cada consulta falha sozinha: se uma tabela não existe, vira aviso de "rode o SQL", nunca derruba a lista.
 const enc = encodeURIComponent;
-// Tabela (ou coluna) que cada SQL cria: se a consulta falha, o SQL não foi rodado.
-const PROVAS = { sugestoes: 'suggestions?select=id&limit=1', etapa1: 'free_picks?select=email&limit=1', etapa2: 'posts?select=id&limit=1', etapa2b: 'posts?select=title&limit=1', etapa3: 'credit_ledger?select=email&limit=1', etapa5: 'metrics?select=id&limit=1', etapa6: 'suggestions?select=motivo,grau&limit=1', etapa6d: 'cine_profiles?select=email&limit=1' };
-
 export const onRequestGet = async ({ request, env }) => {
   if (!isAdmin(await getUser(request, env), env)) return json({ error: 'proibido' }, 403);
   const u = new URL(request.url), now = Date.now();
@@ -18,10 +15,7 @@ export const onRequestGet = async ({ request, env }) => {
   const since = new Date(Number.isFinite(sinceRaw) ? sinceRaw : now - 864e5).toISOString(); // 1ª visita: últimas 24 h
   const put = Number(u.searchParams.get('put'));
   const q = (p) => db(env, p).then((r) => r || []).catch(() => null); // null = falhou
-  const sql = {};
-  await Promise.all(Object.entries(PROVAS).map(async ([k, p]) => { sql[k] = (await q(p)) !== null; }));
-  if (!sql.sugestoes) sql.etapa6 = null; // sem a tabela, o aviso é o do sugestoes.sql
-  if (!sql.etapa2) sql.etapa2b = null;
+  const sql = await sqlStatus(q);
   const semana = new Date(now - 7 * 864e5).toISOString();
   const [sug, posts, reports, refs, subs, usage, novosPosts, novasSug, users, evs, uso7] = await Promise.all([
     sql.sugestoes ? q('suggestions?status=eq.nova&select=id') : null,
