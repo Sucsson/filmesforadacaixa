@@ -111,7 +111,7 @@ const s2 = sample.map((r) => [...r]);
 s2[3][17] = day(1); s2[5][17] = day(25); s2[7][17] = day(45);
 w = await page(s2); d = w.document;
 const mural = d.querySelector('.novos');
-ok(!!mural && /Recém Adicionados do Mês/.test(mural.textContent) && /últimos 30 dias/.test(mural.textContent), 'com inclusões reais, o mural aparece');
+ok(!!mural && /Recém Adicionados do Mês/.test(mural.textContent) && !/últimos 30 dias/.test(mural.textContent) && /Novo no catálogo/.test(mural.textContent) && !/Adicionado em/.test(mural.textContent), 'com inclusões reais, o mural aparece (sem subtexto; selo "Novo no catálogo")');
 const inMural = [...mural.querySelectorAll('ul:not(.tec) > li > .t')].map((x) => x.textContent);
 ok(inMural.length === 2 && inMural[0].startsWith(s2[3][0].replace(/\s*\(\d{4}\)$/, '')), 'mural mostra só os do mês, o mais recente primeiro');
 ok(!inMural.some((t) => t.startsWith(s2[7][0].replace(/\s*\(\d{4}\)$/, ''))), 'filme incluído há 45 dias não é novidade');

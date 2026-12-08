@@ -209,7 +209,7 @@ const addedAt = (d) => (d && d[17] ? Date.parse(d[17] + 'T12:00:00-03:00') : NaN
 const isNew = (d) => { const t = addedAt(d), a = Date.now() - t; return t === t && a <= NOVO_DIAS * DAY && a >= -DAY; };
 const LITP = { romance: 'no romance', novela: 'na novela', conto: 'no conto', contos: 'nos contos', livro: 'no livro', 'não ficção': 'no livro de não ficção', 'memórias': 'no livro de memórias' };
 const litHTML = (a) => (Array.isArray(a) && a[1] ? `<div class="lit"><span class="tag">📚 Adaptação literária</span>Baseado ${esc(LITP[a[0]] || 'no livro')} <i>${esc(a[1])}</i>, de ${esc(a[2])}</div>` : '');
-const nvdHTML = (d) => (isNew(d) ? `<span class="nvd">🆕 Adicionado em ${new Date(addedAt(d)).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' })}</span>` : '');
+const nvdHTML = (d) => (isNew(d) ? `<span class="nvd">Novo no catálogo</span>` : '');
 // "Onde assistir" abre o quadro do próprio site (só o nome das plataformas com o selo de confirmação). Sem links externos.
 const watchUrl = () => '#onde';
 
@@ -325,7 +325,7 @@ function render() {
   const novos = D.filter(isNew).sort((a, b) => addedAt(b) - addedAt(a) || a[0].localeCompare(b[0], 'pt'));
   let mural = '';
   if (tab === 'all' && !(q.value.trim() || FILT.some((x) => x.value))) {
-    if (novos.length) mural = `<section class="novos" aria-labelledby="nvT"><h2 id="nvT">🆕 Recém Adicionados do Mês</h2><p class="nvs">${novos.length} ${novos.length === 1 ? 'filme entrou' : 'filmes entraram'} no catálogo nos últimos ${NOVO_DIAS} dias.</p><ul>${novos.slice(0, 6).map((d) => item(d, true)).join('')}</ul>${novos.length > 6 ? `<button type="button" class="nvall" data-novos>Ver todos os ${novos.length} recém-adicionados</button>` : ''}</section>`;
+    if (novos.length) mural = `<section class="novos" aria-labelledby="nvT"><h2 id="nvT">🆕 Recém Adicionados do Mês</h2><ul>${novos.slice(0, 6).map((d) => item(d, true)).join('')}</ul>${novos.length > 6 ? `<button type="button" class="nvall" data-novos>Ver todos os ${novos.length} recém-adicionados</button>` : ''}</section>`;
     else if (ME.admin) mural = '<p class="keep">🆕 Mural de novidades escondido: nenhum filme entrou no catálogo nos últimos ${NOVO_DIAS} dias (datas em functions/_inclusao.js).</p>';
   }
   html = mural + html;

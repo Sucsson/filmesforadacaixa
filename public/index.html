@@ -394,12 +394,14 @@ body.guest header>.gx2{margin-bottom:8px}
  body:not(.guest) header>.rolls,body:not(.guest) header>.follow{justify-self:start}
  body:not(.guest) header>.pick{grid-column:2;grid-row:3/span 8;margin-top:22px;max-width:560px;width:100%}
  /* e-mail no canto superior direito, pipoca no inferior direito, filme no centro */
- body:not(.guest) header{grid-template-columns:minmax(0,680px) minmax(0,1fr) auto}
+ body:not(.guest) header{grid-template-columns:minmax(0,680px) minmax(0,1fr) auto;column-gap:40px}
  body:not(.guest) header>.hd{display:contents}
  body:not(.guest) header>.hd>div{grid-column:1;grid-row:1}
- body:not(.guest) header>.acctbar{grid-column:3;grid-row:1;justify-self:end;align-self:start;margin-top:0}
+ body:not(.guest) header>.acctbar{grid-column:2/-1;grid-row:1;justify-self:end;align-self:start;margin-top:0}
+ /* com um filme sorteado, os mascotes encolhem para o cartão ter espaço */
+ body:not(.guest) header:has(>.pick:not([hidden]))>.hd>.pop.capa{width:clamp(220px,17vw,320px)}
  body:not(.guest) header>.hd>.pop{grid-column:3;grid-row:2/span 8;align-self:center;justify-self:center;margin-top:-28px}
- body:not(.guest) header>.pick{grid-column:2;grid-row:2/span 8;justify-self:center;align-self:center;margin-top:-28px}
+ body:not(.guest) header>.pick{grid-column:2;grid-row:2/span 8;justify-self:center;align-self:center;margin-top:-28px;width:100%;max-width:560px;min-width:min(100%,420px)}
 }
 }
 .bar .sent{font-weight:600;border-color:#c9a227}
@@ -477,6 +479,7 @@ header{background:radial-gradient(120% 100% at 30% 0%,#b8222b 0%,#9a1822 50%,#6c
 header::before,header::after{background-color:#140b09}
 .logo{position:relative;display:inline-block;margin:0 0 10px;font:italic 800 clamp(38px,8.4vw,64px)/.92 var(--cond);letter-spacing:.5px;text-transform:uppercase;color:var(--paper);text-shadow:0 3px 0 rgba(40,6,8,.55),0 10px 24px rgba(0,0,0,.25)}
 .logo em{font-style:inherit;color:var(--gold);white-space:nowrap}
+.logo .l2{color:var(--gold)}
 .logo .reel{display:inline-block;width:.74em;height:.74em;vertical-align:-.04em;margin:0 .01em;color:var(--gold);filter:drop-shadow(0 3px 0 rgba(40,6,8,.55));animation:reel 14s linear infinite}
 @keyframes reel{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.logo .reel{animation:none}}
@@ -489,12 +492,12 @@ header::before,header::after{background-color:#140b09}
 h2{font:italic 700 26px/1.15 var(--serif);color:var(--ink)}
 li{background:var(--card);border-color:var(--line);border-radius:6px;box-shadow:0 1px 0 var(--line),0 8px 18px -14px rgba(43,22,17,.5)}
 li .t{font:600 17px/1.28 var(--serif);font-variation-settings:'opsz' 18}
-.gf{display:flex;width:fit-content;align-items:center;gap:8px;margin:4px 0 10px;padding:4px 12px 4px 6px;border-radius:14px;background:linear-gradient(135deg,#9a2026 0%,#6c0f16 100%);border:1px solid rgba(240,196,60,.5);box-shadow:0 3px 12px rgba(108,15,22,.35),inset 0 1px 0 rgba(255,255,255,.12);color:#f3e7cf;cursor:help;white-space:nowrap;line-height:1}
+.gf{display:flex;width:fit-content;max-width:100%;box-sizing:border-box;overflow:hidden;align-items:center;gap:8px;margin:4px 0 10px;padding:4px 12px 4px 6px;border-radius:14px;background:linear-gradient(135deg,#9a2026 0%,#6c0f16 100%);border:1px solid rgba(240,196,60,.5);box-shadow:0 3px 12px rgba(108,15,22,.35),inset 0 1px 0 rgba(255,255,255,.12);color:#f3e7cf;cursor:help;white-space:nowrap;line-height:1}
 .gf .bw{display:grid;place-items:center;width:40px;height:40px;margin:-6px -2px -6px -4px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,206,110,.75) 0%,rgba(240,160,60,.35) 45%,transparent 70%);flex:none}
 .gf .bean{width:30px;height:36px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45));transform:rotate(-8deg)}
 .gf .gn{font:700 15px/1 var(--cond);color:#f3e7cf;opacity:.95}.gf .gn b{font-size:26px;letter-spacing:-.5px;margin-right:1px;color:#fff6e6}
-.gf .gb{display:flex;align-items:center;gap:3px;padding-left:2px}
-.gf .gb i{position:relative;width:8px;height:11px;border-radius:56% 46% 50% 60%/50% 46% 54% 50%;background:radial-gradient(circle at 128% 50%,transparent 3.4px,rgba(243,231,207,.2) 3.8px);transform:rotate(-16deg)}.gf .gb i.on{background:radial-gradient(circle at 128% 50%,transparent 3.4px,#f0c43c 3.8px);filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}.gf .gb i.on::before{content:"";position:absolute;left:2px;top:2px;width:2px;height:3px;border-radius:50%;background:#fff6d6;opacity:.75}
+.gf .gb{display:flex;align-items:center;gap:2px;padding-left:1px;min-width:0}
+.gf .gb i{position:relative;flex:none;width:7px;height:10px;border-radius:56% 46% 50% 60%/50% 46% 54% 50%;background:radial-gradient(circle at 128% 50%,transparent 3.4px,rgba(243,231,207,.2) 3.8px);transform:rotate(-16deg)}.gf .gb i.on{background:radial-gradient(circle at 128% 50%,transparent 3.4px,#f0c43c 3.8px);filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}.gf .gb i.on::before{content:"";position:absolute;left:2px;top:2px;width:2px;height:3px;border-radius:50%;background:#fff6d6;opacity:.75}
 .gf.gh{border-color:#f0c43c;box-shadow:0 0 0 1px rgba(240,196,60,.35),0 4px 18px rgba(240,196,60,.28),inset 0 1px 0 rgba(255,255,255,.15)}.gf.gh .bean{animation:gfw 2.6s ease-in-out infinite}
 @keyframes gfw{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(4deg) translateY(-1px)}}
 @media(prefers-reduced-motion:reduce){.gf.gh .bean{animation:none}}
@@ -579,6 +582,8 @@ dialog.md.chatd{background:light-dark(#fdf8ee,#1f1c19);color:light-dark(#25221f,
   .chatfab.drag{transform:scale(1.1);transition:none}
   .chatfab.snap{transition:left .25s ease,top .25s ease}
 }
+.pop.capa{display:block;width:clamp(200px,42vw,500px);height:auto;animation:none;filter:none;-webkit-user-drag:none}
+@media(max-width:899px){header .hd>.pop.capa{grid-column:1/-1!important;grid-row:auto!important;justify-self:center!important;align-self:start!important;width:min(72%,300px)!important;margin:0 auto -6px!important}}
 .pop.cena{position:relative;width:clamp(170px,40vw,440px);aspect-ratio:1200/896;filter:drop-shadow(0 10px 14px rgba(0,0,0,.28));animation:none}
 .cena .cp{position:absolute;height:auto;pointer-events:none;-webkit-user-drag:none;transform-origin:50% 100%}
 .cena .a-pile{animation:pile 2.6s ease-in-out infinite}
@@ -924,6 +929,7 @@ body.nochat .chatfab{display:none!important}
 .novos h2{margin:0 0 2px!important;font:800 20px/1.1 var(--cond)!important;letter-spacing:1.4px;text-transform:uppercase;color:light-dark(#9c0f27,#ffd76a)}
 .novos .nvs{margin:0 0 8px;font-size:13.5px;color:var(--soft)}
 .novos ul{margin-top:0!important}
+main .novos ul,.novos ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .novos .nvall{display:block;margin:4px 0 10px;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #c9a227;background:var(--card);color:var(--ink);font:600 13.5px Inter,sans-serif;cursor:pointer}
 .nvd{display:inline-block;margin:4px 0 0;font:700 11.5px Inter,sans-serif;color:light-dark(#4f7a3a,#a7d58f)}
 .lit{margin:6px 0 2px;font-size:13px;line-height:1.4;color:var(--soft)}
@@ -1012,7 +1018,7 @@ dialog.md.chatd{overscroll-behavior:contain}
 <body class="guest visitor"><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
 <header>
   <div class="hd"><div><h1 class="logo" aria-label="Pipoca com Feijão"><span aria-hidden="true"><span class="l1">Pipoca</span> <span class="l2"><em>c<svg class="reel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="currentColor"/><circle cx="20" cy="20" r="3.4" fill="#6c0f16"/><circle cx="20" cy="9.5" r="5" fill="#6c0f16"/><circle cx="20" cy="30.5" r="5" fill="#6c0f16"/><circle cx="9.5" cy="20" r="5" fill="#6c0f16"/><circle cx="30.5" cy="20" r="5" fill="#6c0f16"/></svg>m</em> Feijão</span></span><svg class="brush" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9C60 4 150 2 296 6C220 8 120 10 30 12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></h1>
-  <p class="sub"><span>Pra quem <i>já enjoou</i> de feijão com arroz</span> <span>e quer ir <i>além</i> da pipoca com sal</span></p></div><div class="pop cena" role="img" aria-label="Balde de pipoca cercado de pipocas, cada uma com uma emoção"><img src="/cena/monte.webp" alt="" class="cp a-pile" style="left:16.08%;top:2.68%;width:66.75%"><img src="/cena/balde.webp?v=5" alt="" class="cp" style="left:2.00%;top:37.17%;width:88.92%"><img src="/cena/p18.webp" alt="" class="cp a-meetL" style="left:42.00%;top:80.53%;width:9.28%"><img src="/cena/p19.webp" alt="" class="cp a-meetR" style="left:51.28%;top:80.53%;width:8.21%"><svg class="kiss" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21s-8.5-5.3-10.6-10.2C-.2 6.9 2.3 2 6.6 2c2.4 0 4.1 1.3 5.4 3.1C13.3 3.3 15 2 17.4 2c4.3 0 6.8 4.9 5.2 8.8C20.5 15.7 12 21 12 21z" fill="#ff5d7a" stroke="#fff3e6" stroke-width="1.6"/></svg><img src="/cena/p0.webp" alt="" class="cp a-wig" style="left:65.42%;top:6.14%;width:5.92%;animation-duration:3.32s;animation-delay:-1.18s"><img src="/cena/p1.webp" alt="" class="cp a-hop" style="left:49.42%;top:7.25%;width:7.25%;animation-duration:1.92s;animation-delay:-1.61s"><img src="/cena/p2.webp" alt="" class="cp a-wig" style="left:34.58%;top:10.04%;width:7.67%;animation-duration:2.73s;animation-delay:-2.73s"><img src="/cena/p3.webp" alt="" class="cp a-hop" style="left:60.58%;top:13.06%;width:5.83%;animation-duration:1.86s;animation-delay:-1.3s"><img src="/cena/p4.webp" alt="" class="cp a-hop" style="left:79.67%;top:28.79%;width:13.33%;animation-duration:2.19s;animation-delay:-1.65s"><img src="/cena/p5.webp" alt="" class="cp a-hop" style="left:9.75%;top:33.37%;width:11.33%;animation-duration:3.12s;animation-delay:-0.37s"><img src="/cena/p6.webp" alt="" class="cp a-hop" style="left:78.67%;top:40.85%;width:4.33%;animation-duration:2.81s;animation-delay:-1.75s"><img src="/cena/p7.webp" alt="" class="cp a-hop" style="left:70.25%;top:42.41%;width:9.25%;animation-duration:2.72s;animation-delay:-1.19s"><img src="/cena/p8.webp" alt="" class="cp a-hop" style="left:23.75%;top:49.00%;width:7.25%;animation-duration:1.87s;animation-delay:-2.58s"><img src="/cena/p9.webp" alt="" class="cp a-wig" style="left:79.67%;top:55.47%;width:13.17%;animation-duration:2.47s;animation-delay:-1.62s"><img src="/cena/p10.webp" alt="" class="cp a-sway" style="left:8.17%;top:59.04%;width:11.75%;animation-duration:2.29s;animation-delay:-2.45s"><img src="/cena/p11.webp" alt="" class="cp a-hop" style="left:21.90%;top:65.40%;width:7.58%;animation-duration:1.96s;animation-delay:-1.71s"><img src="/cena/p12.webp" alt="" class="cp a-hop" style="left:75.67%;top:64.62%;width:3.83%;animation-duration:2.4s;animation-delay:-1.64s"><img src="/cena/p13.webp" alt="" class="cp a-hop" style="left:68.17%;top:66.18%;width:8.58%;animation-duration:2.7s;animation-delay:-1.86s"><img src="/cena/p14.webp" alt="" class="cp a-wig" style="left:76.58%;top:75.78%;width:8.42%;animation-duration:2.89s;animation-delay:-1.28s"><img src="/cena/p15.webp" alt="" class="cp a-wig" style="left:14.83%;top:76.45%;width:5.58%;animation-duration:2.54s;animation-delay:-2.77s"><img src="/cena/p16.webp" alt="" class="cp a-wig" style="left:25.42%;top:80.60%;width:7.25%;animation-duration:2.28s;animation-delay:-2.38s"><img src="/cena/p17.webp" alt="" class="cp a-sway" style="left:66.58%;top:79.58%;width:8.00%;animation-duration:3.05s;animation-delay:-0.25s"></div></div>
+  <p class="sub"><span>Pra quem <i>já enjoou</i> de feijão com arroz</span> <span>e quer ir <i>além</i> da pipoca com sal</span></p></div><img class="pop capa" src="/cena/mascotes.webp?v=2" width="700" height="560" alt="Os mascotes do Pipoca com Feijão: a pipoca com fone e claquete e o feijão com cachecol segurando um rolo de filme"></div>
   <div class="acctbar"><span class="acct" id="acct" hidden></span><a class="adm" id="adminLink" href="/admin.html" hidden>Painel de Controle</a><button type="button" class="ent walb pfb" id="pfBtn" data-perfil hidden aria-label="Meu Perfil Cinematográfico">🎞️<span class="wt"> Meu perfil</span></button><button type="button" class="ent walb" id="walBtn" data-wallet hidden aria-label="Carteira de créditos">🪙<span class="wt"> Carteira</span></button><button type="button" class="ent" id="entrar">Entrar</button></div>
   <div class="stats" id="stats"></div>
   <a class="comub" id="comuBtn" href="#comunidade" hidden><span class="ci" aria-hidden="true">💬</span><span class="ct"><b>Comunidade</b><small>Resenhas, discussões e pontos de vista</small></span><span class="ca" aria-hidden="true">›</span><span class="cvolta" aria-hidden="true"><span class="cva">‹</span><b>VOLTAR AO CATÁLOGO</b></span></a>
@@ -1145,5 +1151,5 @@ dialog.md.chatd{overscroll-behavior:contain}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261208gf2"></script>
+<script type="module" src="/app.js?v=20261208nv"></script>
 </body></html>
