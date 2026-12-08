@@ -34,6 +34,7 @@ export const SQLS = [
   ['etapa3', 'supabase/etapa3.sql', 'Carteira de créditos e indicação de amigos'],
   ['etapa5', 'supabase/etapa5.sql', 'Métricas'],
   ['etapa6', 'supabase/etapa6.sql', 'Motivo e Grau de Feijão das sugestões'],
+  ['etapa6d', 'supabase/etapa6d.sql', 'Meu Perfil Cinematográfico'],
 ];
 const pl = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 

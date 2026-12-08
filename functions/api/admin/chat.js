@@ -5,7 +5,10 @@ export const onRequestGet = async ({ request, env }) => {
   if (!isAdmin(user, env)) return json({ error: 'proibido' }, 403);
   try {
     const rows = (await db(env, 'chat_usage?select=email,in_tokens,cache_read,cache_write,out_tokens,created_at&order=created_at.desc&limit=5000')) || [];
-    return json({ on: !!env.ANTHROPIC_API_KEY, rows });
+    // Meu Perfil Cinematográfico (6D): gerações dos últimos 31 dias (custo à parte, não conta como mensagem do chat)
+    const pf = ((await db(env, `events?kind=eq.perfil_ia&created_at=gte.${new Date(Date.now() - 31 * 864e5).toISOString()}&select=detail,created_at&limit=20000`).catch(() => [])) || [])
+      .map((e) => { let d = {}; try { d = JSON.parse(e.detail || '{}'); } catch (x) {} return { created_at: e.created_at, in_tokens: d.i || 0, cache_read: d.cr || 0, cache_write: d.cw || 0, out_tokens: d.o || 0 }; });
+    return json({ on: !!env.ANTHROPIC_API_KEY, rows, perfil: pf });
   } catch (e) {
     return json({ on: !!env.ANTHROPIC_API_KEY, rows: [], missing: true });
   }

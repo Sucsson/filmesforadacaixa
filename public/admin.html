@@ -355,6 +355,8 @@ function drawAI(ch, act) {
   <tr><td>👥 Usuários</td><td>${usM.n} perg. · ${$u(usM.v)}</td><td>${usT.n} perg. · ${$u(usT.v)}</td></tr></table>
   <p class="msg" style="margin-top:8px">Média por mensagem: ${$u(per)} (${brl(per * USD)}). ${per ? 'Com o que sobra, dá para cerca de <b>' + Math.floor(left / per).toLocaleString('pt-BR') + ' perguntas</b>.' : ''}</p>
   ${aiShare(inM.filter((u) => !mine(u)), act || [])}
+  ${(() => { const pf = ((ch && ch.perfil) || []).filter((u) => mkey(u.created_at) === m), v = pf.reduce((a2, u) => a2 + aiCost(u), 0);
+    return `<p class="msg" style="margin-top:8px">🎞️ Meu Perfil Cinematográfico: ${pf.length} ${pf.length === 1 ? 'atualização' : 'atualizações'} este mês · ${brl(v)}${pf.length ? ' (' + brl(v / pf.length) + ' cada)' : ''}. Não gasta créditos de ninguém e fica fora da média por mensagem do chat.</p>`; })()}
   <label for="aiput">Crédito total que você já colocou na Anthropic (US$)</label><input id="aiput" type="number" min="0" step="1" value="${put}">
   <p class="msg" style="margin-top:8px">Valores estimados pelo site a partir do uso registrado (inclui os seus testes). O valor exato fica em <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>, em Usage e Billing.</p>`;
   document.getElementById('aiput').onchange = (e) => { try { localStorage.setItem('fdc:aiput', String(+e.target.value || 0)); } catch (x) {} drawAI(ch, act); };

@@ -33,6 +33,7 @@ CHAT ("Pergunte ao PCF")
 - Indica filmes do catálogo pelo que a pessoa quer sentir, com quem vai assistir e quanto tempo tem; tira dúvidas sobre os filmes (sustos, ritmo, se é triste, violento, confuso, elenco, direção) e explica como o Pipoca com Feijão funciona.
 - Antes de indicar, o chat conversa para entender a experiência que a pessoa procura (até 2 rodadas de perguntas) e então indica no máximo 2 filmes, explicando por que cada um combina. Ele aprende com o histórico da pessoa: não repete filmes já indicados ou avaliados e respeita o que ela disse não gostar.
 - Assinante: cada mensagem enviada ao chat usa 1 crédito, inclusive as respostas às perguntas que o chat faz para entender o pedido (uma indicação com 2 rodadas de perguntas costuma usar uns 3 créditos). Dúvidas sobre como o Pipoca com Feijão funciona não gastam crédito.
+- Meu Perfil Cinematográfico (botão "🎞️ Meu perfil", no topo do site e no chat): área privada, só a pessoa vê, que mostra o que o Pipoca com Feijão aprendeu sobre o gosto dela (experiências que procura, premissas que a fisgam, narrativa e estética, afinidades, o que evita e filmes que explicam o perfil). É uma hipótese em evolução: dá para confirmar, corrigir, descartar e acrescentar nuances, e o chat passa a usar isso. Consultar e atualizar o perfil não gasta créditos. Ele se atualiza sozinho conforme a pessoa conversa.
 - O saldo aparece no topo do chat. O histórico da conversa pode ser apagado no botão "Apagar histórico".
 
 CRÉDITOS E CARTEIRA (só assinantes ganham créditos)

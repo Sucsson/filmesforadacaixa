@@ -9,7 +9,7 @@ import { montarAvisos, custoMedio } from '../../_avisos.js';
 // Cada consulta falha sozinha: se uma tabela não existe, vira aviso de "rode o SQL", nunca derruba a lista.
 const enc = encodeURIComponent;
 // Tabela (ou coluna) que cada SQL cria: se a consulta falha, o SQL não foi rodado.
-const PROVAS = { sugestoes: 'suggestions?select=id&limit=1', etapa1: 'free_picks?select=email&limit=1', etapa2: 'posts?select=id&limit=1', etapa2b: 'posts?select=title&limit=1', etapa3: 'credit_ledger?select=email&limit=1', etapa5: 'metrics?select=id&limit=1', etapa6: 'suggestions?select=motivo,grau&limit=1' };
+const PROVAS = { sugestoes: 'suggestions?select=id&limit=1', etapa1: 'free_picks?select=email&limit=1', etapa2: 'posts?select=id&limit=1', etapa2b: 'posts?select=title&limit=1', etapa3: 'credit_ledger?select=email&limit=1', etapa5: 'metrics?select=id&limit=1', etapa6: 'suggestions?select=motivo,grau&limit=1', etapa6d: 'cine_profiles?select=email&limit=1' };
 
 export const onRequestGet = async ({ request, env }) => {
   if (!isAdmin(await getUser(request, env), env)) return json({ error: 'proibido' }, 403);

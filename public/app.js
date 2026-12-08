@@ -957,6 +957,66 @@ async function openWallet() {
   if (j.notices.length && CH.chat != null) { CH.chat = j.balance; chDraw(); }
 }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-wallet]')) { e.preventDefault(); openWallet(); } });
+// ---------- Meu Perfil Cinematográfico (Etapa 6D) ----------
+// Área privada: a IA resume o gosto da pessoa a partir das conversas, avaliações, lista e resenhas. Não gasta créditos.
+// A pessoa confirma, corrige ou descarta cada percepção e pode acrescentar nuances; o perfil e o chat passam a usar isso.
+const dPerf = $('dPerf');
+const PF_CATS = [['emocao', '🎭 Experiências que você procura'], ['premissa', '💡 Premissas e ideias que te fisgam'], ['estilo', '🎞️ Narrativa e estética'], ['gosta', '👍 Afinidades'], ['evita', '🚫 O que você prefere evitar']];
+const PF_TIPO = { busca: 'você procura', apreciou: 'você curtiu em filmes', conversou: 'apareceu nas conversas' };
+let PF = null, PFEDIT = null;
+const pfWhen = (t) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+function pfItem(i) {
+  const st = i.s === 'ok' ? `<p class="pfs">✓ Você confirmou. <button type="button" data-pf="" data-id="${esc(i.id)}">desfazer</button></p>`
+    : i.s === 'fix' ? `<p class="pfs">✎ Sua correção: “${esc(i.txt || '')}” <button type="button" data-pf="" data-id="${esc(i.id)}">desfazer</button></p>` : '';
+  const edit = PFEDIT === i.id ? `<textarea id="pfFix" maxlength="300" placeholder="Como você descreveria isso? Ex.: não é o desconforto em si, é a sensação de que ninguém percebe o absurdo"></textarea><div class="pfa"><button type="button" data-pfsave="${esc(i.id)}">Salvar correção</button><button type="button" data-pfcancel>Cancelar</button></div>`
+    : i.s ? '' : `<div class="pfa"><button type="button" data-pf="ok" data-id="${esc(i.id)}">✓ É isso</button><button type="button" data-pfedit="${esc(i.id)}">✎ Corrigir</button><button type="button" data-pf="no" data-id="${esc(i.id)}">✕ Não sou eu</button></div>`;
+  return `<div class="pfi${i.s ? ' pf-' + i.s : ''}"><b>${esc(i.t)}</b>${i.tipo ? `<span class="pft">${PF_TIPO[i.tipo] || ''}</span>` : ''}<span class="pff" title="força do sinal">${'●'.repeat(i.forca || 1)}${'○'.repeat(3 - (i.forca || 1))}</span>
+    ${i.d ? `<p>${esc(i.d)}</p>` : ''}${(i.filmes || []).length ? `<div class="pfm">${i.filmes.map((f) => `<span>🎬 ${esc(f)}</span>`).join('')}</div>` : ''}${st}${edit}</div>`;
+}
+function pfDraw(msg = '') {
+  const b = $('pfBody'), j = PF;
+  if (!j) { b.innerHTML = '<p class="msg">Não consegui carregar agora. Tente de novo em instantes.</p>'; return; }
+  if (!j.ready) { b.innerHTML = '<p class="msg">O Meu Perfil Cinematográfico está sendo ligado. Volte em breve!</p>'; return; }
+  const P = j.perfil;
+  if (!P) {
+    b.innerHTML = `<p class="pfint">Aqui vai aparecer um retrato do seu gosto cinematográfico, construído a partir das suas conversas com o <b>Pergunte ao PCF</b>, das suas avaliações e da sua lista.</p>`
+      + `<p class="msg">${j.pouco ? 'Ainda estamos te conhecendo. Converse com o curador: conte um filme que marcou você e o que te pegou nele. Avaliar filmes no catálogo também ajuda.' : j.motivo === 'limite' ? 'Você atualizou o perfil muitas vezes hoje. Volte amanhã!' : 'Não consegui montar o seu perfil agora. Tente de novo em instantes.'}</p>`
+      + `<div class="pfa"><button type="button" data-pfchat>💬 Conversar com o curador</button>${j.pouco ? '' : '<button type="button" data-pfup>🔄 Tentar de novo</button>'}</div>`; return;
+  }
+  let h = `<p class="pfint">Um retrato em evolução do seu gosto, feito a partir das suas conversas com o Pergunte ao PCF, avaliações, lista e resenhas. São hipóteses: confirme, corrija ou descarte o que não for você. Quanto mais você conversa, mais preciso ele fica.</p>`;
+  if (P.resumo) h += `<p class="pfres">${esc(P.resumo)}</p>`;
+  for (const [c, nome] of PF_CATS) { const L = P.itens.filter((i) => i.cat === c); if (L.length) h += `<h4>${nome}</h4>` + L.map(pfItem).join(''); }
+  if (P.referencias.length) h += `<h4>🎬 Filmes que ajudam a explicar seu perfil</h4><ul class="pfref">${P.referencias.map((r) => `<li><b>${esc(r.t)}</b>${r.por ? ' — ' + esc(r.por) : ''}</li>`).join('')}</ul>`;
+  h += `<h4>✍️ Quer acrescentar alguma nuance?</h4>${P.nuances.length ? `<ul class="pfref">${P.nuances.map((n) => `<li>“${esc(n.txt)}”</li>`).join('')}</ul>` : ''}<textarea id="pfNu" maxlength="300" placeholder="Ex.: gosto de estranheza, mas não de violência gráfica"></textarea><div class="pfa"><button type="button" data-pfnu>Salvar nuance</button></div>`;
+  if (P.rejeitados.length) h += `<p class="pfx">Você descartou: ${P.rejeitados.map((r) => `${esc(r.t)} <button type="button" data-pf="" data-id="${esc(r.id)}">desfazer</button>`).join(' · ')}</p>`;
+  h += `<div class="pfft"><span>Atualizado em ${pfWhen(j.updated_at)}. ${j.pendente ? 'Suas respostas entram na próxima atualização.' : 'Ele se atualiza sozinho conforme você conversa.'}</span><button type="button" class="ok" data-pfup>🔄 Atualizar agora</button><button type="button" class="pfdel" data-pfdel>Apagar meu perfil</button></div>`;
+  if (msg) h += `<p class="msg" role="status">${esc(msg)}</p>`;
+  b.innerHTML = h;
+}
+async function pfLoad(force = false) {
+  try { const r = await api('/api/perfil' + (force ? '?force=1' : '')); PF = r.ok ? await r.json() : null; } catch (e) { PF = null; }
+}
+async function openPerfil() {
+  if (!SESSION) { askLogin(); return; }
+  if (SESSION && !SESSION.access_token) await READY;
+  PFEDIT = null; $('pfBody').innerHTML = '<p class="msg">Montando o seu perfil… (pode levar alguns segundos)</p>'; openD(dPerf);
+  await pfLoad(); pfDraw();
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-perfil]')) { e.preventDefault(); openPerfil(); } });
+const pfPost = async (body) => { try { const r = await api('/api/perfil', { method: 'POST', body: JSON.stringify(body) }); if (r.ok) { const j = await r.json(); PF = { ...PF, ...j }; return true; } } catch (e) {} return false; };
+$('pfBody').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-pfchat')) { dPerf.close(); openChat(); return; }
+  if (b.hasAttribute('data-pfedit')) { PFEDIT = b.dataset.pfedit; pfDraw(); const t = $('pfFix'); if (t) t.focus(); return; }
+  if (b.hasAttribute('data-pfcancel')) { PFEDIT = null; pfDraw(); return; }
+  if (b.hasAttribute('data-pfsave')) { const t = $('pfFix').value.trim(); if (t.length < 3) { $('pfFix').focus(); return; } b.disabled = true; const ok = await pfPost({ action: 'item', id: b.dataset.pfsave, s: 'fix', txt: t }); PFEDIT = null; pfDraw(ok ? 'Correção anotada. Ela entra na próxima atualização do perfil e já vale para o chat.' : 'Não consegui salvar. Tente de novo.'); return; }
+  if (b.hasAttribute('data-pf')) { b.disabled = true; const s0 = b.dataset.pf; const ok = await pfPost({ action: 'item', id: b.dataset.id, s: s0 }); pfDraw(!ok ? 'Não consegui salvar. Tente de novo.' : s0 === 'ok' ? 'Anotado: isso fica no seu perfil.' : s0 === 'no' ? 'Descartado: não vamos mais usar essa leitura.' : 'Desfeito.'); return; }
+  if (b.hasAttribute('data-pfnu')) { const t = $('pfNu').value.trim(); if (t.length < 3) { $('pfNu').focus(); return; } b.disabled = true; const ok = await pfPost({ action: 'nuance', txt: t }); pfDraw(ok ? 'Nuance anotada. Ela já vale para o chat e entra na próxima atualização.' : 'Não consegui salvar. Tente de novo.'); return; }
+  if (b.hasAttribute('data-pfup')) { b.disabled = true; b.textContent = 'Atualizando…'; const before = PF && PF.updated_at; await pfLoad(true);
+    pfDraw(PF && PF.gerado ? 'Perfil atualizado.' : PF && PF.motivo === 'limite' ? 'Você já atualizou muitas vezes hoje. Volte amanhã!' : PF && PF.motivo === 'igual' ? 'Nada novo desde a última atualização: converse mais com o curador ou responda ao perfil.' : before ? 'Não consegui atualizar agora. Tente de novo.' : ''); return; }
+  if (b.hasAttribute('data-pfdel')) { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Toque de novo para apagar'; return; }
+    await api('/api/perfil', { method: 'DELETE' }).catch(() => {}); PF = { ready: true, perfil: null, pouco: true }; $('pfBody').innerHTML = '<p class="msg">Seu perfil e suas respostas foram apagados. Se você quiser, ele é montado de novo da próxima vez que você abrir esta área.</p>'; }
+});
 $('chSubB').addEventListener('click', () => { dChat.close(); openApoio(); });
 
 // ---------- Comunidade Pipoca com Feijão (assinantes) ----------
@@ -1370,6 +1430,7 @@ function setMode() {
   $('acct').closest('.acctbar').classList.toggle('on', !!em);
   $('acct').hidden = !SESSION;
   $('walBtn').hidden = !SESSION; // carteira de créditos, ao lado do e-mail e do Sair
+  $('pfBtn').hidden = !SESSION; // Meu Perfil Cinematográfico (6D)
   $('apoiar').hidden = full;
   $('teaser').hidden = full;
   $('adminLink').hidden = !ME.admin;
