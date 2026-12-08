@@ -851,7 +851,7 @@ function drawImp() {
   el.innerHTML = `<h2>📥 Importar pesquisa (ChatGPT ou Gemini)</h2><p class="msg">Cole aqui a resposta inteira do pedido padrão (blocos <b>PCF-IMPORT v1</b> de filmes novos ou <b>PCF-IMPORT v1 ONDE</b> de conferência). Veja a prévia antes: filmes novos entram na fila de Sugestões abaixo (você gera o card e aprova como sempre); a conferência de "onde assistir" atualiza o acervo direto.</p>
   <label for="impF">De onde veio</label><select id="impF"><option>Gemini</option><option>ChatGPT</option><option>Outra</option></select>
   <label for="impT">Resposta colada</label><textarea id="impT" rows="6" style="width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:10px;font:500 13px ui-monospace,monospace" placeholder="PCF-IMPORT v1 ONDE&#10;Perfect Blue (1997) | MUBI; Prime Video (aluguel) | 2026-12-08 | https://…&#10;FIM"></textarea>
-  <button type="button" id="impPv">Ver prévia</button> <button type="button" id="impGo" class="sec2" hidden>Importar</button><div id="impOut"></div>`;
+  <button type="button" id="impPv">Ver prévia</button> <button type="button" id="impGo" class="sec2" hidden>Importar</button> <button type="button" id="impCl" class="sec2">Limpar</button><div id="impOut"></div>`;
   const ST = { novo: ['ok', 'novo'], acervo: ['off', 'já no acervo'], repetido: ['off', 'já na fila'], erro: ['pend', 'erro'], ok: ['ok', 'atualizar'], fora: ['pend', 'não está no acervo'], vazio: ['pend', 'sem plataforma'], so_desconhecidas: ['pend', 'plataforma não reconhecida'] };
   const chip = (s) => `<span class="chip ${ST[s][0]}">${ST[s][1]}</span>`;
   const pls = (l) => (l.plataformas.length ? l.plataformas.map((p) => esc(p.s) + (p.t !== 'assinatura' ? ` <small>(${p.t})</small>` : '')).join(', ') : l.nenhuma ? '<small class="msg">não encontrado</small>' : '—') + (l.desconhecidas.length ? ` <small class="drop">· ignoradas: ${l.desconhecidas.map(esc).join(', ')}</small>` : '');
@@ -870,6 +870,7 @@ function drawImp() {
   };
   document.getElementById('impPv').onclick = () => run('previa');
   document.getElementById('impGo').onclick = () => run('importar');
+  document.getElementById('impCl').onclick = () => { document.getElementById('impT').value = ''; document.getElementById('impOut').innerHTML = ''; document.getElementById('impGo').hidden = true; document.getElementById('impT').focus(); };
 }
 // Coleta de dados (Fase 2 do painel de inteligência): o que está sendo registrado, para conferir com o uso real.
 // Fonte: /api/admin/coleta (supabase/etapa8.sql, função fdc_coleta). Os indicadores de negócio usam esses dados na Fase 3.

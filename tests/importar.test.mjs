@@ -91,6 +91,14 @@ ok(/id="impCard"/.test(adm) && /drawImp\(\)/.test(adm), 'Painel: Importar pesqui
   go.click(); await new Promise((r3) => setTimeout(r3, 10));
   ok(sent[1].acao === 'importar' && sent[1].fonte === 'Gemini' && /1 filme entrou na fila/.test(w.document.getElementById('impCard').textContent), 'importar mostra o resultado');
 }
+{
+  const dom = new JSDOM('<!doctype html><body><div id="impCard"></div></body>'); const w = dom.window;
+  const code = adm.slice(adm.indexOf('// 📥 Importar pesquisa'), adm.indexOf('// Coleta de dados (Fase 2 do painel'));
+  new w.Function('document', 'fetch', 'H', 'esc', 'dd', code + '; drawImp();')(w.document, async () => ({ json: async () => ({ ok: true, ...P }) }), {}, (x) => String(x), (v) => v);
+  w.document.getElementById('impT').value = TXT; w.document.getElementById('impPv').click(); await new Promise((r3) => setTimeout(r3, 10));
+  w.document.getElementById('impCl').click();
+  ok(w.document.getElementById('impT').value === '' && w.document.getElementById('impOut').innerHTML === '' && w.document.getElementById('impGo').hidden, 'botão Limpar apaga o texto colado, a prévia e esconde o Importar');
+}
 ok(/PCF-IMPORT v1 ONDE/.test(fs.readFileSync(ROOT + '/docs/pedidos-pesquisa.md', 'utf8')), 'pedidos padrão documentados no repositório');
 console.log(`\n${pass} ok, ${fail} falharam`);
 if (fail) process.exit(1);
