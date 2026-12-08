@@ -18,6 +18,13 @@ export const custoBRL = (u) => ((u.in_tokens || 0) * 0.10 + (u.cache_read || 0) 
 export const custoMedio = (rows) => { const n = (rows || []).length; return { n, media: n ? rows.reduce((a, r) => a + custoBRL(r), 0) / n : 0 }; };
 const reais = (v) => 'R$ ' + v.toFixed(3).replace('.', ',');
 
+// Links diretos (pedido do André: toda ação fora do Painel vem com o link do lugar exato).
+// O Cloudflare pergunta a conta uma vez (":account") e cai direto na página do projeto.
+export const LINKS = {
+  CF_SEGREDOS: 'https://dash.cloudflare.com/?to=/:account/pages/view/filmesforadacaixa/settings/environment-variables',
+  CF_DEPLOYS: 'https://dash.cloudflare.com/?to=/:account/pages/view/filmesforadacaixa',
+  SB_TOKENS: 'https://supabase.com/dashboard/account/tokens',
+};
 const SEGREDOS = [
   ['MP_ACCESS_TOKEN', 'Mercado Pago (assinaturas não abrem)'],
   ['MP_WEBHOOK_SECRET', 'a conferência de segurança do aviso de pagamento do Mercado Pago (sem ele, o site aceita avisos sem checar a assinatura digital)'],
@@ -51,11 +58,11 @@ const pl = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 export function montarAvisos(d) {
   const A = [];
-  const add = (id, nivel, icone, titulo, texto, onde, n) => A.push({ id, nivel, icone, titulo, texto, onde, ...(n != null ? { n } : {}) });
+  const add = (id, nivel, icone, titulo, texto, onde, n, link) => A.push({ id, nivel, icone, titulo, texto, onde, ...(n != null ? { n } : {}), ...(link ? { link } : {}) });
   const env = d.env || {};
 
   // ---------- você precisa agir ----------
-  for (const [k, uso] of SEGREDOS) if (!env[k]) add('segredo:' + k, 'acao', '🔑', `Falta o segredo ${k} no Cloudflare`, `Ele cuida de: ${uso}. Cadastre em Cloudflare > Pages > Settings > Variables and Secrets.`, '');
+  for (const [k, uso] of SEGREDOS) if (!env[k]) add('segredo:' + k, 'acao', '🔑', `Falta o segredo ${k} no Cloudflare`, `Ele cuida de: ${uso}. Toque em Abrir no Cloudflare ↗, depois em Add (tipo Secret, nome ${k}), salve e, em Deployments, faça Retry deployment.`, '', null, LINKS.CF_SEGREDOS);
   for (const [k, arq, parte] of SQLS) if (d.sql && d.sql[k] === false) add('sql:' + k, 'acao', '🗄️', `Rode o ${arq} no Supabase`, `${parte} depende dele. Na aba 🗄️ Supabase do Painel, toque em ▶️ Rodar no Supabase (ou 📋 Colar no Supabase). Não apaga nada.`, '#supabase');
   if (d.sugNovas > 0) add('sug', 'acao', '🫘', pl(d.sugNovas, 'sugestão de filme esperando análise', 'sugestões de filmes esperando análise'), 'Gere o card, confira o Grau de Feijão e adicione ao catálogo, ou recuse.', '#sugestoes', d.sugNovas);
   if (d.grauPendentes > 0) add('grau', d.grauPublicados ? 'atencao' : 'acao', '🌶️', `${pl(d.grauPendentes, 'filme', 'filmes')} sem Grau de Feijão publicado`, d.grauPublicados ? 'O selo só aparece no card depois da sua revisão.' : 'A IA já propôs as notas. Nenhum selo aparece no site até você revisar e salvar.', '#grau', d.grauPendentes);

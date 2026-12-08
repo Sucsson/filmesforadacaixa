@@ -31,6 +31,10 @@ ok((await post('ana', { f: 'etapa6d' }, envT)).s === 403 && (await post('dono', 
 r = await post('dono', { f: 'etapa6d' }, envT);
 ok(r.s === 200 && r.j.conferido && SBQ[0].url === 'https://api.supabase.com/v1/projects/abcxyz/database/query' && SBQ[0].h.authorization === 'Bearer sbp_ok' && /cine_profiles/.test(SBQ[0].body.query), '▶️ Rodar: lê o arquivo no GitHub, roda no projeto certo e confere a tabela');
 ok((await post('dono', { f: 'etapa6d' }, { ...env, SUPABASE_ACCESS_TOKEN: 'ruim' })).s === 401, 'token recusado pelo Supabase: avisa para trocar');
+const AV = await import(F + '/_avisos.js');
+ok((await call('dono')).j.links.CF_SEGREDOS === 'https://dash.cloudflare.com/?to=/:account/pages/view/filmesforadacaixa/settings/environment-variables' && /\$\{esc\(j\.links\.SB_TOKENS\)\}/.test(fs.readFileSync(new URL('../public/admin.html', import.meta.url), 'utf8')), 'passos para ligar o ▶️ Rodar com links diretos (Supabase e Cloudflare)');
+const sg = AV.montarAvisos({ env: {} }).find((a) => a.id === 'segredo:GITHUB_TOKEN');
+ok(sg.link === AV.LINKS.CF_SEGREDOS && /Abrir no \$\{/.test(fs.readFileSync(new URL('../public/admin.html', import.meta.url), 'utf8')), 'aviso de segredo faltando traz o link direto do Cloudflare');
 const { SQLS } = await import(F + '/_avisos.js');
 ok(SQLS.every(([, arq]) => fs.existsSync(new URL('../' + arq, import.meta.url))), 'todo arquivo da lista existe no repositório');
 const sqlFiles = fs.readdirSync(new URL('../supabase', import.meta.url)).filter((x) => /^(etapa|sugestoes)/.test(x));

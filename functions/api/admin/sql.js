@@ -1,5 +1,5 @@
 import { json, getUser, isAdmin, db } from '../../_lib.js';
-import { SQLS, sqlStatus } from '../../_avisos.js';
+import { SQLS, sqlStatus, LINKS } from '../../_avisos.js';
 import { SUG } from '../../_sugestoes.js';
 // Painel > 🗄️ Supabase: os arquivos SQL que o dono precisa rodar no Supabase (copiar do GitHub e colar no SQL Editor).
 // GET: lista com a situação de cada um (pendente / rodado / depende de outro) e o link do SQL Editor do projeto.
@@ -30,6 +30,7 @@ export const onRequestGet = async ({ request, env }) => {
   return json({
     editor: pr ? `https://supabase.com/dashboard/project/${pr}/sql/new` : 'https://supabase.com/dashboard',
     github: `https://github.com/${repo}/blob/${br}/`,
+    links: LINKS,
     rodar: !!env.SUPABASE_ACCESS_TOKEN, // botão "Rodar no Supabase" ligado
     files: SQLS.map(([k, arq, parte]) => ({ k, arq, parte, st: sql[k] === true ? 'ok' : sql[k] === false ? 'pendente' : 'depende' })),
   });

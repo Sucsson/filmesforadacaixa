@@ -3,6 +3,7 @@
 Leia este arquivo e `docs/documento-mestre.md` (planejamento consolidado do André) antes de começar.
 Trabalhe UMA etapa por conversa, para economizar o limite do plano Pro.
 Quando o André pede uma alteração, execute e publique direto (testada), sem pedir permissão de novo: o pedido já é a autorização.
+Sempre que pedir ao André uma ação em outro serviço (Supabase, Cloudflare, GitHub, Mercado Pago…), mande o LINK DIRETO da página exata onde ele faz a ação (no Painel e na conversa). Links prontos em `LINKS` de `functions/_avisos.js` (Cloudflare usa `?to=/:account/...`; Supabase usa o ref do projeto, ex.: SQL Editor `https://supabase.com/dashboard/project/<ref>/sql/new`).
 
 ## Decisões do André (06/12/2026) — valem sobre o documento-mestre quando houver conflito
 - Executar 100% das decisões do documento-mestre.
