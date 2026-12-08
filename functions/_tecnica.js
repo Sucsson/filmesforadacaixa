@@ -2418,5 +2418,302 @@ export default {
 "ro": "Chris Morris, Sam Bain e Jesse Armstrong",
 "el": "Riz Ahmed; Kayvan Novak; Nigel Lindsay; Arsher Ali; Adeel Akhtar",
 "cf": "média"
+},
+"Free Guy: Assumindo o Controle (2021)": {
+"di": "Shawn Levy",
+"ro": "Matt Lieberman e Zak Penn",
+"el": "Ryan Reynolds (protagonista; Deadpool, Esquadrão 6); Jodie Comer (Killing Eve); Joe Keery (Stranger Things); Lil Rel Howery; Taika Waititi (diretor de Thor: Ragnarok)",
+"ps": "Channing Tatum, Chris Evans e Tina Fey em pontas como eles mesmos",
+"pr": "Indicado ao Oscar de efeitos visuais"
+},
+"Ficção Americana (2023)": {
+"di": "Cord Jefferson",
+"ro": "Cord Jefferson",
+"el": "Jeffrey Wright (protagonista); Tracee Ellis Ross; Sterling K. Brown (This Is Us); Erika Alexander; Leslie Uggams; Adam Brody",
+"pr": "Oscar de roteiro adaptado; indicado também a melhor filme, ator (Jeffrey Wright) e ator coadjuvante (Sterling K. Brown)",
+"ba": "Romance Erasure, de Percival Everett",
+"cu": "Foi a estreia de Cord Jefferson na direção de um longa."
+},
+"A Morte Lhe Cai Bem (1992)": {
+"di": "Robert Zemeckis",
+"ro": "Martin Donovan e David Koepp",
+"el": "Meryl Streep (Kramer vs. Kramer, A Escolha de Sofia); Goldie Hawn (Clube das Desquitadas); Bruce Willis (Duro de Matar); Isabella Rossellini",
+"pr": "Oscar de efeitos visuais"
+},
+"O Jantar dos Malas (1998)": {
+"di": "Francis Veber",
+"ro": "Francis Veber",
+"el": "Jacques Villeret (protagonista); Thierry Lhermitte; Francis Huster; Daniel Prévost; Alexandra Vandernoot",
+"pr": "César de melhor ator para Jacques Villeret e de ator coadjuvante para Daniel Prévost",
+"ba": "Peça de teatro do próprio Francis Veber",
+"cu": "Ganhou uma refilmagem americana, Um Jantar para Idiotas (2010), que também está no catálogo."
+},
+"Os Visitantes (1993)": {
+"di": "Jean-Marie Poiré",
+"ro": "Jean-Marie Poiré e Christian Clavier",
+"el": "Jean Reno (O Profissional, Léon); Christian Clavier (também no papel duplo); Valérie Lemercier; Marie-Anne Chazel",
+"cu": "Foi um enorme sucesso de bilheteria na França e ganhou refilmagem americana, Os Visitantes (Just Visiting, 2001), com Jean Reno e Valérie Lemercier repetindo os papéis."
+},
+"Kung Fu Futebol Clube (2001)": {
+"di": "Stephen Chow",
+"ro": "Stephen Chow e Tsang Kan-cheong",
+"el": "Stephen Chow (protagonista; Kung Fusão); Zhao Wei; Ng Man-tat; Patrick Tse"
+},
+"Lage Raho Munna Bhai (2006)": {
+"di": "Rajkumar Hirani",
+"ro": "Rajkumar Hirani e Abhijat Joshi",
+"el": "Sanjay Dutt (protagonista); Arshad Warsi; Vidya Balan; Boman Irani; Dia Mirza",
+"cu": "É a continuação de Munna Bhai M.B.B.S. (2003), com os mesmos personagens centrais."
+},
+"Se Eu Fosse Você (2006)": {
+"di": "Daniel Filho",
+"el": "Tony Ramos; Glória Pires; Thiago Lacerda; Patrícia Pillar",
+"cu": "Foi um grande sucesso de bilheteria no Brasil e ganhou a continuação Se Eu Fosse Você 2 (2009).",
+"cf": "média"
+},
+"Um Namorado para Minha Mulher (2008)": {
+"di": "Juan Taratuto",
+"el": "Adrián Suar; Griselda Siciliani; Pablo Rago",
+"cf": "média"
+},
+"Sin Filtro (2016)": {
+"cf": "baixa"
+},
+"Thermae Romae (2012)": {
+"di": "Hideki Takeuchi",
+"el": "Hiroshi Abe (protagonista); Aya Ueto",
+"ba": "Mangá de Mari Yamazaki"
+},
+"Extreme Job (2019)": {
+"di": "Lee Byeong-heon",
+"el": "Ryu Seung-ryong (protagonista); Jin Seon-kyu; Lee Hanee; Gong Myung; Lee Dong-hwi",
+"cu": "Está entre as maiores bilheterias da história do cinema sul-coreano."
+},
+"Histórias de Cozinha (2003)": {
+"di": "Bent Hamer",
+"el": "Joachim Calmeyer; Tomas Norström; Bjørn Floberg; Reine Brynolfsson",
+"cu": "Parte de um estudo sueco real dos anos 1950 sobre os hábitos de uso da cozinha.",
+"cf": "média"
+},
+"Ele Está de Volta (2015)": {
+"di": "David Wnendt",
+"el": "Oliver Masucci (protagonista); Fabian Busch; Christoph Maria Herbst; Katja Riemann",
+"ba": "Romance de Timur Vermes"
+},
+"Eu Paro Quando Quiser (2014)": {
+"di": "Sydney Sibilia",
+"el": "Edoardo Leo (protagonista); Valeria Solarino; Valerio Aprea; Paolo Calabresi; Libero De Rienzo; Pietro Sermonti; Stefano Fresi",
+"cu": "É o primeiro de uma trilogia."
+},
+"Um Jantar para Idiotas (2010)": {
+"di": "Jay Roach",
+"el": "Steve Carell (protagonista; O Escritório, O Virgem de 40 Anos); Paul Rudd; Zach Galifianakis; Jemaine Clement; Stephanie Szostak; Lucy Punch",
+"ba": "Refilmagem do filme francês O Jantar dos Malas (1998), que também está no catálogo"
+},
+"Camisinha Assassina (1996)": {
+"di": "Martin Walz",
+"ba": "Quadrinhos de Ralf König",
+"cf": "média"
+},
+"Corra que os Tomates Assassinos Vêm Aí (1991)": {
+"di": "John De Bello",
+"cu": "Faz parte da série iniciada com Attack of the Killer Tomatoes (1978).",
+"cf": "baixa"
+},
+"Sharknado (2013)": {
+"di": "Anthony C. Ferrante",
+"el": "Ian Ziering (protagonista; Barrados no Baile); Tara Reid (American Pie); John Heard; Cassie Scerbo",
+"cu": "Foi feito para o canal Syfy e virou uma franquia de seis filmes."
+},
+"Palhaços Assassinos do Espaço Sideral (1988)": {
+"di": "Stephen Chiodo",
+"ro": "Charles Chiodo e Stephen Chiodo",
+"el": "Grant Cramer; Suzanne Snyder; John Allen Nelson; John Vernon",
+"cu": "Os irmãos Chiodo eram especialistas em efeitos especiais, e o visual dos palhaços alienígenas é artesanal."
+},
+"Tucker e Dale Contra o Mal (2010)": {
+"di": "Eli Craig",
+"ro": "Eli Craig e Morgan Jurgenson",
+"el": "Alan Tudyk (protagonista; Firefly, Rogue One); Tyler Labine; Katrina Bowden; Jesse Moss"
+},
+"Ovelha Negra (2006)": {
+"di": "Jonathan King",
+"ro": "Jonathan King",
+"el": "Nathan Meister; Danielle Mason; Peter Feeney; Tammy Davis; Oliver Driver",
+"cu": "Os efeitos práticos foram feitos pela Weta Workshop, a mesma oficina de O Senhor dos Anéis."
+},
+"Dead Snow (2009)": {
+"di": "Tommy Wirkola",
+"ro": "Tommy Wirkola e Stig Frode Henriksen",
+"el": "Vegar Hoel; Stig Frode Henriksen; Charlotte Frogner; Lasse Valdal; Evy Kasseth Røsten",
+"cu": "Ganhou uma continuação, Dead Snow 2 (2014)."
+},
+"Iron Sky (2012)": {
+"di": "Timo Vuorensola",
+"el": "Julia Dietze; Christopher Kirby; Götz Otto; Udo Kier; Peter Stormare",
+"cu": "Parte da produção foi financiada por crowdfunding, e os fãs participaram do desenvolvimento."
+},
+"Zombeavers (2014)": {
+"di": "Jordan Rubin",
+"ro": "Jordan Rubin, Al Kaplan e Jon Kaplan",
+"el": "Rachel Melvin; Cortney Palm; Lexi Atkins; Bill Burr (stand-up; Breaking Bad)"
+},
+"A Coisa (The Stuff, 1985)": {
+"di": "Larry Cohen",
+"ro": "Larry Cohen",
+"el": "Michael Moriarty (protagonista); Andrea Marcovicci; Garrett Morris; Paul Sorvino"
+},
+"O Ataque dos Vermes Malditos (1990)": {
+"di": "Ron Underwood",
+"ro": "S.S. Wilson e Brent Maddock",
+"el": "Kevin Bacon (protagonista; Footloose, Sobre Meninos e Lobos); Fred Ward; Finn Carter; Reba McEntire; Michael Gross",
+"cu": "Virou uma franquia, com várias continuações."
+},
+"Death Bed: The Bed That Eats (1977)": {
+"di": "George Barry",
+"cf": "média"
+},
+"Jack Frost (1997)": {
+"di": "Michael Cooney",
+"ro": "Michael Cooney",
+"el": "Scott MacDonald (o assassino); Christopher Allport; Stephen Mendel; Shannon Elizabeth",
+"cu": "Não tem relação com o filme familiar Jack Frost (1998), com Michael Keaton.",
+"cf": "média"
+},
+"Killer Sofa (2019)": {
+"cf": "baixa"
+},
+"Fome Animal (1992)": {
+"di": "Peter Jackson",
+"ro": "Peter Jackson, Stephen Sinclair e Fran Walsh",
+"el": "Timothy Balme (protagonista); Diana Peñalver; Elizabeth Moody; Ian Watkin",
+"cu": "Nos Estados Unidos saiu como Dead Alive. Tem fama de ser um dos filmes mais sangrentos já feitos, sobretudo na cena final com o cortador de grama. Foi feito antes de Peter Jackson se tornar o diretor de O Senhor dos Anéis."
+},
+"Clube da Luta (1999)": {
+"di": "David Fincher",
+"ro": "Jim Uhls",
+"el": "Edward Norton (protagonista); Brad Pitt (Se7en, Snatch); Helena Bonham Carter; Meat Loaf; Jared Leto",
+"pr": "Indicado ao Oscar de edição de efeitos sonoros",
+"ba": "Romance de Chuck Palahniuk",
+"cu": "A trilha é da dupla de produtores The Dust Brothers."
+},
+"A Criada (2016)": {
+"di": "Park Chan-wook",
+"ro": "Chung Seo-kyung e Park Chan-wook",
+"el": "Kim Min-hee; Kim Tae-ri; Ha Jung-woo; Cho Jin-woong",
+"pr": "BAFTA de filme em língua não inglesa; disputou a Palma de Ouro em Cannes",
+"ba": "Romance Fingersmith, de Sarah Waters, com a história transposta da Inglaterra vitoriana para a Coreia sob domínio japonês"
+},
+"Mother: A Busca pela Verdade (2009)": {
+"di": "Bong Joon-ho",
+"ro": "Bong Joon-ho e Park Eun-kyo",
+"el": "Kim Hye-ja (protagonista); Won Bin; Jin Goo; Yoon Je-moon",
+"cu": "É um dos filmes de Bong Joon-ho feitos antes de Parasita."
+},
+"Gosto de Cereja (1997)": {
+"di": "Abbas Kiarostami",
+"ro": "Abbas Kiarostami",
+"el": "Homayoun Ershadi (protagonista); Abdolrahman Bagheri; Afshin Khorshid Bakhtiari; Safar Ali Moradi",
+"pr": "Palma de Ouro em Cannes 1997, dividida com A Enguia, de Shohei Imamura"
+},
+"O Abutre (Nightcrawler, 2014)": {
+"di": "Dan Gilroy",
+"ro": "Dan Gilroy",
+"el": "Jake Gyllenhaal (protagonista; O Segredo de Brokeback Mountain, Zodíaco); Rene Russo; Riz Ahmed; Bill Paxton",
+"pr": "Indicado ao Oscar de roteiro original",
+"cu": "Jake Gyllenhaal perdeu muito peso para o papel."
+},
+"Incêndios (2010)": {
+"di": "Denis Villeneuve",
+"ro": "Denis Villeneuve",
+"el": "Lubna Azabal (protagonista); Mélissa Désormeaux-Poulin; Maxim Gaudette; Rémy Girard",
+"pr": "Indicado ao Oscar de filme estrangeiro pelo Canadá",
+"ba": "Peça de teatro de Wajdi Mouawad"
+},
+"Pulp Fiction (1994)": {
+"di": "Quentin Tarantino",
+"ro": "Quentin Tarantino, com história criada junto com Roger Avary",
+"el": "John Travolta; Samuel L. Jackson; Uma Thurman; Bruce Willis; Harvey Keitel; Tim Roth; Amanda Plummer; Ving Rhames; Eric Stoltz; Christopher Walken",
+"pr": "Palma de Ouro em Cannes 1994; Oscar de roteiro original; indicado a sete Oscars",
+"cu": "Recolocou John Travolta no centro de Hollywood."
+},
+"Conflitos Internos (2002)": {
+"di": "Andrew Lau e Alan Mak",
+"ro": "Alan Mak e Felix Chong",
+"el": "Tony Leung Chiu-wai; Andy Lau; Anthony Wong; Eric Tsang; Sammi Cheng; Kelly Chen",
+"cu": "Foi refilmado por Martin Scorsese como Os Infiltrados (2006)."
+},
+"Em Chamas (2018)": {
+"di": "Lee Chang-dong",
+"ro": "Oh Jung-mi e Lee Chang-dong",
+"el": "Yoo Ah-in (protagonista); Steven Yeun (The Walking Dead); Jeon Jong-seo",
+"pr": "Prêmio da crítica (Fipresci) em Cannes 2018; entre os pré-finalistas ao Oscar de filme internacional",
+"ba": "Conto Queimar Celeiros, de Haruki Murakami"
+},
+"Felicidade (Happiness, 1998)": {
+"di": "Todd Solondz",
+"ro": "Todd Solondz",
+"el": "Jane Adams; Jon Lovitz; Philip Seymour Hoffman; Dylan Baker; Lara Flynn Boyle; Cynthia Stevenson; Ben Gazzara; Camryn Manheim",
+"cu": "Segue o estilo de Bem-Vindo à Casa de Bonecas, filme anterior de Solondz."
+},
+"Mind Game (2004)": {
+"di": "Masaaki Yuasa",
+"ro": "Masaaki Yuasa",
+"el": "Animação: vozes originais de Kōji Imada e Sayaka Maeda",
+"ba": "Mangá de Robin Nishi",
+"cu": "Foi o primeiro longa de Masaaki Yuasa, com animação do estúdio Studio 4°C.",
+"cf": "média"
+},
+"Millennium Actress (2001)": {
+"di": "Satoshi Kon",
+"ro": "Satoshi Kon e Sadayuki Murai",
+"el": "Animação: vozes originais de Miyoko Shōji; Fumiko Orikasa; Shōzō Iizuka",
+"cu": "A trilha é de Susumu Hirasawa.",
+"cf": "média"
+},
+"A Noite É Breve, Ande Logo, Garota (2017)": {
+"di": "Masaaki Yuasa",
+"ro": "Makoto Ueda",
+"el": "Animação: vozes originais de Kana Hanazawa e Gen Hoshino",
+"ba": "Romance de Tomihiko Morimi, o mesmo autor de The Tatami Galaxy, série de Yuasa",
+"cf": "média"
+},
+"Akira (1988)": {
+"di": "Katsuhiro Otomo",
+"ro": "Katsuhiro Otomo e Izo Hashimoto",
+"el": "Animação: vozes originais de Mitsuo Iwata (Kaneda) e Nozomu Sasaki (Tetsuo)",
+"ba": "Mangá do próprio Katsuhiro Otomo",
+"cu": "A trilha foi feita pelo coletivo Geinoh Yamashirogumi, com cantos e percussão tradicionais."
+},
+"O Fantasma do Futuro (1995)": {
+"di": "Mamoru Oshii",
+"ro": "Kazunori Itō",
+"el": "Animação: vozes originais de Atsuko Tanaka (Motoko) e Akio Ōtsuka (Batou)",
+"ba": "Mangá de Masamune Shirow",
+"cu": "A trilha é de Kenji Kawai. É citado como influência para Matrix."
+},
+"Angel's Egg (1985)": {
+"di": "Mamoru Oshii",
+"cu": "O visual de personagens e cenários foi criado pelo ilustrador Yoshitaka Amano.",
+"cf": "média"
+},
+"Porco Rosso (1992)": {
+"di": "Hayao Miyazaki",
+"ro": "Hayao Miyazaki",
+"el": "Animação: vozes originais de Shūichirō Moriyama (Porco Rosso); Tokiko Katō (Gina); Akemi Okamura (Fio)",
+"ba": "Mangá curto do próprio Miyazaki, A Era dos Hidroaviões",
+"cu": "É do Studio Ghibli, com música de Joe Hisaishi."
+},
+"Mirai (2018)": {
+"di": "Mamoru Hosoda",
+"ro": "Mamoru Hosoda",
+"pr": "Indicado ao Oscar de melhor animação"
+},
+"O Menino e a Garça (2023)": {
+"di": "Hayao Miyazaki",
+"ro": "Hayao Miyazaki",
+"pr": "Oscar de melhor animação e Globo de Ouro de melhor animação",
+"cu": "O título original vem do livro de Genzaburō Yoshino, que aparece no filme. A trilha é de Joe Hisaishi.",
+"cf": "média"
 }
 };
