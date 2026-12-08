@@ -106,7 +106,7 @@ export default {
   "Brian and Charles (2022)": {"at":"2026-12-07","br":[{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Prime Video","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Céline e Julie Vão de Barco (1974)": {"at":"2026-12-08","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "A Cor que Caiu do Espaço (2019)": {"at":"2026-12-08","br":[{"s":"Prime Video","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"}]},
-  "As Pequenas Margaridas (1966)": {"at":"2026-12-08","br":[{"s":"Filmicca","t":"assinatura","src":"Grok (importado pelo Painel em 08/12/2026)"}],"div":"Fontes discordam (08/12/2026): Grok: nenhuma · antes (Gemini): Filmicca"},
+  "As Pequenas Margaridas (1966)": {"at":"2026-12-08","br":[{"s":"Filmicca","t":"assinatura","src":"Conferido pelo dono no Painel (08/12/2026)"}],"nota":"Antes: Fontes discordam (08/12/2026): Grok: nenhuma · antes (Gemini): Filmicca"},
   "Dave Made a Maze (2017)": {"at":"2026-12-08","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Gêmeos – Mórbida Semelhança (1988)": {"at":"2026-12-08","br":[{"s":"Prime Video","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "A Jaqueta de Couro de Cervo (2019)": {"at":"2026-12-08","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
