@@ -20,14 +20,16 @@ export const nrm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '
 const baseT = (t) => String(t || '').replace(/\s*\([^)]*\)\s*$/, '');
 
 // Pedido de quem sugere: nome (obrigatório), ano (obrigatório) e onde assistir (opcional).
-export function validarSugestao(b, now = Date.now()) {
+// opt.publico (sugestão de usuário, 08/12/2026): ano opcional e "por que sugere" obrigatório. Sem opt (Painel do dono): ano obrigatório.
+export function validarSugestao(b, now = Date.now(), opt = {}) {
   const title = clean(b && b.title, 120), onde = clean(b && b.onde, 160);
-  const year = Number(String(b && b.year != null ? b.year : '').trim());
+  const ys = String(b && b.year != null ? b.year : '').trim(), year = ys ? Number(ys) : null;
   const max = new Date(now).getUTCFullYear() + 1;
   if (title.length < 2) return { error: 'titulo' };
-  if (!Number.isInteger(year) || year < 1888 || year > max) return { error: 'ano' };
-  // Opcionais: por que sugere e o Grau de Feijão que a pessoa daria (fica só no Painel enquanto está em análise).
+  if (year === null ? !opt.publico : (!Number.isInteger(year) || year < 1888 || year > max)) return { error: 'ano' };
+  // Por que sugere (obrigatório para o usuário) e o Grau de Feijão que a pessoa daria (opcional; fica só no Painel).
   const motivo = clean(b && b.motivo, 400), g = Number(b && b.grau);
+  if (opt.publico && motivo.length < 3) return { error: 'motivo' };
   const grau = Number.isInteger(g) && g >= 1 && g <= 10 ? g : null;
   return { title, year, onde, motivo, grau };
 }
@@ -124,7 +126,7 @@ export async function gerarCard(env, sug, fetchFn = fetch) {
   return { ...r, uso };
 }
 async function gerarCard0(env, sug, fetchFn, uso) {
-  const ask = `Sugestão: "${sug.title}" (${sug.year}).${sug.onde ? ` Quem sugeriu disse que dá para assistir em: ${sug.onde}.` : ''}`;
+  const ask = `Sugestão: "${sug.title}"${sug.year ? ` (${sug.year})` : ' (ano não informado)'}.${sug.onde ? ` Quem sugeriu disse que dá para assistir em: ${sug.onde}.` : ''}`;
   let messages = [{ role: 'user', content: ask }], text = '';
   for (let i = 0; i < 3; i++) {
     const r = await fetchFn('https://api.anthropic.com/v1/messages', {

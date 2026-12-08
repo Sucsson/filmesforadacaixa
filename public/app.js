@@ -533,27 +533,27 @@ function askLogin(then) { afterLogin = then || null; $('lgMsg').textContent = ''
 // ---------- sugerir um filme ----------
 // Quem está logado manda nome, ano e (se souber) onde assistir. O dono vê no Painel, gera o card com a IA e inclui no acervo.
 const dSug = $('dSug');
-const SGST = { nova: 'Na fila da curadoria', adicionada: '✅ Entrou no acervo', recusada: 'Não entrou desta vez' };
 async function sugMine() {
   const el = $('sgMine'); el.innerHTML = '';
   try {
     const j = await api('/api/sugestoes').then((r) => r.json());
     if (!j.items || !j.items.length) return;
-    el.innerHTML = '<ul class="sgl" aria-label="Suas sugestões">' + j.items.slice(0, 5).map((x) => `<li><b>${esc(x.film || x.title + ' (' + x.year + ')')}</b><span class="${x.status === 'adicionada' ? 'ad' : ''}">${SGST[x.status] || ''}</span></li>`).join('') + '</ul>';
+    el.innerHTML = '<ul class="sgl" aria-label="Suas sugestões">' + j.items.slice(0, 5).map((x) => `<li><b>${esc(x.film || x.title + (x.year ? ' (' + x.year + ')' : ''))}</b></li>`).join('') + '</ul>';
   } catch (e) {}
 }
 function openSug(pre) {
   if (!ME.loggedIn) { askLogin('sugerir'); return; }
   $('sgForm').reset(); $('sgMsg').textContent = ''; $('sgY').max = new Date().getFullYear() + 1;
   if (pre) $('sgT').value = pre;
-  openD(dSug); sugMine(); setTimeout(() => $(pre ? 'sgY' : 'sgT').focus(), 50);
+  openD(dSug); sugMine(); setTimeout(() => $(pre ? 'sgW' : 'sgT').focus(), 50);
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-sugerir]'); if (!b) return; e.preventDefault(); openSug(b.dataset.sugerir || ''); });
 $('sgForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const m = $('sgMsg'), btn = $('sgBtn'), title = $('sgT').value.trim(), year = $('sgY').value.trim();
   if (title.length < 2) { m.textContent = 'Escreva o nome do filme.'; $('sgT').focus(); return; }
-  if (!/^\d{4}$/.test(year)) { m.textContent = 'Informe o ano de lançamento (ex.: 2013).'; $('sgY').focus(); return; }
+  if (year && !/^\d{4}$/.test(year)) { m.textContent = 'Confira o ano de lançamento (ex.: 2013) ou deixe em branco.'; $('sgY').focus(); return; }
+  if ($('sgW').value.trim().length < 3) { m.textContent = 'Conte por que você está sugerindo esse filme.'; $('sgW').focus(); return; }
   btn.disabled = true; m.textContent = 'Enviando…';
   try {
     const r = await api('/api/sugestoes', { method: 'POST', body: JSON.stringify({ title, year, onde: $('sgO').value.trim(), motivo: $('sgW').value.trim(), grau: +$('sgG').value || null }) });
@@ -562,7 +562,7 @@ $('sgForm').addEventListener('submit', async (e) => {
     if (j.ja) { m.innerHTML = `Boa escolha: esse já está no acervo, <b>${esc(j.ja)}</b>.${FULL() ? ` <button type="button" class="lnk" data-find="${esc(j.ja)}">Ver no acervo</button>` : ''}`; return; }
     if (j.repetida) { m.textContent = 'Você já tinha sugerido esse. Ele está na fila da curadoria.'; return; }
     if (j.ok) { $('sgForm').reset(); m.textContent = 'Recebemos! 🫘 A curadoria vai conferir se ele tem feijão.'; sugMine(); return; }
-    m.textContent = j.error === 'limite' ? `Você já mandou ${j.limite || 5} sugestões hoje. Volte amanhã!` : j.error === 'ano' ? 'Confira o ano de lançamento.' : j.error === 'titulo' ? 'Escreva o nome do filme.' : 'Não consegui enviar agora. Tente de novo em instantes.';
+    m.textContent = j.error === 'limite' ? `Você já mandou ${j.limite || 5} sugestões hoje. Volte amanhã!` : j.error === 'ano' ? 'Confira o ano de lançamento.' : j.error === 'ano_obrigatorio' ? 'Por enquanto, informe também o ano de lançamento.' : j.error === 'motivo' ? 'Conte por que você está sugerindo esse filme.' : j.error === 'titulo' ? 'Escreva o nome do filme.' : 'Não consegui enviar agora. Tente de novo em instantes.';
   } catch (err) { m.textContent = 'Não consegui enviar agora. Tente de novo em instantes.'; }
   finally { btn.disabled = false; }
 });

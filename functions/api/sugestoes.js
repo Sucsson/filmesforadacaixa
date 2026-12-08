@@ -16,7 +16,7 @@ export const onRequestPost = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!user) return json({ error: 'login' }, 401);
   let b = {}; try { b = await request.json(); } catch (e) {}
-  const v = validarSugestao(b);
+  const v = validarSugestao(b, Date.now(), { publico: true });
   if (v.error) return json({ error: v.error }, 400);
   // Já está no acervo: não guarda, só avisa.
   const ja = noCatalogo(v.title, v.year);
@@ -28,9 +28,10 @@ export const onRequestPost = async ({ request, env }) => {
     if (mine.length >= SUG.LIMITE_DIA) return json({ error: 'limite', limite: SUG.LIMITE_DIA }, 429);
     const base = { email: user.email, title: v.title, year: v.year, onde: v.onde };
     // motivo e grau precisam do supabase/etapa6.sql; antes dele, grava só o básico.
+    // Sem ano: precisa do supabase/etapa12.sql (ano opcional). Antes dele o banco recusa, e o site pede o ano.
     try { await db(env, 'suggestions', { method: 'POST', body: [{ ...base, motivo: v.motivo || null, grau: v.grau }] }); }
-    catch (e) { await db(env, 'suggestions', { method: 'POST', body: [base] }); }
+    catch (e) { try { await db(env, 'suggestions', { method: 'POST', body: [base] }); } catch (e2) { if (v.year === null) return json({ error: 'ano_obrigatorio' }, 400); throw e2; } }
   } catch (e) { return json({ error: 'indisponivel' }, 503); }
-  await notify(env, 'sugestao', 'Nova sugestão de filme', [`${v.title} (${v.year})`, v.onde ? 'Onde assistir: ' + v.onde : 'Onde assistir: não informado', ...(v.motivo ? ['Por que sugere: ' + v.motivo] : []), ...(v.grau ? [`Grau de Feijão sugerido: ${v.grau}/10`] : []), 'De: ' + user.email]);
+  await notify(env, 'sugestao', 'Nova sugestão de filme', [`${v.title}${v.year ? ` (${v.year})` : ' (ano não informado)'}`, v.onde ? 'Onde assistir: ' + v.onde : 'Onde assistir: não informado', ...(v.motivo ? ['Por que sugere: ' + v.motivo] : []), ...(v.grau ? [`Grau de Feijão sugerido: ${v.grau}/10`] : []), 'De: ' + user.email]);
   return json({ ok: true });
 };

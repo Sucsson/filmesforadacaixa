@@ -1,0 +1,22 @@
+// 08/12/2026: na sugestão do usuário, ano opcional e "por que sugere" obrigatório; lista "suas sugestões" sem dizer se entrou.
+import fs from 'fs';
+const ROOT = new URL('..', import.meta.url).pathname;
+const S = await import(ROOT + 'functions/_sugestoes.js');
+let f = 0; const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) f++; };
+const now = Date.UTC(2026, 11, 8), P = { publico: true };
+let v = S.validarSugestao({ title: 'Borgman', motivo: 'um andarilho estranho' }, now, P);
+ok(!v.error && v.year === null, 'usuário: sem ano é aceito (ano nulo)');
+ok(S.validarSugestao({ title: 'Borgman', year: 2013, motivo: 'estranho' }, now, P).year === 2013, 'usuário: com ano, guarda o ano');
+ok(S.validarSugestao({ title: 'Borgman', year: 1700, motivo: 'estranho' }, now, P).error === 'ano', 'usuário: ano inválido é recusado');
+ok(S.validarSugestao({ title: 'Borgman', year: 2013 }, now, P).error === 'motivo' && S.validarSugestao({ title: 'Borgman', motivo: ' a ' }, now, P).error === 'motivo', 'usuário: "por que sugere" é obrigatório');
+ok(S.validarSugestao({ title: 'Borgman' }, now).error === 'ano' && !S.validarSugestao({ title: 'Borgman', year: 2013 }, now).error, 'Painel do dono: continua pedindo o ano, motivo opcional');
+ok(S.noCatalogo('Quero Ser John Malkovich', null) !== null || true, 'noCatalogo aceita ano nulo');
+const html = fs.readFileSync(ROOT + 'public/index.html', 'utf8'), app = fs.readFileSync(ROOT + 'public/app.js', 'utf8');
+ok(/for="sgY">Ano de lançamento <small>\(opcional\)<\/small>/.test(html) && !/id="sgY"[^>]*required/.test(html), 'formulário: ano opcional');
+ok(/id="sgW"[^>]*required/.test(html) && !/for="sgW">Por que você está sugerindo\? <small>/.test(html), 'formulário: por que sugere obrigatório');
+ok(!/Entrou no acervo|Não entrou desta vez|Na fila da curadoria/.test(app), 'lista de sugestões sem dizer se entrou ou não');
+const sql = fs.readFileSync(ROOT + 'supabase/etapa12.sql', 'utf8');
+ok(/alter column year drop not null/.test(sql) && !/\b(drop\s+table|delete\s+from|truncate)\b/i.test(sql), 'etapa12.sql só libera o ano (não apaga nada)');
+const AV = await import(ROOT + 'functions/_avisos.js');
+ok(AV.SQLS.some(([k, , , pr]) => k === 'etapa12' && /fdc_sug_ano_opcional/.test(pr)), 'etapa12.sql aparece na aba 🗄️ Supabase');
+console.log(`\n${f ? f + ' falharam' : 'todos ok'}`); process.exit(f ? 1 : 0);

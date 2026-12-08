@@ -10,7 +10,7 @@ const now = Date.parse('2026-12-07T15:00:00-03:00');
 // ---------- pedido ----------
 ok(S.validarSugestao({ title: '  Borgman ', year: '2013', onde: 'Claro tv+' }, now).title === 'Borgman', 'nome limpo, ano aceito como texto');
 ok(S.validarSugestao({ title: 'X', year: 2013 }, now).error === 'titulo', 'nome curto demais é recusado');
-ok(S.validarSugestao({ title: 'Filme', year: '' }, now).error === 'ano' && S.validarSugestao({ title: 'Filme', year: 2031 }, now).error === 'ano' && S.validarSugestao({ title: 'Filme', year: 1700 }, now).error === 'ano', 'ano obrigatório e plausível');
+ok(S.validarSugestao({ title: 'Filme', year: '' }, now).error === 'ano' && S.validarSugestao({ title: 'Filme', year: 2031 }, now).error === 'ano' && S.validarSugestao({ title: 'Filme', year: 1700 }, now).error === 'ano', 'Painel do dono: ano obrigatório e plausível');
 ok(S.validarSugestao({ title: 'Filme', year: 2027 }, now).year === 2027, 'aceita lançamento do ano que vem');
 ok(S.validarSugestao({ title: 'a'.repeat(300), year: 2000, onde: 'b'.repeat(300) }, now).title.length === 120, 'textos longos são cortados');
 ok(S.noCatalogo('borgman', 2013) === 'Borgman (2013)', 'reconhece filme que já está no acervo (sem acento/maiúscula)');
@@ -95,7 +95,8 @@ globalThis.fetch = async (url, init = {}) => {
   return J({}, 404);
 };
 const U = await import(F + '/api/sugestoes.js'), A = await import(F + '/api/admin/sugestoes.js');
-const call = async (mod, method, tok, body, e = env) => { const r = await mod['onRequest' + method]({ request: new Request('https://site.test/api/x', { method: method.toUpperCase(), headers: tok ? { authorization: 'Bearer ' + tok } : {}, body: body ? JSON.stringify(body) : undefined }), env: e }); return { s: r.status, j: await r.json() }; };
+const call = async (mod, method, tok, body, e = env) => { if (mod === U && method === 'Post' && body && !('motivo' in body)) body = { ...body, motivo: 'premissa fora do comum' }; // motivo virou obrigatório (08/12/2026)
+ const r = await mod['onRequest' + method]({ request: new Request('https://site.test/api/x', { method: method.toUpperCase(), headers: tok ? { authorization: 'Bearer ' + tok } : {}, body: body ? JSON.stringify(body) : undefined }), env: e }); return { s: r.status, j: await r.json() }; };
 let r = await call(U, 'Post', null, { title: 'Jantar de Cometas', year: 2013 });
 ok(r.s === 401, 'sugerir exige login');
 r = await call(U, 'Post', 'tAna', { title: 'Jantar de Cometas', year: 'abc' }); ok(r.s === 400 && r.j.error === 'ano', 'ano inválido volta erro');
@@ -158,7 +159,7 @@ DBDOWN = true; r = await call(A, 'Post', 'tDono', { action: 'criar', title: 'Sem
 
 // ---------- telas ----------
 const IDX = fs.readFileSync(P + '/index.html', 'utf8'), ADM = fs.readFileSync(P + '/admin.html', 'utf8'), APP = fs.readFileSync(P + '/app.js', 'utf8');
-ok(/data-sugerir[\s\S]*Sugira um filme/.test(IDX) && /id="dSug"/.test(IDX) && /id="sgT"/.test(IDX) && /id="sgY"[^>]*required/.test(IDX) && /id="sgO"/.test(IDX) && /opcional, se souber/.test(IDX), 'site: botão "Sugerir um filme" e formulário (nome, ano e onde assistir opcional)');
+ok(/data-sugerir[\s\S]*Sugira um filme/.test(IDX) && /id="dSug"/.test(IDX) && /id="sgT"/.test(IDX) && /id="sgY"/.test(IDX) && !/id="sgY"[^>]*required/.test(IDX) && /id="sgW"[^>]*required/.test(IDX) && /id="sgO"/.test(IDX) && /opcional, se souber/.test(IDX), 'site: botão "Sugerir um filme" e formulário (nome, por que sugere; ano e onde assistir opcionais)');
 ok(/Não está no acervo\? Sugira/.test(APP) && /askLogin\('sugerir'\)/.test(APP), 'busca sem resultado oferece sugerir; sem login pede para entrar');
 ok(/href="#sugestoes"/.test(ADM) && /id="sugCard"/.test(ADM) && /Gerar card/.test(ADM) && /Adicionar ao catálogo/.test(ADM) && /drawSug\(\)/.test(ADM), 'Painel: seção Sugestões com Gerar card e Adicionar ao catálogo');
 ok(!/id="addFilm"/.test(ADM) && /class="nva" data-addfilm><i>➕<\/i>Adicionar filme/.test(ADM) && /id="afT"/.test(ADM) && /id="afY"/.test(ADM) && /action: 'criar'/.test(ADM) && !/id="afO"/.test(ADM), 'Painel: "Adicionar filme" só no menu e formulário (nome e ano) para incluir por conta própria');
