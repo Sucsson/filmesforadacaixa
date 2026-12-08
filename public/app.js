@@ -847,11 +847,12 @@ function drawModo() {
   if (!document.body.classList.contains('chatopen')) fabModo();
 }
 function fabModo() { const src = FAB_IMG(); document.querySelectorAll('#chatFab img, #chatShow img').forEach((i) => { if (!i.src.endsWith(src)) i.src = src; }); $('chatFab').dataset.modo = getModo(); }
-$('chModo').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-modo]'); if (!b) return;
+// 08/12/2026: a troca de modo responde no toque (pointerdown), sem esperar o "click" do iPhone
+const setModo = (e) => { const b = e.target.closest('[data-modo]'); if (!b || b.getAttribute('aria-checked') === 'true') return;
   try { localStorage.setItem('pcf:modo', b.dataset.modo); } catch (er) {}
-  drawModo();
-});
+  drawModo(); };
+$('chModo').addEventListener('pointerdown', setModo);
+$('chModo').addEventListener('click', setModo);
 drawModo();
 $('chNew').addEventListener('click', () => { CONV = newConv(); CHQ = false; $('chMsg').textContent = FREECHAT() ? '' : 'Conversa nova: o curador começa do zero, mas continua lembrando do seu gosto.'; chDrawLog(); chDraw(); if (CH.chat > 0) setTimeout(() => chIn.focus({ preventScroll: true }), 60); });
 async function chLoad() {
@@ -871,7 +872,10 @@ const PLOCK = { on: false, y: 0 };
 const PLOCK_CSS = ['position', 'top', 'left', 'right', 'bottom', 'width', 'overflow'];
 function lockPage() { if (PLOCK.on) return; PLOCK.on = true; PLOCK.y = scrollY;
   Object.assign(document.body.style, { position: 'fixed', top: '0', left: '0', right: '0', bottom: '0', width: '100%', overflow: 'hidden' });
-  document.body.scrollTop = PLOCK.y; document.body.classList.add('chatopen'); }
+  document.body.scrollTop = PLOCK.y;
+  // a página de trás não é recalculada enquanto o chat está aberto (o toque no chat responde na hora); guarda a altura dela
+  for (const el of [list, $('cview')]) if (el) el.style.containIntrinsicSize = el.offsetHeight + 'px';
+  document.body.classList.add('chatopen'); }
 function unlockPage() { if (!PLOCK.on) return; PLOCK.on = false; document.body.classList.remove('chatopen'); for (const k of PLOCK_CSS) document.body.style[k] = '';
   try { scrollTo({ top: PLOCK.y, behavior: 'instant' }); } catch (e) { scrollTo(0, PLOCK.y); } }
 dChat.addEventListener('close', () => { unlockPage(); fabModo(); });

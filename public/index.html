@@ -34,6 +34,7 @@ html{touch-action:pan-x pan-y}
 /* 08/12/2026: com o chat aberto, a página de trás não é desenhada (o catálogo inteiro e a animação da capa ficavam rodando
    embaixo da janela do chat; no iPhone isso somado ao toque no chat derrubava o Safari). Volta ao fechar, no mesmo lugar. */
 body.chatopen main,body.chatopen #cview,body.chatopen footer,body.chatopen header .capa{visibility:hidden}
+body.chatopen #list,body.chatopen #cview{content-visibility:hidden}
 body.chatopen header .capa *{animation-play-state:paused!important}
 /* corte lateral nas seções, não no body: overflow no body quebra a barra fixa (sticky) no Safari do iPhone */
 .igb,#comu,main,.cview,.sugb,footer{overflow-x:clip}
@@ -1351,5 +1352,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261208cs"></script>
+<script type="module" src="/app.js?v=20261208md"></script>
 </body></html>
