@@ -100,7 +100,7 @@ async function refreshMe() {
   }
   if (!failed) { if (ME.loggedIn) LS.set('fdc:me', ME); else { try { localStorage.removeItem('fdc:me'); } catch (e) {} } }
   if (FULL() && (!D.length || CACHED_CAT)) {
-    try { const r = await api('/api/catalog'); if (r.ok) { D = await r.json(); CACHED_CAT = false; initFilters(); LS.set('fdc:cat', D); } } catch (e) {}
+    try { const r = await api('/api/catalog'); if (r.ok) { D = await r.json(); CACHED_CAT = false; initFilters(); LS.set('fdc:cat', D); rvCounts(); } } catch (e) {}
   }
   if (!FULL() && !failed && D.length) { D = []; try { localStorage.removeItem('fdc:cat'); } catch (e) {} }
   if (ME.loggedIn) await loadUserState();
@@ -260,10 +260,11 @@ const LBL = { bom: THUMB.replace('width="20" height="20"', 'width="14" height="1
 // Grau de Feijão (d[22], 1 a 10): o quanto o filme foge do convencional. Não é nota de qualidade. 0 = ainda não revisado (não aparece).
 const GF_TIP = 'Grau de Feijão: o quanto o filme foge do cinema convencional (1 = mais perto do comum, 10 = extremamente inesperado). Não é nota de qualidade.';
 const grauHTML = (d) => { const g = +d[22] || 0; return g >= 1 && g <= 10 ? `<span class="gf g${g >= 9 ? 'h' : g >= 6 ? 'm' : 'l'}" title="${GF_TIP}" aria-label="Grau de Feijão ${g} de 10">🫘 <b>${g}</b>/10</span>` : ''; };
-function item(d) {
+function item(d, muralArg) { const mural = muralArg === true; // mural: o 💬 leva à página do filme (o painel abre só na lista principal)
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]);
   const SAVEB = `<button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button>`;
-  return `<li class="${x}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${grauHTML(d)}${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}<a class="cmb" href="${fhash(d[0])}" aria-label="Resenhas e discussão">💬</a><a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a></div></li>`;
+  const rvo = !mural && RV && RV.t === d[0];
+  return `<li class="${x}${rvo ? ' rvopen' : ''}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}<div class="m">${grauHTML(d)}${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}${rvBtn(d[0], mural)}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a></div>${rvo ? `<div class="rvx">${rvInner()}</div>` : ''}</li>`;
 }
 
 function stats() {
@@ -300,7 +301,7 @@ function render() {
   const novos = D.filter(isNew).sort((a, b) => addedAt(b) - addedAt(a) || a[0].localeCompare(b[0], 'pt'));
   let mural = '';
   if (tab === 'all' && !(q.value.trim() || FILT.some((x) => x.value))) {
-    if (novos.length) mural = `<section class="novos" aria-labelledby="nvT"><h2 id="nvT">🆕 Recém Adicionados do Mês</h2><p class="nvs">${novos.length} ${novos.length === 1 ? 'filme entrou' : 'filmes entraram'} no catálogo nos últimos ${NOVO_DIAS} dias.</p><ul>${novos.slice(0, 6).map(item).join('')}</ul>${novos.length > 6 ? `<button type="button" class="nvall" data-novos>Ver todos os ${novos.length} recém-adicionados</button>` : ''}</section>`;
+    if (novos.length) mural = `<section class="novos" aria-labelledby="nvT"><h2 id="nvT">🆕 Recém Adicionados do Mês</h2><p class="nvs">${novos.length} ${novos.length === 1 ? 'filme entrou' : 'filmes entraram'} no catálogo nos últimos ${NOVO_DIAS} dias.</p><ul>${novos.slice(0, 6).map((d) => item(d, true)).join('')}</ul>${novos.length > 6 ? `<button type="button" class="nvall" data-novos>Ver todos os ${novos.length} recém-adicionados</button>` : ''}</section>`;
     else if (ME.admin) mural = '<p class="keep">🆕 Mural de novidades escondido: nenhum filme entrou no catálogo nos últimos ${NOVO_DIAS} dias (datas em functions/_inclusao.js).</p>';
   }
   html = mural + html;
@@ -319,9 +320,11 @@ function toggleSave(t, row) {
   pushState();
 }
 list.addEventListener('click', (e) => {
+  if (e.target.closest('.rvx')) { if (e.target.closest('[data-rvx]')) { rvClose(); return; } cClick(e, CX_RV); return; }
   const pb = e.target.closest('.prb'); if (pb) { const box = pb.parentElement.querySelector('.prm'); const open = box.hidden; box.hidden = !open; pb.setAttribute('aria-expanded', open); return; }
   const b = e.target.closest('.acts button'); if (!b) return;
   const t = b.parentElement.dataset.t, v = b.dataset.v;
+  if (v === 'rv') { rvToggle(t, b.closest('li')); return; }
   if (v === 'bast') { const box = b.closest('li').querySelector('.bst'); const open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', open); return; }
   if (v === 'salvar') { KEEP.add(t); toggleSave(t); render(); return; }
   rate(t, v);
@@ -1039,12 +1042,13 @@ function cDraw() {
     cview.innerHTML = `<div class="chead">${out}<a href="#comunidade" class="cbk">Comunidade</a></div>`
       + `<div class="cfilm">${filmArt(f.t, f.p, f.y, f.l, false, FAV.has(f.t))}<h2>${esc(ctitle(f.t))}</h2><p class="m">${esc(m)}</p>${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${(() => { const x = (D || []).find((y) => y[0] === f.t); return hasB(x) ? bastHTML(f.t, x[19], x[20]) : f.b ? bastHTML(f.t, f.b) : ''; })().replace('<div class="bst" hidden>', '<div class="bst">')}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a></div>`
       + onboardHTML(j)
-      + `<section class="cbox"><h3>✍️ Resenhas <span class="cn">${j.reviews.length}</span></h3>${SPOILER_NOTE}`
-      + (canWrite(j) && !mine ? editorHTML('review', { film: f.t, ph: 'O que o filme despertou em você? Interpretações, sensações, cenas marcantes. Marque spoiler se contar segredos da trama.' }) : '')
-      + (j.reviews.length ? j.reviews.map((r) => postHTML(r, { reply: canWrite(j), answers: r.answers })).join('') : '<p class="cwait">Ninguém resenhou este filme ainda. A primeira resenha pode ser a sua.</p>') + '</section>'
+      + `<section class="cbox"><h3>✍️ Resenhas <span class="cn">${j.reviews.length}</span></h3><div class="rvcount${j.reviews.length ? '' : ' zero'}">${j.reviews.length ? `⭐ ${j.reviews.length} ${pl(j.reviews.length, 'resenha', 'resenhas')} sobre este filme!` : '⭐ Nenhuma resenha ainda. A primeira pode ser a sua!'}</div>${j.reviews.length ? SPOILER_NOTE : ''}`
+      + (j.reviews.length ? j.reviews.map((r) => postHTML(r, { reply: canWrite(j), answers: r.answers })).join('') : '') + '</section>'
       + `<section class="cbox"><h3>💬 Discussões sobre este filme <span class="cn">${j.topics.length}</span></h3>`
       + (canWrite(j) ? `<button type="button" class="cbt cnewt" data-newtopic>＋ Abrir discussão sobre este filme</button><div class="cnewbox" hidden>${editorHTML('topic', { film: f.t, cancel: true, ph: 'Uma teoria, uma pergunta, um ponto de vista…' })}</div>` : '')
-      + (j.topics.length ? `<ul class="ctops">${j.topics.map((t) => topicRow(t, false)).join('')}</ul>` : '<p class="cwait">Nenhuma discussão sobre este filme ainda.</p>') + `</section>${rulesHTML(j.rules)}`;
+      + (j.topics.length ? `<ul class="ctops">${j.topics.map((t) => topicRow(t, false)).join('')}</ul>` : '<p class="cwait">Nenhuma discussão sobre este filme ainda.</p>') + '</section>'
+      + (canWrite(j) && !mine ? `<section class="cbox">${editorHTML('review', { film: f.t, ph: 'O que o filme despertou em você? Interpretações, sensações, cenas marcantes. Marque spoiler se contar segredos da trama.' })}</section>` : '') // a participação vem antes do formulário
+      + rulesHTML(j.rules);
     return;
   }
   if (k === 'autor') {
@@ -1087,9 +1091,15 @@ function cDraw() {
     + rulesHTML(j.rules);
 }
 async function cSend(body) { const r = await api('/api/comunidade', { method: 'POST', body: JSON.stringify(body) }); return { r, j: await r.json().catch(() => ({})) }; }
-const findPost = (id) => { const j = CM || {}; const all = [j.topic, ...(j.answers || []), ...(j.reviews || []), ...(j.reviews || []).flatMap((r) => r.answers || []), ...(j.recent || []), ...(j.relevant || [])].filter(Boolean); return all.find((p) => p.id === id); };
-cview.addEventListener('click', async (e) => {
+const findPost = (id, j = CM || {}) => { const all = [j.topic, ...(j.answers || []), ...(j.reviews || []), ...(j.reviews || []).flatMap((r) => r.answers || []), ...(j.recent || []), ...(j.relevant || [])].filter(Boolean); return all.find((p) => p.id === id); };
+// Os mesmos controles (HYPAR, responder, editar, excluir, denunciar, publicar) valem na página da comunidade e no painel
+// de resenhas aberto embaixo do card do catálogo. ctx diz de onde vêm os dados e como redesenhar/recarregar.
+const CX_VIEW = { data: () => CM, redraw: () => cDraw(), reload: () => cRoute(), isFilm: () => CROUTE && CROUTE.kind === 'filme', topicId: () => CROUTE && CROUTE.kind === 'topico' && CM.topic ? CM.topic.id : null };
+cview.addEventListener('click', (e) => {
   if (e.target.closest('[data-out]')) { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); cRoute(); return; }
+  cClick(e, CX_VIEW);
+});
+async function cClick(e, ctx) {
   const b = e.target.closest('button'); if (!b) return;
   const art = b.closest('.cpost');
   if (b.hasAttribute('data-newtopic')) { const box = b.nextElementSibling; box.hidden = false; b.hidden = true; const f = box.querySelector('input[name=title]'); if (f) f.focus(); return; }
@@ -1100,12 +1110,12 @@ cview.addEventListener('click', async (e) => {
     return;
   }
   if (b.dataset.reply) { if (art.querySelector(':scope > .ced')) return; art.querySelector('.cacts').insertAdjacentHTML('afterend', editorHTML('comment', { parent: b.dataset.reply, ph: 'Responda a esta resenha…' })); art.querySelector('.ced textarea').focus(); return; }
-  if (b.dataset.edit) { const p = findPost(+b.dataset.edit); if (!p) return; art.querySelector('.cb, .cspo').outerHTML = editorHTML(p.kind, { id: p.id, body: p.body, spoiler: p.spoiler, title: p.title }); art.querySelector('.cacts').hidden = true; const h = art.querySelector('.cth'); if (h) h.hidden = true; return; }
-  if (b.hasAttribute('data-cancel')) { cDraw(); return; }
+  if (b.dataset.edit) { const p = findPost(+b.dataset.edit, ctx.data() || {}); if (!p) return; art.querySelector('.cb, .cspo').outerHTML = editorHTML(p.kind, { id: p.id, body: p.body, spoiler: p.spoiler, title: p.title }); art.querySelector('.cacts').hidden = true; const h = art.querySelector('.cth'); if (h) h.hidden = true; return; }
+  if (b.hasAttribute('data-cancel')) { ctx.redraw(); return; }
   if (b.dataset.del) {
     if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Toque de novo para excluir'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Excluir'; } }, 4000); return; }
     const { r } = await cSend({ action: 'delete', id: +b.dataset.del });
-    if (r.ok) { if (CROUTE.kind === 'topico' && +b.dataset.del === CM.topic.id) location.hash = dhash(); else cRoute(); }
+    if (r.ok) { if (ctx.topicId() && +b.dataset.del === ctx.topicId()) location.hash = dhash(); else ctx.reload(); }
     return;
   }
   if (b.dataset.rep) {
@@ -1114,21 +1124,23 @@ cview.addEventListener('click', async (e) => {
   }
   if (b.hasAttribute('data-cancel-rep')) { b.closest('.crep').remove(); return; }
   if (b.dataset.why) { const box = b.closest('.crep'); const { r } = await cSend({ action: 'report', id: +art.dataset.id, reason: b.dataset.why }); box.innerHTML = `<p>${r.ok ? '✅ Denúncia registrada. Obrigado por ajudar a cuidar da comunidade.' : 'Não consegui registrar agora.'}</p>`; return; }
-});
-cview.addEventListener('input', (e) => { // contador da resenha
+}
+cview.addEventListener('input', (e) => cInput(e, CX_VIEW));
+function cInput(e, ctx) { // contador da resenha
   const f = e.target.closest('.ced[data-kind=review]'); if (!f || e.target.tagName !== 'TEXTAREA') return;
-  const c = f.querySelector('.ccount'); if (!c) return; const n = e.target.value.trim().length, min = (CM && CM.cfg && CM.cfg.REVIEW_MIN) || 80;
+  const c = f.querySelector('.ccount'); if (!c) return; const D0 = ctx.data(), n = e.target.value.trim().length, min = (D0 && D0.cfg && D0.cfg.REVIEW_MIN) || 80;
   c.textContent = n < min ? `faltam ${min - n} caracteres` : `${n} caracteres`;
-});
-cview.addEventListener('submit', async (e) => {
-  const f = e.target; e.preventDefault();
+}
+cview.addEventListener('submit', (e) => cSubmit(e, CX_VIEW));
+async function cSubmit(e, ctx) {
+  const f = e.target; if (!f.classList.contains('ced') && f.id !== 'cNick') return; e.preventDefault();
   const msg = f.querySelector('.cmsg'), btn = f.querySelector('button[type=submit]');
   if (f.id === 'cNick') {
     btn.disabled = true; const { r, j } = await cSend({ action: 'nick', nick: f.nick.value, rules: f.rules.checked }); btn.disabled = false;
-    if (r.ok) cRoute(); else msg.textContent = j.msg || 'Não consegui salvar agora.'; return;
+    if (r.ok) ctx.reload(); else msg.textContent = j.msg || 'Não consegui salvar agora.'; return;
   }
   if (!f.classList.contains('ced')) return;
-  const kind = f.dataset.kind, body = { body: f.querySelector('textarea').value, spoiler: f.sp.checked };
+  const kind = f.dataset.kind, body = { body: f.querySelector('textarea').value, spoiler: f.elements.namedItem('sp').checked };
   const tf = f.elements.namedItem('title'); if (tf) body.title = tf.value; // (form.title é o atributo do form, não o campo)
   if (f.dataset.id) Object.assign(body, { action: 'edit', id: +f.dataset.id });
   else {
@@ -1139,14 +1151,75 @@ cview.addEventListener('submit', async (e) => {
   }
   btn.disabled = true; msg.textContent = 'Publicando…'; const { r, j } = await cSend(body); btn.disabled = false;
   if (r.ok) {
-    if (!f.dataset.id && kind === 'review' && CROUTE.kind !== 'filme') { location.hash = fhash(body.film); return; }
+    if (!f.dataset.id && kind === 'review' && !ctx.isFilm()) { location.hash = fhash(body.film); return; }
     if (!f.dataset.id && kind === 'topic' && j.id) { location.hash = thash(j.id); return; }
-    cRoute(); return;
+    ctx.reload(); return;
   }
   if (j.error === 'ja_resenhou') { msg.innerHTML = `Você já tem uma resenha deste filme. <a href="${fhash(body.film)}">Abrir para editar</a>`; return; }
   msg.textContent = j.msg || 'Não consegui publicar agora. Tente de novo.';
-});
+}
 addEventListener('hashchange', cRoute);
+
+// ---------- resenhas embaixo do card do catálogo (sem sair da página) ----------
+// O 💬 do card abre, logo abaixo dele, as resenhas e discussões do filme; o card fica compacto. Mesmos dados da página do filme na comunidade.
+let RV = null, RVC = {}; // RV: painel aberto { t, j, loading, err } · RVC: resenhas/discussões por filme (selo do 💬)
+const CX_RV = { data: () => RV && RV.j, redraw: () => rvPaint(), reload: () => RV && rvLoad(RV.t), isFilm: () => true, topicId: () => null };
+function rvBtn(t, link = false) {
+  const n = (RVC[t] || {}).r || 0, open = !!(RV && RV.t === t);
+  if (link) return `<a class="cmb${n ? ' has' : ''}" href="${fhash(t)}" aria-label="Resenhas e discussão${n ? ': ' + n + ' ' + pl(n, 'resenha', 'resenhas') : ''}">💬${n ? `<b>${n}</b>` : ''}</a>`;
+  return `<button type="button" class="cmb${n ? ' has' : ''}" data-v="rv" aria-expanded="${open}" aria-label="Resenhas e discussões${n ? ': ' + n + ' ' + pl(n, 'resenha', 'resenhas') : ''}" title="Resenhas e discussões">💬${n ? `<b>${n}</b>` : ''}</button>`;
+}
+function rvInner() {
+  if (!RV || RV.loading) return '<p class="cwait">Abrindo as resenhas…</p>';
+  if (RV.err) return `<p class="cwait">${RV.err}</p><div class="rvft"><button type="button" class="cbt" data-rvx>Fechar</button></div>`;
+  const j = RV.j, t = RV.t, n = j.reviews.length, mine = j.reviews.find((r) => r.mine);
+  const hy = j.reviews.reduce((a, r) => a + (r.hypes || 0), 0), ans = j.reviews.reduce((a, r) => a + (r.answers || []).length, 0);
+  return `<div class="rvcount${n ? '' : ' zero'}" aria-live="polite">${n ? `⭐ ${n} ${pl(n, 'resenha', 'resenhas')} sobre este filme!` : '⭐ Nenhuma resenha ainda. A primeira pode ser a sua!'}</div>`
+    + `<p class="rvstats"><span>✍️ <b>${n}</b> ${pl(n, 'resenha', 'resenhas')}</span><span>🔥 <b>${hy}</b> HYPAR</span><span>💬 <b>${ans + j.topics.length}</b> ${pl(ans + j.topics.length, 'conversa', 'conversas')}</span></p>`
+    + (n ? SPOILER_NOTE + j.reviews.map((r) => postHTML(r, { reply: canWrite(j), answers: r.answers })).join('') : '')
+    + `<section class="rvsec"><h4>💬 Discussões sobre este filme</h4>`
+    + (j.topics.length ? `<ul class="ctops">${j.topics.map((x) => topicRow(x, false)).join('')}</ul>` : '<p class="cwait">Nenhuma discussão ainda.</p>')
+    + (canWrite(j) ? `<button type="button" class="cbt cnewt" data-newtopic>＋ Abrir discussão sobre este filme</button><div class="cnewbox" hidden>${editorHTML('topic', { film: t, cancel: true, ph: 'Uma teoria, uma pergunta, um ponto de vista…' })}</div>` : '') + '</section>'
+    + onboardHTML(j)
+    + (canWrite(j) && !mine ? `<section class="rvsec rvme">${editorHTML('review', { film: t, ph: 'O que o filme despertou em você? Interpretações, sensações, cenas marcantes. Marque spoiler se contar segredos da trama.' })}</section>` : '')
+    + `<div class="rvft"><a class="cbt" href="${fhash(t)}">Abrir na comunidade ›</a><button type="button" class="cbt" data-rvx>Fechar resenhas</button></div>`;
+}
+function rvPaint() { const box = list.querySelector('li.rvopen > .rvx'); if (box) box.innerHTML = rvInner(); }
+function rvClose() {
+  const li = list.querySelector('li.rvopen'); RV = null;
+  if (!li) return;
+  li.classList.remove('rvopen'); const x = li.querySelector('.rvx'); if (x) x.remove();
+  const b = li.querySelector('.cmb'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); }
+  li.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function rvToggle(t, li) {
+  if (RV && RV.t === t) { rvClose(); return; }
+  if (RV) rvClose();
+  RV = { t, loading: true };
+  li.classList.add('rvopen'); li.insertAdjacentHTML('beforeend', `<div class="rvx">${rvInner()}</div>`);
+  const b = li.querySelector('.cmb'); if (b) b.setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => li.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  track('comunidade', 1); rvLoad(t);
+}
+async function rvLoad(t) {
+  try {
+    const j = await cLoad('?film=' + encodeURIComponent(t));
+    if (!RV || RV.t !== t) return;
+    RV.j = j; RV.loading = false; RV.err = '';
+    RVC[t] = { r: j.reviews.length, d: j.topics.length }; // a contagem do 💬 acompanha o que acabou de ser publicado
+    const li = list.querySelector('li.rvopen'), b = li && li.querySelector('.cmb'); if (b) b.outerHTML = rvBtn(t);
+  } catch (e) {
+    if (!RV || RV.t !== t) return;
+    RV.loading = false; RV.err = e.s === 403 ? 'As resenhas são exclusivas para assinantes.' : 'As resenhas não carregaram agora. Tente de novo em instantes.';
+  }
+  rvPaint();
+}
+async function rvCounts() {
+  if (!FULL()) return;
+  try { const r = await api('/api/comunidade?counts=1'); if (!r.ok) return; RVC = (await r.json()).counts || {}; list.querySelectorAll('.acts[data-t]').forEach((a) => { const b = a.querySelector('.cmb'); if (b) b.outerHTML = rvBtn(a.dataset.t, b.tagName === 'A'); }); } catch (e) {}
+}
+list.addEventListener('submit', (e) => { if (e.target.closest('.rvx')) cSubmit(e, CX_RV); });
+list.addEventListener('input', (e) => { if (e.target.closest('.rvx')) cInput(e, CX_RV); });
 
 // ---------- trilha "Sétima Arte": 7 perguntas, 7 benefícios e a 1ª indicação em um ingresso ----------
 // As letras de cada resposta são as mesmas de functions/_trilha.js (é o servidor que escolhe o filme).

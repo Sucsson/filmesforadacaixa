@@ -6,7 +6,8 @@ import { CFG, RULES, validNick, validBody, validTitle, normText, topFilms, write
 // Comunidade Pipoca com Feijão: só para assinantes (e o dono). A conta grátis vê apenas a vitrine bloqueada do site;
 // aqui o servidor recusa qualquer leitura ou escrita de quem não assina.
 // GET                -> página inicial da comunidade (resenhas recentes, destaques e rankings com dados reais)
-// GET ?film=título   -> página do filme (resenhas, respostas e discussão)
+// GET ?film=título   -> página do filme (resenhas, respostas e discussão); também o painel aberto embaixo do card do catálogo
+// GET ?counts=1      -> { counts: { título: { r: resenhas, d: discussões } } } para o selo dos cards
 // GET ?autor=apelido -> resenhas de uma pessoa
 // GET ?forum=1[&film=título] -> "Discussões e pontos de vista": tópicos do fórum, os mais movimentados primeiro
 // GET ?topic=id      -> um tópico com as respostas
@@ -54,6 +55,14 @@ export const onRequestGet = async ({ request, env }) => {
     const { nicks, banned } = await profiles(env);
     const hyped = new Set(((await db(env, `hypes?email=eq.${enc(me)}&select=post_id`)) || []).map((h) => h.post_id));
     const meInfo = { nick: nicks[me] || null, banned: banned.has(me), admin: isAdmin(g.user, env) };
+
+    // Números de cada filme para os cards do catálogo: resenhas e discussões publicadas.
+    if (q.get('counts')) {
+      const rows = ((await db(env, 'posts?status=eq.ok&kind=in.(review,topic)&film=not.is.null&select=film,kind,email&limit=20000')) || []).filter((p) => !banned.has(p.email));
+      const counts = {};
+      for (const p of rows) { const c = counts[p.film] || (counts[p.film] = { r: 0, d: 0 }); if (p.kind === 'review') c.r++; else c.d++; }
+      return json({ counts });
+    }
 
     const film = q.get('film');
     if (film) {
