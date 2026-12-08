@@ -202,3 +202,21 @@ export function aplicarOnde(fileText, linhas, fonte, hoje) {
   const body = Object.entries(obj).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n');
   return { text: `${head}export default {\n${body}\n};\n`, n };
 }
+
+// Conferência feita pelo dono no Painel: grava o resultado de UM filme (tira a marca de divergente).
+// plataformas = [{ s, t }] (vazio = não encontrou em nenhuma plataforma)
+export function conferirOnde(fileText, titulo, plataformas, hoje) {
+  const i = fileText.indexOf('export default ');
+  if (i < 0) throw new Error('formato inesperado em _onde.js');
+  const head = fileText.slice(0, i), obj = JSON.parse(fileText.slice(i + 15).replace(/;\s*$/, ''));
+  const quando = hoje.split('-').reverse().join('/');
+  const prev = obj[titulo] || {};
+  const visto = new Set();
+  const br = plataformas.filter((p) => p && p.s && !visto.has(p.s) && visto.add(p.s)).map((p) => ({ s: p.s, t: p.t, src: `Conferido pelo dono no Painel (${quando})` }));
+  const e = { at: hoje, br };
+  if (prev.ex) e.ex = prev.ex;
+  if (prev.div) e.nota = `Antes: ${prev.div}`.slice(0, 400); else if (prev.nota) e.nota = prev.nota;
+  obj[titulo] = e;
+  const body = Object.entries(obj).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n');
+  return `${head}export default {\n${body}\n};\n`;
+}

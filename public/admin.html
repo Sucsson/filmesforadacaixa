@@ -81,6 +81,7 @@ ul{list-style:none;margin:0;padding:0}
 li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .e{flex:1 1 220px;min-width:0;word-break:break-all}.e small{display:block;color:var(--mute);font-size:12.5px;word-break:normal}
 .chip{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--cond);letter-spacing:1.3px;text-transform:uppercase;padding:0;background:none!important;white-space:nowrap;cursor:default;user-select:none}
+.vpl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.vp{display:inline-flex;align-items:center;gap:6px;font-size:13px}.vp{white-space:nowrap}.vpo{flex-wrap:wrap;white-space:normal}.vpo select[data-k=add]{max-width:160px}.vp input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}.vp select{width:auto;min-width:0;min-height:0;font-size:12px;padding:3px 6px;border-radius:6px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
 .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in oklab,currentColor 22%,transparent)}
 .ok{background:rgba(63,179,127,.16);color:#7fe0b1}.soon{background:rgba(240,196,60,.16);color:var(--gold2)}.off{background:rgba(255,255,255,.08);color:var(--soft)}
 .pend{background:rgba(79,163,168,.16);color:#9fd8db}.exp{background:rgba(255,143,163,.12);color:var(--rose)}.d7{background:rgba(240,196,60,.2);color:var(--gold2)}
@@ -932,10 +933,19 @@ async function drawVod() {
   const dt = (a) => a ? new Date(a + 'T12:00:00').toLocaleDateString('pt-BR') : 'nunca';
   const dem = (x) => [x.rec ? x.rec + ' ' + (x.rec === 1 ? 'indicação' : 'indicações') : '', x.sav ? x.sav + ' ' + (x.sav === 1 ? 'lista' : 'listas') : ''].filter(Boolean).join(' · ');
   const row = (x) => `<li><div class="e">${esc(x.t)}<small>conferido: ${dt(x.at)}${x.p && x.p.length ? ' · ' + esc(x.p.join(', ')) : ''}${dem(x) ? ' · <b>' + dem(x) + '</b>' : ''}${x.div ? ' · ' + esc(x.div) : ''}</small></div><span class="chip ${ST[x.st][1]}">${ST[x.st][0]}</span></li>`;
+  const tsel = (v) => `<select data-k="t" aria-label="Tipo">${(j.tipos || ['assinatura']).map((t) => `<option${t === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  const mine = (x) => `<div class="alc" data-titulo="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b><span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span>${dem(x) ? '<small>' + dem(x) + '</small>' : ''}</div>
+    <small class="msg">${esc(x.div || '')}</small>
+    <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}"> ${esc(b.s)} ${tsel(b.t)}</label>`).join('')}
+    <label class="vp vpo">Outra: <select data-k="add" aria-label="Outra plataforma"><option value="">—</option>${(j.lista || []).filter((s) => !x.br.some((b) => b.s === s)).map((s) => `<option>${esc(s)}</option>`).join('')}</select> ${tsel('assinatura')}</label></div>
+    <div class="lbtns"><button type="button" data-a="salvar">Salvar onde achei</button><button type="button" data-a="nenhuma">Não achei em nenhuma</button></div></div>`;
   el.innerHTML = `<h2>Mapa de disponibilidade (VOD)</h2>
   <div class="tot"><div><b>${n(j.total)}</b><span>filmes no catálogo</span></div><div><b>${n(c.confirmado)}</b><span>com plataforma confirmada</span></div><div><b>${pc(j.coverage)}</b><span>cobertura</span></div><div><b>${n(c.nao_confirmado)}</b><span>não encontrado em nenhuma plataforma</span></div><div><b>${n(c.pendente)}</b><span>pendentes (nunca conferidos)</span></div><div><b>${n(c.uma || 0)}</b><span>apenas 1 IA identificou (conferir)</span></div><div><b>${n(c.divergente - (c.uma || 0))}</b><span>divergentes (conferir)</span></div><div><b>${n(c.vencido)}</b><span>vencidos (mais de ${j.validity} dias)</span></div></div>
   <p class="msg">Conferência em dia (até ${j.validity} dias) em ${pc(j.checked)} do catálogo. "Não encontrado em nenhuma plataforma" quer dizer que, na última conferência, o filme não foi achado em plataforma alguma; não é indisponibilidade comprovada. No site aparece só o nome das plataformas confirmadas, com ✅, sem links, preços ou tipo de acesso.</p>
   ${j.platforms.length ? '<table class="dt"><tr><th>Plataforma</th><th>Filmes confirmados</th></tr>' + j.platforms.map((p) => `<tr><td>✅ ${esc(p.s)}</td><td>${n(p.n)}</td></tr>`).join('') + '</table>' : ''}
+  <h2 style="font-size:15px;margin-top:14px">Para você conferir (${n((j.conferir || []).length)})</h2>
+  <p class="msg">Filmes em que só 1 IA identificou plataforma ou em que as fontes discordam. Confira na página da plataforma, marque onde achou (e o tipo) e salve. Enquanto isso, o filme aparece no site sem plataforma.</p>
+  <div id="vodMine">${(j.conferir || []).length ? (j.conferir || []).map(mine).join('') : '<p class="msg">Nada para você conferir agora. 🎉</p>'}</div>
   <h2 style="font-size:15px;margin-top:14px">Próximos a conferir (${n(j.queue.length)} de ${n(j.total)})</h2>
   <p class="msg">Na frente, os filmes que o Pipoca com Feijão mais indicou (trilha e chat) e que mais gente salvou; depois divergentes, vencidos e pendentes.${j.partial ? ' (Não consegui ler indicações/listas agora; a ordem ignora a procura.)' : ''}</p>
   ${j.queue.length ? '<ul>' + j.queue.slice(0, 40).map(row).join('') + '</ul>' : '<p class="msg">Nada na fila. 🎉</p>'}
@@ -948,6 +958,21 @@ async function drawVod() {
       .concat(rows.map((x) => [x.t, ST[x.st][0], x.at || '', (x.p || []).join(', '), x.rec, x.sav, x.div || ''].map(q).join(';')));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' }));
     a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  document.getElementById('vodMine').onclick = async (e) => {
+    const btn = e.target.closest('button[data-a]'); if (!btn) return;
+    const box = btn.closest('[data-titulo]'), titulo = box.dataset.titulo;
+    let pl = [];
+    if (btn.dataset.a === 'salvar') {
+      pl = [...box.querySelectorAll('input[data-s]:checked')].map((i) => ({ s: i.dataset.s, t: i.closest('label').querySelector('select[data-k="t"]').value }));
+      const add = box.querySelector('select[data-k="add"]');
+      if (add.value) pl.push({ s: add.value, t: add.closest('label').querySelector('select[data-k="t"]').value });
+      if (!pl.length) { toast('Marque pelo menos uma plataforma, ou use "Não achei em nenhuma".'); return; }
+    } else if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Toque de novo para confirmar'; return; }
+    box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    const r = await fetch('/api/admin/vod', { method: 'POST', headers: H, body: JSON.stringify({ titulo, plataformas: pl }) }).then((x) => x.json()).catch(() => ({}));
+    if (!r.ok) { toast('Não gravou: ' + (r.msg || 'tente de novo')); box.querySelectorAll('button').forEach((b) => { b.disabled = false; }); return; }
+    box.innerHTML = `<b>${esc(titulo)}</b> <span class="chip ok">gravado</span> <small class="msg">${pl.length ? esc(pl.map((p) => p.s).join(', ')) : 'não encontrado em nenhuma plataforma'} · o site atualiza em 1 a 2 minutos</small>`;
   };
   document.getElementById('vodCsv').onclick = () => csv(j.queue, 'fila-onde-assistir.csv');
   document.getElementById('vodAll').onclick = () => csv(j.all || [], 'catalogo-onde-assistir.csv');

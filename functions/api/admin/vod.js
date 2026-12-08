@@ -1,5 +1,8 @@
 import { json, getUser, isAdmin, isAdminEmail, db } from '../../_lib.js';
-import { vodReport } from '../../_vod.js';
+import { vodReport, PLATAFORMAS, TIPOS } from '../../_vod.js';
+import { commitGitHub } from '../../_sugestoes.js';
+import { conferirOnde } from '../../_importar.js';
+import CATALOG from '../../_catalog.js';
 // Painel do dono: relatório de cobertura do mapa "Onde assistir" (VOD).
 // A fila de conferência põe na frente os filmes que o Pipoca com Feijão mais indicou (trilha e chat) e que as pessoas mais salvaram.
 export const onRequestGet = async ({ request, env }) => {
@@ -14,4 +17,21 @@ export const onRequestGet = async ({ request, env }) => {
   for (const r of picks || []) if (!isAdminEmail(r.email, env)) add(r.title, 'rec');
   for (const r of states || []) for (const t of Array.isArray(r.lista) ? r.lista : []) add(typeof t === 'string' ? t : t && t.t, 'sav');
   return json({ ...vodReport(Date.now(), undefined, demand), partial });
+};
+
+// O dono grava a própria conferência de um filme. POST { titulo, plataformas: [{ s, t }] } (lista vazia = não encontrou em nenhuma)
+export const onRequestPost = async ({ request, env }) => {
+  const user = await getUser(request, env);
+  if (!isAdmin(user, env)) return json({ error: 'proibido' }, 403);
+  const b = await request.json().catch(() => ({}));
+  const titulo = String(b.titulo || '');
+  if (!CATALOG.some((d) => d[0] === titulo)) return json({ error: 'titulo', msg: 'Filme não está no acervo.' }, 400);
+  const pl = (Array.isArray(b.plataformas) ? b.plataformas : []).slice(0, 20).map((p) => ({ s: String(p && p.s || ''), t: TIPOS.includes(p && p.t) ? p.t : 'assinatura' }));
+  if (pl.some((p) => !PLATAFORMAS.includes(p.s))) return json({ error: 'plataforma', msg: 'Plataforma que o site não conhece.' }, 400);
+  if (!env.GITHUB_TOKEN) return json({ error: 'github', msg: 'Falta o segredo GITHUB_TOKEN no Cloudflare.' }, 500);
+  const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+  try {
+    const r = await commitGitHub(env, (files) => ({ out: { onde: conferirOnde(files.onde, titulo, pl, hoje) } }), `Onde assistir: ${titulo} conferido pelo dono no Painel (${pl.length ? pl.map((p) => p.s).join(', ') : 'nenhuma plataforma'})`);
+    return json({ ok: true, sha: r.sha });
+  } catch (e) { return json({ error: 'github', msg: String(e.message || e).slice(0, 200) }, 502); }
 };

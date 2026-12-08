@@ -82,6 +82,10 @@ export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATA
     validity: VOD.VALIDADE_DIAS, ancine: VOD.ANCINE,
     confirmed: by.confirmado.sort((a, b) => a.t.localeCompare(b.t, 'pt')),
     stale: [...by.vencido, ...by.divergente],
+    // Para o dono conferir pessoalmente: só 1 IA identificou ou as fontes divergem (com o que cada uma disse)
+    conferir: by.divergente.map((x) => ({ t: x.t, div: x.div, uma: /^Só 1 IA/.test(x.div || ''), br: ((O[x.t] || {}).br || []).filter((b) => b && b.s).map((b) => ({ s: b.s, t: b.t || 'assinatura' })), rec: x.rec, sav: x.sav }))
+      .sort((a, b) => (b.rec * 2 + b.sav) - (a.rec * 2 + a.sav) || a.t.localeCompare(b.t, 'pt')),
+    lista: PLATAFORMAS, tipos: TIPOS,
     queue,
     // catálogo inteiro (para o CSV completo do Painel), em ordem alfabética
     all: Object.values(by).flat().sort((a, b) => a.t.localeCompare(b.t, 'pt')).map(({ t, st, at, p, rec, sav, div }) => ({ t, st, at, p, rec, sav, div })),
