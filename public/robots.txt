@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Allow: /api/health
 Disallow: /api/
 
 Sitemap: https://pipocacomfeijao.com.br/sitemap.xml
