@@ -30,7 +30,7 @@ let boxes = card.querySelectorAll('#vodList [data-titulo]');
 t(boxes.length === 1 && /Divergentes \(1\)/.test(card.textContent) && /google\.com\/search\?q=B%202001%20onde%20assistir/.test(boxes[0].innerHTML), 'quadro "divergentes" abre a lista com a pesquisa no Google (nome + ano + onde assistir)');
 const bx = boxes[0]; bx.querySelector('input[data-s="Prime Video"]').checked = true;
 bx.querySelector('[data-a="salvar"]').click(); await new Promise((r) => setTimeout(r, 20));
-t(posts[0] && posts[0].titulo === 'B (2001)' && posts[0].plataformas.length === 1 && posts[0].plataformas[0].s === 'Prime Video' && posts[0].plataformas[0].t === 'aluguel' && /gravado/.test(bx.textContent), 'salvar envia só a plataforma marcada, com o tipo');
+t(posts[0] && posts[0].titulo === 'B (2001)' && posts[0].plataformas.length === 1 && posts[0].plataformas[0].s === 'Prime Video' && !('t' in posts[0].plataformas[0]) && !bx.querySelector('select[data-k="t"]') && /gravado/.test(bx.textContent), 'salvar envia só a plataforma marcada (sem escolher tipo de acesso)');
 card.querySelector('.vodt button[data-f="uma"]').click();
 boxes = card.querySelectorAll('#vodList [data-titulo]');
 t(boxes.length === 1 && /só 1 IA/.test(boxes[0].textContent), 'quadro "apenas 1 IA" abre só esses');

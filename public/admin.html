@@ -935,14 +935,13 @@ async function drawVod() {
   const dt = (a) => a ? new Date(a + 'T12:00:00').toLocaleDateString('pt-BR') : 'nunca';
   const dem = (x) => [x.rec ? x.rec + ' ' + (x.rec === 1 ? 'indicação' : 'indicações') : '', x.sav ? x.sav + ' ' + (x.sav === 1 ? 'lista' : 'listas') : ''].filter(Boolean).join(' · ');
   const row = (x) => `<li><div class="e">${esc(x.t)}<small>conferido: ${dt(x.at)}${x.p && x.p.length ? ' · ' + esc(x.p.join(', ')) : ''}${dem(x) ? ' · <b>' + dem(x) + '</b>' : ''}${x.div ? ' · ' + esc(x.div) : ''}</small></div><span class="chip ${ST[x.st][1]}">${ST[x.st][0]}</span></li>`;
-  const tsel = (v) => `<select data-k="t" aria-label="Tipo">${(j.tipos || ['assinatura']).map((t) => `<option${t === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
   // Pesquisa no Google: nome do filme + ano + "onde assistir"
   const busca = (t) => { const ano = (/(\d{4})\)\s*$/.exec(t) || [])[1] || ''; const nome = t.replace(/\s*\([^)]*\)\s*$/, '').trim(); const q = encodeURIComponent(`${nome} ${ano} onde assistir`.replace(/\s+/g, ' ').trim()); return `<a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">🔎 Pesquisar no Google: ${esc(nome)} ${ano} onde assistir</a>`; };
   const mine = (x) => `<div class="alc" data-titulo="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b><span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span>${dem(x) ? '<small>' + dem(x) + '</small>' : ''}</div>
     <small class="msg">${esc(x.div || '')}</small>
     <div class="vbusca">${busca(x.t)}</div>
-    <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}"> ${esc(b.s)} ${tsel(b.t)}</label>`).join('')}
-    <label class="vp vpo">Outra: <select data-k="add" aria-label="Outra plataforma"><option value="">—</option>${(j.lista || []).filter((s) => !x.br.some((b) => b.s === s)).map((s) => `<option>${esc(s)}</option>`).join('')}</select> ${tsel('assinatura')}</label></div>
+    <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}"> ${esc(b.s)}</label>`).join('')}
+    <label class="vp vpo">Outra: <select data-k="add" aria-label="Outra plataforma"><option value="">—</option>${(j.lista || []).filter((s) => !x.br.some((b) => b.s === s)).map((s) => `<option>${esc(s)}</option>`).join('')}</select></label></div>
     <div class="lbtns"><button type="button" data-a="salvar">Salvar onde achei</button><button type="button" data-a="nenhuma">Não achei em nenhuma</button></div></div>`;
   el.innerHTML = `<h2>Mapa de disponibilidade (VOD)</h2>
   <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (nunca conferidos)'], ['uma', n(j.uma || 0), 'apenas 1 IA identificou (conferir)'], ['div', n(c.divergente - (j.uma || 0)), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`]].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
@@ -986,9 +985,9 @@ async function drawVod() {
     const box = btn.closest('[data-titulo]'), titulo = box.dataset.titulo;
     let pl = [];
     if (btn.dataset.a === 'salvar') {
-      pl = [...box.querySelectorAll('input[data-s]:checked')].map((i) => ({ s: i.dataset.s, t: i.closest('label').querySelector('select[data-k="t"]').value }));
+      pl = [...box.querySelectorAll('input[data-s]:checked')].map((i) => ({ s: i.dataset.s }));
       const add = box.querySelector('select[data-k="add"]');
-      if (add.value) pl.push({ s: add.value, t: add.closest('label').querySelector('select[data-k="t"]').value });
+      if (add.value && !pl.some((p) => p.s === add.value)) pl.push({ s: add.value });
       if (!pl.length) { toast('Marque pelo menos uma plataforma, ou use "Não achei em nenhuma".'); return; }
     } else if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Toque de novo para confirmar'; return; }
     box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
