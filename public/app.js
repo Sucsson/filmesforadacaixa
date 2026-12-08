@@ -475,15 +475,13 @@ const hsh = (t) => { let h = 2166136261; for (const ch of String(t)) { h ^= ch.c
 const ART = new Map();
 const premOf = (d) => [...(d[13] || 'E')].filter((c) => PREM[c]);
 function filmArt(t, prem, y, lab, big, fav) {
-  // 08/12/2026: no alto do card, o número de resenhas escritas sobre o filme (no lugar do ano); sem resenha, sem número
-  const nr = (RVC[t] || {}).r || 0;
-  const key = [t, prem, lab, big, fav, nr].join('|'); if (ART.has(key)) return ART.get(key);
+  // 08/12/2026: o número de resenhas saiu da arte do card (agora fica em destaque no botão 💬 da comunidade)
+  const key = [t, prem, lab, big, fav].join('|'); if (ART.has(key)) return ART.get(key);
   const ps = [...(prem || 'E')].filter((c) => PREM[c]); if (!ps.length) ps.push('E');
   const c1 = PREM[ps[0]][0], c2 = PREM[ps[1] || ps[0]][0], h = hsh(t);
   const label = PREM[ps[0]][1]; // sempre o tipo de premissa, para não entregar nada do filme
   const tilt = (h % 13) - 6;
   const html = `<div class="fa${fav ? ' fav' : ''}" style="--c1:${c1};--c2:${c2}" title="${esc(ps.map((c) => PREM[c][1]).join(' · '))}">`
-    + (nr ? `<span class="fyr frv" title="${nr} ${pl(nr, 'resenha escrita', 'resenhas escritas')} sobre este filme">${nr}<small>${pl(nr, 'resenha', 'resenhas')}</small></span>` : '')
     + `<span class="fwhy">${big ? '<small>Por que leva feijão?</small>' : ''}${esc(label)}</span>`
     + `<svg class="fic" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c1);transform:rotate(${tilt}deg)">${ICON[ps[0]]}</svg>`
     + (ps[1] && ps[1] !== ps[0] ? `<svg class="fic2" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c2)">${ICON[ps[1]]}</svg>` : '')
@@ -1377,8 +1375,10 @@ let RV = null; // RV: painel aberto { t, j, loading, err } · RVC (no início do
 const CX_RV = { data: () => RV && RV.j, redraw: () => rvPaint(), reload: () => RV && rvLoad(RV.t), isFilm: () => true, topicId: () => null };
 function rvBtn(t, link = false) {
   const n = (RVC[t] || {}).r || 0, open = !!(RV && RV.t === t);
-  if (link) return `<a class="cmb${n ? ' has' : ''}" href="${fhash(t)}" aria-label="Resenhas e discussão${n ? ': ' + n + ' ' + pl(n, 'resenha', 'resenhas') : ''}">💬${n ? `<b>${n}</b>` : ''}</a>`;
-  return `<button type="button" class="cmb${n ? ' has' : ''}" data-v="rv" aria-expanded="${open}" aria-label="Resenhas e discussões${n ? ': ' + n + ' ' + pl(n, 'resenha', 'resenhas') : ''}" title="Resenhas e discussões">💬${n ? `<b>${n}</b>` : ''}</button>`;
+  // 08/12/2026: com resenha, o botão vira um destaque (💬 + número + "resenha(s)"); sem resenha, continua só o balão
+  const inner = n ? `<i aria-hidden="true">💬</i><b>${n}</b><span>${pl(n, 'resenha', 'resenhas')}</span>` : '💬';
+  if (link) return `<a class="cmb${n ? ' has' : ''}" href="${fhash(t)}" aria-label="Resenhas e discussão${n ? ': ' + n + ' ' + pl(n, 'resenha', 'resenhas') : ''}">${inner}</a>`;
+  return `<button type="button" class="cmb${n ? ' has' : ''}" data-v="rv" aria-expanded="${open}" aria-label="Resenhas e discussões${n ? ': ' + n + ' ' + pl(n, 'resenha', 'resenhas') : ''}" title="Resenhas e discussões">${inner}</button>`;
 }
 function rvInner() {
   if (!RV || RV.loading) return '<p class="cwait">Abrindo as resenhas…</p>';
