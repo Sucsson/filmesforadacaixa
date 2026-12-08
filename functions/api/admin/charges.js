@@ -1,4 +1,5 @@
 import { json, getUser, isAdmin, db, mp, PRICE } from '../../_lib.js';
+import { paymentRow, savePayments } from '../../_analitica.js';
 // Painel do dono: cobranças mensais das assinaturas no cartão, com valor bruto e líquido.
 // Busca direto nos pagamentos do Mercado Pago (os de assinatura) e, como reforço,
 // nas cobranças de cada assinatura. Junta as duas fontes sem repetir.
@@ -24,7 +25,10 @@ export const onRequestGet = async ({ request, env }) => {
   const subs = ((await db(env, 'subscriptions?select=email,preapproval_id').catch(() => [])) || []);
   const byPre = Object.fromEntries(subs.filter((s) => s.preapproval_id).map((s) => [s.preapproval_id, s.email]));
   const found = new Map();
+  const raw = new Map(); // todos os pagamentos vistos, para a cópia local (tabela payments, Fase 2 do painel)
+  const keep = (p, email) => { if (p && p.id) raw.set(String(p.id), paymentRow(p, { email: email || byPre[subIdOf(p)] || null, isSub: isSubPayment })); };
   const add = (p, email) => {
+    keep(p, email);
     if (!p || !p.id || found.has(String(p.id))) return;
     found.set(String(p.id), {
       id: p.id,
@@ -42,6 +46,7 @@ export const onRequestGet = async ({ request, env }) => {
     for (let offset = 0; offset < 1000; offset += 100) {
       const r = await mp(env, `/v1/payments/search?sort=date_created&criteria=desc&range=date_created&begin_date=${encodeURIComponent(begin)}&end_date=NOW&limit=100&offset=${offset}`);
       const res = (r && r.results) || [];
+      res.forEach((p) => keep(p));
       res.filter((p) => p.payment_method_id !== 'pix' && isSubPayment(p)).forEach((p) => add(p));
       if (res.length < 100) break;
     }
@@ -60,5 +65,7 @@ export const onRequestGet = async ({ request, env }) => {
   }));
 
   const out = [...found.values()].sort((a, b) => new Date(b.date) - new Date(a.date));
-  return json(debug ? { charges: out, errors, subs: Object.keys(byPre).length } : out);
+  // Toda vez que o Painel abre, a cópia local é atualizada (pelo id do pagamento: nunca duplica).
+  const synced = await savePayments(env, [...raw.values()]);
+  return json(debug ? { charges: out, errors, subs: Object.keys(byPre).length, synced } : out);
 };

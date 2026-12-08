@@ -56,12 +56,27 @@ const MSRC = (() => {
     : q.get('ref') ? 'indicacao' : u === 'google' || /google\./.test(r) ? 'google' : u || ext ? 'outro' : 'direto';
   LS.set('fdc:src', s); return s;
 })();
-function track(k, s = 0) {
+// Fase 2 do painel: aparelho e origem completa da 1ª visita (UTM, domínio de onde veio, página de entrada).
+// Guardados no navegador e mandados junto com a visita, o login e a assinatura, para a origem chegar até a conta.
+const MDEV = /iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1) ? 'tablet'
+  : /Mobi|iPhone|iPod|Android|Windows Phone|BlackBerry|Opera Mini/i.test(UA) ? 'celular' : 'computador';
+const MATTR = (() => {
+  let a = LS.get('fdc:attr', null); if (a && a.d) return a;
+  const q = new URLSearchParams(location.search), g = (k) => (q.get(k) || '').slice(0, 80);
+  let rf = ''; try { const h = document.referrer ? new URL(document.referrer).hostname : ''; if (h && h !== location.hostname) rf = h; } catch (e) {}
+  a = { us: g('utm_source'), um: g('utm_medium'), uc: g('utm_campaign'), ut: g('utm_content'), uk: g('utm_term'), rf, lp: location.pathname, dv: MDEV, d: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10) };
+  LS.set('fdc:attr', a); return a;
+})();
+// r = objeto do evento (filme, busca, filtro). Cada combinação conta uma vez por dia neste navegador.
+function track(k, s = 0, r = '') {
   try {
-    const day = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), key = k + ':' + s;
+    const day = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), key = k + ':' + s + (r ? ':' + r : '');
     let m = LS.get('fdc:mt', null); if (!m || m.d !== day) m = { d: day, k: [] };
-    if (m.k.includes(key)) return; m.k.push(key); LS.set('fdc:mt', m);
-    fetch('/api/track', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', ...(k === 'ativo' ? authHeaders() : {}) }, body: JSON.stringify({ sid: MSID, k, s, src: MSRC }) }).catch(() => {});
+    if (m.k.includes(key)) return; m.k.push(key); if (m.k.length > 400) m.k = m.k.slice(-400); LS.set('fdc:mt', m);
+    const b = { sid: MSID, k, s, src: MSRC, dev: MDEV };
+    if (r) b.r = String(r).slice(0, 120);
+    if (k === 'visita' || k === 'ativo') b.a = MATTR;
+    fetch('/api/track', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', ...(k === 'ativo' ? authHeaders() : {}) }, body: JSON.stringify(b) }).catch(() => {});
   } catch (e) {}
 }
 async function initSupabase() {
@@ -317,10 +332,11 @@ function rate(t, v) {
   KEEP.add(t);
   const nx = MK[t] === v ? '' : v;
   if (nx) MK[t] = nx; else delete MK[t];
+  if (nx) track('avaliar', nx === 'bom' ? 1 : 2, t);
   pushState(); render();
 }
 function toggleSave(t, row) {
-  if (SV.has(t)) { SV.delete(t); delete SVD[t]; } else { SV.add(t); if (row && !FULL()) SVD[t] = row; }
+  if (SV.has(t)) { SV.delete(t); delete SVD[t]; } else { SV.add(t); if (row && !FULL()) SVD[t] = row; track('salvar', 0, t); }
   pushState();
 }
 list.addEventListener('click', (e) => {
@@ -329,7 +345,7 @@ list.addEventListener('click', (e) => {
   const b = e.target.closest('.acts button'); if (!b) return;
   const t = b.parentElement.dataset.t, v = b.dataset.v;
   if (v === 'rv') { rvToggle(t, b.closest('li')); return; }
-  if (v === 'bast') { const box = b.closest('li').querySelector('.bst'); const open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', open); return; }
+  if (v === 'bast') { const box = b.closest('li').querySelector('.bst'); const open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', open); if (open) track('bastidores', 0, t); return; }
   if (v === 'salvar') { KEEP.add(t); toggleSave(t); render(); return; }
   rate(t, v);
 });
@@ -349,8 +365,10 @@ if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => documen
 const FILT = [selPr, selS, selP, selA, selV, selGe, selN, selC, selW, selDu, selO];
 function showClr() { $('clr').hidden = !(q.value.trim() || FILT.some((x) => x.value)); moreCount(); }
 function clearFilters() { q.value = ''; FILT.forEach((x) => { x.value = ''; }); render(); }
-q.addEventListener('input', render);
-[selPr, selS, selP, selA, selG, selV, selGe, selN, selC, selW, selDu, selO].forEach((x) => x.addEventListener('change', render));
+// Busca e filtros (Fase 2 do painel): a busca conta quando a pessoa para de digitar; o filtro, quando escolhe um valor.
+let QT = 0;
+q.addEventListener('input', () => { render(); clearTimeout(QT); QT = setTimeout(() => { const v = q.value.trim(); if (v.length >= 2) track('busca', 0, v); }, 1500); });
+[selPr, selS, selP, selA, selG, selV, selGe, selN, selC, selW, selDu, selO].forEach((x) => x.addEventListener('change', () => { render(); if (x.value) track('filtro', 0, (x.id || 'filtro') + '=' + x.value); }));
 $('clr').addEventListener('click', clearFilters);
 list.addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) clearFilters(); if (e.target.closest('[data-novos]')) { selV.value = 'novo'; KEEP.clear(); render(); list.scrollIntoView({ block: 'start' }); } });
 // botão de voltar ao topo
@@ -392,6 +410,7 @@ function showQuota() {
   const note = (extra ? `<p class="fbn">Você também tem <b>${extra}</b> ${pl(extra, 'indicação comprada', 'indicações compradas')} antes, que ${pl(extra, 'vale', 'valem')} no chat.</p>` : '')
     + '<p class="fbn">🎲 Sortear prévias é ilimitado e não gasta suas indicações.</p>';
   quotaEl.innerHTML = (left || extra) ? `${tk}<p class="fbh">${head}</p><div class="fba">${acts.join('')}</div>${note}` : `${tk}${P.trilha_done ? '<div class="fba"><button type="button" class="o" data-ticket>Ver meu ingresso</button></div>' : ''}${paywallHTML()}`;
+  if (!left && !extra) { track('limite'); track('paywall', 1); } // acabaram as 3 indicações grátis: o paywall aparece aqui
 }
 quotaEl.addEventListener('click', (e) => {
   if (e.target.closest('[data-chat]')) openChat();
@@ -402,7 +421,7 @@ async function roll() {
   if (!FULL() && !SESSION) { openTrilha(); return; }
   rollB.disabled = true; track('sorteio', FULL() ? 1 : 0);
   try {
-    if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); PICK = pool[Math.floor(Math.random() * pool.length)]; }
+    if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); PICK = pool[Math.floor(Math.random() * pool.length)]; if (PICK) track('sorteado', 0, PICK[0]); }
     else { const j = await fetch('/api/roll').then((r) => r.json()); if (!j.prev) throw new Error('prev'); PREV = j.prev; }
     rollB.classList.remove('spin'); void rollB.offsetWidth; rollB.classList.add('spin');
     showPick();
@@ -463,7 +482,7 @@ function showPick() {
       + `<div class="row" aria-label="Recursos liberados na assinatura">${DIS('Salvar')}${DIS('👍')}${DIS('👎')}${DIS('🎬 Bastidores')}${DIS('▶ Onde assistir')}</div>`
       + '<p class="lkn">Sorteie à vontade: as prévias são ilimitadas e não usam suas indicações. Título, ano, sinopse e detalhes ficam liberados na assinatura.</p>'
       + '<button type="button" class="lkc" data-paywall>⭐ Assinar para revelar tudo</button>';
-    pickEl.hidden = false; return;
+    pickEl.hidden = false; track('paywall', 2); return;
   }
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
   pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${esc(meta(d))}</p>${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
@@ -607,6 +626,7 @@ async function subscribe() {
     if (mpe) body.mp_email = mpe;
   }
   { const rf = LS.get('fdc:ref', null); if (rf && rf.c) body.ref = rf.c; } // veio pelo link de um amigo
+  body.sid = MSID; body.src = MSRC; body.a = MATTR; // checkout iniciado e origem da 1ª visita (Fase 2 do painel)
   btn.classList.add('busy'); msg.textContent = 'Abrindo o Mercado Pago…';
   try {
     const r = await api('/api/subscribe', { method: 'POST', body: JSON.stringify(body) }); const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch (_) {}
@@ -705,6 +725,7 @@ const OCK = '<svg class="ock" viewBox="0 0 28 28" width="28" height="28" aria-hi
 // Sem links, preços, tipo de acesso ou redirecionamentos.
 const dOnde = $('dOnde');
 async function openOnde(title) {
+  track('onde', 0, title);
   const d = (D || []).find((x) => x[0] === title) || (PICK && PICK[0] === title ? PICK : null);
   $('oTit').textContent = d ? disp(d) : title;
   $('oBody').innerHTML = '<p class="msg">Carregando…</p>'; openD(dOnde);
@@ -1389,7 +1410,7 @@ async function trSubmit() {
     if (j.picks) { ME.picks = j.picks; LS.set('fdc:me', ME); showQuota(); }
     if (r.ok && j.film) { TR = { ...TR, ph: 'ticket', film: j.film, why: j.why || [], full: !!j.full }; LS.set('fdc:trilha', null); trDraw(); return; }
     LS.set('fdc:trilha', null);
-    TR.ph = 'err'; TR.pay = r.status === 402; TR.err = r.status === 402 ? 'Suas indicações grátis já foram usadas.' : r.status === 401 ? 'Entre na sua conta para revelar o filme.' : 'Não consegui revelar agora. Nenhuma indicação foi gasta.';
+    TR.ph = 'err'; TR.pay = r.status === 402; if (TR.pay) { track('limite'); track('paywall', 1); } TR.err = r.status === 402 ? 'Suas indicações grátis já foram usadas.' : r.status === 401 ? 'Entre na sua conta para revelar o filme.' : 'Não consegui revelar agora. Nenhuma indicação foi gasta.';
   } catch (e) { TR.ph = 'err'; TR.pay = false; TR.err = 'Sem conexão. Nenhuma indicação foi gasta.'; }
   trDraw();
 }

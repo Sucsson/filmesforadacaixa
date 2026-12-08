@@ -65,13 +65,35 @@ export async function getSub(env, email) {
   return rows && rows[0] ? rows[0] : null;
 }
 
-export async function upsertSub(env, row) {
+// ctx (Fase 2 do painel): { prev, source, reason, actor }. Com ctx, cada mudança de status ou de data de acesso
+// vira uma linha em sub_history (supabase/etapa8.sql). Sem a tabela, o histórico é pulado e nada mais muda.
+export async function upsertSub(env, row, ctx) {
   row.updated_at = new Date().toISOString();
-  return db(env, 'subscriptions?on_conflict=email', {
+  const out = await db(env, 'subscriptions?on_conflict=email', {
     method: 'POST',
     body: [row],
     prefer: 'resolution=merge-duplicates,return=representation',
   });
+  if (ctx) await logSubChange(env, ctx.prev || null, row, ctx);
+  return out;
+}
+// Mudou o status ou a data de acesso (mais de 1 minuto)? Então registra. Repetir o mesmo aviso não gera linha nova.
+export function subChanged(prev, row) {
+  if (!prev) return true;
+  if ((prev.status || null) !== (row.status || null)) return true;
+  const a = prev.until ? new Date(prev.until).getTime() : 0, b = row.until ? new Date(row.until).getTime() : 0;
+  return Math.abs(a - b) > 60e3;
+}
+export async function logSubChange(env, prev, row, { source = 'sistema', reason = null, actor = null } = {}) {
+  if (!subChanged(prev, row)) return false;
+  try {
+    await db(env, 'sub_history', { method: 'POST', prefer: 'return=minimal', body: [{
+      email: lower(row.email), status_from: prev ? prev.status || null : null, status_to: row.status || null,
+      until_from: prev ? prev.until || null : null, until_to: row.until || null,
+      preapproval_id: row.preapproval_id || (prev && prev.preapproval_id) || null, source, reason, actor,
+    }] });
+    return true;
+  } catch (e) { console.log('sub_history', String(e.message || e).slice(0, 160)); return false; }
 }
 
 // Uma assinatura dá acesso enquanto o período pago não acabou.
@@ -289,7 +311,7 @@ export async function syncPreapproval(env, id) {
     preapproval_id: p.id,
     status: p.status,
     until: untilFromPreapproval(p, prev ? prev.until : null),
-  });
+  }, { prev, source: 'mercadopago', reason: prev && prev.status === p.status ? 'renovação ou ajuste da data' : null });
   // Primeira vez que a assinatura fica ativa: manda o e-mail de boas-vindas com o link de acesso.
   if (p.status === 'authorized' && (!prev || prev.status !== 'authorized')) {
     await sendWelcome(env, email);

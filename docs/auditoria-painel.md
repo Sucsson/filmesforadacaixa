@@ -91,3 +91,17 @@ Indicadores que dependem de histórico (aparecerão com amostra e aviso de baixa
 - **Fase 5 — automação:** central de alertas com histórico/status/resolução e alertas comerciais (quedas e altas), relatórios comparativos, perguntas à IA sobre os dados do painel (só dados reais, com período, fonte e limitações), reorganização final do menu nos 11 módulos.
 
 Decisões do André (08/12/2026): sem cupons (o módulo fica só "Cortesias") e sem módulo "Configurações" (menu com 10 módulos).
+
+## 7. Fase 2 — estrutura analítica (feita em 08/12/2026)
+
+| Lacuna (seção 5) | Onde ficou |
+|---|---|
+| Histórico de assinatura | `sub_history` (de → para, data de acesso, origem da mudança, motivo, responsável) |
+| Pagamentos locais | `payments` (id do MP como chave; bruto, taxa, líquido, devolvido, status, tipo) |
+| Eventos do funil e do catálogo | `metrics` com `ref`/`dev`: limite, paywall (motivo), checkout (servidor), bastidores, onde, busca, filtro, sorteado, avaliar, salvar |
+| UTM completo + dispositivo | `visitors` (por navegador) → `user_origin` (por conta, no login ou na assinatura; 1ª origem vale para sempre) |
+| Cortesia com data, responsável e motivo | `courtesies` |
+
+Mapa do funil de 10 etapas para a Fase 3 (dados já coletados): 1 visita (`metrics.visita`) · 2 cadastro iniciado (`trilha_email`) · 3 cadastro concluído (Supabase Auth, `last_sign_in_at`) · 4–6 1ª/2ª/3ª indicação (`free_picks`) · 7 paywall (`metrics.paywall`) · 8 checkout (`metrics.checkout` + `sub_history` pending) · 9 pagamento aprovado (`payments`) · 10 assinatura ativada (`sub_history` → authorized).
+
+**Retenção e acesso.** Todas as tabelas novas têm RLS ligada e sem políticas: só o servidor (chave de serviço) lê e grava; o navegador nunca acessa. Eventos de uso não guardam IP nem e-mail (só o número aleatório do navegador); a ligação com a conta fica em `user_origin` (1 linha por conta) e no evento `ativo`, como antes. A busca guarda o texto digitado sem e-mails e sem números longos. Sem apagamento automático por enquanto (volume pequeno); se for preciso, a sugestão é manter eventos de uso por 24 meses e histórico financeiro (`payments`, `sub_history`, `courtesies`) sem prazo, por ser registro contábil. Quando uma pessoa pedir exclusão de dados, apagar as linhas do e-mail dela em `user_origin`, `courtesies` e `sub_history` (os pagamentos ficam pelo registro fiscal).

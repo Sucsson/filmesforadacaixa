@@ -190,7 +190,7 @@ details.igp summary small{flex-basis:100%;color:var(--mute);font-size:12.5px}
 <div class="drawer" id="drawer"><div class="dhead"><b>Menu</b><button type="button" class="mclose" id="menuX" aria-label="Fechar menu">✕</button></div>
 <a class="back" href="/">← Voltar ao site</a>
 <nav class="nav" id="nav" aria-label="Seções do painel">
-<p class="ng">Geral</p><a href="#avisos"><i>🔔</i>Avisos</a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
+<p class="ng">Geral</p><a href="#avisos"><i>🔔</i>Avisos</a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><a href="#coleta"><i>🧪</i>Coleta de dados</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
 <p class="ng">Dinheiro</p><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#creditos"><i>🪙</i>Créditos</a>
 <p class="ng">Pessoas</p><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a>
 <p class="ng">Acervo</p><a href="#sugestoes"><i>🫘</i>Sugestões</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><a href="#vod"><i>🎞️</i>Onde assistir</a>
@@ -509,6 +509,50 @@ async function drawMet() {
   </div>`;
   el.querySelectorAll('[data-md]').forEach((b) => b.onclick = () => { MET_D = +b.dataset.md; drawMet(); });
   el.querySelectorAll('[data-ms]').forEach((b) => b.onclick = () => { MET_SRC = b.dataset.ms; drawMet(); });
+}
+// Coleta de dados (Fase 2 do painel de inteligência): o que está sendo registrado, para conferir com o uso real.
+// Fonte: /api/admin/coleta (supabase/etapa8.sql, função fdc_coleta). Os indicadores de negócio usam esses dados na Fase 3.
+let COL_D = 7;
+const EVL = { visita: ['Abriu o site'], cta: ['Tocou em "Começar minha trilha"'], trilha_inicio: ['Começou a trilha'], trilha_q: ['Respondeu a pergunta da trilha', (s) => 'nº ' + s], trilha_email: ['Pediu o acesso no fim da trilha'],
+  ativo: ['Usou o site logado'], comunidade: ['Abriu a comunidade', (s) => (s ? 'assinante' : 'vitrine bloqueada')], sorteio: ['Usou o sorteio', (s) => (s ? 'assinante' : 'prévia grátis')],
+  assinar: ['Abriu a tela da assinatura'], checkout: ['Checkout aberto no Mercado Pago', (s) => (s ? 'com conta' : 'sem conta')], limite: ['Acabaram as 3 indicações grátis'],
+  paywall: ['Viu o paywall', (s) => (s === 1 ? 'depois das 3 indicações' : 'prévia bloqueada')], bastidores: ['Abriu os bastidores de um filme'], onde: ['Abriu "Onde assistir"'],
+  busca: ['Buscou no catálogo'], filtro: ['Usou um filtro'], sorteado: ['Filme sorteado (assinante)'], avaliar: ['Avaliou um filme', (s) => (s === 1 ? '👍' : '👎')], salvar: ['Salvou na lista'] };
+const SUBST = { authorized: 'cartão ativo', pending: 'checkout aberto', paused: 'pausada', cancelled: 'cancelada', manual: 'cortesia' };
+const SRCL = { mercadopago: 'Mercado Pago', checkout: 'checkout', painel: 'Painel', reembolso: 'reembolso', registro_inicial: 'registro inicial', sistema: 'sistema' };
+async function drawColeta() {
+  const el = document.getElementById('colCard'); if (!el) return;
+  const j = await fetch('/api/admin/coleta?d=' + COL_D, { headers: H }).then((x) => x.json()).catch(() => ({ missing: true }));
+  const gl = document.getElementById('giftLog');
+  if (j.missing) {
+    el.innerHTML = '<div class="card"><p class="msg">Rode o <b>etapa8.sql</b> no Supabase (aba 🗄️ Supabase › ▶️ Rodar no Supabase) para ligar a coleta nova: histórico de assinatura, cópia dos pagamentos, origem com UTM e aparelho, eventos do catálogo e registro das cortesias. Até lá, o site funciona igual e as métricas antigas continuam.</p></div>';
+    if (gl) gl.innerHTML = ''; return;
+  }
+  const n = (v) => (v || 0).toLocaleString('pt-BR'), dt = (v) => (v ? new Date(v).toLocaleDateString('pt-BR') : '—'), L = j.labels || {};
+  const ev = (j.events || []).map((e) => { const d = EVL[e.k] || [e.k]; return `<tr><td>${esc(d[0])}${d[1] ? ' <small class="msg">(' + esc(d[1](e.s)) + ')</small>' : ''}</td><td>${n(e.people)}</td><td>${n(e.rows)}</td></tr>`; }).join('');
+  const TOPL = { bastidores: '🎬 Bastidores abertos', onde: '▶ "Onde assistir" abertos', sorteado: '🎲 Sorteados', salvar: '💾 Salvos', avaliar: '👍👎 Avaliados', busca: '🔎 Buscas', filtro: '🎛️ Filtros' };
+  const tops = Object.entries(j.top || {}).filter(([k]) => TOPL[k]).map(([k, v]) => `<div><b>${TOPL[k]}</b><ol class="mnote" style="margin:4px 0 0 18px;padding:0">${v.map((x) => `<li>${esc(x.ref)} <small>· ${n(x.n)}</small></li>`).join('')}</ol></div>`).join('');
+  const DV = j.devices || {}, dvt = Object.values(DV).reduce((a, b) => a + b, 0);
+  const vis = (j.visitors || []).slice(0, 15).map((v) => `<tr><td>${esc(L[v.src] || v.src)}</td><td>${esc(v.medium || '—')}</td><td>${esc(v.campaign || '—')}</td><td>${esc(v.dev || '—')}</td><td>${n(v.n)}</td></tr>`).join('');
+  const O = j.origin || {}, Hh = j.history || {}, Pp = j.payments || {};
+  const hist = (Hh.last || []).map((h) => `<tr><td>${dt(h.created_at)}</td><td>${esc(h.email)}</td><td>${esc(SUBST[h.status_from] || h.status_from || '—')} → <b>${esc(SUBST[h.status_to] || h.status_to || '—')}</b>${h.until_to ? ' <small>até ' + dt(h.until_to) + '</small>' : ''}</td><td>${esc(SRCL[h.source] || h.source)}${h.reason ? ' <small>· ' + esc(h.reason) + '</small>' : ''}</td></tr>`).join('');
+  el.innerHTML = `<div class="card" style="margin-bottom:16px"><div class="seg">${[[1, 'Hoje'], [7, '7 dias'], [30, '30 dias']].map(([v, l]) => `<button type="button" data-cd="${v}" class="${v === COL_D ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <p class="msg">Para conferir se a coleta bate com o que acontece de verdade: use o site (abra bastidores, busque, filtre, sorteie) e veja os números subirem aqui. Contas do dono ficam de fora. Cada ação conta uma vez por dia por navegador.</p></div>
+    <div class="mgrid">
+    <div class="card"><h2>Eventos registrados</h2><table class="dt"><tr><th>Evento</th><th>Navegadores</th><th>Registros</th></tr>${ev || '<tr><td colspan="3">Nada registrado no período.</td></tr>'}</table></div>
+    <div class="card"><h2>O que mais aparece no catálogo</h2>${tops ? `<div class="grid2" style="gap:10px">${tops}</div>` : '<p class="msg">Ainda sem filmes, buscas ou filtros no período.</p>'}</div>
+    <div class="card"><h2>Origem e aparelho</h2>
+      <div class="tot">${['celular', 'tablet', 'computador'].map((k) => `<div><b>${dvt ? Math.round(((DV[k] || 0) / dvt) * 100) : 0}%</b><span>${k}</span></div>`).join('')}<div><b>${n(O.linked)} de ${n(O.accounts)}</b><span>contas com origem registrada</span></div></div>
+      <table class="dt"><tr><th>Origem</th><th>utm_medium</th><th>utm_campaign</th><th>Aparelho</th><th>Navegadores novos</th></tr>${vis || '<tr><td colspan="5">Nenhum navegador novo no período.</td></tr>'}</table>
+      <p class="mnote">A origem é a da 1ª visita e fica ligada à conta no 1º login ou na assinatura (nunca é trocada depois). Contas criadas antes desta coleta não têm origem. Para campanhas, use links com <b>?utm_source=instagram&amp;utm_medium=bio&amp;utm_campaign=nome</b>.</p></div>
+    <div class="card"><h2>Assinaturas e pagamentos</h2>
+      <div class="tot"><div><b>${n(Hh.rows)}</b><span>mudanças de assinatura no período</span></div><div><b>${n(Pp.rows)}</b><span>pagamentos copiados do Mercado Pago (${n(Pp.approved)} aprovados)</span></div><div><b>${Pp.lastSync ? new Date(Pp.lastSync).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'}</b><span>última cópia (a cada abertura do Painel e a cada aviso do MP)</span></div></div>
+      <table class="dt"><tr><th>Quando</th><th>Quem</th><th>Mudança</th><th>Origem</th></tr>${hist || '<tr><td colspan="4">Sem histórico ainda.</td></tr>'}</table></div>
+    </div>`;
+  el.querySelectorAll('[data-cd]').forEach((b) => b.onclick = () => { COL_D = +b.dataset.cd; drawColeta(); });
+  // Histórico de cortesias (em Cortesias e créditos)
+  if (gl) gl.innerHTML = (j.courtesies || []).length ? '<h2 style="margin-top:14px">Histórico de cortesias</h2><ul>' + j.courtesies.map((c) => { const on = c.until && new Date(c.until) > Date.now();
+    return `<li><div class="e">${esc(c.email)}<small>dada em ${dt(c.granted_at)}${c.granted_by ? ' por ' + esc(c.granted_by) : ''} · até ${dt(c.until)}${c.reason ? ' · ' + esc(c.reason) : ''}</small></div><span class="chip ${on ? 'ok' : 'off'}">${on ? 'Ativa' : 'Expirada'}</span></li>`; }).join('') + '</ul>' : '';
 }
 // Mapa "Onde assistir" (VOD): cobertura, plataformas e fila de conferência (functions/_vod.js).
 async function drawVod() {
@@ -836,6 +880,7 @@ async function load(openGift = false) {
   ${kpi('🎁', 'Cortesias ativas', gifts.length, 'acessos liberados sem cobrança', 'var(--wine2)')}
   </div></section>
   <section class="sec" id="metricas"><div class="sech"><h2>Métricas</h2><span>funil, origem, comunidade, créditos e retenção</span></div><div id="metCard"><div class="card"><p class="msg">Carregando…</p></div></div></section>
+  <section class="sec" id="coleta"><div class="sech"><h2>🧪 Coleta de dados</h2><span>o que está sendo registrado (origem, eventos, assinaturas, pagamentos)</span></div><div id="colCard"><div class="card"><p class="msg">Carregando…</p></div></div></section>
   <div class="board"><section class="sec s-fin" id="financeiro"><div class="sech"><h2>Financeiro</h2><span>entradas, saídas e saldo</span></div>
   <div class="card" id="dashCard"></div></section>
   <section class="sec s-sub" id="assinaturas"><div class="sech"><h2>Assinaturas</h2><span>cobranças no cartão</span></div><div class="card" id="cardCard"></div></section>
@@ -852,15 +897,16 @@ async function load(openGift = false) {
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
   <label for="em">E-mail</label><input id="em" type="email" placeholder="cliente@email.com">
   <label for="ut">Acesso até</label><input id="ut" type="date">
-  <label for="nt">Observação (opcional)</label><input id="nt" placeholder="Ex.: sorteio do Instagram">
+  <label for="mt">Motivo</label><select id="mt"><option value="Sorteio ou promoção">Sorteio ou promoção</option><option value="Parceria ou divulgação">Parceria ou divulgação</option><option value="Problema de pagamento">Problema de pagamento</option><option value="Compensação por falha">Compensação por falha</option><option value="Presente">Presente</option><option value="Teste">Teste</option><option value="Outro">Outro</option></select>
+  <label for="nt">Detalhe (opcional)</label><input id="nt" placeholder="Ex.: sorteio do Instagram de dezembro">
   <button id="go">Dar cortesia</button>
-  ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p></div>
+  ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p><div id="giftLog"></div></div>
   <div class="card"><h2>💬 Dar créditos do chat</h2><p class="msg">Para compensar uma falha ou presentear alguém.</p>
   <label for="cge">E-mail</label><input id="cge" type="email" placeholder="cliente@email.com">
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawSql(); drawIg(); drawMet(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawSql(); drawIg(); drawMet(); drawColeta(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';
@@ -869,7 +915,8 @@ async function load(openGift = false) {
   };
   document.getElementById('go').onclick = async () => {
     const gm = document.getElementById('gm');
-    const body = { email: document.getElementById('em').value, until: document.getElementById('ut').value + 'T23:59:00-03:00', note: document.getElementById('nt').value || null };
+    const mt = document.getElementById('mt').value, nt = document.getElementById('nt').value.trim();
+    const body = { email: document.getElementById('em').value, until: document.getElementById('ut').value + 'T23:59:00-03:00', reason: nt ? mt + ' · ' + nt : mt };
     const r = await fetch('/api/admin/subs', { method: 'POST', headers: H, body: JSON.stringify(body) });
     const j = await r.json(); gm.textContent = j.ok ? 'Cortesia liberada!' : 'Erro: ' + (j.error || r.status); if (j.ok) setTimeout(() => load(true), 600);
   };

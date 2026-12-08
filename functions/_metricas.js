@@ -12,7 +12,27 @@ export const KINDS = {
   comunidade: 1,      // abriu a comunidade (0 = vitrine bloqueada, 1 = assinante lendo)
   sorteio: 1,         // usou o sorteio (0 = prévia da conta grátis, 1 = assinante)
   assinar: 0,         // abriu a tela da assinatura
+  // Fase 2 do painel de inteligência (08/12/2026). Os que têm "ref" guardam o objeto do evento (filme, busca, filtro).
+  limite: 0,          // conta grátis: acabaram as 3 indicações (apareceu o aviso de limite)
+  paywall: 2,         // viu o paywall: 1 = depois das 3 indicações · 2 = prévia/recurso bloqueado
+  bastidores: 0,      // abriu os bastidores de um filme (ref = título)
+  onde: 0,            // abriu o "Onde assistir" de um filme (ref = título)
+  busca: 0,           // buscou no catálogo (ref = o que digitou, até 60 letras)
+  filtro: 0,          // usou um filtro (ref = filtro=valor)
+  sorteado: 0,        // assinante: filme que saiu no sorteio (ref = título)
+  avaliar: 2,         // 1 = 👍 · 2 = 👎 (ref = título)
+  salvar: 0,          // salvou na lista (ref = título)
 };
+// Gravados só pelo servidor (o navegador não consegue mandar).
+export const SERVER_KINDS = {
+  checkout: 1,        // o Mercado Pago foi aberto (/api/subscribe deu certo): 0 = visitante · 1 = logado
+};
+// Eventos que precisam de um objeto (ref).
+export const REF_KINDS = ['bastidores', 'onde', 'busca', 'filtro', 'sorteado', 'avaliar', 'salvar'];
+export const DEVICES = ['celular', 'tablet', 'computador'];
+// Tipo de aparelho pelo navegador (sem guardar o navegador em si).
+export const deviceOf = (ua = '') => /iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua) ? 'tablet'
+  : /Mobi|iPhone|iPod|Android|Windows Phone|BlackBerry|Opera Mini/i.test(ua) ? 'celular' : 'computador';
 // De onde a pessoa chegou na primeira visita.
 export const SOURCES = ['instagram', 'facebook', 'tiktok', 'whatsapp', 'google', 'youtube', 'indicacao', 'outro', 'direto'];
 export const SOURCE_LABEL = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', whatsapp: 'WhatsApp', google: 'Google', youtube: 'YouTube', indicacao: 'Link de indicação', outro: 'Outros sites', direto: 'Direto / sem origem' };
@@ -26,7 +46,31 @@ export function cleanEvent(b) {
   const k = String(b.k || '');
   if (!(k in KINDS) || !validSid(b.sid)) return null;
   const s = Number.isInteger(b.s) ? b.s : 0;
-  if (s < 0 || s > KINDS[k] || (k === 'trilha_q' && s < 1)) return null;
+  if (s < 0 || s > KINDS[k] || (k === 'trilha_q' && s < 1) || ((k === 'paywall' || k === 'avaliar') && s < 1)) return null;
   const src = SOURCES.includes(b.src) ? b.src : 'direto';
-  return { sid: b.sid, kind: k, step: s, day: spDay(), src };
+  const row = { sid: b.sid, kind: k, step: s, day: spDay(), src };
+  if (REF_KINDS.includes(k)) { const r = cleanRef(k, b.r); if (!r) return null; row.ref = r; }
+  if (DEVICES.includes(b.dev)) row.dev = b.dev;
+  return row;
+}
+// Objeto do evento: texto curto, sem quebras. Na busca, e-mails e números longos (telefone, CPF) são apagados.
+export function cleanRef(k, r) {
+  let t = String(r ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (k === 'busca') t = t.toLowerCase().replace(/[^\s@]+@[^\s@]+/g, '[e-mail]').replace(/\d[\d .-]{6,}\d/g, '[número]').slice(0, 60).trim();
+  else t = t.slice(0, 120);
+  return t.length >= (k === 'busca' ? 2 : 1) ? t : '';
+}
+// Origem da 1ª visita mandada pelo navegador -> linha da tabela visitors (supabase/etapa8.sql). null = nada útil.
+const U = (v, n = 80) => { const t = String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, '').trim().toLowerCase().slice(0, n); return t || null; };
+export function cleanAttr(a, sid, src) {
+  if (!a || typeof a !== 'object' || !validSid(sid)) return null;
+  const host = U(a.rf, 100);
+  return {
+    sid, src: SOURCES.includes(src) ? src : 'direto',
+    utm_source: U(a.us), utm_medium: U(a.um), utm_campaign: U(a.uc), utm_content: U(a.ut), utm_term: U(a.uk),
+    referrer: host && /^[a-z0-9.-]+$/.test(host) ? host : null,
+    landing: typeof a.lp === 'string' && /^\/[\w\-./]*$/.test(a.lp) ? a.lp.slice(0, 80) : '/',
+    dev: DEVICES.includes(a.dv) ? a.dv : null,
+    first_day: /^\d{4}-\d{2}-\d{2}$/.test(a.d || '') && a.d <= spDay() ? a.d : spDay(),
+  };
 }

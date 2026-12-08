@@ -1,5 +1,6 @@
 import { json, mp, db, hmacHex, lower, creditPixPayment, notify, syncPreapproval } from '../_lib.js';
 import { rewardReferral } from '../_creditos.js';
+import { paymentRow, savePayments } from '../_analitica.js';
 // Recebe os avisos do Mercado Pago e atualiza a assinatura no banco.
 // Cadastre no Mercado Pago: https://pipocacomfeijao.com.br/api/mp-webhook
 // com os eventos "Planos e assinaturas". Os Pix de giros avulsos avisam
@@ -31,11 +32,23 @@ export const onRequestPost = async ({ request, env }) => {
   if (!isPayment && !(await validSignature(request, env, dataId))) return json({ error: 'assinatura inválida' }, 401);
   try {
     if (isPayment) {
-      if (/^\d+$/.test(String(dataId))) await creditPixPayment(env, await mp(env, `/v1/payments/${dataId}`));
+      if (/^\d+$/.test(String(dataId))) {
+        const p = await mp(env, `/v1/payments/${dataId}`);
+        await creditPixPayment(env, p);
+        await savePayments(env, [paymentRow(p)]); // cópia local (Fase 2 do painel); sem a tabela, só pula
+      }
     } else if (type.includes('authorized_payment')) {
       const pay = await mp(env, `/authorized_payments/${dataId}`);
       if (pay.preapproval_id) await syncPreapproval(env, pay.preapproval_id);
       const ps = pay.payment && pay.payment.status;
+      // Cópia local do pagamento, com taxas e líquido (Fase 2 do painel). Falhar aqui não atrapalha o resto.
+      if (pay.payment && pay.payment.id) {
+        try {
+          const full = await mp(env, `/v1/payments/${pay.payment.id}`);
+          const who = pay.preapproval_id ? await db(env, `subscriptions?preapproval_id=eq.${encodeURIComponent(pay.preapproval_id)}&select=email`).catch(() => null) : null;
+          await savePayments(env, [paymentRow({ preapproval_id: pay.preapproval_id, ...full }, { email: who && who[0] ? who[0].email : null, kind: 'assinatura' })]);
+        } catch (e) { console.log('payments', String(e.message || e).slice(0, 160)); }
+      }
       // Pagamento confirmado: se a pessoa foi indicada por um amigo, ele ganha os créditos (uma vez só; repetir o aviso não paga de novo).
       if (ps === 'approved' && pay.preapproval_id) {
         const who = await db(env, `subscriptions?preapproval_id=eq.${encodeURIComponent(pay.preapproval_id)}&select=email`).catch(() => null);

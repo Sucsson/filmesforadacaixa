@@ -17,7 +17,12 @@ create table if not exists public.metrics (
   email      text,
   created_at timestamptz default now()
 );
-create unique index if not exists metrics_uq on public.metrics (sid, kind, step, day);
+-- Depois do etapa8.sql a regra passa a incluir o objeto do evento (metrics_uq2); aí este índice antigo não volta.
+do $$ begin
+  if to_regclass('public.metrics_uq2') is null then
+    create unique index if not exists metrics_uq on public.metrics (sid, kind, step, day);
+  end if;
+end $$;
 create index if not exists metrics_day_idx on public.metrics (day, kind);
 create index if not exists metrics_email_idx on public.metrics (email) where email is not null;
 alter table public.metrics enable row level security;   -- sem políticas: só o servidor acessa

@@ -30,7 +30,7 @@ export const onRequestPost = async ({ request, env }) => {
   // 2) cancela a assinatura (para não cobrar de novo) e 3) corta o acesso
   let cancelErr = null;
   if (pre) { try { await mp(env, `/preapproval/${pre}`, { method: 'PUT', body: { status: 'cancelled' } }); } catch (e) { cancelErr = String(e.message || e); } }
-  if (sub) await upsertSub(env, { email: sub.email, user_id: sub.user_id, preapproval_id: sub.preapproval_id, status: 'cancelled', until: new Date().toISOString(), note: 'reembolsado pelo painel' });
+  if (sub) await upsertSub(env, { email: sub.email, user_id: sub.user_id, preapproval_id: sub.preapproval_id, status: 'cancelled', until: new Date().toISOString(), note: 'reembolsado pelo painel' }, { prev: sub, source: 'reembolso', reason: 'cobrança ' + payment_id + ' devolvida pelo Painel', actor: user.email });
   await notify(env, 'reembolso', `Cobrança devolvida: ${who || 'assinante'}`, [`Devolvido ${Number(pay.transaction_amount || 0).toFixed(2).replace('.', ',')} do pagamento ${payment_id}.`, pre ? (cancelErr ? 'Assinatura NÃO foi cancelada: ' + cancelErr.slice(0, 160) : 'Assinatura cancelada.') : 'Assinatura não encontrada para cancelar.']);
   return json({ ok: true, cancelled: !!pre && !cancelErr, msg: pre && cancelErr ? 'Dinheiro devolvido, mas a assinatura não foi cancelada. Cancele no Mercado Pago.' : !pre ? 'Dinheiro devolvido. Não achei a assinatura para cancelar: confira no Mercado Pago.' : 'Dinheiro devolvido e assinatura cancelada.' });
 };
