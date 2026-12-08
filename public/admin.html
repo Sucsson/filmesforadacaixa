@@ -184,13 +184,20 @@ details.igp summary small{flex-basis:100%;color:var(--mute);font-size:12.5px}
 .igb textarea{font:14px/1.4 Inter,sans-serif;border-radius:10px;padding:8px 10px}
 .igm{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .lsep{align-self:center;font-size:12px;color:var(--mute);margin:0 2px 0 8px}
+.bizf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.bizf .seg{margin:0}.bizf input[type=date]{width:auto;min-height:36px;font-size:13px;padding:0 8px}.bizf .go2{margin:0;min-height:36px;padding:0 14px;font-size:13px}
+.bizk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;margin:14px 0 18px}.bizk .kpi .v{font-size:28px}.bizk .kpi .k{padding-right:64px}.fxr[hidden]{display:none}.bizk .tag{position:absolute;top:12px;right:12px;font:600 10.5px Inter,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+@media(max-width:640px){.bizk{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bizk .kpi{padding:12px 10px}.bizk .kpi .v{font-size:21px}.bizk .kpi .k{padding-right:0;font-size:10.5px;letter-spacing:1px}.bizk .kpi .k i{display:none}.bizk .tag{position:static;display:inline-block;margin-bottom:6px}.bizk .kpi .d{font-size:11.5px}}
+.up{color:#7fe0b1}.down{color:var(--rose)}.flat{color:var(--mute)}.kpi a.rl{display:inline-block;margin-top:6px;font-size:12px;color:var(--gold2);text-decoration:none}
+.chg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}.chg h3{margin:0 0 6px;font-size:14px}.chg svg{width:100%;height:auto;display:block}.chg .lg{display:flex;gap:14px;font-size:12px;color:var(--soft);margin:2px 0 6px}.chg .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.low{display:inline-block;font-size:11px;color:var(--gold2);border:1px solid rgba(240,196,60,.4);border-radius:999px;padding:1px 8px;margin-left:6px}
+.coh td{text-align:center!important}.coh td.c0{text-align:left!important}.fich{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);font-size:13px}.fich h4{margin:10px 0 4px;font-size:13px;color:var(--gold2)}.lst button.lnk{background:none;border:0;padding:0;margin:0;min-height:0;color:var(--gold2);font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:underline}
 </style></head><body><div class="shell">
 <aside class="side"><div class="brand"><b><span class="b1">Pipoca</span><em>com Feijão</em></b><span>Painel de Controle</span></div>
 <button type="button" class="mbtn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 <div class="drawer" id="drawer"><div class="dhead"><b>Menu</b><button type="button" class="mclose" id="menuX" aria-label="Fechar menu">✕</button></div>
 <a class="back" href="/">← Voltar ao site</a>
 <nav class="nav" id="nav" aria-label="Seções do painel">
-<p class="ng">Geral</p><a href="#avisos"><i>🔔</i>Avisos</a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#visao"><i>📊</i>Visão geral</a><a href="#metricas"><i>📈</i>Métricas</a><a href="#coleta"><i>🧪</i>Coleta de dados</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
+<p class="ng">Geral</p><a href="#avisos"><i>🔔</i>Avisos</a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#visao"><i>📊</i>Visão geral</a><a href="#funil"><i>🎯</i>Funil de conversão</a><a href="#assinantes"><i>👤</i>Assinantes</a><a href="#metricas"><i>📈</i>Métricas</a><a href="#coleta"><i>🧪</i>Coleta de dados</a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button>
 <p class="ng">Dinheiro</p><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#creditos"><i>🪙</i>Créditos</a>
 <p class="ng">Pessoas</p><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a>
 <p class="ng">Acervo</p><a href="#sugestoes"><i>🫘</i>Sugestões</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><a href="#vod"><i>🎞️</i>Onde assistir</a>
@@ -509,6 +516,168 @@ async function drawMet() {
   </div>`;
   el.querySelectorAll('[data-md]').forEach((b) => b.onclick = () => { MET_D = +b.dataset.md; drawMet(); });
   el.querySelectorAll('[data-ms]').forEach((b) => b.onclick = () => { MET_SRC = b.dataset.ms; drawMet(); });
+}
+// Negócio (Fase 3 do painel de inteligência): visão geral com filtro de período, funil, assinantes e financeiro.
+// Fonte: /api/admin/negocio (cálculos em functions/_negocio.js; definições em docs/auditoria-painel.md, seção 8).
+let BIZ = { p: '30', from: '', to: '' }, BIZ_G = 'origem', BIZ_D = null;
+const C1 = '#338ced', C2 = '#e76624'; // validados no fundo escuro do Painel (skill dataviz): CVD ΔE 27,5
+const MESL = (m) => { const [y, mm] = m.split('-'); return ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+mm - 1] + '/' + y.slice(2); };
+const nf = (v, d = 0) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }));
+const pc = (v) => (v == null ? '—' : nf(v, 1) + '%');
+const dd = (v) => (v ? new Date(v).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '—');
+// Barras simples (1 ou 2 séries), com dica ao passar o dedo/mouse em cada barra.
+function bars(rows, series, fmt = (v) => nf(v)) {
+  const W = 560, Hh = 190, L = 44, B = 26, T = 10, n = rows.length || 1, k = series.length;
+  const raw = Math.max(0, ...rows.flatMap((r) => series.map((s) => Number(r[s.key]) || 0)));
+  const st0 = Math.max(raw / 3, 1e-9), mag = Math.pow(10, Math.floor(Math.log10(st0))), nice = [1, 2, 2.5, 5, 10].map((x) => x * mag).find((x) => x >= st0) || 10 * mag;
+  const stepV = raw ? Math.max(nice, 1) : 1, max = stepV * 3; // marcas redondas (contagens: de 1 em 1 no mínimo)
+  const step = (W - L - 6) / n, bw = Math.max(4, Math.min(26, (step - 8) / k - 2));
+  const y = (v) => T + (Hh - T - B) * (1 - v / max);
+  let g = '';
+  for (let i = 0; i <= 3; i++) { const v = stepV * i, yy = y(v); g += `<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#33262a" stroke-width="1"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end" font-size="12" fill="#8a7a74">${esc(fmt(v))}</text>`; }
+  rows.forEach((r, i) => {
+    const x0 = L + step * i + (step - (bw + 2) * k) / 2;
+    series.forEach((s, j) => { const v = Number(r[s.key]) || 0, yy = y(v), h = Math.max(v ? 2 : 0, Hh - B - yy);
+      g += `<rect x="${x0 + j * (bw + 2)}" y="${Hh - B - h}" width="${bw}" height="${h}" rx="3" fill="${s.color}"${r.parcial ? ' opacity=".6"' : ''}><title>${esc(MESL(r.mes) + (r.parcial ? ' (até hoje)' : '') + ' · ' + s.label + ': ' + fmt(r[s.key]))}</title></rect>`; });
+    if (n <= 13) g += `<text x="${L + step * i + step / 2}" y="${Hh - 8}" text-anchor="middle" font-size="12" fill="#8a7a74">${MESL(r.mes)}</text>`;
+  });
+  return (k > 1 ? `<div class="lg">${series.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.label)}</span>`).join('')}</div>` : '') + `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(series.map((s) => s.label).join(' e '))} por mês">${g}</svg>`;
+}
+const brl2 = (v) => (v == null ? '—' : brl(v));
+async function drawBiz() {
+  const f = document.getElementById('bizFilt'); if (!f) return;
+  const P = [['hoje', 'Hoje'], ['7', '7 dias'], ['30', '30 dias'], ['90', '90 dias'], ['mes', 'Mês atual'], ['mes_ant', 'Mês anterior'], ['ano', 'Ano'], ['custom', 'Personalizado']];
+  f.innerHTML = `<div class="bizf"><div class="seg">${P.map(([v, l]) => `<button type="button" data-bp="${v}" class="${v === BIZ.p ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <span id="bizCu"${BIZ.p === 'custom' ? '' : ' hidden'}><input type="date" id="bizA" value="${esc(BIZ.from)}" aria-label="De"> a <input type="date" id="bizB" value="${esc(BIZ.to)}" aria-label="Até"> <button type="button" class="go2" id="bizGo">Ver</button></span></div><p class="msg" id="bizPer">Carregando…</p>`;
+  f.querySelectorAll('[data-bp]').forEach((b) => b.onclick = () => { BIZ.p = b.dataset.bp; if (BIZ.p === 'custom') { f.querySelectorAll('[data-bp]').forEach((x) => x.classList.toggle('on', x === b)); document.getElementById('bizCu').hidden = false; return; } drawBiz(); });
+  const go = document.getElementById('bizGo'); if (go) go.onclick = () => { BIZ.from = document.getElementById('bizA').value; BIZ.to = document.getElementById('bizB').value; drawBiz(); };
+  const qs = 'p=' + encodeURIComponent(BIZ.p) + (BIZ.p === 'custom' ? '&from=' + encodeURIComponent(BIZ.from) + '&to=' + encodeURIComponent(BIZ.to) : '');
+  const j = await fetch('/api/admin/negocio?' + qs, { headers: H }).then((x) => x.json()).catch(() => ({ error: 'rede' }));
+  BIZ_D = j;
+  if (j.error) { document.getElementById('bizKpis').innerHTML = '<div class="card"><p class="msg">Não consegui calcular agora (' + esc(j.msg || j.error) + '). Toque em ↻ Atualizar.</p></div>'; return; }
+  const per = j.periodo;
+  document.getElementById('bizPer').innerHTML = `<b>${esc(per.label)}:</b> ${dd(per.from + 'T12:00:00')} a ${dd(per.to + 'T12:00:00')} · comparado com ${dd(per.prev.from + 'T12:00:00')} a ${dd(per.prev.to + 'T12:00:00')}. <b>Estoque</b> = situação no fim do período; <b>fluxo</b> = o que aconteceu dentro dele. Contas do dono fora.`
+    + (j.missing && j.missing.length ? ` <span class="low">faltando: ${esc(j.missing.join(', '))} (veja a aba 🗄️ Supabase)</span>` : '');
+  drawBizKpis(j); drawBizCharts(j); drawFunil(j); drawAss(j); drawFin(j);
+}
+function drawBizKpis(j) {
+  const K = j.kpis, A = j.amostra;
+  const dl = (k, inv, money) => { if (k.delta == null) return '<span class="flat">sem comparação</span>'; if (!k.delta) return '<span class="flat">= período anterior</span>';
+    const good = inv ? k.delta < 0 : k.delta > 0; return `<span class="${good ? 'up' : 'down'}">${k.delta > 0 ? '▲' : '▼'} ${money ? brl(Math.abs(k.delta)) : nf(Math.abs(k.delta), Number.isInteger(k.delta) ? 0 : 1)}${k.deltaPct != null ? ' (' + nf(Math.abs(k.deltaPct), 1) + '%)' : ''}</span> vs anterior`; };
+  const card = (icon, t, v, k, d, opt = {}) => `<div class="kpi" style="--c:${opt.c || 'var(--gold)'}"><span class="tag">${opt.tag || k.tipo || ''}</span><div class="k"><i>${icon}</i>${t}</div><div class="v">${v}</div><div class="d">${opt.noDelta ? '' : dl(k, opt.inv, opt.money) + '<br>'}${d || ''}</div>${opt.link ? `<a class="rl" href="${opt.link}">ver relatório →</a>` : ''}</div>`;
+  const low = A.jaPagaram < 30 ? `<span class="low" title="Menos de 30 pessoas já pagaram: taxas variam muito com 1 pessoa">amostra pequena (${A.jaPagaram})</span>` : '';
+  document.getElementById('bizKpis').innerHTML = `<div class="bizk">
+    ${card('📈', 'MRR', brl(K.mrr.v), K.mrr, `pagantes × R$ 9,99 (${K.mrr.ref})`, { money: true, c: 'var(--gold)', link: '#financeiro' })}
+    ${card('📅', 'ARR', brl(K.arr.v), K.arr, 'MRR × 12', { money: true, c: 'var(--gold)', link: '#financeiro' })}
+    ${card('💳', 'Assinantes pagantes', nf(K.pagantes.v), K.pagantes, 'no fim do período', { c: 'var(--green)', link: '#assinantes' })}
+    ${card('🎉', 'Novos assinantes', nf(K.novos.v), K.novos, '1º pagamento no período', { c: 'var(--green)', link: '#assinantes' })}
+    ${card('👋', 'Cancelamentos', nf(K.cancelamentos.v), K.cancelamentos, 'no período', { inv: true, c: 'var(--rose)', link: '#assinantes' })}
+    ${card('📉', 'Churn', pc(K.churn.v), K.churn, `${nf(K.churn.n)} de ${nf(K.churn.base)} pagantes do início ${low}`, { inv: true, c: 'var(--rose)', link: '#assinantes' })}
+    ${card('🔁', 'Retenção', pc(K.retencao.v), K.retencao, 'pagantes do início que ficaram', { c: 'var(--teal)', link: '#assinantes' })}
+    ${card('💵', 'ARPU', brl2(K.arpu.v), K.arpu, 'líquido por pagante · 30 dias até o fim', { money: true, c: 'var(--teal)', link: '#financeiro' })}
+    ${card('💎', 'LTV', brl2(K.ltv.v), K.ltv, K.ltv.v == null ? (K.ltv.minimo != null ? `sem cancelamentos suficientes; já gerado em média: ${brl(K.ltv.minimo)}` : 'ainda sem pagamentos') : `líquido por mês ÷ churn mensal <span class="low">estimativa de ${K.ltv.confianca} confiança</span>`, { tag: 'estimativa', noDelta: true, c: 'var(--wine2)', link: '#financeiro' })}
+    ${card('🎯', 'CAC', brl2(K.cac.v), K.cac, K.cac.custo ? `${brl(K.cac.custo)} ÷ ${nf(K.cac.novos)} ${K.cac.novos === 1 ? 'novo' : 'novos'}` : 'lance os custos de marketing no Financeiro', { money: true, inv: true, c: 'var(--rose)', link: '#financeiro' })}
+    ${card('🟢', 'Ativos 7 dias', nf(K.ativos7.v), K.ativos7, 'pessoas logadas até o fim do período', { c: 'var(--teal)', link: '#metricas' })}
+    ${card('🟢', 'Ativos 30 dias', nf(K.ativos30.v), K.ativos30, 'pessoas logadas até o fim do período', { c: 'var(--teal)', link: '#metricas' })}
+    ${card('👥', 'Cadastros', nf(K.cadastros.v), K.cadastros, 'contas novas no período', { c: 'var(--teal)', link: '#funil' })}
+    ${card('🎯', 'Conversão', pc(K.conversao.v), K.conversao, 'cadastros do período que já pagaram', { c: 'var(--rose)', link: '#funil' })}
+    ${card('💰', 'Recebido (bruto)', brl(K.recebido.v), K.recebido, `líquido ${brl(K.liquido.v)}`, { money: true, c: 'var(--gold)', link: '#financeiro' })}
+  </div>`;
+}
+function drawBizCharts(j) {
+  const M = j.meses || [];
+  const box = (t, h, note) => `<div><h3>${t}</h3>${h}${note ? `<p class="mnote">${note}</p>` : ''}</div>`;
+  document.getElementById('bizCharts').innerHTML = `<h2>Evolução mês a mês</h2><p class="msg">O mês atual aparece mais apagado (vai até hoje). Passe o dedo ou o mouse nas barras para ver o valor. A tabela com todos os números está no Financeiro.</p><div class="chg">
+    ${box('Receita recebida (bruto)', bars(M, [{ key: 'bruto', label: 'Recebido', color: C1 }], (v) => 'R$ ' + nf(v)))}
+    ${box('Recebido × previsto', bars(M, [{ key: 'bruto', label: 'Recebido', color: C1 }, { key: 'previsto', label: 'Previsto', color: C2 }], (v) => 'R$ ' + nf(v)), 'Previsto = pagantes no começo do mês × R$ 9,99 (o que deveria entrar). Não é receita recebida.')}
+    ${box('Assinantes pagantes (fim do mês)', bars(M, [{ key: 'pagantes', label: 'Pagantes', color: C1 }]))}
+    ${box('Novos assinantes × cancelamentos', bars(M, [{ key: 'novos', label: 'Novos', color: C1 }, { key: 'cancelamentos', label: 'Cancelamentos', color: C2 }]))}
+    ${box('Cadastros', bars(M, [{ key: 'cadastros', label: 'Cadastros', color: C1 }]))}
+    ${box('Conversão dos cadastros do mês', bars(M, [{ key: 'conversao', label: 'Conversão', color: C1 }], (v) => nf(v, 0) + '%'), 'Dos que se cadastraram no mês, quantos já pagaram (até hoje).')}
+    ${box('Usuários ativos no mês', bars(M, [{ key: 'ativos', label: 'Ativos', color: C1 }]), 'Pessoas que usaram o site logadas no mês (desde a Etapa 5).')}
+  </div>`;
+}
+function drawFunil(j) {
+  const el = document.getElementById('funCard'); if (!el) return;
+  const F = j.funil, N = F.contas, V = F.navegadores, VA = F.navegadoresAnt;
+  const hr = (h) => (h == null ? '—' : h < 1 ? '< 1 h' : h < 48 ? nf(h, 0) + ' h' : nf(h / 24, 1) + ' dias');
+  const navOf = [V.visitantes, V.iniciado, null, null, null, null, V.paywall, V.checkout, null, null], navAnt = [VA.visitantes, VA.iniciado, null, null, null, null, VA.paywall, VA.checkout, null, null];
+  const rows = F.etapas.map((e, i) => { const c = i >= 2 ? N[i - 2] : null, prev = i >= 3 ? N[i - 3] : null;
+    return `<tr><td>${i + 1}. ${esc(e)}</td><td>${c == null ? '—' : nf(c)}</td><td>${prev ? pc(Math.round((c / prev) * 1000) / 10) : '—'}</td><td class="drop">${prev && prev > c ? '−' + nf(prev - c) : ''}</td><td>${i >= 3 ? hr(F.tempoHoras[i - 3]) : '—'}</td><td>${i >= 2 ? pc(F.conversaoFinal[i - 2]) : '—'}</td><td>${navOf[i] == null ? '' : nf(navOf[i]) + (navAnt[i] != null ? ` <small class="msg">(antes ${nf(navAnt[i])})</small>` : '')}</td></tr>`; }).join('');
+  const A = F.analises, G = (F.grupos || {})[BIZ_G] || [];
+  const GL = { origem: 'Origem', aparelho: 'Aparelho', campanha: 'Campanha', mes: 'Mês do cadastro', semana: 'Semana do cadastro', dia: 'Dia do cadastro' };
+  el.innerHTML = `<p class="msg">Contas criadas no período e até onde cada uma chegou (até hoje). As etapas 1 e 2 e as colunas da direita são contadas por <b>navegador</b> (eventos do período); da 3 em diante, por <b>conta</b>. Quem assinou direto, sem passar pelas indicações, conta nas etapas de pagamento.</p>
+  <div style="overflow-x:auto"><table class="dt" style="min-width:620px"><tr><th>Etapa</th><th>Contas</th><th>Avanço</th><th>Abandono</th><th>Tempo desde a etapa anterior</th><th>Viraram assinantes</th><th>Navegadores no período</th></tr>${rows}</table></div>
+  <div class="tot" style="margin-top:12px">${[[A.semPrimeira, 'não chegaram à 1ª indicação'], [A.soUma, 'usaram só 1 indicação'], [A.chegaramTerceira, 'chegaram à 3ª'], [A.paywall, 'viram o paywall'], [A.checkout, 'abriram o checkout'], [A.abandonoCheckout, 'abandonaram o checkout'], [A.assinaram, 'assinaram']].map(([v, l]) => `<div><b>${nf(v)}</b><span>${l}</span></div>`).join('')}</div>
+  <p class="mnote">${A.gargalo ? `🔎 <b>Maior gargalo:</b> de "${esc(A.gargalo.de)}" para "${esc(A.gargalo.para)}": ${nf(A.gargalo.perda)} ${A.gargalo.perda === 1 ? 'conta parou' : 'contas pararam'} (${nf(A.gargalo.tx, 1)}%).` : 'Sem cadastros no período para apontar gargalo.'} Paywall por motivo no período (navegadores): ${nf(V.paywall3)} depois das 3 indicações, ${nf(V.paywallBloq)} em prévia bloqueada. ${nf(V.assinar)} ${V.assinar === 1 ? 'abriu' : 'abriram'} a tela da assinatura.</p>
+  <h2 style="margin-top:16px">Por grupo</h2><div class="seg">${Object.keys(GL).filter((g) => (F.grupos || {})[g]).map((g) => `<button type="button" data-fg="${g}" class="${g === BIZ_G ? 'on' : ''}">${GL[g]}</button>`).join('')}</div>
+  <div style="overflow-x:auto"><table class="dt" style="min-width:480px"><tr><th>${GL[BIZ_G] || ''}</th><th>Cadastros</th><th>1ª ind.</th><th>3ª ind.</th><th>Checkout</th><th>Assinaram</th><th>Conversão</th></tr>${G.length ? G.map((g) => `<tr><td>${esc((j.labels || {})[g.k] || (BIZ_G === 'mes' ? MESL(g.k) : g.k))}</td><td>${nf(g.n[0])}</td><td>${nf(g.n[1])}</td><td>${nf(g.n[3])}</td><td>${nf(g.n[5])}</td><td>${nf(g.n[7])}</td><td>${pc(g.final[0])}</td></tr>`).join('') : '<tr><td colspan="7">Sem cadastros no período.</td></tr>'}</table></div>
+  <p class="mnote">Origem, aparelho e campanha vêm da 1ª visita ligada à conta (coleta da Fase 2, desde 08/12/2026); contas mais antigas aparecem como "sem registro".</p>`;
+  el.querySelectorAll('[data-fg]').forEach((b) => b.onclick = () => { BIZ_G = b.dataset.fg; drawFunil(BIZ_D); });
+}
+function drawAss(j) {
+  const el = document.getElementById('assCard'); if (!el) return;
+  const S = j.assinantes, low = j.amostra.jaPagaram < 30;
+  const ST = { pagante: 'ok', cortesia: 'soon', inadimplente: 'off', cancelado: 'off', 'sem acesso': 'off' };
+  const coh = S.coortes || [], maxK = Math.max(0, ...coh.map((c) => c.ret.length - 1));
+  el.innerHTML = `<div class="tot">${[[S.ativos, 'pagantes agora'], [S.novos, 'novos no período'], [S.renovados, 'renovaram no período'], [S.cancelados, 'cancelaram no período'], [S.pausados, 'pausaram'], [S.inadimplentes, 'inadimplentes agora'], [S.recusados, 'cobranças recusadas'], [S.renovarEm7, 'renovam em 7 dias'], [S.cortesias, 'em cortesia'], [S.voltaram, 'voltaram após cancelar'], [S.permanencia.meses == null ? '—' : nf(S.permanencia.meses, 1), 'meses de permanência (média)']].map(([v, l]) => `<div><b>${typeof v === 'number' ? nf(v) : v}</b><span>${l}</span></div>`).join('')}</div>
+  <h2>Coortes de retenção ${low ? '<span class="low">amostra pequena</span>' : ''}</h2><p class="msg">Por mês do 1º pagamento: % que continua pagando 1, 2, 3… meses depois. "—" = ainda não chegou lá.</p>
+  ${coh.length ? `<div style="overflow-x:auto"><table class="dt coh"><tr><th>Coorte</th><th>Pessoas</th>${Array.from({ length: maxK + 1 }, (_, k) => `<th>Mês ${k}</th>`).join('')}</tr>${coh.map((c) => `<tr><td class="c0">${MESL(c.coorte)}</td><td>${nf(c.n)}</td>${Array.from({ length: maxK + 1 }, (_, k) => { const v = c.ret[k]; return `<td style="${v != null ? `background:color-mix(in oklab, ${C1} ${Math.round(v * 0.55)}%, transparent)` : ''}">${v == null ? '—' : nf(v, 0) + '%'}</td>`; }).join('')}</tr>`).join('')}</table></div>` : '<p class="msg">Ainda sem pagamentos na cópia local.</p>'}
+  <h2 style="margin-top:16px">Assinantes e cortesias</h2><p class="msg">Toque no e-mail para abrir a ficha (pagamentos, renovações, cancelamentos, cortesias, acesso, atividade e origem).</p>
+  <div style="overflow-x:auto"><table class="dt lst" style="min-width:520px"><tr><th>E-mail</th><th>Situação</th><th>Desde</th><th>Pagamentos</th><th>Total</th><th>Origem</th></tr>${S.lista.map((x) => `<tr><td><button type="button" class="lnk" data-fe="${esc(x.email)}">${esc(x.email)}</button></td><td><span class="chip ${ST[x.status] || 'pend'}">${esc(x.status)}</span></td><td>${dd(x.primeira)}</td><td>${nf(x.pagamentos)}</td><td>${brl(x.total)}</td><td>${esc((j.labels || {})[x.origem] || x.origem || '—')}</td></tr><tr class="fxr" hidden><td colspan="6" style="text-align:left"><div class="fich" data-fx="${esc(x.email)}"></div></td></tr>`).join('') || '<tr><td colspan="6">Ninguém ainda.</td></tr>'}</table></div>`;
+  el.querySelectorAll('[data-fe]').forEach((b) => b.onclick = () => ficha(b.dataset.fe, el.querySelector(`[data-fx="${CSS.escape(b.dataset.fe)}"]`)));
+}
+async function ficha(email, box) {
+  if (!box) return; const tr = box.closest('tr');
+  if (!tr.hidden) { tr.hidden = true; return; }
+  tr.hidden = false; box.innerHTML = 'Carregando…';
+  const f = await fetch('/api/admin/assinante?email=' + encodeURIComponent(email), { headers: H }).then((x) => x.json()).catch(() => null);
+  if (!f || f.error) { box.textContent = 'Não consegui abrir a ficha.'; return; }
+  const SS = { authorized: 'cartão ativo', pending: 'checkout aberto', paused: 'pausada', cancelled: 'cancelada', manual: 'cortesia', approved: 'aprovado', rejected: 'recusado', refunded: 'devolvido', charged_back: 'estornado' };
+  const o = f.origem, a = f.atividade;
+  box.innerHTML = `<div class="tot">${[[dd(f.cadastro), 'cadastro'], [dd(f.primeiraAssinatura), '1ª assinatura'], [f.assinatura ? SS[f.assinatura.status] || f.assinatura.status : '—', 'situação'], [f.assinatura && f.assinatura.until ? dd(f.assinatura.until) : '—', 'acesso até'], [dd(f.ultimoLogin), 'último login'], [f.ultimoDiaAtivo ? dd(f.ultimoDiaAtivo + 'T12:00:00') : '—', 'último dia no site']].map(([v, l]) => `<div><b style="font-size:15px">${esc(v)}</b><span>${l}</span></div>`).join('')}</div>
+    <p>Plano: <b>${esc(f.plano)}</b> · ${brl(f.valor)} por mês${f.assinatura && f.assinatura.note ? ' · obs.: ' + esc(f.assinatura.note) : ''}</p>
+    <h4>Pagamentos</h4>${f.pagamentos.length ? `<table class="dt"><tr><th>Data</th><th>Tipo</th><th>Situação</th><th>Valor</th><th>Taxa</th><th>Líquido</th></tr>${f.pagamentos.map((p) => `<tr><td>${dd(p.data)}</td><td>${esc(p.kind)}</td><td>${esc(SS[p.status] || p.status)}</td><td>${brl(p.valor)}</td><td>${brl2(p.taxa)}</td><td>${brl2(p.liquido)}</td></tr>`).join('')}</table>` : '<p class="msg">Nenhum pagamento na cópia local.</p>'}
+    <h4>Histórico da assinatura (renovações, cancelamentos, cortesias)</h4>${f.historico.length ? `<table class="dt"><tr><th>Data</th><th>Mudança</th><th>Origem</th></tr>${f.historico.map((h) => `<tr><td>${dd(h.data)}</td><td>${esc(SS[h.de] || h.de || '—')} → <b>${esc(SS[h.para] || h.para || '—')}</b>${h.ate ? ' · até ' + dd(h.ate) : ''}</td><td>${esc(h.origem)}${h.motivo ? ' · ' + esc(h.motivo) : ''}${h.por ? ' · ' + esc(h.por) : ''}</td></tr>`).join('')}</table>` : '<p class="msg">Sem histórico registrado.</p>'}
+    <h4>Cortesias</h4>${f.cortesias.length ? f.cortesias.map((c) => `<p>${dd(c.data)} · até ${dd(c.ate)}${c.motivo ? ' · ' + esc(c.motivo) : ''}${c.por ? ' · por ' + esc(c.por) : ''}</p>`).join('') : '<p class="msg">Nenhuma.</p>'}
+    <h4>Atividade</h4><p>${nf(a.dias30)} dias no site nos últimos 30 (${nf(a.diasTotal)} no total) · ${nf(a.chat30)} mensagens ao chat em 30 dias · ${nf(a.indicacoesGratis)} indicações grátis · ${nf(a.resenhas)} resenhas · ${nf(a.discussoes)} discussões/respostas</p>
+    <h4>Origem do cadastro</h4><p>${o ? `${esc((BIZ_D.labels || {})[o.src] || o.src || '—')}${o.utm_medium ? ' · ' + esc(o.utm_medium) : ''}${o.utm_campaign ? ' · campanha ' + esc(o.utm_campaign) : ''}${o.dev ? ' · ' + esc(o.dev) : ''}${o.first_day ? ' · 1ª visita em ' + dd(o.first_day + 'T12:00:00') : ''}` : 'Sem registro (conta anterior à coleta de origem).'}</p>`;
+}
+function drawFin(j) {
+  const el = document.getElementById('finCard'); if (!el) return;
+  const M = j.meses || [], K = j.kpis, Pj = j.projecoes, C = j.cac, low = j.amostra.jaPagaram < 30;
+  const CAN = ['instagram', 'facebook', 'tiktok', 'whatsapp', 'google', 'youtube', 'indicacao', 'outro'];
+  const per = j.periodo;
+  el.innerHTML = `<h2>Indicadores financeiros <span class="msg" style="font-weight:400">· ${esc(per.label.toLowerCase())}</span></h2>
+  <div class="tot">${[[brl(K.mrr.v), 'MRR (contratado)'], [brl(K.arr.v), 'ARR'], [brl2(K.arpu.v), 'ARPU'], [brl2(K.ltv.v), 'LTV (estimativa)'], [pc(K.churn.v), 'churn de assinantes'], [pc(j.receita.churnReceita), 'churn de receita'], [brl2(C.cac), 'CAC']].map(([v, l]) => `<div><b style="font-size:19px">${v}</b><span>${l}</span></div>`).join('')}</div>
+  <table class="dt"><tr><th>Receitas no período</th><th>Valor</th></tr>
+    <tr><td>Receita recorrente contratada (MRR, fim do período)</td><td>${brl(K.mrr.v)}</td></tr>
+    <tr><td>Efetivamente recebida · bruto</td><td>${brl(j.receita.bruto)}</td></tr>
+    <tr><td>− Taxas de processamento (Mercado Pago)</td><td>${brl(j.receita.taxas)}</td></tr>
+    <tr><td>− Reembolsos</td><td>${brl(j.receita.reembolsos)}</td></tr>
+    <tr><td>− Estornos (chargeback)</td><td>${brl(j.receita.estornos)}</td></tr>
+    <tr><td><b>= Líquido recebido</b></td><td><b>${brl(j.receita.liquido)}</b></td></tr>
+    <tr><td>Inadimplência (cobranças recusadas sem pagamento depois)</td><td>${brl(j.receita.inadimplencia)}</td></tr>
+    <tr><td>Valores pendentes no Mercado Pago</td><td>${brl(j.receita.pendentes)}</td></tr>
+    <tr><td>Receitas extraordinárias (Pix antigos e avulsos)</td><td>${brl(j.receita.extraordinarias)}</td></tr></table>
+  <p class="mnote">Recebido é só o que o Mercado Pago aprovou; previsto/contratado nunca entra como recebido. Uma única modalidade de assinatura (Acervo Completo, mensal), então "receita por modalidade" = a linha acima.${low ? ' Amostra pequena: churn, LTV e projeções mudam muito com uma pessoa.' : ''}</p>
+  <h2 style="margin-top:16px">Histórico mensal</h2><div style="overflow-x:auto"><table class="dt"><tr><th>Mês</th><th>Bruto</th><th>Taxas</th><th>Reemb./estornos</th><th>Líquido</th><th>Previsto</th><th>Cobranças</th><th>Ticket médio</th><th>Pagantes</th><th>MRR</th><th>ARR</th></tr>
+    ${M.slice().reverse().map((m) => `<tr><td>${MESL(m.mes)}${m.parcial ? ' <small class="msg">(até hoje)</small>' : ''}</td><td>${brl(m.bruto)}</td><td>${brl(m.taxas)}</td><td>${brl(m.reembolsos + m.estornos)}</td><td>${brl(m.liquido)}</td><td>${brl(m.previsto)}</td><td>${nf(m.cobrancas)}</td><td>${brl2(m.ticket)}</td><td>${nf(m.pagantes)}</td><td>${brl(m.mrr)}</td><td>${brl(m.arr)}</td></tr>`).join('')}</table></div>
+  <h2 style="margin-top:16px">Projeções <span class="low">estimativa${Pj.confianca === 'baixa' ? ' de baixa confiança' : ''}</span></h2>
+  <table class="dt"><tr><th>Daqui a</th><th>Pagantes</th><th>MRR</th><th>Receita bruta acumulada</th></tr>${Pj.out.map((o) => `<tr><td>${o.meses} meses</td><td>${nf(o.pagantes, 1)}</td><td>${brl(o.mrr)}</td><td>${brl(o.receitaAcumulada)}</td></tr>`).join('')}</table>
+  <p class="mnote"><b>Premissas:</b> ${Pj.premissas.map(esc).join(' ')}</p>
+  <h2 style="margin-top:16px">Custos de marketing e CAC</h2><p class="msg">Lance aqui o que gastou em divulgação (impulsionamento, anúncios, parcerias pagas). O CAC divide o custo do período pelos novos assinantes do período; por canal, usa a origem da 1ª visita de quem assinou.</p>
+  <div class="grid2" style="gap:8px"><div><label for="ccM">Mês</label><input type="month" id="ccM" value="${new Date().toISOString().slice(0, 7)}"></div><div><label for="ccC">Canal</label><select id="ccC">${CAN.map((c) => `<option value="${c}">${esc((j.labels || {})[c] || c)}</option>`).join('')}</select></div>
+  <div><label for="ccV">Valor (R$)</label><input id="ccV" inputmode="decimal" placeholder="50,00"></div><div><label for="ccN">Observação (opcional)</label><input id="ccN" placeholder="Ex.: impulsionamento do reels"></div></div>
+  <button type="button" id="ccGo">Lançar custo</button><p class="msg" id="ccMsg"></p>
+  <table class="dt"><tr><th>Canal</th><th>Custo no período</th><th>Novos assinantes</th><th>CAC</th></tr>${C.canais.length ? C.canais.map((c) => `<tr><td>${esc((j.labels || {})[c.canal] || c.canal)}</td><td>${brl(c.custo)}</td><td>${nf(c.novos)}</td><td>${brl2(c.cac)}</td></tr>`).join('') : '<tr><td colspan="4">Nenhum custo nem assinante novo no período.</td></tr>'}</table>
+  ${(j.custos || []).length ? `<details class="sqd" style="margin-top:8px"><summary>Custos lançados (${j.custos.length})</summary><ul>${j.custos.map((c) => `<li>${MESL(String(c.month).slice(0, 7))} · ${esc((j.labels || {})[c.channel] || c.channel)} · ${brl(c.amount)}${c.note ? ' · ' + esc(c.note) : ''} <button type="button" class="lnk" data-ccx="${c.id}">apagar</button></li>`).join('')}</ul></details>` : ''}`;
+  document.getElementById('ccGo').onclick = async () => {
+    const m = document.getElementById('ccMsg'); m.textContent = 'Salvando…';
+    const r = await fetch('/api/admin/custos', { method: 'POST', headers: H, body: JSON.stringify({ month: document.getElementById('ccM').value, channel: document.getElementById('ccC').value, amount: document.getElementById('ccV').value, note: document.getElementById('ccN').value }) }).then((x) => x.json()).catch(() => ({}));
+    if (r.ok) drawBiz(); else m.textContent = r.msg || 'Não consegui salvar.';
+  };
+  el.querySelectorAll('[data-ccx]').forEach((b) => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'toque de novo para apagar'; return; } await fetch('/api/admin/custos?id=' + b.dataset.ccx, { method: 'DELETE', headers: H }).catch(() => {}); drawBiz(); });
 }
 // Coleta de dados (Fase 2 do painel de inteligência): o que está sendo registrado, para conferir com o uso real.
 // Fonte: /api/admin/coleta (supabase/etapa8.sql, função fdc_coleta). Os indicadores de negócio usam esses dados na Fase 3.
@@ -872,18 +1041,13 @@ async function load(openGift = false) {
   const kpi = (icon, k, v, d, c, hl) => `<div class="kpi${hl ? ' hl' : ''}" style="--c:${c}"><div class="k"><i>${icon}</i>${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
   app.innerHTML = `<section class="sec" id="avisos"><div class="sech"><h2>🔔 Avisos</h2><span>o que precisa de você e as novidades</span></div><div class="card" id="avCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="supabase"><div class="sech"><h2>🗄️ Supabase</h2><span>arquivos para copiar do GitHub e colar no SQL Editor</span></div><div class="card" id="sqlCard"><p class="msg">Carregando…</p></div></section>
-  <section class="sec" id="visao"><div class="kpis">
-  ${kpi('💳', 'Assinantes pagantes', paying.length, `${soon.length ? '<b>' + soon.length + '</b> ' + (soon.length === 1 ? 'vence' : 'vencem') + ' em 5 dias' : 'nenhum vencendo em 5 dias'}`, 'var(--green)', true)}
-  ${kpi('📈', 'Receita mensal recorrente', brl(paying.length * 9.99), 'estimada · R$ 9,99 por assinante', 'var(--gold)')}
-  ${kpi('💰', 'Receita total', brl(gross), `líquido <b>${brl(netAll)}</b>`, 'var(--gold)')}
-  ${kpi('👥', 'Cadastros', L.length, `<b>${novos}</b> ${novos === 1 ? 'novo' : 'novos'} este mês`, 'var(--teal)')}
-  ${kpi('🎯', 'Conversão', conv.toFixed(1).replace('.', ',') + '%', 'cadastros que viraram assinantes', 'var(--rose)')}
-  ${kpi('🎁', 'Cortesias ativas', gifts.length, 'acessos liberados sem cobrança', 'var(--wine2)')}
-  </div></section>
+  <section class="sec" id="visao"><div class="sech"><h2>📊 Visão geral</h2><span>saúde do negócio no período</span></div><div class="card" id="bizFilt"></div><div id="bizKpis"><p class="msg">Carregando…</p></div><div class="card" id="bizCharts"></div></section>
+  <section class="sec" id="funil"><div class="sech"><h2>🎯 Funil de conversão</h2><span>da visita à assinatura, no período</span></div><div class="card" id="funCard"><p class="msg">Carregando…</p></div></section>
+  <section class="sec" id="assinantes"><div class="sech"><h2>👤 Assinantes</h2><span>indicadores, coortes e ficha de cada um</span></div><div class="card" id="assCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="metricas"><div class="sech"><h2>Métricas</h2><span>funil, origem, comunidade, créditos e retenção</span></div><div id="metCard"><div class="card"><p class="msg">Carregando…</p></div></div></section>
   <section class="sec" id="coleta"><div class="sech"><h2>🧪 Coleta de dados</h2><span>o que está sendo registrado (origem, eventos, assinaturas, pagamentos)</span></div><div id="colCard"><div class="card"><p class="msg">Carregando…</p></div></div></section>
   <div class="board"><section class="sec s-fin" id="financeiro"><div class="sech"><h2>Financeiro</h2><span>entradas, saídas e saldo</span></div>
-  <div class="card" id="dashCard"></div></section>
+  <div class="card" id="finCard" style="margin-bottom:16px"><p class="msg">Carregando…</p></div><div class="card" id="dashCard"></div></section>
   <section class="sec s-sub" id="assinaturas"><div class="sech"><h2>Assinaturas</h2><span>cobranças no cartão</span></div><div class="card" id="cardCard"></div></section>
   <section class="sec s-lead" id="leads"><div class="sech"><h2>Leads</h2><span>quem se cadastrou</span></div><div class="card" id="leadsCard"></div></section>
   <section class="sec s-com" id="comunidade"><div class="sech"><h2>Comunidade</h2><span>moderação e participação</span></div><div class="card" id="modCard"></div></section>
@@ -907,7 +1071,7 @@ async function load(openGift = false) {
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawSql(); drawIg(); drawMet(); drawColeta(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';

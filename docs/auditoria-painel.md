@@ -105,3 +105,27 @@ Decisões do André (08/12/2026): sem cupons (o módulo fica só "Cortesias") e 
 Mapa do funil de 10 etapas para a Fase 3 (dados já coletados): 1 visita (`metrics.visita`) · 2 cadastro iniciado (`trilha_email`) · 3 cadastro concluído (Supabase Auth, `last_sign_in_at`) · 4–6 1ª/2ª/3ª indicação (`free_picks`) · 7 paywall (`metrics.paywall`) · 8 checkout (`metrics.checkout` + `sub_history` pending) · 9 pagamento aprovado (`payments`) · 10 assinatura ativada (`sub_history` → authorized).
 
 **Retenção e acesso.** Todas as tabelas novas têm RLS ligada e sem políticas: só o servidor (chave de serviço) lê e grava; o navegador nunca acessa. Eventos de uso não guardam IP nem e-mail (só o número aleatório do navegador); a ligação com a conta fica em `user_origin` (1 linha por conta) e no evento `ativo`, como antes. A busca guarda o texto digitado sem e-mails e sem números longos. Sem apagamento automático por enquanto (volume pequeno); se for preciso, a sugestão é manter eventos de uso por 24 meses e histórico financeiro (`payments`, `sub_history`, `courtesies`) sem prazo, por ser registro contábil. Quando uma pessoa pedir exclusão de dados, apagar as linhas do e-mail dela em `user_origin`, `courtesies` e `sub_history` (os pagamentos ficam pelo registro fiscal).
+
+## 8. Fase 3 — definições dos indicadores de negócio (08/12/2026)
+
+Código: `functions/_negocio.js`. Tudo em horário de Brasília, sem as contas do dono.
+
+| Indicador | Definição |
+|---|---|
+| Pagamento cobrado | assinatura com status approved, refunded ou charged_back (entrou dinheiro; devolução/estorno aparecem à parte) |
+| Pagante numa data (séries e churn) | pagamento de assinatura APROVADO nos 33 dias até a data (mensal + 3 dias de folga, a mesma regra do acesso) |
+| Pagantes agora / MRR atual | assinatura authorized com acesso válido (estoque, como na Fase 1) |
+| Novo assinante | 1º pagamento cobrado do e-mail dentro do período |
+| Cancelamento | mudança para cancelled no histórico (uma por pessoa no período) |
+| Churn de assinantes | cancelados no período que eram pagantes no início ÷ pagantes no início |
+| Churn de receita | MRR perdido por esses cancelamentos ÷ MRR do início (igual ao de assinantes enquanto houver um só plano) |
+| Retenção | 100% − churn |
+| ARPU | líquido recebido nos 30 dias até o fim do período ÷ média de pagantes (início, meio e fim desses 30 dias) |
+| LTV (estimativa) | líquido médio por cobrança ÷ churn mensal (90 dias). Sem cancelamentos, mostra o já gerado em média (líquido × meses de permanência). Baixa confiança abaixo de 30 pagantes |
+| CAC | custos de marketing do período (cada lançamento mensal entra proporcional aos dias do mês dentro do período) ÷ novos assinantes; por canal, pela origem da 1ª visita de quem assinou |
+| Recebido × previsto | recebido = cobrado no mês; previsto = pagantes no início do mês × R$ 9,99 |
+| Inadimplência | cobranças recusadas sem pagamento aprovado da mesma pessoa nos 30 dias seguintes |
+| Receitas extraordinárias | pagamentos aprovados que não são de assinatura (Pix antigos, avulsos) |
+| Coorte | mês do 1º pagamento; mês k = % que tem pagamento aprovado nos 33 dias até a data do 1º pagamento + k meses |
+| Funil | contas criadas no período (etapas 3–10, até hoje); etapas 1–2 e paywall/checkout também por navegador no período. Paywall da conta = chegou à 3ª indicação ou foi direto ao checkout; checkout = histórico "pending" ou qualquer pagamento; pagamento aprovado preenche checkout/paywall de quem assinou direto |
+| Projeções | pagantes(m+1) = pagantes(m) × (1 − churn mensal de 90 dias) + novos por mês (média de 90 dias); preço fixo, sem sazonalidade |
