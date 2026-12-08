@@ -3,7 +3,7 @@ import CUR from '../_curadoria.js';
 import { json, getUser, db, rpc, canSeeCatalog, isAdmin, filmCard, notify } from '../_lib.js';
 import { CFG, RULES, validNick, validBody, validTitle, normText, topFilms, writers, commented, relevant } from '../_comunidade.js';
 
-// Comunidade Pipoca com Feijão: só para assinantes (e o dono). A conta grátis vê apenas a vitrine bloqueada do site;
+// Comunidade PCF: só para assinantes (e o dono). A conta grátis vê apenas a vitrine bloqueada do site;
 // aqui o servidor recusa qualquer leitura ou escrita de quem não assina.
 // GET                -> página inicial da comunidade (resenhas recentes, destaques e rankings com dados reais)
 // GET ?film=título   -> página do filme (resenhas, respostas e discussão); também o painel aberto embaixo do card do catálogo

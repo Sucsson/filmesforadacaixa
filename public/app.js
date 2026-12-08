@@ -1037,7 +1037,7 @@ $('pfBody').addEventListener('click', async (e) => {
 });
 $('chSubB').addEventListener('click', () => { dChat.close(); openApoio(); });
 
-// ---------- Comunidade Pipoca com Feijão (assinantes) ----------
+// ---------- Comunidade PCF (assinantes) ----------
 // Duas áreas: "Resenhas" (textos sobre um filme do catálogo) e "Discussões e pontos de vista" (fórum).
 // Rotas: #comunidade · #comunidade/discussoes[/<filme>] · #comunidade/topico/<id> · #comunidade/filme/<título> · #comunidade/autor/<apelido>
 // A conta grátis só vê a vitrine bloqueada.
@@ -1150,7 +1150,7 @@ function cDraw() {
     return;
   }
   if (k === 'discussoes') {
-    cview.innerHTML = `<div class="chead">${out}</div><div class="chero"><h2>Comunidade Pipoca com Feijão</h2></div>${tabsHTML('dis')}`
+    cview.innerHTML = `<div class="chead">${out}</div><div class="chero"><h2>Comunidade PCF</h2></div>${tabsHTML('dis')}`
       + '<p class="cintro">O fórum da comunidade: teorias, perguntas, listas, interpretações e opiniões. Pode ser sobre um filme do catálogo ou sobre cinema em geral. Responda, concorde, discorde com respeito.</p>'
       + onboardHTML(j)
       + (j.film ? `<p class="cfilter">Mostrando discussões sobre <a href="${fhash(j.film)}">${esc(ctitle(j.film))}</a> · <a href="${dhash()}">ver todas</a></p>` : '')
@@ -1161,7 +1161,7 @@ function cDraw() {
   }
   // Área de Resenhas (página inicial da comunidade)
   const filmRow = (x, extra) => `<li><a href="${fhash(x.film)}">${esc(ctitle(x.film))}</a><small>${extra(x)}</small></li>`;
-  cview.innerHTML = `<div class="chead">${out}</div><div class="chero"><h2>Comunidade Pipoca com Feijão</h2><p>A experiência continua depois dos créditos.</p>`
+  cview.innerHTML = `<div class="chead">${out}</div><div class="chero"><h2>Comunidade PCF</h2><p>A experiência continua depois dos créditos.</p>`
     + (j.me.nick ? `<p class="cmeL">Você participa como <a href="${ahash(j.me.nick)}">@${esc(j.me.nick)}</a> · ${j.me.reviews} ${pl(j.me.reviews, 'resenha', 'resenhas')} · 🔥 ${j.me.hypes} HYPAR ${pl(j.me.hypes, 'recebido', 'recebidos')}</p>` : '') + '</div>'
     + tabsHTML('res') + onboardHTML(j)
     + (canWrite(j) ? `<section class="cbox cwrite"><h3>✍️ Escreva sua resenha</h3><p class="cnote">Escolha um filme do catálogo e conte o que ele despertou em você: interpretações, sensações, cenas marcantes. Mínimo de ${j.cfg.REVIEW_MIN || 80} caracteres.</p>${editorHTML('review', { pick: true, ph: 'Comece sua resenha aqui…' })}${filmList()}</section>` : '')

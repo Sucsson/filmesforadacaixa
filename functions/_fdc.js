@@ -49,7 +49,7 @@ CRÉDITOS E CARTEIRA (só assinantes ganham créditos)
 - Créditos comprados antes (quando havia pacotes no Pix) continuam valendo normalmente.
 - Mensagens ofensivas ou obscenas: 3 avisos em 24 horas pausam o chat por 24 horas.
 
-COMUNIDADE (só assinantes, aba "Comunidade")
+COMUNIDADE PCF (só assinantes, aba "Comunidade"; o nome é "Comunidade PCF")
 - Para participar: escolher um apelido público (o e-mail nunca aparece) e aceitar as regras de convivência.
 - Resenhas (área "✍️ Resenhas"): uma por pessoa por filme do catálogo, com pelo menos ${CFG.REVIEW_MIN} caracteres; dá para editar e excluir; marque "contém spoiler" quando contar reviravoltas ou finais. Para publicar a primeira: abra a Comunidade (ou o botão 💬 no card do filme), escolha o filme e escreva com suas palavras o que ele despertou em você.
 - Uma boa resenha: conta a sua interpretação e a sensação que o filme deixou, para quem combina, sem entregar a trama (ou com o aviso de spoiler).

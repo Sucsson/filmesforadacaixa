@@ -170,6 +170,19 @@ main{max-width:none}
 .sql{list-style:none;margin:0;padding:0}.sql .sqf{display:block;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}.sqf b{font:700 15px ui-monospace,Menlo,monospace}.sqf p{margin:4px 0 8px;font-size:13px}
 .sqb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sqb button,.sqb .btn{margin:0}.sqg{font-size:12.5px;color:var(--mute)}
 .sqd{margin-top:12px;font-size:13.5px}.sqd ul{list-style:none;padding:0;margin:6px 0 0}.sqd li{display:block;border:0;padding:3px 0}
+/* 📸 Instagram */
+.iglink{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px;font-size:13px}.iglink code{background:var(--card2);padding:4px 8px;border-radius:8px;font-size:12px;word-break:break-all}.iglink button{margin:0}
+.igt{margin:18px 0 8px;font:700 16px Inter,sans-serif}.igs{font-size:12.5px;color:var(--mute);margin:4px 0}
+.ignew{display:flex;gap:8px}.ignew input{flex:1;min-width:0}.ignew button{margin:0}
+.igsug,.igtabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.igsug button,.igtabs button{margin:0;min-height:32px;padding:0 12px;font-size:12.5px}.igtabs button[aria-pressed=true]{background:var(--gold);color:#3b1a05}
+details.igp{border:1px solid var(--line);border-radius:14px;margin:0 0 8px;background:var(--card)}
+details.igp summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none}details.igp summary::-webkit-details-marker{display:none}
+details.igp summary small{flex-basis:100%;color:var(--mute);font-size:12.5px}
+.igb{padding:0 12px 12px}.igb p{margin:4px 0;font-size:13.5px}.igb label{display:block;margin:10px 0 4px;font-size:12.5px;color:var(--soft)}.igb textarea,.igb input,.igb select{width:100%;box-sizing:border-box}
+.iga{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.iga button{margin:0}
+.igrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.igh{margin:14px 0 0!important;font-weight:700}
+.igb textarea{font:14px/1.4 Inter,sans-serif;border-radius:10px;padding:8px 10px}
+.igm{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 </style></head><body><div class="shell">
 <aside class="side"><div class="brand"><b><span class="b1">Pipoca</span><em>com Feijão</em></b><span>Painel de Controle</span></div>
 <button type="button" class="mbtn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
@@ -180,6 +193,7 @@ main{max-width:none}
 <p class="ng">Dinheiro</p><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#assinaturas"><i>💳</i>Assinaturas</a><a href="#creditos"><i>🪙</i>Créditos</a>
 <p class="ng">Pessoas</p><a href="#leads"><i>👥</i>Leads</a><a href="#comunidade"><i>💬</i>Comunidade</a><a href="#chat"><i>🤖</i>Chat com IA</a>
 <p class="ng">Acervo</p><a href="#sugestoes"><i>🫘</i>Sugestões</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><a href="#vod"><i>🎞️</i>Onde assistir</a>
+<p class="ng">Conteúdo</p><a href="#instagram"><i>📸</i>Instagram</a>
 <p class="ng">Ações rápidas</p><a href="#ferramentas"><i>🎁</i>Cortesias e créditos</a></nav></div>
 </aside><div class="scrim" id="scrim" hidden></div>
 <main>
@@ -582,6 +596,62 @@ async function drawSql(msg = '') {
     if (agora >= antes) { const m2 = document.createElement('p'); m2.className = 'msg'; m2.textContent = 'Ainda não encontrei a tabela no Supabase. Confira se apareceu "Success" depois do Run e tente de novo.'; el.append(m2); } else drawAvisos(); });
   return pend.length;
 }
+// 📸 Instagram (functions/api/admin/pautas.js + functions/_pautas.js): fluxo editorial do documento-mestre (seção 35).
+// Filme → premissa → gancho → roteiro (5 partes) → spoilers a evitar → status → desempenho. A IA rascunha; você edita.
+let IG = null, IG_TAB = 'todas', IG_OPEN = new Set();
+async function drawIg(msg = '') {
+  const el = document.getElementById('igCard'); if (!el) return;
+  IG = await fetch('/api/admin/pautas', { headers: H }).then((x) => x.json()).catch(() => null);
+  igRender(msg);
+}
+function igRender(msg = '') {
+  const el = document.getElementById('igCard'), j = IG;
+  if (!j) { el.innerHTML = '<p class="msg">Não consegui carregar as pautas. Toque em ↻ Atualizar.</p>'; return; }
+  if (!j.ready) { el.innerHTML = '<p class="msg">Para guardar as pautas, rode o <b>etapa7.sql</b> no Supabase (aba <a href="#supabase">🗄️ Supabase</a>).</p>'; return; }
+  const ST = Object.fromEntries(j.status), cnt = (k) => j.pautas.filter((p) => p.status === k).length;
+  const r = j.resumo, M = (k) => r.media[k] == null ? '—' : r.media[k].toLocaleString('pt-BR');
+  const info = (f) => f ? `${f.tag ? `<p><b>${esc(f.tag)}</b></p>` : ''}${f.ese ? `<p>❓ ${esc(f.ese)}</p>` : ''}<p class="igs">${esc(f.sinopse)}</p>${f.curiosidade ? `<p>🎬 ${esc(f.curiosidade)}</p>` : ''}<p class="igs">${esc([f.pais, f.ano, f.generos].filter(Boolean).join(' · '))}${f.grau ? ' · 🫘 ' + f.grau + '/10' : ''}</p>` : '<p class="msg">Filme fora do catálogo.</p>';
+  const card = (p) => { const ro = p.roteiro || {}, mt = p.metricas || {};
+    return `<details class="igp" data-id="${p.id}"${IG_OPEN.has(p.id) ? ' open' : ''}><summary><span class="chip">${esc(ST[p.status] || p.status)}</span><b>${esc(p.film)}</b>${p.gancho ? `<small>${esc(p.gancho)}</small>` : ''}</summary>
+    <div class="igb">${info(p.info)}
+    <div class="iga"><button type="button" data-igg="${p.id}"${j.ia ? '' : ' disabled'}>✨ ${p.gancho ? 'Gerar de novo' : 'Gerar roteiro com IA'}</button><button type="button" class="sec2" data-igcp="${p.id}">📋 Copiar roteiro</button></div>
+    <label>Gancho (1ª frase)</label><input data-f="gancho" value="${esc(p.gancho || '')}" maxlength="200">
+    ${j.partes.map(([k, t]) => `<label>${esc(t)}</label><textarea data-r="${k}" rows="2">${esc(ro[k] || '')}</textarea>`).join('')}
+    <label>🚫 Spoilers a evitar</label><textarea data-f="spoilers" rows="3">${esc(p.spoilers || '')}</textarea>
+    <label>Legenda do post</label><textarea data-f="legenda" rows="3">${esc(p.legenda || '')}</textarea>
+    <div class="igrow"><div><label>Status</label><select data-f="status">${j.status.map(([k, t]) => `<option value="${k}"${p.status === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+    <div><label>Publicado em</label><input type="date" data-f="publicado_em" value="${esc(p.publicado_em || '')}"></div></div>
+    <label>Link do post</label><input data-f="post_url" placeholder="https://www.instagram.com/reel/…" value="${esc(p.post_url || '')}">
+    <p class="igh">📊 Desempenho (do Instagram Insights)</p><div class="igm">${j.metricas.map(([k, t]) => `<div><label>${esc(t)}</label><input type="number" min="0" step="any" data-m="${k}" value="${mt[k] ?? ''}"></div>`).join('')}</div>
+    <div class="iga"><button type="button" data-igs="${p.id}">💾 Salvar</button><button type="button" class="sec2" data-igx="${p.id}">Apagar pauta</button><span class="msg" data-igm="${p.id}"></span></div></div></details>`; };
+  const L = j.pautas.filter((p) => IG_TAB === 'todas' || p.status === IG_TAB);
+  el.innerHTML = `<p class="msg" style="margin-top:0">Vídeos curtos sobre premissas incomuns de filmes do catálogo, sem precisar dizer o título ("Você sabia que fizeram um filme sobre…?"). Jornada: conteúdo → perfil → link da bio → site → trilha → cadastro → indicações → assinatura. As visitas que chegam pela bio aparecem em <a href="#metricas">📈 Métricas</a>, origem Instagram.</p>
+  <div class="iglink"><span>Link da bio:</span><code>${esc(j.link)}</code><button type="button" class="sec2" id="igLink">Copiar</button></div>
+  <div class="tot"><div><b>${r.publicados}</b><span>vídeos publicados</span></div><div><b>${M('views')}</b><span>visualizações por vídeo</span></div><div><b>${M('salvos')}</b><span>salvamentos por vídeo</span></div><div><b>${M('bio')}</b><span>cliques na bio por vídeo</span></div></div>
+  ${r.melhor ? `<p class="msg">🏆 Mais visto: <b>${esc(r.melhor.film)}</b> (${Number(r.melhor.metricas.views).toLocaleString('pt-BR')} visualizações).</p>` : ''}
+  <h3 class="igt">➕ Nova pauta</h3>
+  <div class="ignew"><input id="igQ" list="igTit" placeholder="Digite o nome de um filme do catálogo"><datalist id="igTit">${j.titulos.map((t) => `<option value="${esc(t)}">`).join('')}</datalist><button type="button" id="igAdd">Criar pauta</button></div>
+  <p class="igs">Sugestões (premissa forte, Grau de Feijão alto e curiosidade de bastidores, ainda sem pauta):</p>
+  <div class="igsug">${j.sugestoes.map((f) => `<button type="button" class="sec2" data-ign="${esc(f.t)}" title="${esc(f.tag || f.ese || '')}">＋ ${esc(f.t)}</button>`).join('')}</div>
+  <h3 class="igt">🗂️ Pautas</h3>
+  <div class="igtabs">${[['todas', `Todas (${j.pautas.length})`], ...j.status.map(([k, t]) => [k, `${t} (${cnt(k)})`])].map(([k, t]) => `<button type="button" class="sec2" data-igt="${k}" aria-pressed="${IG_TAB === k}">${esc(t)}</button>`).join('')}</div>
+  ${L.length ? L.map(card).join('') : '<p class="msg">Nenhuma pauta aqui ainda.</p>'}${msg ? `<p class="msg" role="status">${esc(msg)}</p>` : ''}`;
+  const post = (body) => fetch('/api/admin/pautas', { method: 'POST', headers: H, body: JSON.stringify(body) }).then(async (x) => ({ ok: x.ok, j: await x.json().catch(() => ({})) })).catch(() => ({ ok: false, j: {} }));
+  const criar = async (film) => { const r2 = await post({ action: 'criar', film }); if (r2.ok && r2.j.pauta) IG_OPEN.add(r2.j.pauta.id); IG_TAB = 'todas'; drawIg(r2.ok ? 'Pauta criada. Toque em ✨ Gerar roteiro com IA para o primeiro rascunho.' : 'Esse título não está no catálogo.'); };
+  el.querySelector('#igLink').onclick = async (e) => { try { await navigator.clipboard.writeText(j.link); e.target.textContent = 'Copiado!'; } catch (x) {} };
+  el.querySelector('#igAdd').onclick = () => { const t = el.querySelector('#igQ').value.trim(); if (t) criar(t); };
+  el.querySelectorAll('[data-ign]').forEach((b) => b.onclick = () => criar(b.dataset.ign));
+  el.querySelectorAll('[data-igt]').forEach((b) => b.onclick = () => { IG_TAB = b.dataset.igt; igRender(); });
+  el.querySelectorAll('details.igp').forEach((d) => d.addEventListener('toggle', () => { const id = +d.dataset.id; if (d.open) IG_OPEN.add(id); else IG_OPEN.delete(id); }));
+  const box = (id) => el.querySelector(`details.igp[data-id="${id}"]`);
+  const fields = (id) => { const d = box(id), o = { action: 'salvar', id, roteiro: {}, metricas: {} };
+    d.querySelectorAll('[data-f]').forEach((x) => { o[x.dataset.f] = x.value; }); d.querySelectorAll('[data-r]').forEach((x) => { o.roteiro[x.dataset.r] = x.value; }); d.querySelectorAll('[data-m]').forEach((x) => { o.metricas[x.dataset.m] = x.value; }); return o; };
+  el.querySelectorAll('[data-igs]').forEach((b) => b.onclick = async () => { const id = +b.dataset.igs, m = el.querySelector(`[data-igm="${id}"]`); b.disabled = true; m.textContent = 'Salvando…'; const r2 = await post(fields(id)); b.disabled = false; if (r2.ok) drawIg('Pauta salva.'); else m.textContent = r2.j.error === 'dados' ? 'Confira o link do post (precisa ser do instagram.com) e a data.' : 'Não consegui salvar. Tente de novo.'; });
+  el.querySelectorAll('[data-igg]').forEach((b) => b.onclick = async () => { const id = +b.dataset.igg, m = el.querySelector(`[data-igm="${id}"]`); b.disabled = true; b.textContent = 'A IA está escrevendo… (até 30 s)'; const r2 = await post({ action: 'gerar', id }); IG_OPEN.add(id); if (r2.ok) drawIg('Roteiro gerado. Revise antes de gravar: a IA não diz o título nem conta spoilers, mas confira.'); else { b.disabled = false; b.textContent = '✨ Tentar de novo'; m.textContent = 'A IA não respondeu agora. Tente de novo.'; } });
+  el.querySelectorAll('[data-igcp]').forEach((b) => b.onclick = async () => { const d = box(b.dataset.igcp); const txt = [...d.querySelectorAll('[data-r]')].map((x, i) => `${j.partes[i][1]}\n${x.value}`).join('\n\n') + '\n\nLEGENDA\n' + d.querySelector('[data-f="legenda"]').value;
+    try { await navigator.clipboard.writeText(txt); b.textContent = '✓ Copiado'; } catch (x) { b.textContent = 'Não deu para copiar'; } });
+  el.querySelectorAll('[data-igx]').forEach((b) => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Toque de novo para apagar'; return; } await post({ action: 'apagar', id: +b.dataset.igx }); IG_OPEN.delete(+b.dataset.igx); drawIg('Pauta apagada.'); });
+}
 // Grau de Feijão (functions/api/admin/feijao.js): a IA propôs uma nota de 1 a 10 para cada filme; só a nota publicada aparece no site.
 let GR = null, GR_TAB = 'rev', GR_Q = ''; const GR_DIRTY = new Map();
 async function drawGrau(reload = true) {
@@ -757,6 +827,7 @@ async function load(openGift = false) {
   <section class="sec s-vod" id="vod"><div class="sech"><h2>Onde assistir</h2><span>cobertura do mapa VOD no Brasil</span></div><div class="card" id="vodCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec s-sug" id="sugestoes"><div class="sech"><h2>Sugestões</h2><span>sugestões dos usuários e filmes que você inclui</span></div><div class="card" id="sugCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec s-grau" id="grau"><div class="sech"><h2>Grau de Feijão</h2><span>a IA propôs, você revisa e publica</span></div><div class="card" id="grauCard"><p class="msg">Carregando…</p></div></section>
+  <section class="sec" id="instagram"><div class="sech"><h2>📸 Instagram</h2><span>pautas de vídeos sobre premissas do catálogo</span></div><div class="card" id="igCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec s-tools" id="ferramentas"><div class="sech"><h2>Cortesias e créditos</h2><span>ações rápidas</span></div><div class="grid2">
   <div class="card"><h2>🎁 Dar cortesia</h2>
   <p class="msg">Libere o acervo completo sem cobrança: um presente, um prêmio de sorteio ou para resolver algum problema de pagamento. O acesso acaba sozinho na data escolhida, sem cobrar nada. A pessoa entra no site com este e-mail.</p>
@@ -770,7 +841,7 @@ async function load(openGift = false) {
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawSql(); drawMet(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawAvisos(); drawSql(); drawIg(); drawMet(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';

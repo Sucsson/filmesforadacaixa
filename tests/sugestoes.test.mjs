@@ -162,7 +162,7 @@ ok(/data-sugerir[\s\S]*Sugira um filme/.test(IDX) && /id="dSug"/.test(IDX) && /i
 ok(/Não está no acervo\? Sugira/.test(APP) && /askLogin\('sugerir'\)/.test(APP), 'busca sem resultado oferece sugerir; sem login pede para entrar');
 ok(/href="#sugestoes"/.test(ADM) && /id="sugCard"/.test(ADM) && /Gerar card/.test(ADM) && /Adicionar ao catálogo/.test(ADM) && /drawSug\(\)/.test(ADM), 'Painel: seção Sugestões com Gerar card e Adicionar ao catálogo');
 ok(!/id="addFilm"/.test(ADM) && /class="nva" data-addfilm><i>➕<\/i>Adicionar filme/.test(ADM) && /id="afT"/.test(ADM) && /id="afY"/.test(ADM) && /action: 'criar'/.test(ADM) && !/id="afO"/.test(ADM), 'Painel: "Adicionar filme" só no menu e formulário (nome e ano) para incluir por conta própria');
-ok(/id="menuBtn"[^>]*aria-label="Abrir menu"/.test(ADM) && /class="drawer" id="drawer"/.test(ADM) && (ADM.match(/<p class="ng">/g) || []).length === 5 && /data-addfilm/.test(ADM) && /e.key === 'Escape'/.test(ADM), 'Painel: menu ☰ abre a gaveta vertical com as seções em grupos');
+ok(/id="menuBtn"[^>]*aria-label="Abrir menu"/.test(ADM) && /class="drawer" id="drawer"/.test(ADM) && (ADM.match(/<p class="ng">/g) || []).length === 6 && /data-addfilm/.test(ADM) && /e.key === 'Escape'/.test(ADM), 'Painel: menu ☰ abre a gaveta vertical com as seções em grupos');
 ok(/Card adicionado!/.test(ADM) && /toast\(`✅ Card adicionado/.test(ADM), 'Painel: aviso "Card adicionado" depois de incluir');
 ok(/href="\/" id="backSite"[^>]*>← Voltar ao site/.test(ADM), 'Painel: botão "Voltar ao site"');
 ok(/data-addo/.test(ADM) && /Outra plataforma/.test(ADM) && /querySelectorAll\('\.orow'\)/.test(ADM), 'Painel: mais de uma plataforma por filme (＋ Outra plataforma)');
