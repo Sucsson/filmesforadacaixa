@@ -1,11 +1,12 @@
-import { json, getUser, isAdmin, db, upsertSub, getSub, lower } from '../../_lib.js';
+import { json, getUser, isAdmin, isAdminEmail, db, upsertSub, getSub, lower } from '../../_lib.js';
 // Painel do dono: lista as assinaturas e permite liberar dias manualmente
 // (por exemplo, para quem assinou pelo Pix antes da mudança).
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!isAdmin(user, env)) return json({ error: 'proibido' }, 403);
   const rows = await db(env, 'subscriptions?select=*&order=until.desc.nullslast');
-  return json(rows || []);
+  // owner: conta do dono/desenvolvedor (testes). Os indicadores do Painel não a contam, como já acontece em Leads.
+  return json((rows || []).map((r) => (isAdminEmail(r.email, env) ? { ...r, owner: true } : r)));
 };
 export const onRequestPost = async ({ request, env }) => {
   const user = await getUser(request, env);

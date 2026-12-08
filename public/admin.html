@@ -183,6 +183,7 @@ details.igp summary small{flex-basis:100%;color:var(--mute);font-size:12.5px}
 .igrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.igh{margin:14px 0 0!important;font-weight:700}
 .igb textarea{font:14px/1.4 Inter,sans-serif;border-radius:10px;padding:8px 10px}
 .igm{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.lsep{align-self:center;font-size:12px;color:var(--mute);margin:0 2px 0 8px}
 </style></head><body><div class="shell">
 <aside class="side"><div class="brand"><b><span class="b1">Pipoca</span><em>com Feijão</em></b><span>Painel de Controle</span></div>
 <button type="button" class="mbtn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
@@ -335,7 +336,7 @@ function drawLeads(L, st = {}) {
   const segB = (k, t) => `<button data-f="${k}" class="${f === k ? 'on' : ''}">${t} (${cnt[k]})</button>`;
   el.innerHTML = `<h2>Cadastros</h2>
   <div class="tot"><div><b>${cnt.all}</b><span>cadastrados</span></div><div><b>${novos}</b><span>novos este mês</span></div><div><b>${cnt.sub}</b><span>assinantes ativos</span></div><div><b>${cnt.free}</b><span>contas grátis</span></div></div>
-  <div class="seg sk lf">${segB('all', 'Todos')}${segB('sub', 'Assinantes')}${segB('gift', 'Cortesias')}${segB('free', 'Grátis')}${segB('unc', 'Não confirmaram')}${segB('mkt', '📩 Aceitam e-mails')}</div>
+  <div class="seg sk lf">${segB('all', 'Todos')}${segB('sub', 'Assinantes')}${segB('gift', 'Cortesias')}${segB('free', 'Grátis')}<span class="lsep">filtros:</span>${segB('unc', 'Não confirmaram')}${segB('mkt', '📩 Aceitam e-mails')}</div><p class="msg" style="margin:4px 0 0">Assinantes + Cortesias + Grátis = Todos. "Não confirmaram" e "Aceitam e-mails" são recortes dentro desses grupos (não somam).</p>
   <input id="lq" type="search" placeholder="Buscar e-mail…" value="${esc(st.q || '')}" style="margin:0 0 8px">
   ${R.length ? '<ul>' + R.slice(0, lim).map((x) => `<li><div class="e">${esc(x.email)}${x.marketing ? ' <span title="Aceita receber novidades por e-mail">📩</span>' : ''}<small>cadastro ${d(x.created_at)} · último acesso ${d(x.last_sign_in_at)}${x.used ? ' · usou ' + x.used + ' de 3 grátis' : ''}${x.sub && !x.sub.active ? (x.sub.why ? '<br><span class="why">💳 Assinatura: ' + esc(x.sub.why) + '</span>' : ' · assinatura ' + esc(STATUS[x.sub.status] || x.sub.status)) : ''}${x.chat ? ' · ' + x.chat + ' perguntas do chat' : ''}${x.abuse ? '<br><span class="why">⚠️ ' + x.abuse + (x.abuse === 1 ? ' alerta' : ' alertas') + ' de mensagem abusiva no chat</span>' : ''}</small></div>${chip(x)}</li>`).join('') + '</ul>' : '<p class="msg">Nenhum cadastro com esse filtro.</p>'}
   ${R.length > lim ? '<button id="lmore" class="lmore">Ver mais (' + (R.length - lim) + ')</button>' : ''}
@@ -813,7 +814,8 @@ async function load(openGift = false) {
   const px = []; // compras no Pix encerradas: não aparecem mais no painel (o histórico continua guardado no banco)
   const [cr, ch, ld] = await Promise.all(['charges?debug=1', 'chat', 'leads'].map((k) => fetch('/api/admin/' + k, { headers: H }).then((x) => (x.ok ? x.json() : [])).catch(() => [])));
   const cx = Array.isArray(cr) ? cr : (cr.charges || []); window.__cerr = (cr && cr.errors) || [];
-  const act = rows.filter((x) => x.until && new Date(x.until) > now);
+  // Indicadores sem as contas do dono (testes), igual à lista de Leads (auditoria do painel, 08/12/2026).
+  const act = rows.filter((x) => x.until && new Date(x.until) > now && !x.owner);
   const soon = act.filter((x) => new Date(x.until) - now <= 5 * 864e5);
   const buyers = px.filter((o) => o.credited || o.status === 'approved').length;
   const gifts = act.filter((x) => x.status === 'manual');
@@ -821,7 +823,7 @@ async function load(openGift = false) {
   const gross = [...okPix, ...okCx].reduce((a, o) => a + Number(o.amount || 0), 0);
   const netAll = [...okPix, ...okCx].reduce((a, o) => a + Number(o.net != null ? o.net : o.amount || 0), 0);
   const paying = act.filter((x) => x.status === 'authorized'), L = Array.isArray(ld) ? ld : [], curM = mkey(new Date().toISOString());
-  const novos = L.filter((x) => mkey(x.created_at) === curM).length, conv = L.length ? (paying.length / L.length) * 100 : 0;
+  const novos = L.filter((x) => mkey(x.created_at) === curM).length, conv = L.length ? (L.filter((x) => x.sub && x.sub.active && x.sub.status !== 'manual').length / L.length) * 100 : 0; // pagantes com conta ÷ cadastros (mesma população)
   const kpi = (icon, k, v, d, c, hl) => `<div class="kpi${hl ? ' hl' : ''}" style="--c:${c}"><div class="k"><i>${icon}</i>${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
   app.innerHTML = `<section class="sec" id="avisos"><div class="sech"><h2>🔔 Avisos</h2><span>o que precisa de você e as novidades</span></div><div class="card" id="avCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="supabase"><div class="sech"><h2>🗄️ Supabase</h2><span>arquivos para copiar do GitHub e colar no SQL Editor</span></div><div class="card" id="sqlCard"><p class="msg">Carregando…</p></div></section>
