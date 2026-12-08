@@ -27,6 +27,9 @@ export const onRequestPost = async ({ request, env }) => {
   if (n(b.mensal) > 0) { // crédito do plano que renova todo mês + créditos comprados que restam hoje
     if (!(n(b.mensal) <= 100000) || !(n(b.dia) >= 1 && n(b.dia) <= 31) || !(n(b.comprado) >= 0)) return json({ error: 'valor' }, 400);
     x = { mensal: n(b.mensal), dia: n(b.dia), comprado: n(b.comprado) };
+  } else if (b.mensal != null && n(b.mensal) === 0) { // saiu do Max: sem crédito mensal, vale só o comprado (saldo de hoje)
+    if (!(n(b.comprado) > 0)) return json({ error: 'valor' }, 400);
+    x = { usd: n(b.comprado) };
   } else {
     if (!(n(b.usd) > 0) || n(b.usd) > 100000) return json({ error: 'valor' }, 400);
     x = { usd: n(b.usd) };
