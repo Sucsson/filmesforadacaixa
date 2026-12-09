@@ -12,19 +12,20 @@ export const REWARDS = {
   HYPE_AT: 10,
   REVIEW_HOLD_H: 24,
   REFERRAL_MAX_MONTH: 20, // teto de recompensas por indicação por pessoa por mês (acima disso, o dono revisa)
-  MIGRACAO: 5,        // renovou pelo botão da migração para a conta do CNPJ no plano ANUAL (uma vez por pessoa; André, 09/12/2026)
+  ANUAL: 10,          // escolheu o plano ANUAL: +10 além do presente de assinante (uma vez por pessoa; André, 09/12/2026)
 };
 
 // O que a plataforma divulga (a recompensa por HYPAR fica de fora de propósito).
 export const PUBLIC_RULES = [
   { k: 'presente', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` },
+  { k: 'anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos extras ao assinar (${REWARDS.GIFT + REWARDS.ANUAL} no total com o presente)` },
   { k: 'resenha', t: `✍️ Sua primeira resenha na comunidade: +${REWARDS.FIRST_REVIEW} créditos` },
   { k: 'indicacao', t: `🤝 Cada amigo que assinar pelo seu link: +${REWARDS.REFERRAL} créditos, quando o 1º pagamento dele for confirmado` },
 ];
 
 export const LABELS = {
   saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
-  indicacao: 'Amigo indicado assinou', migracao: 'Renovou na conta nova', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix (antiga)', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
+  indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix (antiga)', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
 };
 
 const E = encodeURIComponent;
@@ -129,11 +130,9 @@ export async function wallet(env, email) {
   };
 }
 
-// Migração para a conta do CNPJ: quem renova pelo botão "Renove sua assinatura" escolhendo o plano ANUAL ganha
-// REWARDS.MIGRACAO créditos (decisão do André, 09/12/2026). Só vale para a assinatura criada pelo botão
-// (evento checkout_migracao "email|id|anual") e só uma vez por pessoa (chave 'migracao' no histórico).
-export async function rewardMigration(env, email, preapprovalId) {
-  const ev = await db(env, `events?kind=eq.checkout_migracao&detail=eq.${E(email + '|' + preapprovalId + '|anual')}&select=id&limit=1`).catch(() => []);
-  if (!(ev && ev[0])) return -1;
-  return rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.MIGRACAO, p_kind: 'migracao', p_key: 'migracao', p_note: 'Presente por renovar no plano Anual na conta nova', p_seen: false }).catch(() => -1);
+// Plano Anual: +REWARDS.ANUAL créditos, uma vez por pessoa (chave 'anual'), quando a assinatura anual é autorizada.
+// Vale para novos assinantes (somam com o presente de assinante: 20 no total) e para os fundadores que renovam no Anual
+// pelo botão da migração (esses já tinham recebido o presente antes: ganham os +10).
+export async function rewardAnnual(env, email) {
+  return rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.ANUAL, p_kind: 'anual', p_key: 'anual', p_note: 'Bônus por escolher o plano Anual', p_seen: false }).catch(() => -1);
 }

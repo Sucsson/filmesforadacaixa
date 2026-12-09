@@ -375,15 +375,15 @@ export async function syncPreapproval(env, id) {
   // não pode derrubar nem trocar a assinatura atual. Só uma assinatura nova autorizada pode substituir a registrada.
   if (prev && prev.preapproval_id && prev.preapproval_id !== p.id && p.status !== 'authorized') return p;
   const pl = planoDoPreapproval(p);
+  // Plano Anual autorizado: +10 créditos, uma vez por pessoa. Import dinâmico: _creditos.js importa este arquivo.
+  const bonusAnual = p.status === 'authorized' && pl.plano === 'anual' ? await import('./_creditos.js').then((m) => m.rewardAnnual(env, email)).catch(() => -1) : -1;
   // Assinatura nova autorizada enquanto a anterior continuava ativa (ex.: migração para a conta do CNPJ, troca de plano):
   // o site CANCELA a anterior sozinho, para não cobrar duas vezes. O acesso já pago continua (a data nunca encolhe).
   if (p.status === 'authorized' && prev && prev.preapproval_id && prev.preapproval_id !== p.id && prev.status === 'authorized') {
     const v = `R$ ${pl.valor.toFixed(2).replace('.', ',')}`;
     try {
       await mp(env, `/preapproval/${encodeURIComponent(prev.preapproval_id)}`, { method: 'PUT', body: { status: 'cancelled' } });
-      // Renovou pelo botão da migração no plano Anual: +5 créditos (uma vez). Import dinâmico: _creditos.js importa este arquivo.
-      const bonus = await import('./_creditos.js').then((m) => m.rewardMigration(env, email, p.id)).catch(() => -1);
-      await notify(env, 'assinatura_trocada', `Assinatura trocada: ${email}`, [`${email} ativou uma assinatura nova (plano ${NOME_PLANO[pl.plano]}, ${v}). A anterior (${prev.preapproval_id}) foi cancelada automaticamente para não cobrar duas vezes.`, ...(bonus >= 0 ? ['Ganhou 5 créditos por renovar no plano Anual pelo botão.'] : [])]).catch(() => {});
+      await notify(env, 'assinatura_trocada', `Assinatura trocada: ${email}`, [`${email} ativou uma assinatura nova (plano ${NOME_PLANO[pl.plano]}, ${v}). A anterior (${prev.preapproval_id}) foi cancelada automaticamente para não cobrar duas vezes.`, ...(bonusAnual >= 0 ? ['Ganhou os 10 créditos do plano Anual.'] : [])]).catch(() => {});
     } catch (e) {
       await notify(env, 'cobranca_duplicada', `Atenção: ${email} tem duas assinaturas ativas`, [`${email} ativou uma assinatura nova (plano ${NOME_PLANO[pl.plano]}, ${v}), mas o site não conseguiu cancelar a anterior (${prev.preapproval_id}). Cancele-a no Mercado Pago para não cobrar duas vezes.`, String(e.message || e).slice(0, 160)], 'erro').catch(() => {});
     }
@@ -398,7 +398,7 @@ export async function syncPreapproval(env, id) {
   // Primeira vez que a assinatura fica ativa: manda o e-mail de boas-vindas com o link de acesso.
   if (p.status === 'authorized' && (!prev || prev.status !== 'authorized')) {
     await sendWelcome(env, email);
-    await notify(env, 'assinatura_nova', `Nova assinatura: ${email}`, [`${email} assinou o acervo completo no cartão: plano ${NOME_PLANO[pl.plano]}, R$ ${pl.valor.toFixed(2).replace('.', ',')}${pl.meses >= 12 ? ' por ano' : ' por mês'}.`]);
+    await notify(env, 'assinatura_nova', `Nova assinatura: ${email}`, [`${email} assinou o acervo completo no cartão: plano ${NOME_PLANO[pl.plano]}, R$ ${pl.valor.toFixed(2).replace('.', ',')}${pl.meses >= 12 ? ' por ano' : ' por mês'}.`, ...(bonusAnual >= 0 ? ['Ganhou os 10 créditos do plano Anual.'] : [])]);
   } else if (prev && prev.status !== p.status && ['cancelled', 'paused'].includes(p.status)) {
     await notify(env, 'assinatura_' + p.status, `Assinatura ${p.status === 'cancelled' ? 'cancelada' : 'pausada'}: ${email}`,
       [`A assinatura de ${email} foi ${p.status === 'cancelled' ? 'cancelada' : 'pausada'}. O acesso continua até ${prev.until ? new Date(prev.until).toLocaleDateString('pt-BR') : 'o fim do período pago'}.`]);

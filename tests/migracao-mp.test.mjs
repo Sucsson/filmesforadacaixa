@@ -74,12 +74,11 @@ ok(s.preapproval_id === novaA.id && s.status === 'authorized', 'a assinatura do 
 ok(CONTAS.ANTIGA.get('OLD1').status === 'cancelled' && PUTS.some(([t, id]) => t === 'ANTIGA' && id === 'OLD1'), 'a assinatura antiga (conta do CPF) é cancelada automaticamente: sem cobrança dupla');
 ok(new Date(s.until) >= new Date(ateAntes), 'o acesso já pago não encolhe');
 ok(T.events.some((e) => e.kind === 'assinatura_trocada'), 'dono avisado da troca');
-ok((T.credit_ledger || []).filter((x) => x.email === 'fund@ex.com' && x.kind === 'migracao').reduce((a, x) => a + x.delta, 0) === 5, 'renovou pelo botão no Anual: ganha +5 créditos');
+const cred = (e) => (T.credit_ledger || []).filter((x) => x.email === e && x.kind === 'anual').reduce((a, x) => a + x.delta, 0);
+ok(cred('fund@ex.com') === 10, 'fundador que renova no Anual ganha +10 créditos (as boas-vindas ele já tinha)');
 const cr = await import(R + '/_creditos.js');
-ok(await cr.rewardMigration(env, 'fund@ex.com', novaA.id) === -1 && T.credit_ledger.filter((x) => x.kind === 'migracao').length === 1, 'os +5 créditos da renovação são dados uma vez só');
-T.events.push({ kind: 'checkout_migracao', detail: 'outro@ex.com|NX|fundador' });
-ok(await cr.rewardMigration(env, 'outro@ex.com', 'NX') === -1, 'renovou no Mensal de fundador: sem os +5 créditos (só no Anual)');
-ok(await cr.rewardMigration(env, 'semjanela@ex.com', 'NY') === -1, 'assinatura que não veio do botão de renovação: sem créditos');
+ok(await cr.rewardAnnual(env, 'fund@ex.com') === -1 && cred('fund@ex.com') === 10, 'os +10 do Anual são dados uma vez só');
+ok(cr.REWARDS.ANUAL === 10 && cr.PUBLIC_RULES.some((x) => x.k === 'anual' && /\+10 créditos extras.*20 no total/.test(x.t)), 'regra pública: +10 no Anual, 20 no total com o presente');
 r = await me.onRequestGet({ request: req(null, 'tokF', 'GET'), env }); j = await r.json();
 ok(!j.migrar, 'depois de migrado, o aviso some');
 
@@ -98,9 +97,17 @@ ok((await hook.onRequestPost({ request: await hreq('segnova'), env })).status ==
 ok((await hook.onRequestPost({ request: await hreq('segantiga'), env })).status === 200, 'aviso assinado pela conta antiga: aceito');
 ok((await hook.onRequestPost({ request: await hreq('outro'), env })).status === 401, 'aviso com assinatura falsa: recusado');
 
+// 7b. Novos assinantes: Anual ganha +10; Mensal não
+CONTAS.NOVA.set('NA1', { id: 'NA1', status: 'authorized', external_reference: 'anual@ex.com', payer_email: 'anual@ex.com', next_payment_date: iso(Date.now() + 365 * D), auto_recurring: { frequency: 12, frequency_type: 'months', transaction_amount: 99.9 } });
+CONTAS.NOVA.set('NM1', { id: 'NM1', status: 'authorized', external_reference: 'mensal@ex.com', payer_email: 'mensal@ex.com', next_payment_date: iso(Date.now() + 30 * D), auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: 12.9 } });
+await lib.syncPreapproval(env, 'NA1'); await lib.syncPreapproval(env, 'NM1'); await lib.syncPreapproval(env, 'NA1');
+ok(cred('anual@ex.com') === 10, 'novo assinante no Anual ganha +10 créditos (além dos 10 de boas-vindas), uma vez só');
+ok(cred('mensal@ex.com') === 0, 'novo assinante no Mensal não ganha o bônus do Anual');
+
 // 8. Telas
 const H = fs.readFileSync(P + '/index.html', 'utf8'), A = fs.readFileSync(P + '/app.js', 'utf8');
 ok(/class="pl pl-fund" hidden><input type="radio" name="plano" value="fundador">/.test(H) && /id="migNota" hidden/.test(H) && /class="pl pl-mensal"/.test(H), 'janela: plano de fundador escondido por padrão e aviso de renovação');
 ok(/ME\.migrar \? '<button type="button" class="qmig"/.test(A) && /openApoio\(false, ME\.migrar\)/.test(A) && /Nada é cobrado agora:/.test(A), 'assinante a migrar vê o botão de renovação, sem cobrança agora');
-ok(/🎁 \+5 créditos<small>no plano Anual/.test(A) && /class="plt plg" hidden>🎁 \+5 créditos/.test(H) && /Escolhendo o Anual, você ganha \+5 créditos/.test(A) && /@keyframes qmPulse/.test(H), 'botão chamativo com o presente de +5 créditos no Anual');
+ok(/🎁 \+10 créditos<small>no plano Anual/.test(A) && /class="plt plg">🎁 20 créditos/.test(H) && /Escolhendo o Anual, você ganha \+10 créditos/.test(A) && /@keyframes qmPulse/.test(H), 'botão chamativo do fundador com +10 créditos no Anual');
+ok(/No Anual: 20 créditos no chat<\/b> \(10 de boas-vindas \+ 10 pela escolha do Anual\)/.test(H) && /MIG \? '🎁 \+10 créditos' : '🎁 20 créditos'/.test(A), 'janela anuncia 20 créditos no Anual (10 + 10); para fundador, +10');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);
