@@ -284,3 +284,6 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - `POST /api/curador {modo}`: gasta 1 crédito (`use_chat_credit`), a IA (haiku, catálogo em cache) escolhe 1 filme pelo gosto (conversas, avaliações, Meu Perfil Cinematográfico, histórico) e pelo modo (pipoca/feijão); não repete filmes já sorteados assim (events `sorteio_gosto`). IA fora → crédito devolvido (502); IA repetiu → outro filme e crédito devolvido; sem crédito → 402 com botão da Carteira.
 - Card sem texto de explicação: borda e destaque na cor do modo (`.pick.gosto.g-poca` amarelo / `.g-jao` marrom) + mascote no topo. Tema guardado em `fdc:pickg`; sorteio normal ou fechar volta ao card padrão.
 - Testes: tests/sorteio-gosto.test.mjs.
+
+### Carteira: "Como ganhar créditos" em blocos (09/12/2026)
+- Cada forma de ganhar vira um bloco compacto (ícone, +valor, texto curto), 2 por linha no celular, para reduzir a rolagem. `PUBLIC_RULES` ganhou `i`, `v`, `s` (o `t` completo segue como dica/title).

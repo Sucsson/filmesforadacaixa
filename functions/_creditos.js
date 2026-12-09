@@ -29,11 +29,11 @@ export const REWARDS = {
 
 // O que a plataforma divulga (a recompensa por HYPAR fica de fora de propósito).
 export const PUBLIC_RULES = [
-  { k: 'presente', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` },
-  { k: 'anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos extras ao assinar (${REWARDS.GIFT + REWARDS.ANUAL} no total com o presente)` },
-  { k: 'resenha', t: `✍️ Sua primeira resenha na comunidade: +${REWARDS.FIRST_REVIEW} créditos` },
-  { k: 'discussao', t: `💬 Cada discussão sua que receber comentários de ${REWARDS.DISCUSSION_PEOPLE} pessoas diferentes: +${REWARDS.DISCUSSION} créditos` },
-  { k: 'indicacao', t: `🤝 Cada amigo que assinar pelo seu link: +${REWARDS.REFERRAL} créditos, quando o 1º pagamento dele for confirmado` },
+  { k: 'presente', i: '🎁', v: REWARDS.GIFT, s: 'Ao assinar', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` },
+  { k: 'anual', i: '📅', v: REWARDS.ANUAL, s: 'Extras no plano Anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos extras ao assinar (${REWARDS.GIFT + REWARDS.ANUAL} no total com o presente)` },
+  { k: 'resenha', i: '✍️', v: REWARDS.FIRST_REVIEW, s: 'Sua 1ª resenha', t: `✍️ Sua primeira resenha na comunidade: +${REWARDS.FIRST_REVIEW} créditos` },
+  { k: 'discussao', i: '💬', v: REWARDS.DISCUSSION, s: `Discussão sua com ${REWARDS.DISCUSSION_PEOPLE} pessoas comentando`, t: `💬 Cada discussão sua que receber comentários de ${REWARDS.DISCUSSION_PEOPLE} pessoas diferentes: +${REWARDS.DISCUSSION} créditos` },
+  { k: 'indicacao', i: '🤝', v: REWARDS.REFERRAL, s: 'Amigo que assinar pelo seu link', t: `🤝 Cada amigo que assinar pelo seu link: +${REWARDS.REFERRAL} créditos, quando o 1º pagamento dele for confirmado` },
 ];
 
 export const LABELS = {
