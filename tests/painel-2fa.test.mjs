@@ -129,4 +129,5 @@ r = await post({ acao: 'remover', id: CRED }); ok(r.s === 401, 'remover sem fich
 const A = fs.readFileSync(new URL('../public/admin.html', import.meta.url), 'utf8');
 ok(/if \(P2ST\.j\.protegido && !P2ST\.j\.sessao\) \{ P2\.clear\(\); await p2trava\(\); \}/.test(A) && A.indexOf('await p2trava()') < A.lastIndexOf('\nload();'), 'Painel pede a passkey antes de carregar os dados');
 ok(/'pcf:painel2fa'/.test(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8')) && /H\['x-painel'\] = t/.test(A) && /j\.error === '2fa'/.test(A) && /id="seguranca"/.test(A) && /Proteger o Painel com passkey/.test(A) && /PAINEL_2FA_DESLIGADO/.test(A), 'ficha em todas as chamadas, volta à trava quando vence, seção 🔐 Segurança com convite e último recurso');
+ok(/id="painelSair"[^>]*>🚪 Sair</.test(A) && /'pcf:painel2fa', 'fdc:me'[^\n]*\n\s*try \{ await sb\.auth\.signOut\(\{ scope: 'local' \}\)/.test(A) && /location\.replace\('\/'\)/.test(A), 'botão Sair no Painel: apaga a liberação da passkey, encerra a sessão e volta ao site');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);
