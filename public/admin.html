@@ -998,7 +998,7 @@ async function drawColeta() {
     </div>`;
   el.querySelectorAll('[data-cd]').forEach((b) => b.onclick = () => { COL_D = +b.dataset.cd; drawColeta(); });
   // Histórico de cortesias (em Cortesias e créditos)
-  if (gl) gl.innerHTML = (j.courtesies || []).length ? '<h2 style="margin-top:14px">Histórico de cortesias</h2><ul>' + j.courtesies.map((c) => { const on = c.until && new Date(c.until) > Date.now() + (window.__skew || 0);
+  if (gl) gl.innerHTML = (j.courtesies || []).length ? '<h2 style="margin-top:14px">Histórico de cortesias</h2><ul>' + j.courtesies.map((c) => { const on = c.until && new Date(c.until) > Date.now() + ((typeof window !== 'undefined' && window.__skew) || 0);
     return `<li><div class="e">${esc(c.email)}<small>dada em ${dt(c.granted_at)}${c.granted_by ? ' por ' + esc(c.granted_by) : ''} · até ${dt(c.until)}${c.reason ? ' · ' + esc(c.reason) : ''}</small></div><span class="chip ${on ? 'ok' : 'off'}">${on ? 'Ativa' : 'Expirada'}</span></li>`; }).join('') + '</ul>' : '';
 }
 // Mapa "Onde assistir" (VOD): cobertura, plataformas e fila de conferência (functions/_vod.js).
