@@ -1,13 +1,41 @@
-import { json, getUser, mp, db, getCredits, creditPixPayment, chatStatus } from '../_lib.js';
-// Compras no Pix ENCERRADAS: indicações avulsas na Etapa 1, pacotes de créditos do chat na Etapa 3B.
-// Os créditos agora são conquistados (functions/_creditos.js). O POST responde 410 para qualquer compra.
-// GET ?id=: confere se um Pix foi pago e credita (vale também para Pix de indicações gerados antes do encerramento).
+import { json, getUser, mp, db, getCredits, creditPixPayment, chatStatus, isAdmin, canSeeCatalog, lower } from '../_lib.js';
+import { PACOTES, vendaAtiva } from '../_creditos.js';
+// Compras no Pix: indicações avulsas seguem encerradas (Etapa 1). Pacotes de créditos do chat RELIGADOS em 09/12/2026,
+// só para assinantes (functions/_creditos.js: PACOTES). POST { kind: 'chat', pacote: 'c10' | 'c40' } -> Pix (QR e copia e cola).
+// GET ?id=: confere se um Pix foi pago e credita (o aviso do Mercado Pago também credita, pelo webhook).
+
+const brData = (t) => { const d = new Date(t - 3 * 3600e3); return d.toISOString().replace('Z', '-03:00'); }; // horário de Brasília
 
 export const onRequestPost = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!user) return json({ error: 'login' }, 401);
   const body = await request.json().catch(() => ({}));
-  return json({ error: 'encerrado', msg: body.kind === 'chat' ? 'A compra de créditos foi encerrada. Seus créditos são conquistados aqui dentro: veja como na sua carteira.' : 'A compra de indicações foi encerrada. Assine para ter indicações ilimitadas.' }, 410);
+  if (body.kind !== 'chat') return json({ error: 'encerrado', msg: 'A compra de indicações foi encerrada. Assine para ter indicações ilimitadas.' }, 410);
+  if (!vendaAtiva(env)) return json({ error: 'encerrado', msg: 'A venda de créditos está pausada. Seus créditos também são conquistados aqui dentro: veja como na sua carteira.' }, 410);
+  const pk = PACOTES[body.pacote];
+  if (!pk) return json({ error: 'pacote', msg: 'Pacote inválido.' }, 400);
+  if (isAdmin(user, env)) return json({ error: 'dono', msg: 'A conta do dono já tem o chat sem limite.' }, 403);
+  if (!(await canSeeCatalog(user, env))) return json({ error: 'assinante', msg: 'A compra de créditos é para assinantes.' }, 403);
+  const email = lower(user.email);
+  try {
+    // Trava contra excesso: no máximo 3 Pix em aberto na última meia hora
+    const desde = new Date(Date.now() - 30 * 60e3).toISOString();
+    const abertos = (await db(env, `pix_orders?email=eq.${encodeURIComponent(email)}&credited=eq.false&created_at=gte.${encodeURIComponent(desde)}&select=id`).catch(() => [])) || [];
+    if (abertos.length >= 3) return json({ error: 'limite', msg: 'Você já tem Pix em aberto. Pague um deles ou espere alguns minutos.' }, 429);
+    const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
+    const pay = await mp(env, '/v1/payments', { method: 'POST', headers: { 'X-Idempotency-Key': crypto.randomUUID() }, body: {
+      transaction_amount: pk.valor, description: `Pipoca com Feijão: ${pk.qty} créditos do chat`, payment_method_id: 'pix',
+      payer: { email }, external_reference: `chat:${pk.id}:${email}`, notification_url: `${site}/api/mp-webhook`,
+      date_of_expiration: brData(Date.now() + 30 * 60e3),
+    } });
+    const td = (pay.point_of_interaction && pay.point_of_interaction.transaction_data) || {};
+    if (!pay.id || !td.qr_code || Math.abs(Number(pay.transaction_amount) - pk.valor) > 0.009) throw new Error('pix sem QR ou valor diferente');
+    await db(env, 'pix_orders', { method: 'POST', body: [{ id: String(pay.id), email, qty: pk.qty, amount: pk.valor, status: pay.status, kind: 'chat' }] });
+    return json({ id: String(pay.id), kind: 'chat', qty: pk.qty, amount: pk.valor, qr: td.qr_code, img: td.qr_code_base64 || '' });
+  } catch (e) {
+    console.log('pix', String(e.message || e).slice(0, 300));
+    return json({ error: 'mp', msg: 'Não consegui gerar o Pix agora. Tente de novo em instantes.' }, 502);
+  }
 };
 
 export const onRequestGet = async ({ request, env }) => {

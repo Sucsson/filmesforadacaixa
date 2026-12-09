@@ -1,0 +1,76 @@
+// Venda de pacotes de créditos no Pix (09/12/2026): 10 por R$ 9,90 e 40 por R$ 29,90, só assinantes.
+import fs from 'fs';
+const R = new URL('../functions', import.meta.url).pathname, P = new URL('../public', import.meta.url).pathname;
+const env = { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_KEY: 's', MP_ACCESS_TOKEN: 'NOVA', ADMIN_EMAIL: 'dono@ex.com', SITE_URL: 'https://site.test', RESEND_API_KEY: 'r' };
+const D = 864e5, iso = (t) => new Date(t).toISOString();
+const T = { subscriptions: [], pix_orders: [], chat_credits: [], credit_ledger: [], events: [] };
+const parse = (q) => { const f = []; for (const [k, v] of new URLSearchParams(q)) { if (['select', 'order', 'limit', 'on_conflict'].includes(k)) continue; const i = v.indexOf('.'); f.push([k, v.slice(0, i), v.slice(i + 1)]); } return f; };
+const match = (row, f) => f.every(([k, op, v]) => op === 'eq' ? String(row[k]) === v : op === 'gte' ? String(row[k]) >= v : true);
+const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
+const USERS = { tS: { id: 's', email: 'sub@ex.com' }, tF: { id: 'f', email: 'free@ex.com' }, tD: { id: 'd', email: 'dono@ex.com' } };
+const MP = new Map(); let nPay = 1000; const MPPOST = [];
+globalThis.fetch = async (url, init = {}) => {
+  const u = new URL(url), m = (init.method || 'GET').toUpperCase(), body = init.body ? JSON.parse(init.body) : null;
+  if (u.host === 'sb.test' && u.pathname === '/auth/v1/user') { const x = USERS[(init.headers.authorization || '').slice(7)]; return x ? J(x) : J({}, 401); }
+  if (u.host === 'sb.test' && u.pathname === '/rest/v1/rpc/add_chat_credits') { let c = T.chat_credits.find((x) => x.email === body.p_email); if (!c) T.chat_credits.push(c = { email: body.p_email, balance: 0 }); c.balance += body.p_qty; T.credit_ledger.push({ email: body.p_email, delta: body.p_qty, kind: body.p_kind, note: body.p_note }); return J(c.balance); }
+  if (u.host === 'sb.test' && u.pathname.startsWith('/rest/v1/')) { const t = u.pathname.slice(9); const f = parse(u.search.slice(1)); T[t] ||= [];
+    if (m === 'GET') return J(T[t].filter((r) => match(r, f)));
+    if (m === 'POST') { const out = body.map((r) => ({ created_at: iso(Date.now()), credited: false, ...r })); T[t].push(...out); return J(out, 201); }
+    if (m === 'PATCH') { const rows = T[t].filter((r) => match(r, f)); rows.forEach((r) => Object.assign(r, body)); return J(rows); } }
+  if (u.host === 'api.mercadopago.com') {
+    if (u.pathname === '/v1/payments' && m === 'POST') { MPPOST.push({ body, headers: init.headers }); const id = ++nPay; const p = { id, status: 'pending', transaction_amount: body.transaction_amount, external_reference: body.external_reference, point_of_interaction: { transaction_data: { qr_code: 'PIXCODE' + id, qr_code_base64: 'QkFTRTY0' } } }; MP.set(String(id), p); return J(p, 201); }
+    if (u.pathname.startsWith('/v1/payments/')) { const p = MP.get(u.pathname.split('/').pop()); return p ? J(p) : J({ message: 'nf' }, 404); }
+    return J({}, 404);
+  }
+  if (u.host === 'api.resend.com') return J({ id: 'm' });
+  throw new Error('fetch não simulado: ' + url);
+};
+const lib = await import(R + '/_lib.js'), cr = await import(R + '/_creditos.js');
+const giros = await import(R + '/api/giros.js'), cart = await import(R + '/api/carteira.js');
+const req = (body, tok, method = 'POST', url = 'https://site.test/api/giros') => new Request(url, { method, headers: { 'content-type': 'application/json', ...(tok ? { authorization: 'Bearer ' + tok } : {}) }, body: method === 'POST' ? JSON.stringify(body) : undefined });
+const buy = async (body, tok, e = env) => { const r = await giros.onRequestPost({ request: req(body, tok), env: e }); return { s: r.status, j: await r.json() }; };
+let pass = 0, fail = 0; const ok = (c, n) => { c ? pass++ : fail++; console.log(c ? '✅' : '❌', n); };
+T.subscriptions.push({ email: 'sub@ex.com', status: 'authorized', until: iso(Date.now() + 30 * D) });
+
+ok(cr.PACOTES.c10.qty === 10 && cr.PACOTES.c10.valor === 9.9 && cr.PACOTES.c40.qty === 40 && cr.PACOTES.c40.valor === 29.9, 'pacotes: 10 por R$ 9,90 e 40 por R$ 29,90');
+let r = await buy({ kind: 'chat', pacote: 'c10' }, null); ok(r.s === 401, 'sem login não compra');
+r = await buy({ kind: 'chat', pacote: 'c10' }, 'tF'); ok(r.s === 403 && /assinantes/.test(r.j.msg), 'conta grátis não compra (só assinantes)');
+r = await buy({ kind: 'chat', pacote: 'c10' }, 'tD'); ok(r.s === 403, 'o dono não compra (chat sem limite)');
+r = await buy({ kind: 'giros', qty: 3 }, 'tS'); ok(r.s === 410, 'compra de indicações continua encerrada');
+r = await buy({ kind: 'chat', pacote: 'c999' }, 'tS'); ok(r.s === 400, 'pacote inválido é recusado');
+r = await buy({ kind: 'chat', pacote: 'c10' }, 'tS', { ...env, CREDITOS_VENDA_DESLIGADA: '1' }); ok(r.s === 410 && /pausada/.test(r.j.msg), 'com a venda pausada no Cloudflare, nada é vendido');
+r = await buy({ kind: 'chat', pacote: 'c10' }, 'tS');
+const p1 = MPPOST[0];
+ok(r.s === 200 && r.j.qr === 'PIXCODE' + r.j.id && r.j.img && r.j.qty === 10 && r.j.amount === 9.9, 'assinante gera o Pix do pacote de 10 (QR e copia e cola)');
+ok(p1.body.transaction_amount === 9.9 && p1.body.payment_method_id === 'pix' && p1.body.payer.email === 'sub@ex.com' && p1.body.external_reference === 'chat:c10:sub@ex.com' && p1.body.notification_url === 'https://site.test/api/mp-webhook' && /-03:00$/.test(p1.body.date_of_expiration) && p1.headers['X-Idempotency-Key'], 'Pix criado na conta nova com valor, aviso, validade de 30 min e chave de idempotência');
+ok(T.pix_orders.some((o) => o.id === r.j.id && o.qty === 10 && o.amount === 9.9 && o.kind === 'chat' && !o.credited), 'pedido registrado (ainda não creditado)');
+// pagou
+const pay = MP.get(r.j.id); pay.status = 'approved';
+let g = await giros.onRequestGet({ request: req(null, 'tS', 'GET', 'https://site.test/api/giros?id=' + r.j.id), env }); let gj = await g.json();
+ok(gj.credited && T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === 10 && T.credit_ledger.some((x) => x.kind === 'pix' && /Pacote de 10 créditos/.test(x.note)), 'pagamento confirmado: +10 créditos na carteira, com o motivo no histórico');
+await lib.creditPixPayment(env, pay); await giros.onRequestGet({ request: req(null, 'tS', 'GET', 'https://site.test/api/giros?id=' + r.j.id), env });
+ok(T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === 10, 'aviso repetido (webhook + conferência) não credita duas vezes');
+ok(T.events.some((e) => e.kind === 'pix_pago'), 'dono avisado da compra');
+// pacote de 40 com valor adulterado no pagamento
+r = await buy({ kind: 'chat', pacote: 'c40' }, 'tS'); const p40 = MP.get(r.j.id);
+ok(MPPOST[1].body.transaction_amount === 29.9 && r.j.qty === 40, 'pacote de 40 sai por R$ 29,90');
+p40.status = 'approved'; p40.transaction_amount = 9.9;
+await lib.creditPixPayment(env, p40);
+ok(T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === 10 && T.events.some((e) => e.kind === 'pix_valor'), 'valor pago diferente do pedido: não credita e avisa o dono');
+p40.transaction_amount = 29.9; await lib.creditPixPayment(env, p40);
+ok(T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === 50, 'com o valor certo, +40 créditos');
+// trava de Pix em aberto
+await buy({ kind: 'chat', pacote: 'c10' }, 'tS'); await buy({ kind: 'chat', pacote: 'c10' }, 'tS'); await buy({ kind: 'chat', pacote: 'c10' }, 'tS');
+r = await buy({ kind: 'chat', pacote: 'c10' }, 'tS'); ok(r.s === 429, 'no máximo 3 Pix em aberto na última meia hora');
+// carteira
+T.chat_credits.push({ email: 'free@ex.com', balance: 0 });
+const cw = async (tok, e = env) => (await cart.onRequestGet({ request: req(null, tok, 'GET', 'https://site.test/api/carteira'), env: e })).json();
+let w = await cw('tS'); ok(w.packs && w.packs.length === 2 && w.packs[0].qty === 10, 'carteira do assinante mostra os 2 pacotes');
+w = await cw('tF'); ok(!w.packs || !w.packs.length, 'conta grátis não vê pacotes');
+w = await cw('tS', { ...env, CREDITOS_VENDA_DESLIGADA: '1' }); ok(!w.packs.length, 'venda pausada: pacotes somem da carteira');
+// textos
+const A = fs.readFileSync(P + '/app.js', 'utf8'), TM = fs.readFileSync(P + '/termos.html', 'utf8'), F = fs.readFileSync(R + '/_fdc.js', 'utf8');
+ok(/⚡ Quer agilizar\?/.test(A) && /buyCredits\(b\.dataset\.buy\)/.test(A) && /startPix\(\{ kind: 'chat', pacote \}/.test(A), 'carteira: seção "Quer agilizar?" com os pacotes e o Pix');
+ok(/10 créditos por R\$ 9,90<\/b> ou <b>40 créditos por R\$ 29,90/.test(TM) && !/foi encerrada\. Quem já comprou/.test(TM), 'Termos: preços e regras da compra');
+ok(/10 créditos por R\$ 9,90 ou 40 créditos por R\$ 29,90/.test(F), 'chat sabe explicar a compra');
+console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);

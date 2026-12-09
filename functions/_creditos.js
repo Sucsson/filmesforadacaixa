@@ -1,8 +1,15 @@
 // Carteira unificada de créditos (Etapa 3B). Regras e valores definidos pelo André em 06/12/2026.
 // Para mudar um valor, mude aqui: o site, a carteira, o chat e o Painel passam a usar o valor novo.
 // Créditos só são CONCEDIDOS a assinantes ativos. Saldos antigos (comprados ou ganhos) nunca são apagados.
-// A compra de créditos está desligada; a carteira e o histórico (credit_ledger) já permitem religar no futuro.
+// Venda de pacotes de créditos no Pix: religada em 09/12/2026 (decisão do André), só para assinantes, como ATALHO
+// (o caminho principal continua sendo ganhar participando). Para pausar: CREDITOS_VENDA_DESLIGADA=1 no Cloudflare.
 import { db, rpc, getSub, subActive, lower } from './_lib.js';
+
+export const PACOTES = {
+  c10: { id: 'c10', qty: 10, valor: 9.90 },
+  c40: { id: 'c40', qty: 40, valor: 29.90 }, // R$ 0,75 por crédito: ~24% mais barato que 4 pacotes de 10
+};
+export const vendaAtiva = (env) => String(env.CREDITOS_VENDA_DESLIGADA || '') !== '1';
 
 export const REWARDS = {
   GIFT: 10,           // presente de boas-vindas da assinatura (uma vez)
@@ -28,7 +35,7 @@ export const PUBLIC_RULES = [
 
 export const LABELS = {
   saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
-  indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', discussao: 'Discussão movimentada', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix (antiga)', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
+  indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', discussao: 'Discussão movimentada', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
 };
 
 const E = encodeURIComponent;

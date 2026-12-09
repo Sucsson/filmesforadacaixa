@@ -768,7 +768,7 @@ dGiros.addEventListener('close', () => clearInterval(gTimer));
 async function startPix(body, onPaid) {
   const msg = $('gMsg'); msg.textContent = 'Gerando o Pix…';
   const r = await api('/api/giros', { method: 'POST', body: JSON.stringify(body) }); const j = await r.json();
-  if (!r.ok || !j.qr) throw new Error('pix');
+  if (!r.ok || !j.qr) throw new Error(j.msg || 'pix');
   const what = j.kind === 'chat' ? `${j.qty} créditos do chat` : `${j.qty} ${pl(j.qty, 'indicação', 'indicações')}`;
   $('gStep1').hidden = true; $('gStep2').hidden = false;
   $('gInfo').innerHTML = `<b>${what} · ${brl(j.amount)}</b><br>Pague pelo app do seu banco. O código vale por 30 minutos.`;
@@ -1123,7 +1123,7 @@ async function openWallet() {
   const sign = (v) => (v > 0 ? '+' : '−') + Math.abs(v);
   let h = j.notices.length ? `<div class="wnew">🎉 ${j.notices.map((x) => `<b>${sign(x.delta)} ${pl(Math.abs(x.delta), 'crédito', 'créditos')}</b> · ${esc(x.note || '')}`).join('<br>')}</div>` : '';
   h += `<div class="wtot"><div><b>${j.balance}</b><span>saldo</span></div><div><b>${j.earned}</b><span>ganhos</span></div><div><b>${j.spent}</b><span>usados</span></div></div>`;
-  h += `<p class="msg" style="margin:0">Seus créditos são conquistados aqui dentro. Cada mensagem ao chat usa 1 crédito; dúvidas sobre o Pipoca com Feijão não gastam. Os créditos não expiram.</p>`;
+  h += `<p class="msg" style="margin:0">Seus créditos são conquistados aqui dentro${(j.packs || []).length ? ' (e, se tiver pressa, dá para comprar um pacote)' : ''}. Cada mensagem ao chat usa 1 crédito; dúvidas sobre o Pipoca com Feijão não gastam. Os créditos não expiram.</p>`;
   if (!j.sub) h += `<div class="wref"><p><b>Ganhar créditos é um benefício de assinante.</b> Assinando, você recebe ${RWD.gift} créditos de presente (${RWD.gift + (RWD.anual || 0)} no plano Anual) e passa a ganhar mais participando.</p><button type="button" class="ok wide" data-paywall>⭐ Conhecer a assinatura</button></div>`;
   h += `<h4>Como ganhar créditos</h4><ul>${j.rules.map((r) => `<li><span>${esc(r.t)}</span></li>`).join('')}<li class="wsoon"><span>✨ <b>Em breve, novidades:</b> novas formas de ganhar créditos serão divulgadas aqui. Fique de olho!</span></li></ul>`;
   if (j.ref) {
@@ -1131,14 +1131,32 @@ async function openWallet() {
       <div class="wlink"><input id="wLink" readonly value="${esc(j.ref.link)}" aria-label="Seu link de indicação"><button type="button" class="ok" id="wCopy">Copiar</button>${navigator.share ? '<button type="button" class="ok" id="wShare">Compartilhar</button>' : ''}</div></div>`;
     h += j.ref.friends.length ? `<ul>${j.ref.friends.map((f) => `<li><span>${esc(f.who)}<small>${d(f.at)}</small></span><span class="wst">${WST[f.status] || f.status}</span></li>`).join('')}</ul>` : '<p class="msg">Nenhum amigo indicado ainda.</p>';
   }
+  if ((j.packs || []).length) { // 09/12/2026: venda de créditos no Pix, como atalho (só assinantes)
+    const maior = j.packs.reduce((a, p) => (p.qty > a.qty ? p : a)), base = j.packs.reduce((a, p) => (p.qty < a.qty ? p : a));
+    const desc = Math.round((1 - (maior.valor / maior.qty) / (base.valor / base.qty)) * 100);
+    h += `<h4>⚡ Quer agilizar?</h4><div class="wbuy"><p>Ganhar participando é o caminho principal. Se tiver pressa, compre um pacote no Pix:</p><div class="wpk">${j.packs.map((p) => `<button type="button" class="wpkb${p === maior ? ' best' : ''}" data-buy="${esc(p.id)}">${p === maior && desc > 0 ? `<em>${desc}% mais barato</em>` : ''}<b>${p.qty} créditos</b><span>${brl(p.valor)}</span><small>~${Math.max(1, Math.floor(p.qty / 3))} indicações no chat</small></button>`).join('')}</div>${j.ref ? `<p class="msg" style="margin:8px 0 0">Ou indique 1 amigo que assine e ganhe ${j.ref.reward} de graça.</p>` : ''}</div>`;
+  }
   h += `<h4>Histórico</h4>` + (j.history.length ? `<ul>${j.history.map((x) => `<li><span>${esc(x.label)}${x.note ? `<small>${esc(x.note)} · ${d(x.at)}</small>` : `<small>${d(x.at)}</small>`}</span><span class="${x.delta > 0 ? 'p' : 'n'}">${sign(x.delta)}</span></li>`).join('')}</ul>` : '<p class="msg">Nenhuma movimentação ainda.</p>');
   $('wBody').innerHTML = h;
   const pw = $('wBody').querySelector('[data-paywall]'); if (pw) pw.addEventListener('click', () => dWal.close());
+  $('wBody').querySelectorAll('[data-buy]').forEach((b) => { b.onclick = () => buyCredits(b.dataset.buy); });
   const cp = $('wCopy'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(j.ref.link); cp.textContent = 'Copiado!'; } catch (e) { $('wLink').select(); } };
   const sh = $('wShare'); if (sh) sh.onclick = () => navigator.share({ title: 'Pipoca com Feijão', text: 'Descubra filmes com premissas fora do comum. Entra pelo meu link:', url: j.ref.link }).catch(() => {});
   if (j.notices.length && CH.chat != null) { CH.chat = j.balance; chDraw(); }
 }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-wallet]')) { e.preventDefault(); openWallet(); } });
+// Compra de um pacote de créditos no Pix (09/12/2026). Fecha a carteira, mostra o QR e espera a confirmação.
+async function buyCredits(pacote) {
+  try { dWal.close(); } catch (e) {}
+  $('gStep1').hidden = true; $('gStep2').hidden = true; $('gMsg').textContent = ''; openD(dGiros);
+  try {
+    await startPix({ kind: 'chat', pacote }, (st, j) => {
+      $('gStep2').hidden = true;
+      $('gMsg').innerHTML = `✅ <b>Pagamento confirmado!</b> ${j.qty} créditos já estão na sua carteira.`;
+      if (st && st.chat != null) { CH.chat = st.chat; try { chDraw(); } catch (e) {} }
+    });
+  } catch (e) { $('gMsg').textContent = e.message && e.message !== 'pix' ? e.message : 'Não consegui gerar o Pix agora. Tente de novo em instantes.'; }
+}
 // ---------- Meu Perfil Cinematográfico (Etapa 6D) ----------
 // Área privada: a IA resume o gosto da pessoa a partir das conversas, avaliações, lista e resenhas. Não gasta créditos.
 // A pessoa confirma, corrige ou descarta cada percepção e pode acrescentar nuances; o perfil e o chat passam a usar isso.
