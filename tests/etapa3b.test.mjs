@@ -62,11 +62,11 @@ const active = (email, pre) => T.subscriptions.push({ email, status: 'authorized
 ok(REWARDS.GIFT === 10 && REWARDS.REFERRAL === 10 && REWARDS.FIRST_REVIEW === 3 && REWARDS.HYPE_MILESTONE === 3 && REWARDS.HYPE_AT === 10, 'valores: presente 10, amigo assinante 10, primeira resenha 3, 10 HYPAR = 3');
 const pub = JSON.stringify(PUBLIC_RULES) + FDC_TEXT + JSON.stringify((await call(config, null, null, 'GET')).j);
 ok(!/HYPAR[^.]*\+?\s*3 crédit|alcan[çc]ar? 10|hype_milestone|HYPE_AT|hypar10/i.test(pub) && !/"hype/i.test(pub), 'recompensa por HYPAR não aparece em regras públicas, base do chat nem /api/config');
-ok(!/R\$ 1,99|50 perguntas|pacotes? de créditos à venda/.test(FDC_TEXT) && /não existe compra de créditos/.test(FDC_TEXT), "base do chat: sem pacotes à venda");
+ok(!/R\$ 1,99|50 perguntas/.test(FDC_TEXT) && /10 créditos por R\$ 9,90 ou 40 créditos por R\$ 29,90/.test(FDC_TEXT), "base do chat: só os pacotes atuais (09/12/2026), nada dos pacotes antigos");
 
-// 2. Compra de créditos encerrada
+// 2. Pacotes antigos (por quantidade) não existem mais: só os pacotes atuais (tests/venda-creditos.test.mjs)
 let r = await call(giros, { kind: 'chat', qty: 5 }, 'tS');
-ok(r.s === 410 && /conquistados/.test(r.j.msg), 'compra de créditos responde 410 (encerrada)');
+ok(r.s === 400 || r.s === 410, 'compra no formato antigo (por quantidade) é recusada');
 
 // 3. Saldo antigo preservado e carteira de quem não é assinante
 T.chat_credits.push({ email: 'free@ex.com', balance: 4, gift_given: false }); ledger('free@ex.com', 4, 'saldo_anterior', 'saldo_anterior');
