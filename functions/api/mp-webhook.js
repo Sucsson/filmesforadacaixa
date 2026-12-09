@@ -13,7 +13,9 @@ async function validSignature(request, env, dataId) {
   const parts = Object.fromEntries(sig.split(',').map((kv) => kv.trim().split('=')));
   if (!parts.ts || !parts.v1) return false;
   const manifest = `id:${lower(dataId)};request-id:${reqId};ts:${parts.ts};`;
-  return (await hmacHex(env.MP_WEBHOOK_SECRET, manifest)) === parts.v1;
+  // Durante a migração, os avisos podem vir da conta do CNPJ ou da antiga (CPF): vale o segredo de qualquer uma.
+  for (const sec of [env.MP_WEBHOOK_SECRET, env.MP_WEBHOOK_SECRET_ANTIGO].filter(Boolean)) if ((await hmacHex(sec, manifest)) === parts.v1) return true;
+  return false;
 }
 
 

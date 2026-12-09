@@ -1,4 +1,4 @@
-import { json, getUser, mp, db, upsertSub, getSub, subActive, lower, randomToken, sha256Hex, planoValido, isAdminEmail } from '../_lib.js';
+import { json, getUser, mp, db, upsertSub, getSub, subActive, lower, randomToken, sha256Hex, planoValido, isAdminEmail, isFundador, naContaAntiga } from '../_lib.js';
 import { bindReferral } from '../_creditos.js';
 import { linkOrigin, serverEvent } from '../_analitica.js';
 import { cleanAttr, validSid } from '../_metricas.js';
@@ -21,9 +21,19 @@ const handle = async ({ request, env }) => {
   // Plano escolhido na tela: 'mensal' (R$ 12,90 por mês) ou 'anual' (R$ 99,90 por ano, cobrado inteiro). Sem plano = mensal.
   const plano = planoValido(body.plano || 'mensal');
   if (!plano) return json({ error: 'plano', msg: 'Escolha o plano mensal ou o anual.' }, 400);
+  // Plano de fundador (R$ 9,99): só para quem já pagou esse valor, logado.
+  if (plano.restrito && !(user && await isFundador(env, email))) return json({ error: 'plano', msg: 'Este plano é exclusivo dos assinantes fundadores.' }, 403);
   const prev = await getSub(env, email);
-  // Quem já tem assinatura no cartão ativa não abre outra (evita cobrança duplicada; vale também para os fundadores de R$ 9,99).
-  if (user && prev && prev.status === 'authorized' && subActive(prev)) return json({ error: 'assinante', msg: 'Você já tem uma assinatura ativa. Para trocar de plano, cancele a atual no Mercado Pago e assine de novo quando ela terminar.' }, 409);
+  // Quem já tem assinatura no cartão ativa não abre outra (evita cobrança duplicada). Exceção: migração para a conta do CNPJ
+  // (a assinatura atual ainda está na conta antiga). A nova só começa a cobrar quando venceria a antiga, que é cancelada sozinha.
+  let migra = false;
+  if (user && prev && prev.status === 'authorized' && subActive(prev)) {
+    migra = await naContaAntiga(env, prev.preapproval_id).catch(() => false);
+    if (!migra) return json({ error: 'assinante', msg: 'Você já tem uma assinatura ativa. Para trocar de plano, cancele a atual no Mercado Pago e assine de novo quando ela terminar.' }, 409);
+  }
+  if (plano.restrito && !migra) return json({ error: 'plano', msg: 'O plano de fundador vale para renovar a sua assinatura atual.' }, 403);
+  // 1ª cobrança da assinatura nova na migração: no dia em que a antiga cobraria (acesso pago até prev.until, com 3 dias de folga).
+  const inicio = migra && prev.until ? new Date(Math.max(Date.now() + 10 * 60e3, new Date(prev.until).getTime() - 3 * 864e5)).toISOString() : null;
   // Visitante digitando um e-mail que já tem assinatura ativa: não mexe na assinatura dessa pessoa.
   if (!user && prev && subActive(prev)) return json({ error: 'ativa', msg: 'Este e-mail já tem uma assinatura ativa. Entre com ele para acessar o acervo.' }, 409);
   if (!user) { // no máximo 5 checkouts por e-mail por hora, sem login
@@ -45,13 +55,13 @@ const handle = async ({ request, env }) => {
     // "invalid or disallowed content". O webhook acha o e-mail pelo id da assinatura no banco.
     const ref = user ? user.id : crypto.randomUUID();
     const base = (back, ext = ref) => ({
-      reason: plano.id === 'anual' ? 'Acervo Completo Anual - Pipoca com Feijão' : 'Acervo Completo Mensal - Pipoca com Feijão',
+      reason: plano.id === 'anual' ? 'Acervo Completo Anual - Pipoca com Feijão' : plano.id === 'fundador' ? 'Acervo Completo Fundador - Pipoca com Feijão' : 'Acervo Completo Mensal - Pipoca com Feijão',
       external_reference: ext,
       payer_email: payerEmail,
       back_url: back,
       status: 'pending',
       // mensal: 12,90 a cada 1 mês · anual: 99,90 a cada 12 meses (cobrado de uma vez, renova todo ano)
-      auto_recurring: { frequency: plano.meses, frequency_type: 'months', transaction_amount: plano.valor, currency_id: 'BRL' },
+      auto_recurring: { frequency: plano.meses, frequency_type: 'months', transaction_amount: plano.valor, currency_id: 'BRL', ...(inicio ? { start_date: inicio } : {}) },
     });
     const alt = env.PAGES_URL || 'https://filmesforadacaixa.pages.dev';
     const tries = [base(`${site}/?assinatura=ok`), base(`${site}/`), base(`${alt}/?assinatura=ok`)];
@@ -72,6 +82,14 @@ const handle = async ({ request, env }) => {
     if (prev && prev.preapproval_id && prev.preapproval_id !== p.id && prev.status === 'pending') {
       await mp(env, `/preapproval/${prev.preapproval_id}`, { method: 'PUT', body: { status: 'cancelled' } }).catch((e) => console.log('cancelar checkout antigo', String(e.message || e).slice(0, 160)));
     }
+    if (migra) {
+      // Migração: a assinatura registrada continua sendo a atual (conta antiga) até a nova ser paga. Só garantimos o user_id
+      // (a nova assinatura é ligada à pessoa por ele) e guardamos o id do checkout para cancelar os anteriores não pagos.
+      await db(env, `subscriptions?email=eq.${encodeURIComponent(email)}`, { method: 'PATCH', body: { user_id: user.id } }).catch(() => {});
+      const ant = await db(env, `events?kind=eq.checkout_migracao&detail=like.${encodeURIComponent(email + '|*')}&select=detail`).catch(() => []);
+      for (const e of ant || []) { const id = String(e.detail).split('|')[1]; if (id && id !== p.id) await mp(env, `/preapproval/${encodeURIComponent(id)}`, { method: 'PUT', body: { status: 'cancelled' } }).catch(() => {}); }
+      await db(env, 'events', { method: 'POST', body: [{ kind: 'checkout_migracao', level: 'info', detail: email + '|' + p.id + '|' + plano.id }] }).catch(() => {});
+    } else
     await upsertSub(env, {
       email,
       user_id: user ? user.id : prev ? prev.user_id : null,
@@ -95,7 +113,7 @@ const handle = async ({ request, env }) => {
       claim = randomToken();
       await db(env, 'sub_claims', { method: 'POST', body: [{ token_hash: await sha256Hex(claim), email, preapproval_id: p.id, marketing: body.marketing === true }] });
     }
-    return json({ url: p.init_point, plano: plano.id, valor: plano.valor, ...(claim ? { claim } : {}) });
+    return json({ url: p.init_point, plano: plano.id, valor: plano.valor, ...(inicio ? { inicio } : {}), ...(claim ? { claim } : {}) });
   } catch (e) {
     const detail = String(e.message || e);
     let msg = ''; try { const j = JSON.parse(detail.slice(detail.indexOf('{'))); msg = j.message || j.error || ''; } catch (_) {}
