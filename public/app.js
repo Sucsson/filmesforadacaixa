@@ -23,7 +23,7 @@ const LS = {
 let D = [];                 // acervo (só chega para assinantes)
 let ME = { loggedIn: false, active: false, admin: false };
 let SESSION = null;
-let RWD = { gift: 10, firstReview: 3, referral: 15 }; // recompensas públicas (vêm de /api/config)
+let RWD = { gift: 10, anual: 10, firstReview: 3, referral: 15 }; // recompensas públicas (vêm de /api/config)
 let MK = LS.get('filmes-marcas', {}) || {};        // avaliações {titulo: 'bom'|'ruim'}
 let SV = new Set(LS.get('filmes-lista', []));      // minha lista (títulos)
 let SVD = LS.get('filmes-lista-dados', {}) || {};  // dados dos filmes salvos no modo grátis
@@ -422,14 +422,14 @@ let PREV = LS.get('fdc:prev', null); // última prévia bloqueada da conta grát
 const pl = (n, a, b) => (n === 1 ? a : b);
 const PK = () => (ME && ME.picks) || {};
 const extraPicks = () => (PK().paid || 0) + (PK().chat_credits || 0); // compradas antes da Etapa 1: valem no chat
-const BENEFITS = ['Acesso ao catálogo e às informações completas dos filmes.', 'Atendimento personalizado pelo chat, com 10 créditos de presente.', 'Bastidores e curiosidades cinematográficas.', 'Possibilidade de salvar filmes na sua lista.', 'Funcionalidades de avaliação.', 'Acesso à comunidade.', 'Publicação de resenhas e interação com outros cinéfilos.', 'HYPAR e reconhecimento pelas suas contribuições.', 'Créditos para o chat ao publicar sua primeira resenha e ao indicar amigos que assinam.'];
+const BENEFITS = ['Acesso ao catálogo e às informações completas dos filmes.', 'Atendimento personalizado pelo chat, com 10 créditos de presente (20 no plano Anual).', 'Bastidores e curiosidades cinematográficas.', 'Possibilidade de salvar filmes na sua lista.', 'Funcionalidades de avaliação.', 'Acesso à comunidade.', 'Publicação de resenhas e interação com outros cinéfilos.', 'HYPAR e reconhecimento pelas suas contribuições.', 'Créditos para o chat ao publicar sua primeira resenha e ao indicar amigos que assinam.'];
 const SOON = []; // recompensas e créditos entraram na Etapa 3B (estão em BENEFITS)
 const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três filmes fora do óbvio. E essa é só a primeira parte da experiência!</b></p><p>Com a assinatura do Pipoca com Feijão, você desbloqueia um universo de descobertas:</p><ul>${BENEFITS.map((b) => `<li>${esc(b)}</li>`).join('')}${SOON.map((b) => `<li class="soon">${esc(b)} <small>(em breve)</small></li>`).join('')}</ul><p><b>Continue explorando. Seu próximo filme fora do óbvio está esperando por você.</b></p><button type="button" class="ok" data-paywall>Assinar agora</button></div>`;
 function showQuota() {
   quotaEl.classList.remove('fb');
   if (FULL()) { quotaEl.hidden = !ME.active || ME.admin; rollB.disabled = false;
     if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`
-      + (ME.migrar ? '<button type="button" class="qmig" id="qMig"><span class="qmsh" aria-hidden="true"></span><span class="qmi" aria-hidden="true">🔄</span><span class="qmt"><b>Renove sua assinatura</b><small>Sem cobrança agora · leva 1 minuto</small></span><span class="qmg">🎁 +5 créditos<small>no plano Anual</small></span><span class="qma" aria-hidden="true">›</span></button>' : '');
+      + (ME.migrar ? '<button type="button" class="qmig" id="qMig"><span class="qmsh" aria-hidden="true"></span><span class="qmi" aria-hidden="true">🔄</span><span class="qmt"><b>Renove sua assinatura</b><small>Sem cobrança agora · leva 1 minuto</small></span><span class="qmg">🎁 +10 créditos<small>no plano Anual</small></span><span class="qma" aria-hidden="true">›</span></button>' : '');
     if (ME.migrar && $('qMig')) $('qMig').onclick = () => openApoio(false, ME.migrar);
     return; }
   rollB.disabled = false;
@@ -696,8 +696,8 @@ function openApoio(paywall, mig) { track('assinar'); $('subMsg').textContent = '
   { const fund = !!(MIG && MIG.fundador); document.querySelector('#dApoio .pl-fund').hidden = !fund; document.querySelector('#dApoio .pl-mensal').hidden = fund;
     const n = $('migNota'); n.hidden = !MIG;
     if (MIG) { const d = MIG.ate ? new Date(new Date(MIG.ate).getTime() - 3 * 864e5) : null; const quando = d && d > Date.now() ? d.toLocaleDateString('pt-BR') : 'hoje';
-      n.innerHTML = `🔄 <b>Renovação da sua assinatura</b> (o Pipoca com Feijão agora recebe pela conta da empresa). <b>Nada é cobrado agora:</b> a nova assinatura começa em <b>${esc(quando)}</b>, quando a atual renovaria, e a atual é cancelada sozinha. Seu acesso continua igual.<br>🎁 <b>Escolhendo o Anual, você ganha +5 créditos no chat.</b>`; }
-    document.querySelector('#dApoio .pl-anual .plg').hidden = !MIG; }
+      n.innerHTML = `🔄 <b>Renovação da sua assinatura</b> (o Pipoca com Feijão agora recebe pela conta da empresa). <b>Nada é cobrado agora:</b> a nova assinatura começa em <b>${esc(quando)}</b>, quando a atual renovaria, e a atual é cancelada sozinha. Seu acesso continua igual.<br>🎁 <b>Escolhendo o Anual, você ganha +10 créditos no chat.</b>`; }
+    document.querySelector('#dApoio .pl-anual .plg').textContent = MIG ? '🎁 +10 créditos' : '🎁 20 créditos'; $('anualBon').hidden = !!MIG; }
   { const an = document.querySelector('#dApoio input[name="plano"][value="anual"]'); if (an) { an.checked = true; mostraPlano(); } } // abre sempre com o Anual marcado
   { const me = $('subMpEmail'); if (!me.value && SESSION && SESSION.user && SESSION.user.email) me.value = SESSION.user.email; me.placeholder = SESSION ? 'E-mail da sua conta do Mercado Pago' : 'E-mail da sua conta do Mercado Pago';
     // O campo do e-mail do Mercado Pago fica recolhido: só aparece para quem toca em "usa outro e-mail?" (ou já tinha trocado antes).
@@ -1118,7 +1118,7 @@ async function openWallet() {
   let h = j.notices.length ? `<div class="wnew">🎉 ${j.notices.map((x) => `<b>${sign(x.delta)} ${pl(Math.abs(x.delta), 'crédito', 'créditos')}</b> · ${esc(x.note || '')}`).join('<br>')}</div>` : '';
   h += `<div class="wtot"><div><b>${j.balance}</b><span>saldo</span></div><div><b>${j.earned}</b><span>ganhos</span></div><div><b>${j.spent}</b><span>usados</span></div></div>`;
   h += `<p class="msg" style="margin:0">Seus créditos são conquistados aqui dentro. Cada mensagem ao chat usa 1 crédito; dúvidas sobre o Pipoca com Feijão não gastam. Os créditos não expiram.</p>`;
-  if (!j.sub) h += `<div class="wref"><p><b>Ganhar créditos é um benefício de assinante.</b> Assinando, você recebe ${RWD.gift} créditos de presente e passa a ganhar mais participando.</p><button type="button" class="ok wide" data-paywall>⭐ Conhecer a assinatura</button></div>`;
+  if (!j.sub) h += `<div class="wref"><p><b>Ganhar créditos é um benefício de assinante.</b> Assinando, você recebe ${RWD.gift} créditos de presente (${RWD.gift + (RWD.anual || 0)} no plano Anual) e passa a ganhar mais participando.</p><button type="button" class="ok wide" data-paywall>⭐ Conhecer a assinatura</button></div>`;
   h += `<h4>Como ganhar créditos</h4><ul>${j.rules.map((r) => `<li><span>${esc(r.t)}</span></li>`).join('')}<li class="wsoon"><span>✨ <b>Em breve, novidades:</b> novas formas de ganhar créditos serão divulgadas aqui. Fique de olho!</span></li></ul>`;
   if (j.ref) {
     h += `<h4>🤝 Indique um amigo</h4><div class="wref"><p>Mande seu link. Quando o amigo assinar e o 1º pagamento for confirmado, você ganha <b>+${j.ref.reward} créditos</b>.</p>
