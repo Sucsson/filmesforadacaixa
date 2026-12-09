@@ -685,8 +685,12 @@ const PLANO_TXT = {
 const planoEscolhido = () => { const r = document.querySelector('#dApoio input[name="plano"]:checked'); return r && r.value === 'anual' ? 'anual' : 'mensal'; };
 function mostraPlano() { const t = PLANO_TXT[planoEscolhido()]; $('plNota').textContent = t.nota; $('subSmall').textContent = t.btn; $('subMsg').textContent = ''; }
 document.querySelectorAll('#dApoio input[name="plano"]').forEach((r) => r.addEventListener('change', mostraPlano));
+$('mpOutro').addEventListener('click', () => { $('subMp').hidden = false; $('mpOutro').hidden = true; $('mpOutro').setAttribute('aria-expanded', 'true'); const me = $('subMpEmail'); if (SESSION && me.value.trim().toLowerCase() === String(SESSION.user.email || '').toLowerCase()) me.select(); me.focus(); });
 function openApoio(paywall) { track('assinar'); $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION;
-  { const me = $('subMpEmail'); if (!me.value && SESSION && SESSION.user && SESSION.user.email) me.value = SESSION.user.email; me.placeholder = SESSION ? 'E-mail da sua conta do Mercado Pago' : 'E-mail do Mercado Pago (se for diferente do de cima)'; }
+  { const me = $('subMpEmail'); if (!me.value && SESSION && SESSION.user && SESSION.user.email) me.value = SESSION.user.email; me.placeholder = SESSION ? 'E-mail da sua conta do Mercado Pago' : 'E-mail da sua conta do Mercado Pago';
+    // O campo do e-mail do Mercado Pago fica recolhido: só aparece para quem toca em "usa outro e-mail?" (ou já tinha trocado antes).
+    const mine = SESSION && SESSION.user ? String(SESSION.user.email || '').toLowerCase() : '';
+    const aberto = !!me.value.trim() && me.value.trim().toLowerCase() !== mine; $('subMp').hidden = !aberto; $('mpOutro').hidden = aberto; $('mpOutro').setAttribute('aria-expanded', String(aberto)); }
   $('payHead').hidden = $('payEnd').hidden = !paywall; openD(dApoio); } // o cartão com o preço aparece sempre (6E)
 // Paywall: depois das 3 indicações grátis (ou ao tocar num recurso bloqueado).
 const openPaywall = () => { document.querySelectorAll('dialog[open]').forEach((d) => d.id !== 'dApoio' && d.close()); openApoio(PK().ready && !PK().left); };

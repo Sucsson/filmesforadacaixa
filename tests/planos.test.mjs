@@ -144,4 +144,6 @@ ok(/R\$ 99,90 cobrados de uma vez agora e renovados a cada 12 meses · não é p
 ok(/R\$ 12,90 cobrados todo mês/.test(TM) && /R\$ 99,90 cobrados de uma vez/.test(TM) && /não é parcelado/.test(TM) && /fundadores[\s\S]{0,200}R\$ 9,99/i.test(TM), 'Termos: dois planos, anual de uma vez e fundadores em R$ 9,99');
 ok(/R\$ 12,90 por mês/.test(FDC_TEXT) && /R\$ 99,90 por ano, cobrado DE UMA VEZ/.test(FDC_TEXT) && /R\$ 8,33 por mês/.test(FDC_TEXT) && /R\$ 54,90/.test(FDC_TEXT) && /fundadores[\s\S]{0,200}R\$ 9,99/.test(FDC_TEXT), 'chat explica os dois planos e a condição dos fundadores');
 
+ok(/<div class="subwho" id="subMp" hidden>/.test(H) && /id="mpOutro"[^>]*>Sua conta do Mercado Pago usa outro e-mail\?</.test(H) && /\$\('mpOutro'\)\.addEventListener\('click'/.test(A), 'e-mail do Mercado Pago recolhido atrás de "usa outro e-mail?"');
+ok(!/Renovação automática mensal/.test(H) && /todo mês no plano Mensal; a cada 12 meses no Anual/.test(H), 'texto legal da janela vale para os dois planos');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);
