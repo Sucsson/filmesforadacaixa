@@ -1183,7 +1183,7 @@ async function openWallet() {
     const desc = Math.round((1 - (maior.valor / maior.qty) / (base.valor / base.qty)) * 100);
     h += `<h4>⚡ Quer agilizar?</h4><div class="wbuy"><p>Ganhar participando é o caminho principal. Se tiver pressa, compre um pacote${j.meio === 'cartao' ? '' : ' no Pix'}:</p><div class="wpk">${j.packs.map((p) => `<button type="button" class="wpkb${p === maior ? ' best' : ''}" data-buy="${esc(p.id)}" aria-pressed="false">${p === maior && desc > 0 ? `<em>${desc}% mais barato</em>` : ''}<b>${p.qty} créditos</b><span>${brl(p.valor)}</span></button>`).join('')}</div><button type="button" class="ok wide wbuygo" id="wBuyGo" hidden>Confirmar</button>${j.meio === 'cartao' ? '<p class="msg" style="margin:8px 0 0;text-align:center">💳 Pagamento à vista no cartão, pelo Mercado Pago. Os créditos entram assim que o pagamento é aprovado.</p>' : ''}</div>`;
   }
-  h += `<h4>Histórico</h4>` + (j.history.length ? `<ul>${j.history.map((x) => `<li><span>${esc(x.label)}${x.note ? `<small>${esc(x.note)} · ${d(x.at)}</small>` : `<small>${d(x.at)}</small>`}</span><span class="${x.delta > 0 ? 'p' : 'n'}">${sign(x.delta)}</span></li>`).join('')}</ul>` : '<p class="msg">Nenhuma movimentação ainda.</p>');
+  // 09/12/2026: a carteira não mostra mais o histórico (pedido do André); saldo, ganhos e usados continuam no topo.
   $('wBody').innerHTML = h;
   const pw = $('wBody').querySelector('[data-paywall]'); if (pw) pw.addEventListener('click', () => dWal.close());
   // 09/12/2026: tocar no pacote só seleciona; o Pix é gerado no botão de confirmar
