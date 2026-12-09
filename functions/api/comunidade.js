@@ -1,4 +1,5 @@
 import CATALOG from '../_catalog.js';
+import { rewardDiscussions } from '../_creditos.js';
 import CUR from '../_curadoria.js';
 import { json, getUser, db, rpc, canSeeCatalog, isAdmin, filmCard, notify } from '../_lib.js';
 import { CFG, RULES, validNick, validBody, validTitle, normText, topFilms, writers, commented, relevant } from '../_comunidade.js';
@@ -196,17 +197,19 @@ export const onRequestPost = async ({ request, env }) => {
     if (lastHour.length >= CFG.PER_HOUR) return json({ error: 'limite', msg: 'Você publicou bastante na última hora. Volte daqui a pouco.' }, 429);
     if (recent[0] && Date.now() - new Date(recent[0].created_at).getTime() < CFG.GAP_SECONDS * 1000) return json({ error: 'limite', msg: 'Espere alguns segundos antes de publicar de novo.' }, 429);
     if (recent.some((p) => p.body && normText(p.body) === normText(v.body))) return json({ error: 'repetido', msg: 'Você já publicou este mesmo texto.' }, 409);
-    let parent = null, film = kind === 'comment' ? null : b.film || null;
+    let parent = null, parentRow = null, film = kind === 'comment' ? null : b.film || null;
     if (kind === 'comment') { // toda resposta é a uma resenha ou a um tópico do fórum
       const pp = b.parent ? ((await db(env, `posts?id=eq.${Number(b.parent)}&select=${COLS}`)) || [])[0] : null;
       if (!pp || !['review', 'topic'].includes(pp.kind) || pp.status !== 'ok') return json({ error: 'resposta' }, 400);
-      parent = pp.id; film = pp.film || null;
+      parent = pp.id; film = pp.film || null; parentRow = pp;
     }
     if (kind === 'review') {
       const ex = ((await db(env, `posts?email=eq.${enc(me)}&film=eq.${enc(b.film)}&kind=eq.review&select=id,status`)) || []).find((p) => p.status === 'ok' || p.status === 'hidden');
       if (ex) return json({ error: 'ja_resenhou', id: ex.id, msg: 'Você já tem uma resenha deste filme. Edite a sua.' }, 409);
     }
     const row = ((await db(env, 'posts', { method: 'POST', body: [{ email: me, film, kind, parent_id: parent, ...(title ? { title } : {}), body: v.body, spoiler: !!b.spoiler }], prefer: 'return=representation' })) || [])[0];
+    // Comentário numa discussão: se ela chegou a 3 pessoas diferentes comentando, quem abriu ganha os créditos (uma vez por discussão)
+    if (kind === 'comment' && parentRow && parentRow.kind === 'topic' && parentRow.email !== me) await rewardDiscussions(env, parentRow.email, parentRow.id).catch(() => {});
     return json({ ok: true, id: row && row.id });
   } catch (e) {
     console.log('comunidade post', String(e).slice(0, 300));
