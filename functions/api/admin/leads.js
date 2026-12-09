@@ -71,7 +71,7 @@ export const onRequestGet = async ({ request, env }) => {
       confirmed: !!(u.email_confirmed_at || u.confirmed_at),
       marketing: !!(u.user_metadata && u.user_metadata.marketing), // aceitou receber novidades por e-mail
       sub: s ? { status: s.status, active: !!(s.until && new Date(s.until) > now), until: s.until, why: WHY[e] || null } : null,
-      used: Math.min(3, (F[e] ? 3 - F[e].welcome_left : 0) + (FP[e] || 0)), // das 3 indicações grátis (sistema antigo + trilha/chat)
+      used: Math.min(3, FP[e] || 0), // das 3 indicações grátis (só trilha/chat; boas-vindas antigas não contam)
       credits: C[e] ? C[e].balance : 0,
       chat: H[e] ? H[e].balance : 0,
       pix: P[e] || { n: 0, total: 0 },
