@@ -123,7 +123,7 @@ r = await go(api, { action: 'edit', id: tG, title: 'Filmes que mudaram a sua cab
 r = await go(api, null, 'tF', '?forum=1'); ok(r.s === 403, 'conta grátis não lê o fórum');
 
 // 8. Rankings só com dados reais
-r = await go(api, null, 'tA'); ok(r.j.top === null && r.j.writers === null && r.j.commented === null && r.j.topics.length === 2, 'com pouca participação os rankings não aparecem; discussões em destaque aparecem');
+r = await go(api, null, 'tA'); ok(r.j.top === null && r.j.ranking === null && r.j.commented === null && r.j.topics.length === 2, 'com pouca participação os rankings não aparecem; discussões em destaque aparecem');
 ok(r.j.recent.length === 1 && r.j.relevant.length === 1 && r.j.me.hypes === 2, 'recentes, destaques e HYPAR recebido aparecem');
 const now = Date.now(), mk = (id, email, film, kind, hypes, d = 1) => ({ id, email, film, kind, hypes, created_at: new Date(now - d * 864e5).toISOString() });
 const P = [mk(1, 'a', 'X', 'review', 3), mk(2, 'b', 'X', 'comment', 0), mk(3, 'b', 'Y', 'review', 1), mk(4, 'c', 'Y', 'comment', 0), mk(5, 'c', 'Z', 'review', 2), mk(6, 'a', 'Z', 'comment', 0), mk(7, 'd', 'W', 'review', 0)];

@@ -287,3 +287,8 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 
 ### Carteira: "Como ganhar créditos" em blocos (09/12/2026)
 - Cada forma de ganhar vira um bloco compacto (ícone, +valor, texto curto), 2 por linha no celular, para reduzir a rolagem. `PUBLIC_RULES` ganhou `i`, `v`, `s` (o `t` completo segue como dica/title).
+
+### Ranking da comunidade = créditos ganhos trabalhando (09/12/2026)
+- Substitui o "Ranking de escritores". Mensal (mês no horário de Brasília), top 10, aparece com 3+ pessoas.
+- Soma só `credit_ledger` com kind em resenha, discussao, indicacao, hypar (delta > 0). Compra (cartao/pix), presente, anual, dono, estorno e saldo_anterior não contam. Banidos e quem não tem apelido ficam fora.
+- `workRank()` em functions/_comunidade.js; API devolve `ranking`; textos do chat (_fdc.js), termos e card da landing atualizados. Testes: tests/ranking-trabalho.test.mjs.

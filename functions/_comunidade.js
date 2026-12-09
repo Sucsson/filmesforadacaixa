@@ -11,7 +11,8 @@ export const CFG = {
   GAP_SECONDS: 20,                       // intervalo mínimo entre duas publicações
   REPORT_LIMIT: 3,                       // denúncias de pessoas diferentes que ocultam uma publicação até o dono revisar
   TOP_MIN_FILMS: 3,                      // Top 10 filmes só aparece com pelo menos 3 filmes com 2+ participantes
-  WRITERS_MIN: 3,                        // ranking de escritores só aparece com 3+ autores reconhecidos por outras pessoas
+  WRITERS_MIN: 3,
+  RANK_MIN: 3,                           // ranking da comunidade só aparece com 3+ pessoas que ganharam créditos participando no mês                        // ranking de escritores só aparece com 3+ autores reconhecidos por outras pessoas
   COMMENTED_MIN: 3,                      // "mais comentados" só aparece com 3+ filmes com conversa de 2+ pessoas
 };
 
@@ -116,4 +117,22 @@ export function commented(posts, now = Date.now()) {
 export function relevant(posts, now = Date.now()) {
   const ok = posts.filter((p) => p.kind === 'review' && p.hypes > 0).sort((a, b) => b.hypes * decay(b.created_at, now, 30) - a.hypes * decay(a.created_at, now, 30));
   return ok.length ? ok.slice(0, 6) : null;
+}
+
+// Ranking da comunidade (09/12/2026): quem mais "trabalha" na comunidade no mês. Conta só créditos ganhos com atividades
+// (resenha, discussão movimentada, amigo indicado, reconhecimento). Créditos comprados, presente de assinante, bônus do
+// Anual, cortesias e devoluções NÃO entram.
+export const RANK_KINDS = ['resenha', 'discussao', 'indicacao', 'hypar'];
+export function mesInicio(now = Date.now()) { const d = new Date(now - 3 * 3600e3); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1, 3)).toISOString(); }
+export function workRank(ledger, nicks, banned = new Set()) {
+  const A = new Map();
+  for (const l of ledger || []) {
+    if (!RANK_KINDS.includes(l.kind) || !(l.delta > 0) || banned.has(l.email) || !nicks[l.email]) continue;
+    const a = A.get(l.email) || { nick: nicks[l.email], credits: 0, acts: 0, last: '' };
+    a.credits += l.delta; a.acts++; if (String(l.created_at) > a.last) a.last = String(l.created_at);
+    A.set(l.email, a);
+  }
+  const ok = [...A.values()].sort((x, y) => y.credits - x.credits || y.acts - x.acts || (x.last < y.last ? -1 : 1))
+    .map(({ nick, credits, acts }) => ({ nick, credits, acts }));
+  return ok.length >= CFG.RANK_MIN ? ok.slice(0, 10) : null;
 }

@@ -2,7 +2,7 @@ import CATALOG from '../_catalog.js';
 import { rewardDiscussions } from '../_creditos.js';
 import CUR from '../_curadoria.js';
 import { json, getUser, db, rpc, canSeeCatalog, isAdmin, filmCard, notify } from '../_lib.js';
-import { CFG, RULES, validNick, validBody, validTitle, normText, topFilms, writers, commented, relevant } from '../_comunidade.js';
+import { CFG, RULES, validNick, validBody, validTitle, normText, topFilms, commented, relevant, workRank, RANK_KINDS, mesInicio } from '../_comunidade.js';
 
 // Comunidade PCF: só para assinantes (e o dono). A conta grátis vê apenas a vitrine bloqueada do site;
 // aqui o servidor recusa qualquer leitura ou escrita de quem não assina.
@@ -105,9 +105,10 @@ export const onRequestGet = async ({ request, env }) => {
 
     // Página inicial: últimos 6 meses de participação.
     const since = new Date(Date.now() - 180 * 864e5).toISOString();
-    const [all, hy] = await Promise.all([
+    const [all, hy, led] = await Promise.all([
       db(env, `posts?status=eq.ok&created_at=gte.${since}&select=${COLS}&order=created_at.desc&limit=3000`),
       db(env, `hypes?created_at=gte.${since}&select=post_id,email,created_at&limit=10000`),
+      db(env, `credit_ledger?created_at=gte.${mesInicio()}&kind=in.(${RANK_KINDS.join(',')})&delta=gt.0&select=email,delta,kind,created_at&limit=20000`).catch(() => []),
     ]);
     const posts = (all || []).filter((p) => !banned.has(p.email));
     const ids = new Set(posts.map((p) => p.id));
@@ -123,7 +124,7 @@ export const onRequestGet = async ({ request, env }) => {
       relevant: (relevant(posts) || []).map(P),
       top: withFilm(topFilms(posts, (hy || []).filter((h) => ids.has(h.post_id)))),
       commented: withFilm(commented(posts)),
-      writers: writers(posts, nicks),
+      ranking: workRank(led, nicks, banned),
       totals: { reviews: posts.filter((p) => p.kind === 'review').length, people: new Set(posts.map((p) => p.email)).size },
     });
   } catch (e) {
