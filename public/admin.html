@@ -998,7 +998,7 @@ async function drawColeta() {
     </div>`;
   el.querySelectorAll('[data-cd]').forEach((b) => b.onclick = () => { COL_D = +b.dataset.cd; drawColeta(); });
   // Histórico de cortesias (em Cortesias e créditos)
-  if (gl) gl.innerHTML = (j.courtesies || []).length ? '<h2 style="margin-top:14px">Histórico de cortesias</h2><ul>' + j.courtesies.map((c) => { const on = c.until && new Date(c.until) > Date.now();
+  if (gl) gl.innerHTML = (j.courtesies || []).length ? '<h2 style="margin-top:14px">Histórico de cortesias</h2><ul>' + j.courtesies.map((c) => { const on = c.until && new Date(c.until) > Date.now() + (window.__skew || 0);
     return `<li><div class="e">${esc(c.email)}<small>dada em ${dt(c.granted_at)}${c.granted_by ? ' por ' + esc(c.granted_by) : ''} · até ${dt(c.until)}${c.reason ? ' · ' + esc(c.reason) : ''}</small></div><span class="chip ${on ? 'ok' : 'off'}">${on ? 'Ativa' : 'Expirada'}</span></li>`; }).join('') + '</ul>' : '';
 }
 // Mapa "Onde assistir" (VOD): cobertura, plataformas e fila de conferência (functions/_vod.js).
@@ -1433,7 +1433,10 @@ async function load(openGift = false) {
     }
     app.innerHTML = `<p>Esta conta (${esc(me.email || '')}) não é a do dono. <a href="/">Volte ao site</a>, toque em Sair e entre com o e-mail de dono.</p>`; return;
   }
-  const now = Date.now();
+  // Hora do SERVIDOR (cabeçalho Date): se o relógio do computador estiver atrasado, uma cortesia que acabou de ser
+  // retirada (acesso até "agora" no servidor) ainda pareceria ativa aqui.
+  const srv = Date.parse(r.headers.get('date') || ''); window.__skew = isNaN(srv) ? 0 : Math.max(0, srv - Date.now());
+  const now = Date.now() + window.__skew;
   // Tentativas de assinatura que nunca foram pagas (testes, checkout abandonado) não aparecem no Painel.
   const rows = (await r.json()).filter((x) => !(x.status === 'pending' && !(x.until && new Date(x.until) > now)));
   const px = []; // compras no Pix encerradas: não aparecem mais no painel (o histórico continua guardado no banco)
@@ -1484,7 +1487,7 @@ async function load(openGift = false) {
   <label for="mt">Motivo</label><select id="mt"><option value="Sorteio ou promoção">Sorteio ou promoção</option><option value="Parceria ou divulgação">Parceria ou divulgação</option><option value="Problema de pagamento">Problema de pagamento</option><option value="Compensação por falha">Compensação por falha</option><option value="Presente">Presente</option><option value="Teste">Teste</option><option value="Outro">Outro</option></select>
   <label for="nt">Detalhe (opcional)</label><input id="nt" placeholder="Ex.: sorteio do Instagram de dezembro">
   <button id="go">Dar cortesia</button>
-  ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span><span class="gact"><button type="button" class="sec2" data-gedit="${esc(x.email)}" data-guntil="${esc(String(x.until).slice(0, 10))}">✏️ Editar</button><button type="button" class="sec2 gdel" data-gdel="${esc(x.email)}">⛔ Retirar acesso</button></span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p><div id="giftLog"></div></div>
+  ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span><span class="gact"><button type="button" class="sec2" data-gedit="${esc(x.email)}" data-guntil="${esc(new Date(x.until).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }))}">✏️ Editar</button><button type="button" class="sec2 gdel" data-gdel="${esc(x.email)}">⛔ Retirar acesso</button></span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? esc(typeof openGift === 'string' ? openGift : 'Cortesia liberada!') : ''}</p><div id="giftLog"></div></div>
   <div class="card"><h2>💬 Dar créditos do chat</h2><p class="msg">Para compensar uma falha ou presentear alguém.</p>
   <label for="cge">E-mail</label><input id="cge" type="email" placeholder="cliente@email.com">
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
@@ -1509,14 +1512,14 @@ async function load(openGift = false) {
     if (!confirm('Retirar agora o acesso de ' + e + '? A cortesia acaba na hora e a conta volta a ser grátis.')) return;
     b.disabled = true; gm.textContent = 'Retirando…';
     const r = await fetch('/api/admin/subs', { method: 'POST', headers: H, body: JSON.stringify({ email: e, retirar: true }) });
-    const j = await r.json().catch(() => ({})); gm.textContent = j.ok ? 'Acesso de ' + e + ' retirado. A conta agora é grátis.' : 'Erro: ' + (j.error || r.status); b.disabled = false; if (j.ok) setTimeout(() => load(true), 600);
+    const j = await r.json().catch(() => ({})); const okMsg = 'Acesso de ' + e + ' retirado. A conta agora é grátis.'; gm.textContent = j.ok ? okMsg : 'Erro: ' + (j.error || r.status); b.disabled = false; if (j.ok) setTimeout(() => load(okMsg), 600);
   });
   document.getElementById('go').onclick = async () => {
     const gm = document.getElementById('gm');
     const mt = document.getElementById('mt').value, nt = document.getElementById('nt').value.trim();
     const body = { email: document.getElementById('em').value, until: document.getElementById('ut').value + 'T23:59:00-03:00', reason: nt ? mt + ' · ' + nt : mt };
     const r = await fetch('/api/admin/subs', { method: 'POST', headers: H, body: JSON.stringify(body) });
-    const j = await r.json(); gm.textContent = j.ok ? (document.getElementById('go').textContent === 'Salvar nova data' ? 'Cortesia atualizada!' : 'Cortesia liberada!') : 'Erro: ' + (j.error || r.status); if (j.ok) setTimeout(() => load(true), 600);
+    const j = await r.json(); const okMsg = document.getElementById('go').textContent === 'Salvar nova data' ? 'Cortesia atualizada!' : 'Cortesia liberada!'; gm.textContent = j.ok ? okMsg : 'Erro: ' + (j.error || r.status); if (j.ok) setTimeout(() => load(okMsg), 600);
   };
 }
 load();
