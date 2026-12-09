@@ -1725,6 +1725,7 @@ async function drawOnline() {
   const j = await fetch('/api/admin/online', { headers: H }).then((x) => x.json()).catch(() => null);
   if (!j) return;
   if (!j.ready) { el.hidden = false; el.href = '#supabase'; el.className = 'onl zero'; el.innerHTML = '<i></i>Membros online: rode o etapa14.sql'; return; }
+  if (j.erro) { el.hidden = false; el.href = '#saude'; el.className = 'onl zero'; el.innerHTML = '<i></i>Membros online: indisponível agora'; el.title = 'Não consegui ler agora; tento de novo em 30 segundos.'; return; }
   const T = j.tipos || {}, P = j.paginas || {}, pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
   el.hidden = false; el.href = '#visao'; el.className = 'onl' + (j.total ? '' : ' zero');
   el.innerHTML = `<i></i><b>${pl(j.total, 'membro online', 'membros online')}</b>${j.total ? ` <small>· ${[T.assinante ? pl(T.assinante, 'assinante', 'assinantes') : '', T.gratis ? pl(T.gratis, 'grátis', 'grátis') : '', T.visitante ? pl(T.visitante, 'visitante', 'visitantes') : ''].filter(Boolean).join(' · ')}</small>` : ''}`;
