@@ -85,7 +85,7 @@ export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATA
     checked: total ? Math.round(((conf + by.nao_confirmado.length) / total) * 1000) / 10 : 0, // % conferido e em dia
     platforms: Object.entries(plat).sort((a, b) => b[1] - a[1]).map(([s, n]) => ({ s, n })),
     validity: VOD.VALIDADE_DIAS, ancine: VOD.ANCINE,
-    confirmed: by.confirmado.sort((a, b) => a.t.localeCompare(b.t, 'pt')),
+    confirmed: by.confirmado.sort((a, b) => a.t.localeCompare(b.t, 'pt')).map((x) => ({ ...x, br: ((O[x.t] || {}).br || []).filter((b) => b && b.s).map((b) => ({ s: b.s, t: b.t || 'assinatura' })) })), // br: para o dono corrigir no Painel
     stale: [...by.vencido, ...by.divergente],
     // Para o dono conferir pessoalmente: só 1 IA identificou ou as fontes divergem (com o que cada uma disse)
     conferir: by.divergente.map((x) => ({ t: x.t, div: x.div, uma: soUma(x.div), br: ((O[x.t] || {}).br || []).filter((b) => b && b.s).map((b) => ({ s: b.s, t: b.t || 'assinatura' })), rec: x.rec, sav: x.sav }))

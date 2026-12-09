@@ -7,7 +7,7 @@ import { db, rpc, getSub, subActive, lower } from './_lib.js';
 export const REWARDS = {
   GIFT: 10,           // presente de boas-vindas da assinatura (uma vez)
   FIRST_REVIEW: 3,    // primeira resenha publicada (uma vez), confirmada depois de REVIEW_HOLD_H horas no ar
-  REFERRAL: 15,       // amigo indicado que assina, com o 1º pagamento confirmado
+  REFERRAL: 10,       // amigo indicado que assina, com o 1º pagamento confirmado (era 15; André, 09/12/2026)
   HYPE_MILESTONE: 3,  // SIGILOSO: resenha que alcança HYPE_AT HYPAR. Nunca divulgar; só avisar a quem ganhou.
   HYPE_AT: 10,
   REVIEW_HOLD_H: 24,

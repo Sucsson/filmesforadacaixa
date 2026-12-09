@@ -3,7 +3,7 @@ import { vodReport, PLATAFORMAS, TIPOS } from '../../_vod.js';
 import { commitGitHub } from '../../_sugestoes.js';
 import { conferirOnde } from '../../_importar.js';
 import CATALOG from '../../_catalog.js';
-import { ciParaConferir } from '../../_ci.js';
+import { ciParaConferir, ciStatus } from '../../_ci.js';
 // Painel do dono: relatório de cobertura do mapa "Onde assistir" (VOD).
 // A fila de conferência põe na frente os filmes que o Pipoca com Feijão mais indicou (trilha e chat) e que as pessoas mais salvaram.
 export const onRequestGet = async ({ request, env }) => {
@@ -18,7 +18,9 @@ export const onRequestGet = async ({ request, env }) => {
   for (const r of picks || []) if (!isAdminEmail(r.email, env)) add(r.title, 'rec');
   for (const r of states || []) for (const t of Array.isArray(r.lista) ? r.lista : []) add(typeof t === 'string' ? t : t && t.t, 'sav');
   // + classificação (+18) a conferir: alguma IA disse +18 sem confirmação (aparece junto, marcada como "classificação")
-  return json({ ...vodReport(Date.now(), undefined, demand), partial, ci: ciParaConferir(CATALOG.map((d) => d[0])) });
+  // + filmes já marcados como +18 (para o dono rever e corrigir no Painel, 09/12/2026)
+  const ci18 = CATALOG.map((d) => d[0]).map((t) => ({ t, s: ciStatus(t) })).filter((x) => x.s.c === '18').map((x) => ({ t: x.t, f: x.s.f || '', at: x.s.at || '' }));
+  return json({ ...vodReport(Date.now(), undefined, demand), partial, ci: ciParaConferir(CATALOG.map((d) => d[0])), ci18 });
 };
 
 // O dono grava a própria conferência de um filme. POST { titulo, plataformas: [{ s, t }] } (lista vazia = não encontrou em nenhuma)
