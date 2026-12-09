@@ -146,4 +146,5 @@ ok(/R\$ 12,90 por mês/.test(FDC_TEXT) && /R\$ 99,90 por ano, cobrado DE UMA VEZ
 
 ok(/<div class="subwho" id="subMp" hidden>/.test(H) && /id="mpOutro"[^>]*>Sua conta do Mercado Pago usa outro e-mail\?</.test(H) && /\$\('mpOutro'\)\.addEventListener\('click'/.test(A), 'e-mail do Mercado Pago recolhido atrás de "usa outro e-mail?"');
 ok(!/Renovação automática mensal/.test(H) && /todo mês no plano Mensal; a cada 12 meses no Anual/.test(H), 'texto legal da janela vale para os dois planos');
+ok(/<p class="apbt">O que você desbloqueia<\/p>/.test(H) && /class="aptrust"/.test(H) && /7 dias para<br>desistir/.test(H) && /class="shine"/.test(H) && /prefers-reduced-motion:reduce\)\{\.apoio \.aph::after,\.apoio #subBtn \.shine\{animation:none\}/.test(H), 'janela redesenhada: benefícios, garantias abaixo do botão e animações desligadas para quem pede menos movimento');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);
