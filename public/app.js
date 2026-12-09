@@ -1134,7 +1134,7 @@ async function openWallet() {
   if ((j.packs || []).length) { // 09/12/2026: venda de créditos no Pix, como atalho (só assinantes)
     const maior = j.packs.reduce((a, p) => (p.qty > a.qty ? p : a)), base = j.packs.reduce((a, p) => (p.qty < a.qty ? p : a));
     const desc = Math.round((1 - (maior.valor / maior.qty) / (base.valor / base.qty)) * 100);
-    h += `<h4>⚡ Quer agilizar?</h4><div class="wbuy"><p>Ganhar participando é o caminho principal. Se tiver pressa, compre um pacote no Pix:</p><div class="wpk">${j.packs.map((p) => `<button type="button" class="wpkb${p === maior ? ' best' : ''}" data-buy="${esc(p.id)}">${p === maior && desc > 0 ? `<em>${desc}% mais barato</em>` : ''}<b>${p.qty} créditos</b><span>${brl(p.valor)}</span><small>~${Math.max(1, Math.floor(p.qty / 3))} indicações no chat</small></button>`).join('')}</div>${j.ref ? `<p class="msg" style="margin:8px 0 0">Ou indique 1 amigo que assine e ganhe ${j.ref.reward} de graça.</p>` : ''}</div>`;
+    h += `<h4>⚡ Quer agilizar?</h4><div class="wbuy"><p>Ganhar participando é o caminho principal. Se tiver pressa, compre um pacote no Pix:</p><div class="wpk">${j.packs.map((p) => `<button type="button" class="wpkb${p === maior ? ' best' : ''}" data-buy="${esc(p.id)}">${p === maior && desc > 0 ? `<em>${desc}% mais barato</em>` : ''}<b>${p.qty} créditos</b><span>${brl(p.valor)}</span></button>`).join('')}</div></div>`;
   }
   h += `<h4>Histórico</h4>` + (j.history.length ? `<ul>${j.history.map((x) => `<li><span>${esc(x.label)}${x.note ? `<small>${esc(x.note)} · ${d(x.at)}</small>` : `<small>${d(x.at)}</small>`}</span><span class="${x.delta > 0 ? 'p' : 'n'}">${sign(x.delta)}</span></li>`).join('')}</ul>` : '<p class="msg">Nenhuma movimentação ainda.</p>');
   $('wBody').innerHTML = h;
