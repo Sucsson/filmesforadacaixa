@@ -32,5 +32,5 @@ const by = Object.fromEntries(j.lista.map((x) => [x.email, x]));
 t(j.ligada && by['fund@ex.com'].aviso && by['nova@ex.com'].conta === 'nova' && by['sem@ex.com'].conta === 'nenhuma' && /preapproval_id/.test(by['sem@ex.com'].motivo) && !by['dono@ex.com'], 'Painel lista quem vê o aviso, quem já renovou e por quê (sem o dono)');
 t((await adm({ request: new Request('https://s/api/admin/migracao', { headers: { authorization: 'Bearer tF' } }), env })).status === 403, 'só o dono vê esse diagnóstico');
 const H = fs.readFileSync(new URL('../public/admin.html', import.meta.url), 'utf8');
-t(/id="migCard"/.test(H) && /drawMig\(\);/.test(H) && /vê o aviso \(conta antiga, CPF\)/.test(H), 'card "Renovação para o CNPJ" no Painel, em Assinaturas');
+t(/id="migCard"/.test(H) && /drawMig\(\);/.test(H) && /ainda não renovou/.test(H), 'card "Renovação para o CNPJ" no Painel, em Assinaturas');
 console.log(`\n${ok} ok, ${bad} falharam`); if (bad) process.exit(1);
