@@ -381,7 +381,9 @@ export async function syncPreapproval(env, id) {
     const v = `R$ ${pl.valor.toFixed(2).replace('.', ',')}`;
     try {
       await mp(env, `/preapproval/${encodeURIComponent(prev.preapproval_id)}`, { method: 'PUT', body: { status: 'cancelled' } });
-      await notify(env, 'assinatura_trocada', `Assinatura trocada: ${email}`, [`${email} ativou uma assinatura nova (plano ${NOME_PLANO[pl.plano]}, ${v}). A anterior (${prev.preapproval_id}) foi cancelada automaticamente para não cobrar duas vezes.`]).catch(() => {});
+      // Renovou pelo botão da migração no plano Anual: +5 créditos (uma vez). Import dinâmico: _creditos.js importa este arquivo.
+      const bonus = await import('./_creditos.js').then((m) => m.rewardMigration(env, email, p.id)).catch(() => -1);
+      await notify(env, 'assinatura_trocada', `Assinatura trocada: ${email}`, [`${email} ativou uma assinatura nova (plano ${NOME_PLANO[pl.plano]}, ${v}). A anterior (${prev.preapproval_id}) foi cancelada automaticamente para não cobrar duas vezes.`, ...(bonus >= 0 ? ['Ganhou 5 créditos por renovar no plano Anual pelo botão.'] : [])]).catch(() => {});
     } catch (e) {
       await notify(env, 'cobranca_duplicada', `Atenção: ${email} tem duas assinaturas ativas`, [`${email} ativou uma assinatura nova (plano ${NOME_PLANO[pl.plano]}, ${v}), mas o site não conseguiu cancelar a anterior (${prev.preapproval_id}). Cancele-a no Mercado Pago para não cobrar duas vezes.`, String(e.message || e).slice(0, 160)], 'erro').catch(() => {});
     }

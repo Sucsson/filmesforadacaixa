@@ -11,6 +11,7 @@ const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: 
 const USERS = { tokF: { id: 'uf', email: 'fund@ex.com' }, tokN: { id: 'un', email: 'novo@ex.com' } };
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url), m = (init.method || 'GET').toUpperCase(), body = init.body ? JSON.parse(init.body) : null;
+  if (u.host === 'sb.test' && u.pathname === '/rest/v1/rpc/grant_credits') { T.credit_ledger ||= []; if (T.credit_ledger.some((x) => x.email === body.p_email && x.key === body.p_key)) return J(-1); T.credit_ledger.push({ email: body.p_email, delta: body.p_qty, kind: body.p_kind, key: body.p_key }); return J(body.p_qty); }
   if (u.host === 'sb.test' && u.pathname.startsWith('/rest/v1/')) { const t = u.pathname.slice(9); const f = parse(u.search.slice(1)); T[t] ||= [];
     if (m === 'GET') return J(T[t].filter((r) => match(r, f)));
     if (m === 'POST') { const out = []; for (const r of body) { const k = u.searchParams.get('on_conflict'); const ex = k && T[t].find((x) => x[k] === r[k]); if (ex) { Object.assign(ex, r); out.push(ex); continue; } const row = { created_at: iso(Date.now()), ...r }; T[t].push(row); out.push(row); } return J(out, 201); }
@@ -73,6 +74,12 @@ ok(s.preapproval_id === novaA.id && s.status === 'authorized', 'a assinatura do 
 ok(CONTAS.ANTIGA.get('OLD1').status === 'cancelled' && PUTS.some(([t, id]) => t === 'ANTIGA' && id === 'OLD1'), 'a assinatura antiga (conta do CPF) é cancelada automaticamente: sem cobrança dupla');
 ok(new Date(s.until) >= new Date(ateAntes), 'o acesso já pago não encolhe');
 ok(T.events.some((e) => e.kind === 'assinatura_trocada'), 'dono avisado da troca');
+ok((T.credit_ledger || []).filter((x) => x.email === 'fund@ex.com' && x.kind === 'migracao').reduce((a, x) => a + x.delta, 0) === 5, 'renovou pelo botão no Anual: ganha +5 créditos');
+const cr = await import(R + '/_creditos.js');
+ok(await cr.rewardMigration(env, 'fund@ex.com', novaA.id) === -1 && T.credit_ledger.filter((x) => x.kind === 'migracao').length === 1, 'os +5 créditos da renovação são dados uma vez só');
+T.events.push({ kind: 'checkout_migracao', detail: 'outro@ex.com|NX|fundador' });
+ok(await cr.rewardMigration(env, 'outro@ex.com', 'NX') === -1, 'renovou no Mensal de fundador: sem os +5 créditos (só no Anual)');
+ok(await cr.rewardMigration(env, 'semjanela@ex.com', 'NY') === -1, 'assinatura que não veio do botão de renovação: sem créditos');
 r = await me.onRequestGet({ request: req(null, 'tokF', 'GET'), env }); j = await r.json();
 ok(!j.migrar, 'depois de migrado, o aviso some');
 
@@ -95,4 +102,5 @@ ok((await hook.onRequestPost({ request: await hreq('outro'), env })).status === 
 const H = fs.readFileSync(P + '/index.html', 'utf8'), A = fs.readFileSync(P + '/app.js', 'utf8');
 ok(/class="pl pl-fund" hidden><input type="radio" name="plano" value="fundador">/.test(H) && /id="migNota" hidden/.test(H) && /class="pl pl-mensal"/.test(H), 'janela: plano de fundador escondido por padrão e aviso de renovação');
 ok(/ME\.migrar \? '<button type="button" class="qmig"/.test(A) && /openApoio\(false, ME\.migrar\)/.test(A) && /Nada é cobrado agora:/.test(A), 'assinante a migrar vê o botão de renovação, sem cobrança agora');
+ok(/🎁 \+5 créditos<small>no plano Anual/.test(A) && /class="plt plg" hidden>🎁 \+5 créditos/.test(H) && /Escolhendo o Anual, você ganha \+5 créditos/.test(A) && /@keyframes qmPulse/.test(H), 'botão chamativo com o presente de +5 créditos no Anual');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);
