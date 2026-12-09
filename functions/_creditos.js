@@ -12,6 +12,7 @@ export const REWARDS = {
   HYPE_AT: 10,
   REVIEW_HOLD_H: 24,
   REFERRAL_MAX_MONTH: 20, // teto de recompensas por indicação por pessoa por mês (acima disso, o dono revisa)
+  MIGRACAO: 5,        // renovou pelo botão da migração para a conta do CNPJ no plano ANUAL (uma vez por pessoa; André, 09/12/2026)
 };
 
 // O que a plataforma divulga (a recompensa por HYPAR fica de fora de propósito).
@@ -23,7 +24,7 @@ export const PUBLIC_RULES = [
 
 export const LABELS = {
   saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
-  indicacao: 'Amigo indicado assinou', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix (antiga)', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
+  indicacao: 'Amigo indicado assinou', migracao: 'Renovou na conta nova', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix (antiga)', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
 };
 
 const E = encodeURIComponent;
@@ -126,4 +127,13 @@ export async function wallet(env, email) {
     history: hist.filter((h) => h.delta !== 0 || h.kind !== 'chat').slice(0, 60).map((h) => h.kind === 'chat' ? { ...h, note: `${h.n} ${h.n === 1 ? 'mensagem' : 'mensagens'}` } : h),
     notices: L.filter((r) => !r.seen).map((r) => ({ id: r.id, delta: r.delta, kind: r.kind, note: r.note })),
   };
+}
+
+// Migração para a conta do CNPJ: quem renova pelo botão "Renove sua assinatura" escolhendo o plano ANUAL ganha
+// REWARDS.MIGRACAO créditos (decisão do André, 09/12/2026). Só vale para a assinatura criada pelo botão
+// (evento checkout_migracao "email|id|anual") e só uma vez por pessoa (chave 'migracao' no histórico).
+export async function rewardMigration(env, email, preapprovalId) {
+  const ev = await db(env, `events?kind=eq.checkout_migracao&detail=eq.${E(email + '|' + preapprovalId + '|anual')}&select=id&limit=1`).catch(() => []);
+  if (!(ev && ev[0])) return -1;
+  return rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.MIGRACAO, p_kind: 'migracao', p_key: 'migracao', p_note: 'Presente por renovar no plano Anual na conta nova', p_seen: false }).catch(() => -1);
 }
