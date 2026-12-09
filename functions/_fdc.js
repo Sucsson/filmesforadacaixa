@@ -63,7 +63,7 @@ COMUNIDADE PCF (só assinantes, aba "Comunidade"; o nome é "Comunidade PCF")
 - Uma boa resenha: conta a sua interpretação e a sensação que o filme deixou, para quem combina, sem entregar a trama (ou com o aviso de spoiler).
 - Discussões (área "💬 Discussões e pontos de vista"): tópicos com título, filme opcional e respostas.
 - HYPAR (🔥): o jeito de reconhecer uma resenha que valeu a leitura. Um por pessoa por resenha; não vale na própria.
-- Ranking da comunidade (mensal): ordena quem mais ganhou créditos participando no mês (primeira resenha, discussões movimentadas, amigos indicados). Créditos comprados, o presente de assinante e o bônus do plano Anual não contam. Aparece quando pelo menos 3 pessoas tiverem ganhado créditos participando no mês.
+- Ranking da comunidade (mensal): ordena quem mais ganhou créditos participando no mês (primeira resenha, discussões movimentadas, amigos indicados). Créditos comprados, o presente de assinante e o bônus do plano Anual não contam. Aparece quando pelo menos 3 pessoas tiverem ganhado créditos participando no mês. Em breve serão divulgados prêmios para os primeiros colocados do mês (ainda não há prêmio definido; não invente).
 - Top 10 da comunidade e "mais comentados": mostram a participação de pessoas diferentes, e só aparecem com dados reais suficientes.
 - Links não são permitidos. Há limite de publicações por hora contra spam. Publicações podem ser denunciadas e a moderação revisa.
 - Regras: ${RULES.join(' ')}
