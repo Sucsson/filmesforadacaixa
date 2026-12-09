@@ -2960,5 +2960,11 @@ export default {
 "el": "Casey Affleck (o fantasma; Manchester à Beira-Mar); Rooney Mara (Millennium: Os Homens que Não Amavam as Mulheres)",
 "cu": "Foi feito com orçamento pequeno, logo depois de Pete's Dragon, da Disney.",
 "cf": "média"
+},
+"Mad God (2021)": {
+"di": "Phil Tippett",
+"ro": "Phil Tippett",
+"cu": "Feito em stop-motion ao longo de cerca de 30 anos, com pausas, e concluído com ajuda de financiamento coletivo e de voluntários.",
+"cf": "média"
 }
 };
