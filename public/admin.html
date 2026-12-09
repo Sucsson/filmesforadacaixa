@@ -84,6 +84,10 @@ li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 0;bo
 .p2lock{max-width:460px;margin:40px auto;text-align:center}.p2lock .p2ico{font-size:44px;margin:0}.p2lock h2{margin:6px 0 8px}.p2big{display:block;width:100%;min-height:52px;margin:14px 0 6px;border:0;border-radius:14px;background:linear-gradient(180deg,#ffe58a,#f0c43c);color:#3b1a05;font:700 17px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 0 #c99a1c}.p2res{margin-top:14px;text-align:left}.p2res summary{cursor:pointer;color:var(--mute,#aaa);font-size:13.5px}.p2res input{width:100%;margin:8px 0;text-transform:uppercase;letter-spacing:2px}.p2cod{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px dashed #f0c43c}.p2cod ol{columns:2;margin:8px 0;font-size:15px}.p2cod code{letter-spacing:1.5px}.p2inv label{display:block;margin-top:8px}
 .e{flex:1 1 220px;min-width:0;word-break:break-all}.e small{display:block;color:var(--mute);font-size:12.5px;word-break:normal}
 .chip{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--cond);letter-spacing:1.3px;text-transform:uppercase;padding:0;background:none!important;white-space:nowrap;cursor:default;user-select:none}
+.dsrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.dsrow input{flex:1 1 260px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit}.dsrow button{min-height:40px}
+.dsfm{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}.dsfm summary{cursor:pointer}.dsall{border:0;padding:0;margin:0}
+.dsq{border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:8px 10px}.dsq legend{font-size:12px;opacity:.7}.dsq input[data-q]{width:100%;min-height:38px;margin-bottom:6px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit}
+.dso{display:flex;gap:8px;align-items:center;margin:4px 0}.dso input[type=radio]{width:18px;height:18px;accent-color:#3fb37f}.dso input[data-o]{flex:1;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit}
 .vmore{display:block;margin:12px auto 4px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .v18bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;margin:6px 0 10px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}.v18bar input[type=number]{width:70px;min-height:36px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit}.v18bar button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}.v18bar .v18go{background:#9c0f27;color:#fff;border-color:#9c0f27;font-weight:700}.v18bar .v18go:disabled{opacity:.45;cursor:default}.v18s input{width:20px;height:20px;accent-color:#9c0f27}
 .vpl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.vp{display:inline-flex;align-items:center;gap:6px;font-size:13px}.vodt button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;color:inherit;font:inherit;cursor:pointer;min-height:0}.vodt button:hover{border-color:var(--gold2)}.vodt button[aria-pressed=true]{border-color:var(--gold2);box-shadow:0 0 0 2px color-mix(in oklab,var(--gold2) 35%,transparent)}.vplat{margin:8px 0}.vplat summary{cursor:pointer;font-size:13px;color:var(--soft)}.secd{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}.secd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.secd>summary::-webkit-details-marker{display:none}.secd>summary::before{content:'▸';color:var(--gold2);font-size:14px}.secd[open]>summary::before{content:'▾'}.secd>summary h2{margin:6px 0}.secd>summary::after{content:'toque para abrir';font-size:11px;color:var(--soft)}.secd[open]>summary::after{content:'toque para fechar'}.vlh{font-size:14px;margin:12px 0 6px}.vbusca{font-size:12px;color:var(--soft)}.vbusca a{color:var(--gold2)}
@@ -1289,6 +1293,53 @@ function toast(msg) {
 // No navegador ficam: a última visita (para as novidades) e os avisos dispensados (voltam se o número mudar).
 const AV_LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let AV_SINCE = null;
+// 🎬 Desafio do mês (09/12/2026): o dono escolhe 3 filmes, revisa as 5 perguntas de cada um (a IA sugere) e lança por 30 dias.
+let DES_SEL = null;
+async function drawDes() {
+  const el = document.getElementById('desCard'); if (!el) return;
+  const j = await fetch('/api/admin/desafio', { headers: H }).then((x) => x.json()).catch(() => null);
+  if (!j) { el.innerHTML = '<h2>🎬 Desafio do mês</h2><p class="msg">Não consegui carregar agora.</p>'; return; }
+  if (!j.ready) { el.innerHTML = '<h2>🎬 Desafio do mês</h2><p class="msg">Rode o <b>etapa17.sql</b> na aba <a href="#supabase">🗄️ Supabase</a> para ligar o Desafio do mês (ele já traz o desafio de Natal pronto).</p>'; return; }
+  const L = j.desafios, d = DES_SEL === '__novo' ? null : L.find((x) => x.id === DES_SEL) || L.find((x) => x.status === 'ativo') || L.find((x) => x.status === 'rascunho') || L[0] || null;
+  const novo = { id: '', titulo: '', filmes: ['', '', ''], perguntas: {}, status: 'rascunho' }, D = d || novo; if (d) DES_SEL = d.id;
+  const ST = { rascunho: ['rascunho', 'soon'], ativo: ['no ar', 'ok'], encerrado: ['encerrado', 'off'] }, dt = (t) => t ? new Date(t).toLocaleDateString('pt-BR') : '';
+  const vazia = () => ({ q: '', o: ['', '', '', ''], c: 0 });
+  const perg = (f, k) => (((D.perguntas || {})[f]) || [])[k] || vazia();
+  const blocoFilme = (f, n) => `<details class="dsfm" ${n === 0 ? 'open' : ''}><summary>Filme ${n + 1}: <b data-ft>${esc(f || 'escolha')}</b></summary>
+    <div class="dsrow"><input data-film="${n}" list="desTit" value="${esc(f)}" placeholder="digite para achar no catálogo…" autocomplete="off"><button type="button" data-gerar="${n}">✨ Gerar perguntas com IA</button></div>
+    ${[0, 1, 2, 3, 4].map((k) => { const p = perg(f, k); return `<fieldset class="dsq" data-n="${n}" data-k="${k}"><legend>Pergunta ${k + 1}</legend><input data-q value="${esc(p.q)}" placeholder="Pergunta">
+      ${[0, 1, 2, 3].map((o) => `<label class="dso"><input type="radio" name="c${n}_${k}" value="${o}"${p.c === o ? ' checked' : ''} title="Resposta certa"><input data-o="${o}" value="${esc(p.o[o] || '')}" placeholder="Opção ${o + 1}"></label>`).join('')}</fieldset>`; }).join('')}</details>`;
+  const ed = D.status === 'rascunho';
+  el.innerHTML = `<h2>🎬 Desafio do mês</h2>
+  <div class="lbtns">${L.map((x) => `<button type="button" data-sel="${esc(x.id)}" aria-pressed="${x.id === D.id && DES_SEL !== '__novo'}">${esc(x.titulo)} <span class="chip ${ST[x.status][1]}">${ST[x.status][0]}</span></button>`).join('')}<button type="button" data-sel="">+ Novo desafio</button></div>
+  ${D.status !== 'rascunho' ? `<p class="msg">${D.status === 'ativo' ? `No ar de ${dt(D.inicio)} até ${dt(D.fim)}` : `Encerrado em ${dt(D.fim)}`} · ${D.participantes} ${D.participantes === 1 ? 'participante' : 'participantes'} · ${D.quizzes} quizzes respondidos</p>
+    ${D.placar && D.placar.length ? `<ol class="mnote" style="margin:4px 0 10px 18px;padding:0">${D.placar.map((x) => `<li>${esc(x.nick ? '@' + x.nick : x.email)} <small>· ${x.pontos} pts · ${x.acertos} acertos · ${x.filmes} ${x.filmes === 1 ? 'filme' : 'filmes'}</small></li>`).join('')}</ol>` : ''}` : '<p class="msg">Rascunho: só você vê. Revise as perguntas (marque a certa com o círculo) e toque em <b>Lançar</b> quando quiser. O desafio fica no ar por 30 dias.</p>'}
+  <div class="dsrow"><input id="desNome" value="${esc(D.titulo)}" placeholder="Nome do desafio (ex.: Natal fora do óbvio)"></div>
+  <fieldset class="dsall" ${ed ? '' : 'disabled'}>${(D.filmes.length ? D.filmes : ['', '', '']).map(blocoFilme).join('')}</fieldset>
+  <datalist id="desTit">${j.titulos.map((t) => `<option value="${esc(t)}">`).join('')}</datalist>
+  <p class="mnote">Regras no site: +1 crédito por acerto, −1 por erro (o saldo nunca fica negativo); resenha de filme do desafio vale 2 créditos; um quiz por filme por pessoa; só assinantes.</p>
+  <div class="lbtns"><button type="button" id="desSalvar">💾 Salvar</button>${D.id && D.status === 'rascunho' ? '<button type="button" id="desLancar" class="ok">🚀 Lançar agora (30 dias)</button>' : ''}${D.status === 'ativo' ? '<button type="button" id="desEnc">Encerrar agora</button>' : ''}</div><p class="msg" id="desMsg"></p>`;
+  const msg = (t) => { el.querySelector('#desMsg').textContent = t; };
+  el.querySelectorAll('[data-sel]').forEach((b) => { b.onclick = () => { DES_SEL = b.dataset.sel || '__novo'; drawDes(); }; });
+  const coleta = () => {
+    const filmes = [0, 1, 2].map((n) => el.querySelector(`[data-film="${n}"]`).value.trim()), perguntas = {};
+    filmes.forEach((f, n) => { perguntas[f] = [0, 1, 2, 3, 4].map((k) => { const fs = el.querySelector(`.dsq[data-n="${n}"][data-k="${k}"]`), c = fs.querySelector('input[type=radio]:checked');
+      return { q: fs.querySelector('[data-q]').value.trim(), o: [0, 1, 2, 3].map((o) => fs.querySelector(`[data-o="${o}"]`).value.trim()), c: c ? Number(c.value) : -1 }; }); });
+    return { id: D.id || '', titulo: el.querySelector('#desNome').value.trim(), filmes, perguntas };
+  };
+  const post = (b) => fetch('/api/admin/desafio', { method: 'POST', headers: H, body: JSON.stringify(b) }).then(async (r) => ({ ok: r.ok, j: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, j: {} }));
+  el.querySelectorAll('[data-gerar]').forEach((b) => { b.onclick = async () => {
+    const n = Number(b.dataset.gerar), f = el.querySelector(`[data-film="${n}"]`).value.trim(); if (!f) { msg('Escolha o filme primeiro.'); return; }
+    b.disabled = true; b.textContent = 'Gerando…'; const r = await post({ acao: 'gerar', film: f }); b.disabled = false; b.textContent = '✨ Gerar perguntas com IA';
+    if (!r.ok) { msg(r.j.msg || 'A IA não respondeu. Tente de novo.'); return; }
+    r.j.perguntas.forEach((p, k) => { const fs = el.querySelector(`.dsq[data-n="${n}"][data-k="${k}"]`); fs.querySelector('[data-q]').value = p.q; p.o.forEach((o, i) => { fs.querySelector(`[data-o="${i}"]`).value = o; }); fs.querySelector(`input[type=radio][value="${p.c}"]`).checked = true; });
+    msg('Perguntas sugeridas pela IA. Confira cada uma (e a resposta certa) antes de salvar.'); }; });
+  el.querySelector('#desSalvar').onclick = async () => { const b = coleta(); const r = await post({ acao: 'salvar', ...b }); if (!r.ok) { msg(r.j.msg || 'Não salvou.'); return; } DES_SEL = r.j.id; msg(r.j.aviso || 'Salvo.'); drawDes(); };
+  const la = el.querySelector('#desLancar'); if (la) la.onclick = async () => { if (!la.dataset.sure) { la.dataset.sure = '1'; la.textContent = 'Toque de novo: o desafio entra no ar para todos os assinantes'; return; }
+    const s1 = await post({ acao: 'salvar', ...coleta() }); if (!s1.ok) { msg(s1.j.msg || 'Não salvou.'); return; }
+    const r = await post({ acao: 'lancar', id: s1.j.id }); if (!r.ok) { msg(r.j.msg || 'Não lançou.'); return; } toast('🚀 Desafio no ar por 30 dias.'); drawDes(); };
+  const en = el.querySelector('#desEnc'); if (en) en.onclick = async () => { if (!en.dataset.sure) { en.dataset.sure = '1'; en.textContent = 'Toque de novo para encerrar'; return; } await post({ acao: 'encerrar', id: D.id }); drawDes(); };
+}
 // Migração para a conta do CNPJ (09/12/2026): quem ainda está na conta antiga vê o botão "Renove sua assinatura".
 async function drawMig() {
   const el = document.getElementById('migCard'); if (!el) return;
@@ -1641,7 +1692,7 @@ async function load(openGift = false) {
   <div class="card" id="finCard" style="margin-bottom:16px"><p class="msg">Carregando…</p></div><div class="card" id="dashCard"></div></section>
   <section class="sec s-sub" id="assinaturas"><div class="sech"><h2>Assinaturas</h2><span>cobranças no cartão</span></div><div class="card" id="migCard"><p class="msg">Conferindo a migração…</p></div><div class="card" id="cardCard"></div></section>
   <section class="sec s-lead" id="leads"><div class="sech"><h2>Leads</h2><span>quem se cadastrou</span></div><div class="card" id="leadsCard"></div></section>
-  <section class="sec s-com" id="comunidade"><div class="sech"><h2>Comunidade</h2><span>moderação e participação</span></div><div class="card" id="modCard"></div></section>
+  <section class="sec s-com" id="comunidade"><div class="sech"><h2>Comunidade</h2><span>moderação e participação</span></div><div class="card" id="desCard"><p class="msg">Carregando o Desafio do mês…</p></div><div class="card" id="modCard"></div></section>
   <section class="sec s-ai" id="chat"><div class="sech"><h2>Chat com IA</h2><span>uso e custo</span></div><div class="card" id="aiCard"></div></section>
   <section class="sec s-cred" id="creditos"><div class="sech"><h2>Créditos</h2><span>carteira, recompensas e indicações</span></div><div class="card" id="credCard"></div></section>
   <section class="sec s-vod" id="vod"><div class="sech"><h2>Onde assistir</h2><span>cobertura do mapa VOD no Brasil</span></div><div class="card" id="vodCard"><p class="msg">Carregando…</p></div></section>
@@ -1664,7 +1715,7 @@ async function load(openGift = false) {
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   if (window.__painelTab) window.__painelTab();
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawMig(); drawSug(); drawGrau(); drawCorr(); drawAvisos(); drawSaude(); drawP2(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawImp(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawMig(); drawDes(); drawSug(); drawGrau(); drawCorr(); drawAvisos(); drawSaude(); drawP2(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawImp(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';

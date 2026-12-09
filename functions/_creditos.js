@@ -24,6 +24,9 @@ export const REWARDS = {
   REFERRAL_MAX_MONTH: 20, // teto de recompensas por indicação por pessoa por mês (acima disso, o dono revisa)
   DISCUSSION: 5,      // discussão aberta pela pessoa que recebe comentários de DISCUSSION_PEOPLE pessoas diferentes (vale para cada discussão; André, 09/12/2026)
   DISCUSSION_PEOPLE: 3,
+  REVIEW: 1,          // cada resenha publicada (uma por filme), confirmada depois de REVIEW_HOLD_H horas no ar (André, 09/12/2026)
+  REVIEW_DESAFIO: 2,  // resenha de filme do Desafio do mês, escrita durante o desafio: crédito dobrado
+  QUIZ_HIT: 1, QUIZ_MISS: 1, // quiz do Desafio do mês: +1 por acerto, -1 por erro (saldo nunca negativo)
   ANUAL: 10,          // escolheu o plano ANUAL: +10 além do presente de assinante (uma vez por pessoa; André, 09/12/2026)
 };
 
@@ -32,13 +35,19 @@ export const PUBLIC_RULES = [
   { k: 'presente', i: '🎁', v: REWARDS.GIFT, s: 'Ao assinar', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` },
   { k: 'anual', i: '📅', v: REWARDS.ANUAL, s: 'Extras no plano Anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos extras ao assinar (${REWARDS.GIFT + REWARDS.ANUAL} no total com o presente)` },
   { k: 'resenha', i: '✍️', v: REWARDS.FIRST_REVIEW, s: 'Sua 1ª resenha', t: `✍️ Sua primeira resenha na comunidade: +${REWARDS.FIRST_REVIEW} créditos` },
+  { k: 'resenhas', i: '📝', v: REWARDS.REVIEW, s: 'Cada resenha publicada', t: `📝 Cada resenha publicada (uma por filme): +${REWARDS.REVIEW} crédito, além do bônus da primeira` },
   { k: 'discussao', i: '💬', v: REWARDS.DISCUSSION, s: `Discussão sua com ${REWARDS.DISCUSSION_PEOPLE} pessoas comentando`, t: `💬 Cada discussão sua que receber comentários de ${REWARDS.DISCUSSION_PEOPLE} pessoas diferentes: +${REWARDS.DISCUSSION} créditos` },
   { k: 'indicacao', i: '🤝', v: REWARDS.REFERRAL, s: 'Amigo que assinar pelo seu link', t: `🤝 Cada amigo que assinar pelo seu link: +${REWARDS.REFERRAL} créditos, quando o 1º pagamento dele for confirmado` },
+];
+// Só aparecem na carteira enquanto houver Desafio do mês no ar.
+export const DESAFIO_RULES = [
+  { k: 'quiz', i: '🎬', v: REWARDS.QUIZ_HIT, s: 'Cada acerto no quiz do Desafio (erro tira 1)', t: `🎬 Quiz do Desafio do mês: +${REWARDS.QUIZ_HIT} por acerto e −${REWARDS.QUIZ_MISS} por erro (o saldo nunca fica negativo)` },
+  { k: 'resenha_desafio', i: '🎄', v: REWARDS.REVIEW_DESAFIO, s: 'Resenha de filme do Desafio', t: `🎬 Resenha de filme do Desafio do mês: +${REWARDS.REVIEW_DESAFIO} créditos (dobrado)` },
 ];
 
 export const LABELS = {
   saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
-  indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', discussao: 'Discussão movimentada', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix', cartao: 'Compra no cartão', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
+  indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', discussao: 'Discussão movimentada', quiz: 'Quiz do Desafio do mês', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix', cartao: 'Compra no cartão', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
 };
 
 const E = encodeURIComponent;
@@ -59,6 +68,7 @@ export async function checkRewards(env, email) {
     const b = await rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.FIRST_REVIEW, p_kind: 'resenha', p_key: 'primeira_resenha', p_note: `Sua primeira resenha: ${first[0].film}`, p_seen: false }).catch(() => -1);
     if (b >= 0) got.push('resenha');
   }
+  for (const t of await rewardReviews(env, email, hold).catch(() => [])) got.push(t);
   for (const t of await rewardDiscussions(env, email).catch(() => [])) got.push(t);
   for (const p of big || []) {
     const b = await rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.HYPE_MILESTONE, p_kind: 'hypar', p_key: 'hypar10:' + p.id, p_note: `Sua resenha de ${p.film} alcançou ${REWARDS.HYPE_AT} HYPAR`, p_seen: false }).catch(() => -1);
@@ -171,4 +181,20 @@ export async function wallet(env, email) {
 // pelo botão da migração (esses já tinham recebido o presente antes: ganham os +10).
 export async function rewardAnnual(env, email) {
   return rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.ANUAL, p_kind: 'anual', p_key: 'anual', p_note: 'Bônus por escolher o plano Anual', p_seen: false }).catch(() => -1);
+}
+
+// Cada resenha publicada (uma por filme): +REVIEW; se o filme era do Desafio do mês e a resenha foi escrita durante o
+// desafio, +REVIEW_DESAFIO. Chave 'resenha_filme:<filme>' (apagar e republicar não paga de novo). Mesmo prazo da 1ª resenha.
+export async function rewardReviews(env, email, hold) {
+  const [rows, des] = await Promise.all([
+    db(env, `posts?email=eq.${E(email)}&kind=eq.review&status=eq.ok&created_at=lte.${hold}&select=film,created_at&limit=500`).catch(() => []),
+    db(env, 'desafios?status=in.(ativo,encerrado)&select=filmes,inicio,fim&limit=60').catch(() => []),
+  ]);
+  const got = [];
+  for (const r of rows || []) {
+    const t = Date.parse(r.created_at), dobro = (des || []).some((d) => (d.filmes || []).includes(r.film) && d.inicio && Date.parse(d.inicio) <= t && (!d.fim || Date.parse(d.fim) > t));
+    const b = await rpc(env, 'grant_credits', { p_email: email, p_qty: dobro ? REWARDS.REVIEW_DESAFIO : REWARDS.REVIEW, p_kind: 'resenha', p_key: 'resenha_filme:' + r.film, p_note: `${dobro ? 'Resenha do Desafio do mês' : 'Resenha'}: ${r.film}`, p_seen: false }).catch(() => -1);
+    if (b >= 0) got.push('resenha');
+  }
+  return got;
 }
