@@ -7,7 +7,33 @@
 import ADAPT from './_adaptacoes.js';
 import BAST from './_bastidores.js';
 
-export const PRICE = 9.99;
+// Planos da assinatura "Acervo Completo" (decisão do André, dez/2026 — estudo de viabilidade).
+// Cada plano vira um /preapproval do Mercado Pago com cobrança recorrente: o anual é cobrado INTEIRO
+// a cada 12 meses (nunca 12 × R$ 8,33; o equivalente mensal é só comparação na tela).
+// Fundadores: as 4 primeiras assinaturas foram feitas a R$ 9,99/mês. O valor de uma assinatura já criada
+// fica gravado no próprio /preapproval do Mercado Pago e o site NUNCA o altera, então elas seguem em R$ 9,99.
+export const PLANOS = {
+  mensal: { id: 'mensal', nome: 'Mensal', valor: 12.90, meses: 1 },
+  anual: { id: 'anual', nome: 'Anual', valor: 99.90, meses: 12 },
+};
+export const PRECO_FUNDADOR = 9.99;
+export const PRICE = PLANOS.mensal.valor; // preço mensal vigente para assinaturas novas
+export const planoValido = (id) => (Object.prototype.hasOwnProperty.call(PLANOS, id) ? PLANOS[id] : null);
+// Classifica uma cobrança (ou assinatura) pelo valor: anual (≥ R$ 50, cobre 12 meses), fundador (R$ 9,99) ou mensal.
+export function planoDoValor(v) {
+  const n = Number(v) || 0;
+  if (n >= 50) return { plano: 'anual', meses: 12, mensal: n / 12 };
+  return { plano: Math.abs(n - PRECO_FUNDADOR) < 0.005 ? 'fundador' : 'mensal', meses: 1, mensal: n };
+}
+// Plano de um /preapproval do Mercado Pago (frequência e valor gravados nele).
+export function planoDoPreapproval(p) {
+  const ar = (p && p.auto_recurring) || {};
+  const meses = ar.frequency_type === 'months' ? Number(ar.frequency) || 1 : ar.frequency_type === 'days' ? Math.max(1, Math.round((Number(ar.frequency) || 30) / 30)) : 1;
+  const valor = Number(ar.transaction_amount) || 0;
+  const plano = meses >= 12 ? 'anual' : Math.abs(valor - PRECO_FUNDADOR) < 0.005 ? 'fundador' : 'mensal';
+  return { plano, meses, valor };
+}
+export const NOME_PLANO = { mensal: 'mensal', anual: 'anual', fundador: 'fundador (R$ 9,99)' };
 // Presente de créditos do chat para assinantes. A venda de pacotes de créditos foi encerrada na Etapa 3B
 // (os saldos e o histórico continuam; valores de recompensa em functions/_creditos.js).
 export const CHAT_GIFT = 10;
@@ -309,6 +335,14 @@ export async function syncPreapproval(env, id) {
   }
   if (!email) return p;
   const prev = await getSub(env, email);
+  // Aviso atrasado de OUTRA assinatura desta pessoa (ex.: um checkout antigo cancelado depois que ela assinou de novo):
+  // não pode derrubar nem trocar a assinatura atual. Só uma assinatura nova autorizada pode substituir a registrada.
+  if (prev && prev.preapproval_id && prev.preapproval_id !== p.id && p.status !== 'authorized') return p;
+  const pl = planoDoPreapproval(p);
+  // Duas assinaturas autorizadas ao mesmo tempo = duas cobranças. O site fica com a nova e avisa o dono para cancelar a outra no Mercado Pago.
+  if (p.status === 'authorized' && prev && prev.preapproval_id && prev.preapproval_id !== p.id && prev.status === 'authorized' && subActive(prev)) {
+    await notify(env, 'cobranca_duplicada', `Atenção: ${email} tem duas assinaturas ativas`, [`${email} ativou uma assinatura nova (${NOME_PLANO[pl.plano]}, R$ ${pl.valor.toFixed(2).replace('.', ',')}) enquanto a anterior (${prev.preapproval_id}) continuava ativa. Cancele a anterior no Mercado Pago para não cobrar duas vezes.`], 'erro').catch(() => {});
+  }
   await upsertSub(env, {
     email,
     user_id: prev ? prev.user_id : null,
@@ -319,7 +353,7 @@ export async function syncPreapproval(env, id) {
   // Primeira vez que a assinatura fica ativa: manda o e-mail de boas-vindas com o link de acesso.
   if (p.status === 'authorized' && (!prev || prev.status !== 'authorized')) {
     await sendWelcome(env, email);
-    await notify(env, 'assinatura_nova', `Nova assinatura: ${email}`, [`${email} assinou o acervo completo no cartão.`]);
+    await notify(env, 'assinatura_nova', `Nova assinatura: ${email}`, [`${email} assinou o acervo completo no cartão: plano ${NOME_PLANO[pl.plano]}, R$ ${pl.valor.toFixed(2).replace('.', ',')}${pl.meses >= 12 ? ' por ano' : ' por mês'}.`]);
   } else if (prev && prev.status !== p.status && ['cancelled', 'paused'].includes(p.status)) {
     await notify(env, 'assinatura_' + p.status, `Assinatura ${p.status === 'cancelled' ? 'cancelada' : 'pausada'}: ${email}`,
       [`A assinatura de ${email} foi ${p.status === 'cancelled' ? 'cancelada' : 'pausada'}. O acesso continua até ${prev.until ? new Date(prev.until).toLocaleDateString('pt-BR') : 'o fim do período pago'}.`]);

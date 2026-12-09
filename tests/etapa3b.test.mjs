@@ -62,7 +62,7 @@ const active = (email, pre) => T.subscriptions.push({ email, status: 'authorized
 ok(REWARDS.GIFT === 10 && REWARDS.REFERRAL === 15 && REWARDS.FIRST_REVIEW === 3 && REWARDS.HYPE_MILESTONE === 3 && REWARDS.HYPE_AT === 10, 'valores: presente 10, amigo assinante 15, primeira resenha 3, 10 HYPAR = 3');
 const pub = JSON.stringify(PUBLIC_RULES) + FDC_TEXT + JSON.stringify((await call(config, null, null, 'GET')).j);
 ok(!/HYPAR[^.]*\+?\s*3 crédit|alcan[çc]ar? 10|hype_milestone|HYPE_AT|hypar10/i.test(pub) && !/"hype/i.test(pub), 'recompensa por HYPAR não aparece em regras públicas, base do chat nem /api/config');
-ok(!/R\$ 1,99|R\$ 12,90/.test(FDC_TEXT) && /não existe compra de créditos/.test(FDC_TEXT), "base do chat: sem pacotes à venda");
+ok(!/R\$ 1,99|50 perguntas|pacotes? de créditos à venda/.test(FDC_TEXT) && /não existe compra de créditos/.test(FDC_TEXT), "base do chat: sem pacotes à venda");
 
 // 2. Compra de créditos encerrada
 let r = await call(giros, { kind: 'chat', qty: 5 }, 'tS');

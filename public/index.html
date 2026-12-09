@@ -1190,6 +1190,19 @@ dialog.md.apoio{max-width:620px;width:calc(100% - 24px)}
 .apoio .aph h3{margin:8px 0 2px;color:#fff6e6;font-size:30px}
 .apoio .aph .price{margin:0;color:#fff}.apoio .aph .price b{font:800 40px/1 Inter,sans-serif;color:#ffd76a}.apoio .aph .price span{font-size:16px;margin-left:2px;opacity:.9}
 .apoio .aph .aps{margin:6px 0 0;font-size:13px;opacity:.85}
+/* planos mensal × anual (dez/2026) */
+.apoio .planos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0;position:relative;z-index:1}
+.apoio .pl{position:relative;display:flex;flex-direction:column;gap:2px;padding:12px 12px 11px;border-radius:14px;background:rgba(255,246,230,.1);border:2px solid rgba(255,246,230,.28);cursor:pointer;transition:border-color .15s,background .15s;-webkit-tap-highlight-color:transparent}
+.apoio .pl input{position:absolute;opacity:0;pointer-events:none}
+.apoio .pl:has(input:checked){background:rgba(255,246,230,.2);border-color:#ffd76a;box-shadow:0 0 0 3px rgba(255,215,106,.22)}
+.apoio .pl:has(input:focus-visible){outline:2px solid #fff;outline-offset:2px}
+.apoio .plk{font:700 12px Inter,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#fff6e6;opacity:.9}
+.apoio .plv{font-size:14px;color:#fff6e6}.apoio .plv b{font:800 28px/1.05 Inter,sans-serif;color:#ffd76a}
+.apoio .pls{font-size:12px;color:#fff6e6;opacity:.85}
+.apoio .plt{position:absolute;top:-9px;right:8px;padding:2px 8px;border-radius:999px;background:#ffd76a;color:#7a0d1e;font:800 10.5px Inter,sans-serif;letter-spacing:.3px;white-space:nowrap}
+.apoio .plv b{white-space:nowrap}
+@media(max-width:520px){.apoio .planos{gap:8px}.apoio .pl{padding:12px 10px 10px}.apoio .plv{font-size:13px}.apoio .plv b{font-size:24px;display:block}.apoio .pls{font-size:11.5px}}
+@media(max-width:360px){.apoio .plv b{font-size:21px}}
 .md .ben.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
 .md .ben.bgrid li{all:unset;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:light-dark(#fff,#221e1b);border:1px solid light-dark(#efdfc6,#3a332c);font-size:13px;line-height:1.35}
 .md .ben.bgrid li::before{content:none}
@@ -1232,7 +1245,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
   <div class="hero" id="hero"><h2 class="hrt">Descubra seu filme fora do óbvio</h2><p class="hrs">O cinema é a sétima arte. Sua descoberta começa com <b>sete perguntas</b>.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Começar minha trilha</button><p class="hrn">Grátis · cerca de 1 minuto · seu filme revelado em um ingresso</p></div>
   <div class="quota" id="quota" hidden></div>
   <div class="pick" id="pick" hidden></div>
-  <div class="gx2"><p class="benhint">Confira os benefícios de assinar</p><button type="button" class="ap" id="apoiar">⭐ ASSINAR ACERVO COMPLETO · R$ 9,99/mês</button>
+  <div class="gx2"><p class="benhint">Confira os benefícios de assinar</p><button type="button" class="ap" id="apoiar">⭐ ASSINAR ACERVO COMPLETO · mensal ou anual</button>
   <div class="teaser" id="teaser"></div></div>
   <div class="saved" id="saved" hidden></div>
   <a class="follow" href="https://www.instagram.com/pipocacomfeijao1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>Siga @pipocacomfeijao1</a>
@@ -1281,7 +1294,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <footer class="site"><a href="/termos.html">Termos de Uso e Privacidade</a> · <a href="mailto:contato@pipocacomfeijao.com.br">contato@pipocacomfeijao.com.br</a></footer>
 <button type="button" id="totop" class="totop" aria-label="Voltar ao topo" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
-<dialog class="md apoio" id="dApoio"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><div class="payh" id="payHead" hidden><p class="payk">🎟️ 🎟️ 🎟️</p><h3>Você já descobriu três filmes fora do óbvio. E essa é só a primeira parte da experiência!</h3><p>Com a assinatura do Pipoca com Feijão, você desbloqueia um universo de descobertas:</p></div><div class="aph" id="apoioT"><span class="apk">⭐ Assinatura</span><h3>Acervo Completo</h3><p class="price"><b>R$ 9,99</b><span>/mês</span></p><p class="aps">No cartão · renova todo mês · cancele quando quiser</p></div><p class="curnote">🎬 <b>Somos uma curadoria:</b> indicamos os filmes e ajudamos você a encontrá-los nas plataformas oficiais, como streaming, aluguel ou compra digital. Os filmes não são exibidos no site.</p>
+<dialog class="md apoio" id="dApoio"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><div class="payh" id="payHead" hidden><p class="payk">🎟️ 🎟️ 🎟️</p><h3>Você já descobriu três filmes fora do óbvio. E essa é só a primeira parte da experiência!</h3><p>Com a assinatura do Pipoca com Feijão, você desbloqueia um universo de descobertas:</p></div><div class="aph" id="apoioT"><span class="apk">⭐ Assinatura</span><h3>Acervo Completo</h3><div class="planos" role="radiogroup" aria-label="Escolha o plano"><label class="pl"><input type="radio" name="plano" value="mensal" checked><span class="plk">Mensal</span><span class="plv"><b>R$ 12,90</b>/mês</span><span class="pls">cobrado todo mês</span></label><label class="pl"><input type="radio" name="plano" value="anual"><span class="plt">Economize R$ 54,90</span><span class="plk">Anual</span><span class="plv"><b>R$ 99,90</b>/ano</span><span class="pls">equivale a R$ 8,33/mês</span></label></div><p class="aps" id="plNota">No cartão · R$ 12,90 cobrados todo mês · cancele quando quiser</p></div><p class="curnote">🎬 <b>Somos uma curadoria:</b> indicamos os filmes e ajudamos você a encontrá-los nas plataformas oficiais, como streaming, aluguel ou compra digital. Os filmes não são exibidos no site.</p>
 <ul class="ben bgrid">
 <li class="top"><i aria-hidden="true">🎲</i><span><b>Indicações ilimitadas</b>Sorteie quantos filmes quiser.</span></li>
 <li><i aria-hidden="true">🎬</i><span><b>Catálogo completo</b>Mais de 500 títulos escolhidos a dedo, de mais de 40 países, com todas as informações.</span></li>
@@ -1296,7 +1309,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 </ul><p class="payend" id="payEnd" hidden><b>Continue explorando. Seu próximo filme fora do óbvio está esperando por você.</b></p>
 <div class="subwho" id="subWho" hidden><input id="subEmail" type="email" autocomplete="email" inputmode="email" placeholder="Seu e-mail" aria-label="Seu e-mail"><p class="subhint">É com este e-mail que você vai entrar no acervo. Sem senha.</p><label class="optin"><input type="checkbox" id="subNews"><span>Quero receber novidades e indicações por e-mail</span></label></div>
 <div class="subwho" id="subMp"><input id="subMpEmail" type="email" autocomplete="off" inputmode="email" placeholder="E-mail da sua conta do Mercado Pago" aria-label="E-mail da sua conta do Mercado Pago"><p class="subhint">⚠️ O Mercado Pago só aceita o pagamento com o <b>mesmo e-mail da sua conta lá</b>. Se for diferente do seu e-mail de acesso, troque aqui. Seu acesso ao acervo continua no seu e-mail de sempre.</p></div>
-<button type="button" class="card" id="subBtn"><span class="tk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg></span><span class="ct"><b>ASSINAR ACERVO COMPLETO</b><small>R$ 9,99/mês no cartão · cancele quando quiser</small></span><span class="ar">›</span></button>
+<button type="button" class="card" id="subBtn"><span class="tk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg></span><span class="ct"><b>ASSINAR ACERVO COMPLETO</b><small id="subSmall">Mensal · R$ 12,90/mês no cartão · cancele quando quiser</small></span><span class="ar">›</span></button>
 <p class="msg" id="subMsg" role="status"></p>
 <p class="legal">Ao assinar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>. Renovação automática mensal, cancele quando quiser pelo Mercado Pago. Você pode desistir em até 7 dias e receber o valor de volta. <a href="/termos.html#arrependimento" target="_blank">Termos e direito de arrependimento</a>.</p>
 <p class="tip">Pagamento seguro pelo Mercado Pago. O acesso é liberado na hora e vale em qualquer aparelho em que você entrar com o seu e-mail. Cancele quando quiser.</p>
@@ -1317,7 +1330,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <div class="chbuy" id="chBuy" hidden><p id="chBuyTx"><b>Seus créditos acabaram.</b> Seus créditos são conquistados aqui dentro: participe da comunidade, compartilhe suas descobertas e ajude outras pessoas a encontrar seus próximos filmes.</p>
 <button type="button" class="ok wide" data-wallet>🪙 Ver como ganhar créditos</button>
 <p class="chsubs">Assinantes ganham <b>10 créditos de presente</b>. <button type="button" class="lnk" id="chSubB">Conhecer a assinatura</button></p></div>
-<div class="chpay" id="chPay" hidden><p><b>Suas 3 indicações grátis já foram usadas.</b> Com a assinatura você tem indicações ilimitadas, o catálogo completo e 10 créditos de presente para o chat.</p><button type="button" class="ok wide" data-paywall>⭐ Conhecer a assinatura · R$ 9,99/mês</button></div>
+<div class="chpay" id="chPay" hidden><p><b>Suas 3 indicações grátis já foram usadas.</b> Com a assinatura você tem indicações ilimitadas, o catálogo completo e 10 créditos de presente para o chat.</p><button type="button" class="ok wide" data-paywall>⭐ Conhecer a assinatura · mensal ou anual</button></div>
 <p class="msg" id="chMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
 <dialog class="md wal" id="dWal" aria-labelledby="wTit"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3 id="wTit">🪙 Sua carteira</h3>
@@ -1371,5 +1384,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261208tt"></script>
+<script type="module" src="/app.js?v=20261208uu"></script>
 </body></html>
