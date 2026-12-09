@@ -7,7 +7,7 @@ import { db, rpc, getSub, subActive, lower } from './_lib.js';
 
 export const PACOTES = {
   c10: { id: 'c10', qty: 10, valor: 9.90 },
-  c40: { id: 'c40', qty: 40, valor: 29.90 }, // R$ 0,75 por crédito: ~24% mais barato que 4 pacotes de 10
+  c40: { id: 'c40', qty: 40, valor: 19.90 }, // R$ 0,50 por crédito: ~50% mais barato que 4 pacotes de 10 (André, 09/12/2026; antes R$ 29,90)
 };
 export const vendaAtiva = (env) => String(env.CREDITOS_VENDA_DESLIGADA || '') !== '1';
 
