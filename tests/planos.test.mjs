@@ -138,7 +138,7 @@ ok(N.payingAt(B2, now + 360 * D).size === 1 && N.payingAt(B2, now + 370 * D).siz
 
 // 10. Telas e textos: o que aparece é o que se cobra
 const H = fs.readFileSync(P + '/index.html', 'utf8'), A = fs.readFileSync(P + '/app.js', 'utf8'), TM = fs.readFileSync(P + '/termos.html', 'utf8');
-ok(/value="mensal" checked/.test(H) && /value="anual"/.test(H) && /<b>R\$ 12,90<\/b>\/mês/.test(H) && /<b>R\$ 99,90<\/b>\/ano/.test(H) && /equivale a R\$ 8,33\/mês/.test(H) && /Economize R\$ 54,90/.test(H), 'janela de assinatura: mensal 12,90/mês, anual 99,90/ano, equivalente 8,33 e economia 54,90');
+ok(/value="anual" checked/.test(H) && H.indexOf('value="anual"') < H.indexOf('value="mensal"') && /an\.checked = true; mostraPlano\(\)/.test(A) && /<b>R\$ 12,90<\/b>\/mês/.test(H) && /<b>R\$ 99,90<\/b>\/ano/.test(H) && /equivale a R\$(&nbsp;| )8,33\/mês/.test(H) && /Economize R\$ 54,90/.test(H) && H.indexOf('class="curnote curtop"') < H.indexOf('id="apoioT"'), 'janela de assinatura: anual primeiro e marcado ao abrir, mensal 12,90/mês, anual 99,90/ano, equivalente 8,33, economia 54,90 e aviso da curadoria no topo');
 ok(!/R\$ 9,99/.test(H) && !/R\$ 9,99/.test(A), 'preço antigo não aparece mais no site');
 ok(/R\$ 99,90 cobrados de uma vez agora e renovados a cada 12 meses · não é parcelado/.test(A) && /body\.plano = planoEscolhido\(\)/.test(A), 'anual explica que é cobrado de uma vez (não parcelado) e o plano escolhido vai ao servidor');
 ok(/R\$ 12,90 cobrados todo mês/.test(TM) && /R\$ 99,90 cobrados de uma vez/.test(TM) && /não é parcelado/.test(TM) && /fundadores[\s\S]{0,200}R\$ 9,99/i.test(TM), 'Termos: dois planos, anual de uma vez e fundadores em R$ 9,99');
