@@ -682,11 +682,12 @@ const PLANO_TXT = {
   mensal: { nota: 'No cartão · R$ 12,90 cobrados todo mês · cancele quando quiser', btn: 'Mensal · R$ 12,90/mês no cartão · cancele quando quiser' },
   anual: { nota: 'No cartão · R$ 99,90 cobrados de uma vez agora e renovados a cada 12 meses · não é parcelado · cancele quando quiser', btn: 'Anual · R$ 99,90 de uma vez no cartão · renova a cada 12 meses' },
 };
-const planoEscolhido = () => { const r = document.querySelector('#dApoio input[name="plano"]:checked'); return r && r.value === 'anual' ? 'anual' : 'mensal'; };
+const planoEscolhido = () => { const r = document.querySelector('#dApoio input[name="plano"]:checked'); return r && r.value === 'mensal' ? 'mensal' : 'anual'; };
 function mostraPlano() { const t = PLANO_TXT[planoEscolhido()]; $('plNota').textContent = t.nota; $('subSmall').textContent = t.btn; $('subMsg').textContent = ''; }
 document.querySelectorAll('#dApoio input[name="plano"]').forEach((r) => r.addEventListener('change', mostraPlano));
 $('mpOutro').addEventListener('click', () => { $('subMp').hidden = false; $('mpOutro').hidden = true; $('mpOutro').setAttribute('aria-expanded', 'true'); const me = $('subMpEmail'); if (SESSION && me.value.trim().toLowerCase() === String(SESSION.user.email || '').toLowerCase()) me.select(); me.focus(); });
 function openApoio(paywall) { track('assinar'); $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION;
+  { const an = document.querySelector('#dApoio input[name="plano"][value="anual"]'); if (an) { an.checked = true; mostraPlano(); } } // abre sempre com o Anual marcado
   { const me = $('subMpEmail'); if (!me.value && SESSION && SESSION.user && SESSION.user.email) me.value = SESSION.user.email; me.placeholder = SESSION ? 'E-mail da sua conta do Mercado Pago' : 'E-mail da sua conta do Mercado Pago';
     // O campo do e-mail do Mercado Pago fica recolhido: só aparece para quem toca em "usa outro e-mail?" (ou já tinha trocado antes).
     const mine = SESSION && SESSION.user ? String(SESSION.user.email || '').toLowerCase() : '';
