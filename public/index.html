@@ -712,6 +712,23 @@ body.visitor header>.rolls,body.visitor header>.quota,body.visitor header>.gx2,b
  body.guest header>.rolls{margin-top:16px}body.guest header>.gx2{margin-top:16px}body.guest header>.follow{margin-top:18px}
 }
 
+/* 09/12/2026: visitante (sem login) em telas largas: composição centralizada, como um cartaz.
+   Antes: logo no canto, "Entrar" no outro extremo, chamada solta no meio da altura e a metade direita vazia.
+   Agora: conteúdo numa largura máxima, centrado na altura; à esquerda marca + chamada; à direita os mascotes grandes. */
+@media(min-width:1200px){
+ body.visitor header:has(>.acctbar:not(.on)){min-height:min(calc(100svh / var(--z,1)),940px);display:grid;padding:48px max(5vw,calc((100vw - 1320px) / 2)) 40px;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:clamp(40px,5vw,96px);grid-template-rows:auto minmax(24px,1fr) auto auto auto minmax(24px,1fr) auto;align-items:start}
+ body.visitor header:has(>.acctbar:not(.on))>*{grid-column:1;margin-top:0}
+ body.visitor header:has(>.acctbar:not(.on))>.hd,body.visitor header:has(>.acctbar:not(.on))>.hd>div{display:contents}
+ body.visitor header:has(>.acctbar:not(.on))>.acctbar{grid-column:2;grid-row:1;justify-self:end;align-self:start;margin:0;flex-direction:row}
+ body.visitor header:has(>.acctbar:not(.on)) .logo{grid-column:1;grid-row:3;justify-self:start;font-size:clamp(56px,4.6vw,84px);margin:0 0 12px}
+ body.visitor header:has(>.acctbar:not(.on)) .sub{grid-column:1;grid-row:4;font-size:clamp(20px,1.45vw,26px);line-height:1.3;margin:0}
+ body.visitor header:has(>.acctbar:not(.on))>.hero{grid-column:1;grid-row:5;align-self:start;margin:clamp(28px,4vh,48px) 0 0;max-width:640px}
+ body.visitor header:has(>.acctbar:not(.on))>.hero .hrt{font-size:clamp(46px,3.6vw,68px)}
+ body.visitor header:has(>.acctbar:not(.on))>.hero .hrs{font-size:clamp(19px,1.35vw,23px)}
+ body.visitor header:has(>.acctbar:not(.on)) .capa{grid-column:2;grid-row:3/6;align-self:center;justify-self:center;width:clamp(380px,32vw,600px);margin:0}
+ body.visitor header:has(>.acctbar:not(.on))>.follow{grid-row:7;align-self:end;justify-self:start;margin:0}
+}
+
 /* Conta grátis: as 3 indicações em ingressos */
 .quota.fb{max-width:640px;font-size:14px;color:#ffe9b8}
 .fbt{display:flex;gap:6px;margin:2px 0 8px}
