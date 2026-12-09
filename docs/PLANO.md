@@ -309,3 +309,6 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 
 ### Carteira sem histórico (09/12/2026)
 - A seção "Histórico" saiu da carteira (pedido do André). Saldo/ganhos/usados continuam; o histórico segue no banco (credit_ledger) e na API.
+
+### Painel › Uso e produto: Comunidade e Cortesias no alto (09/12/2026)
+- Ordem: Uso geral, Comunidade, Cortesias, Sorteador, Experiência grátis, Catálogo. No computador (≥1000px) os quadros vão para a coluna mais curta (`empilhar()`, 2 colunas; 3 a partir de 1700px), sem buracos. Testes: tests/uso-layout.test.mjs.
