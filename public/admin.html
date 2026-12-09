@@ -1340,6 +1340,20 @@ async function drawDes() {
     const r = await post({ acao: 'lancar', id: s1.j.id }); if (!r.ok) { msg(r.j.msg || 'Não lançou.'); return; } toast('🚀 Desafio no ar por 30 dias.'); drawDes(); };
   const en = el.querySelector('#desEnc'); if (en) en.onclick = async () => { if (!en.dataset.sure) { en.dataset.sure = '1'; en.textContent = 'Toque de novo para encerrar'; return; } await post({ acao: 'encerrar', id: D.id }); drawDes(); };
 }
+// 09/12/2026: assinaturas direto do Mercado Pago (aparecem mesmo antes da 1ª cobrança, como o Anual de quem renovou
+// com início no futuro, e mesmo se o aviso automático falhar: o Painel acerta o banco na hora).
+async function drawMpa() {
+  const el = document.getElementById('mpaCard'); if (!el) return;
+  const j = await fetch('/api/admin/mp-assinaturas', { headers: H }).then((x) => x.json()).catch(() => null);
+  if (!j || !j.lista) { el.innerHTML = '<h2>🧾 Assinaturas no Mercado Pago</h2><p class="msg">Não consegui consultar o Mercado Pago agora.</p>'; return; }
+  const ST = { authorized: ['ativa', 'ok'], paused: ['pausada', 'soon'], cancelled: ['cancelada', 'off'], pending: ['aguardando pagamento', 'soon'] };
+  const d = (t) => t ? new Date(t).toLocaleDateString('pt-BR') : '—', brlv = (v) => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+  const L = j.lista.filter((x) => !x.dono), novas = L.filter((x) => Date.now() - Date.parse(x.criada) < 7 * 864e5);
+  el.innerHTML = `<h2>🧾 Assinaturas no Mercado Pago</h2>
+  <p class="msg">Direto do Mercado Pago, as mais recentes primeiro (${novas.length} nos últimos 7 dias). Uma assinatura aparece aqui assim que é criada, mesmo antes da primeira cobrança${j.acertadas ? `. <b>${j.acertadas} ${j.acertadas === 1 ? 'assinatura não tinha chegado' : 'assinaturas não tinham chegado'} pelo aviso automático e ${j.acertadas === 1 ? 'foi acertada' : 'foram acertadas'} agora.</b>` : '.'}</p>
+  ${j.errors.length ? `<p class="msg low">${esc(j.errors.join(' · '))}</p>` : ''}
+  <ul>${L.map((x) => `<li><div class="e">${esc(x.email || '(sem e-mail)')}<small>${esc(x.plano)} · ${brlv(x.valor)} · criada ${d(x.criada)} · próxima cobrança ${d(x.proxima)} · conta ${x.conta === 'antiga' ? 'antiga (CPF)' : 'CNPJ'}${x.banco !== 'ok' ? ' · ⚠️ ' + esc(x.banco) : ''}${x.acertada ? ' · ✅ acertada agora' : ''}</small></div><span class="chip ${(ST[x.status] || ['', 'soon'])[1]}">${(ST[x.status] || [x.status])[0]}${Date.now() - Date.parse(x.criada) < 7 * 864e5 ? ' · nova' : ''}</span></li>`).join('') || '<li><div class="e">Nenhuma assinatura recente.</div></li>'}</ul>`;
+}
 // Migração para a conta do CNPJ (09/12/2026): quem ainda está na conta antiga vê o botão "Renove sua assinatura".
 async function drawMig() {
   const el = document.getElementById('migCard'); if (!el) return;
@@ -1690,7 +1704,7 @@ async function load(openGift = false) {
   <section class="sec" id="coleta"><div class="sech"><h2>🧪 Coleta de dados</h2><span>o que está sendo registrado (origem, eventos, assinaturas, pagamentos)</span></div><div id="colCard"><div class="card"><p class="msg">Carregando…</p></div></div></section>
   <div class="board"><section class="sec s-fin" id="financeiro"><div class="sech"><h2>Financeiro</h2><span>entradas, saídas e saldo</span></div>
   <div class="card" id="finCard" style="margin-bottom:16px"><p class="msg">Carregando…</p></div><div class="card" id="dashCard"></div></section>
-  <section class="sec s-sub" id="assinaturas"><div class="sech"><h2>Assinaturas</h2><span>cobranças no cartão</span></div><div class="card" id="migCard"><p class="msg">Conferindo a migração…</p></div><div class="card" id="cardCard"></div></section>
+  <section class="sec s-sub" id="assinaturas"><div class="sech"><h2>Assinaturas</h2><span>cobranças no cartão</span></div><div class="card" id="mpaCard"><p class="msg">Conferindo as assinaturas no Mercado Pago…</p></div><div class="card" id="migCard"><p class="msg">Conferindo a migração…</p></div><div class="card" id="cardCard"></div></section>
   <section class="sec s-lead" id="leads"><div class="sech"><h2>Leads</h2><span>quem se cadastrou</span></div><div class="card" id="leadsCard"></div></section>
   <section class="sec s-com" id="comunidade"><div class="sech"><h2>Comunidade</h2><span>moderação e participação</span></div><div class="card" id="desCard"><p class="msg">Carregando o Desafio do mês…</p></div><div class="card" id="modCard"></div></section>
   <section class="sec s-ai" id="chat"><div class="sech"><h2>Chat com IA</h2><span>uso e custo</span></div><div class="card" id="aiCard"></div></section>
@@ -1715,7 +1729,7 @@ async function load(openGift = false) {
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   if (window.__painelTab) window.__painelTab();
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawMig(); drawDes(); drawSug(); drawGrau(); drawCorr(); drawAvisos(); drawSaude(); drawP2(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawImp(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawMpa(); drawMig(); drawDes(); drawSug(); drawGrau(); drawCorr(); drawAvisos(); drawSaude(); drawP2(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawImp(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';

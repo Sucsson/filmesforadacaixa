@@ -321,3 +321,7 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - Painel › Comunidade: editor (3 filmes, 5 perguntas cada, "✨ Gerar perguntas com IA", Salvar, "🚀 Lançar agora (30 dias)", Encerrar, placar). André lança quando tiver público.
 - Site: quadro "🎬 Desafio do mês" no topo da Comunidade + janela do quiz (uma pergunta por vez, gabarito no fim, convite para resenha/discussão). Regras do quiz aparecem na carteira só com desafio no ar.
 - Arquivos: functions/_desafio.js, functions/api/desafio.js, functions/api/admin/desafio.js. Testes: tests/desafio.test.mjs.
+
+### Painel › Assinaturas no Mercado Pago (09/12/2026)
+- André viu uma assinatura anual no MP e nada no Painel. Motivos possíveis: o aviso automático (webhook) não chegou (no banco ela fica "pending", e o Painel esconde pending) ou é um Anual sem cobrança ainda (renovação de fundador começa na data da renovação).
+- Novo card "🧾 Assinaturas no Mercado Pago" (`/api/admin/mp-assinaturas`): lista direto do MP (CNPJ e antiga), mais recentes primeiro, com plano, valor, criação, próxima cobrança e se o banco está igual. Assinatura ativa que não chegou pelo webhook é acertada na hora (syncPreapproval), só quando é seguro (nunca troca uma ativa mais nova por uma mais antiga). Testes: tests/mp-assinaturas.test.mjs.
