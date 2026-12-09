@@ -1117,14 +1117,14 @@ async function drawVod() {
   const mine = (x) => `<div class="alc" data-titulo="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b>${x.div ? '<span class="chip ok">▶ Disponibilidade</span>' : ''}${x.div ? `<span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span>` : `<span class="chip ${ST[x.st || 'nao_confirmado'][1]}">${ST[x.st || 'nao_confirmado'][0]}</span>`}${dem(x) ? '<small>' + dem(x) + '</small>' : ''}</div>
     ${x.div ? `<small class="msg">${esc(x.div)}</small>` : ''}${x.ex ? `<small class="msg">🌍 Fora do Brasil: ${esc(x.ex)}</small>` : ''}
     <div class="vbusca">Pesquisar no Google: ${busca(x.t, x.br.map((b) => b.s))}</div>
-    <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}"> ${esc(b.s)}</label>`).join('')}
+    <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}" data-t="${esc(b.t || 'assinatura')}"${x.pre ? ' checked' : ''}> ${esc(b.s)}</label>`).join('')}
     <span class="vp vpo vadd">Outra: <input data-k="add" list="vodPlats" placeholder="digite para achar…" aria-label="Outra plataforma" autocomplete="off"><button type="button" class="vmais" data-a="mais">+ Adicionar outra</button></span></div>
     <div class="lbtns"><button type="button" data-a="salvar">Salvar onde achei</button><button type="button" data-a="nenhuma">Não achei em nenhuma</button></div>
     <details class="vfora"><summary>🌍 Achei só fora do Brasil</summary><div class="vpl"><span class="vp vpo">País: <input data-k="pais" list="vodPaises" placeholder="ex.: EUA" autocomplete="off"></span><span class="vp vpo">Plataforma: <input data-k="fs" list="vodPlats" placeholder="ex.: Tubi" autocomplete="off"></span><span class="vp vpo">Link (opcional): <input data-k="fu" placeholder="https://…" autocomplete="off"></span></div>
     <p class="mnote">Fica só no registro interno (o site não mostra nem recomenda VPN). No Brasil, o filme fica como "não encontrado em nenhuma plataforma".</p>
     <div class="lbtns"><button type="button" data-a="fora">Salvar fora do Brasil</button></div></details></div>`;
   el.innerHTML = `<h2>Mapa de disponibilidade (VOD)</h2>
-  <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (nunca conferidos)'], ['uma', n((j.uma || 0) + CIU.length), 'apenas 1 IA identificou (conferir)'], ['div', n(c.divergente - (j.uma || 0) + CID.length), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`], ['fora', n(j.fora || 0), 'só fora do Brasil (registro interno)']].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
+  <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (nunca conferidos)'], ['uma', n((j.uma || 0) + CIU.length), 'apenas 1 IA identificou (conferir)'], ['div', n(c.divergente - (j.uma || 0) + CID.length), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`], ['fora', n(j.fora || 0), 'só fora do Brasil (registro interno)'], ['ci18', n((j.ci18 || []).length), '🔞 marcados como +18']].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
   <div id="vodList"></div>
   <datalist id="vodPaises">${['EUA', 'Reino Unido', 'Canadá', 'Portugal', 'Espanha', 'França', 'Alemanha', 'Itália', 'México', 'Argentina', 'Japão', 'Coreia do Sul', 'Austrália'].map((p) => `<option value="${p}">`).join('')}</datalist>
   <datalist id="vodPlats">${(j.lista || []).map((p) => `<option value="${esc(p)}">`).join('')}</datalist>
@@ -1142,7 +1142,7 @@ async function drawVod() {
     a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
   // Contadores clicáveis: mostram a lista de filmes daquele estado (só 1 IA e divergentes já com o formulário de conferência)
-  const LT = { todos: 'Todos os filmes', confirmado: 'Com plataforma confirmada', nao_confirmado: 'Não encontrado em nenhuma plataforma', pendente: 'Pendentes (nunca conferidos)', uma: 'Apenas 1 IA identificou', div: 'Divergentes', vencido: 'Vencidos', fora: 'Só fora do Brasil (registro interno)' };
+  const LT = { todos: 'Todos os filmes', confirmado: 'Com plataforma confirmada', nao_confirmado: 'Não encontrado em nenhuma plataforma', pendente: 'Pendentes (nunca conferidos)', uma: 'Apenas 1 IA identificou', div: 'Divergentes', vencido: 'Vencidos', fora: 'Só fora do Brasil (registro interno)', ci18: '🔞 Marcados como +18' };
   const vl = document.getElementById('vodList');
   const abrir = (b, rolar) => {
     const was = b.getAttribute('aria-pressed') === 'true';
@@ -1153,6 +1153,15 @@ async function drawVod() {
     if (f === 'uma' || f === 'div') {
       const L = (j.conferir || []).filter((x) => (f === 'uma') === !!x.uma), LC = f === 'uma' ? CIU : CID;
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length + LC.length)})</h3>` + (L.length + LC.length ? `${L.length ? `<p class="msg">▶ Disponibilidade: ${n(L.length)}</p>` + L.map(mine).join('') : ''}${LC.length ? `<p class="msg" style="margin-top:12px">🔞 Classificação indicativa (+18): ${n(LC.length)}</p>` + LC.map(ciBox).join('') : ''}` : '<p class="msg">Nenhum filme aqui. 🎉</p>');
+    } else if (f === 'confirmado') { // 09/12/2026: dá para corrigir: desmarque a plataforma errada, acrescente outra ou "Não achei em nenhuma"
+      const L = (j.confirmed || []).map((x) => ({ ...x, br: x.br && x.br.length ? x.br : (x.p || []).map((s) => ({ s })), pre: true }));
+      vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3><p class="msg">Achou algo errado? Desmarque a plataforma, acrescente outra e toque em <b>Salvar onde achei</b>. Se o filme saiu de todas, toque em <b>Não achei em nenhuma</b>.</p>` + (L.length ? L.map(mine).join('') : '<p class="msg">Nenhum filme aqui.</p>');
+    } else if (f === 'ci18') { // 09/12/2026: rever os filmes com selo +18 e tirar o selo dos que estiverem errados
+      const L = j.ci18 || [];
+      const box18 = (x) => `<div class="alc" data-ci="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b><span class="chip pend">🔞 +18</span>${x.f || x.at ? `<small>${esc([x.f === 'dono' ? 'marcado por você' : x.f ? 'fonte: ' + x.f : '', x.at ? dt(x.at) : ''].filter(Boolean).join(' · '))}</small>` : ''}</div>
+        <div class="vbusca"><a href="${ciGoogle(x.t)}" target="pcfbusca" rel="noopener">🔎 ${esc(x.t.replace(/\s*\((\d{4})\)\s*$/, ' $1'))} classificação indicativa</a></div>
+        <div class="lbtns"><button type="button" data-ci18="N18">Não é +18 (tirar o selo)</button></div></div>`;
+      vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3><p class="msg">Estes filmes mostram o selo 🔞 no site. Se algum estiver errado, toque em <b>Não é +18</b>: o selo sai em 1 a 2 minutos.</p>` + (L.length ? L.map(box18).join('') : '<p class="msg">Nenhum filme marcado como +18.</p>');
     } else if (f === 'nao_confirmado' || f === 'fora') { // dá para conferir de novo daqui (inclusive registrar onde achou fora do Brasil)
       const L = (j.all || []).filter((x) => x.st === 'nao_confirmado' && (f !== 'fora' || x.ex)).map((x) => ({ ...x, br: [] }));
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3>` + (L.length ? L.map(mine).join('') : '<p class="msg">Nenhum filme aqui.</p>');
@@ -1160,6 +1169,11 @@ async function drawVod() {
       const L = (j.all || []).filter((x) => f === 'todos' || x.st === f);
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3>` + (L.length ? '<ul>' + L.map(row).join('') + '</ul>' : '<p class="msg">Nenhum filme aqui.</p>');
     }
+    // Listas longas: campo para achar o filme pelo nome
+    const itens = vl.querySelectorAll('[data-titulo],[data-ci],li');
+    if (itens.length > 8) { const h = vl.querySelector('.vlh'); h.insertAdjacentHTML('afterend', '<input type="search" class="vfind" placeholder="Achar filme pelo nome…" aria-label="Achar filme pelo nome" style="width:100%;max-width:420px;min-height:40px;margin:6px 0 10px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit">');
+      const nr = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      vl.querySelector('.vfind').oninput = (ev) => { const q = nr(ev.target.value.trim()); itens.forEach((it) => { it.hidden = !!q && !nr(it.textContent).includes(q); }); }; }
     if (rolar) vl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   el.querySelector('.vodt').onclick = (e) => { const b = e.target.closest('button[data-f]'); if (b) abrir(b, true); };
@@ -1173,7 +1187,7 @@ async function drawVod() {
       VOD_FILA = VOD_FILA.then(async () => {
         const r = await fetch('/api/admin/classind', { method: 'POST', headers: H, body: JSON.stringify({ itens: [{ t, c }] }) }).then((x) => x.json()).catch(() => ({}));
         if (!r.ok) { toast(`Não gravou ${t}: ` + (r.error === 'github' ? 'falta o GITHUB_TOKEN' : r.error || 'tente de novo')); box.innerHTML = antes; return; }
-        box.innerHTML = `<b>${esc(t)}</b> <span class="chip ok">gravado</span> <small class="msg">${c === '18' ? '🔞 +18 (selo no site em 1 a 2 minutos)' : 'não é +18'}</small>`;
+        box.innerHTML = `<b>${esc(t)}</b> <span class="chip ok">gravado</span> <small class="msg">${c === '18' ? '🔞 +18 (selo no site em 1 a 2 minutos)' : 'não é +18 (o selo sai do site em 1 a 2 minutos)'}</small>`;
       });
       return;
     }
@@ -1192,7 +1206,7 @@ async function drawVod() {
     }
     let pl = [];
     if (btn.dataset.a === 'salvar') {
-      pl = [...box.querySelectorAll('input[data-s]:checked')].map((i) => ({ s: i.dataset.s }));
+      pl = [...box.querySelectorAll('input[data-s]:checked')].map((i) => ({ s: i.dataset.s, t: i.dataset.t || 'assinatura' }));
       const nr = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9+]/g, '');
       for (const add of box.querySelectorAll('input[data-k="add"]')) {
         const dig = add.value.trim(); if (!dig) continue;

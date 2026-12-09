@@ -59,7 +59,7 @@ const sumLedger = (e) => T.credit_ledger.filter((r) => r.email === e).reduce((a,
 const active = (email, pre) => T.subscriptions.push({ email, status: 'authorized', until: iso(NOW + 20 * DAY), preapproval_id: pre || 'pre-' + email });
 
 // 1. Valores aprovados pelo André
-ok(REWARDS.GIFT === 10 && REWARDS.REFERRAL === 15 && REWARDS.FIRST_REVIEW === 3 && REWARDS.HYPE_MILESTONE === 3 && REWARDS.HYPE_AT === 10, 'valores: presente 10, amigo assinante 15, primeira resenha 3, 10 HYPAR = 3');
+ok(REWARDS.GIFT === 10 && REWARDS.REFERRAL === 10 && REWARDS.FIRST_REVIEW === 3 && REWARDS.HYPE_MILESTONE === 3 && REWARDS.HYPE_AT === 10, 'valores: presente 10, amigo assinante 10, primeira resenha 3, 10 HYPAR = 3');
 const pub = JSON.stringify(PUBLIC_RULES) + FDC_TEXT + JSON.stringify((await call(config, null, null, 'GET')).j);
 ok(!/HYPAR[^.]*\+?\s*3 crédit|alcan[çc]ar? 10|hype_milestone|HYPE_AT|hypar10/i.test(pub) && !/"hype/i.test(pub), 'recompensa por HYPAR não aparece em regras públicas, base do chat nem /api/config');
 ok(!/R\$ 1,99|50 perguntas|pacotes? de créditos à venda/.test(FDC_TEXT) && /não existe compra de créditos/.test(FDC_TEXT), "base do chat: sem pacotes à venda");
@@ -102,7 +102,7 @@ ok(!JSON.stringify(r.j.rules).includes('HYPAR'), 'carteira não lista a recompen
 // 6. Link de indicação
 r = await call(carteira, null, 'tS', 'GET');
 const code = r.j.ref.code;
-ok(/^[a-z0-9]{8}$/.test(code) && r.j.ref.link === 'https://site.test/?ref=' + code && r.j.ref.reward === 15, 'assinante recebe link individual');
+ok(/^[a-z0-9]{8}$/.test(code) && r.j.ref.link === 'https://site.test/?ref=' + code && r.j.ref.reward === 10, 'assinante recebe link individual');
 r = await call(carteira, null, 'tS', 'GET');
 ok(r.j.ref.code === code && T.ref_codes.length === 1, 'o link é sempre o mesmo');
 
@@ -122,18 +122,18 @@ ok(bal('sub@ex.com') === 16, 'só cadastro (ou uso de indicação) não rende cr
 r = await call(subscribe, { email: 'visita@ex.com', ref: code }, null);
 ok(r.j.url && T.referrals.some((x) => x.friend_email === 'visita@ex.com' && x.status === 'pendente'), 'assinatura sem login pelo link registra a indicação');
 
-// 9. Pagamento confirmado: +15 para quem indicou, uma vez
+// 9. Pagamento confirmado: +10 para quem indicou, uma vez
 T.subscriptions.push({ email: 'novo@ex.com', status: 'authorized', until: iso(NOW + 30 * DAY), preapproval_id: 'pre-novo' });
 MPP['111'] = { preapproval_id: 'pre-novo', payment: { status: 'rejected' } };
 await webhook.onRequestPost({ request: req({ type: 'subscription_authorized_payment', data: { id: '111' } }, null), env });
 ok(bal('sub@ex.com') === 16, 'cobrança recusada não rende crédito');
 MPP['112'] = { preapproval_id: 'pre-novo', payment: { status: 'approved' }, transaction_amount: 9.99 };
 await webhook.onRequestPost({ request: req({ type: 'subscription_authorized_payment', data: { id: '112' } }, null), env });
-ok(bal('sub@ex.com') === 31 && T.referrals.find((x) => x.friend_email === 'novo@ex.com').status === 'recompensada', 'pagamento confirmado do amigo: +15 para quem indicou');
+ok(bal('sub@ex.com') === 26 && T.referrals.find((x) => x.friend_email === 'novo@ex.com').status === 'recompensada', 'pagamento confirmado do amigo: +10 para quem indicou');
 MPP['113'] = { preapproval_id: 'pre-novo', payment: { status: 'approved' } };
 await webhook.onRequestPost({ request: req({ type: 'subscription_authorized_payment', data: { id: '113' } }, null), env });
 await webhook.onRequestPost({ request: req({ type: 'subscription_authorized_payment', data: { id: '112' } }, null), env });
-ok(bal('sub@ex.com') === 31, 'renovações e avisos repetidos não pagam de novo');
+ok(bal('sub@ex.com') === 26, 'renovações e avisos repetidos não pagam de novo');
 r = await call(carteira, null, 'tS', 'GET');
 ok(r.j.ref.friends.some((f) => f.status === 'recompensada' && f.who === 'no***@ex.com') && !JSON.stringify(r.j).includes('novo@ex.com'), 'carteira mostra o amigo com e-mail mascarado');
 
@@ -150,7 +150,7 @@ await call(chat, { messages: [{ role: 'user', content: 'Como funciona o HYPAR?' 
 ok(bal('sub@ex.com') === before, 'dúvida sobre o FDC: crédito devolvido');
 r = await call(carteira, null, 'tS', 'GET');
 ok(sumLedger('sub@ex.com') === bal('sub@ex.com') && r.j.balance === bal('sub@ex.com'), 'saldo = soma do histórico (auditável)');
-ok(r.j.earned === 31 && r.j.spent === 0, 'ganhos e usados corretos (devolução não conta como uso)');
+ok(r.j.earned === 26 && r.j.spent === 0, 'ganhos e usados corretos (devolução não conta como uso)');
 ['sub@ex.com', 'sub@ex.com'].forEach(() => ledger('sub@ex.com', -1, 'chat')); T.chat_credits.find((x) => x.email === 'sub@ex.com').balance -= 2;
 r = await call(carteira, null, 'tS', 'GET');
 const chatRow = r.j.history.find((h) => h.kind === 'chat');
@@ -164,16 +164,16 @@ r = await call(carteira, null, null, 'GET'); ok(r.s === 401, 'carteira exige log
 // 13. Painel do dono
 r = await call(admin, null, 'tS', 'GET'); ok(r.s === 403, 'métricas de créditos só para o dono');
 r = await call(admin, null, 'tD', 'GET');
-ok(r.s === 200 && r.j.granted.indicacao === 15 && r.j.granted.resenha === 3 && r.j.granted.hypar === 3 && r.j.spent === 2 && r.j.referrals.length >= 3, 'painel: concedidos por origem, consumidos e indicações');
+ok(r.s === 200 && r.j.granted.indicacao === 10 && r.j.granted.resenha === 3 && r.j.granted.hypar === 3 && r.j.spent === 2 && r.j.referrals.length >= 3, 'painel: concedidos por origem, consumidos e indicações');
 T.referrals.push({ friend_email: 'p@ex.com', referrer_email: 'sub@ex.com', status: 'pendente', created_at: iso(NOW) });
 r = await call(admin, { action: 'aprovar', friend: 'p@ex.com' }, 'tD');
-ok(r.j.ok && bal('sub@ex.com') === 29 + 15, 'dono aprova indicação pendente: créditos entram');
+ok(r.j.ok && bal('sub@ex.com') === 24 + 10, 'dono aprova indicação pendente: créditos entram');
 r = await call(admin, { action: 'aprovar', friend: 'p@ex.com' }, 'tD'); ok(r.s === 409, 'indicação decidida não é aprovada de novo');
 
 // 14. Chat explica as regras reais e enxerga a carteira da pessoa
 let LASTSYS = ''; const of = globalThis.fetch; globalThis.fetch = async (u, i) => { if (String(u).includes('anthropic')) LASTSYS = JSON.parse(i.body).system.map((b) => b.text).join('\n'); return of(u, i); };
 await call(chat, { messages: [{ role: 'user', content: 'quantos amigos meus já assinaram?' }] }, 'tS');
-ok(LASTSYS.includes('+15 créditos') && LASTSYS.includes('Amigos indicados: ') && /assinaram e renderam créditos/.test(LASTSYS), 'chat recebe as regras e a situação das indicações da pessoa');
+ok(LASTSYS.includes('+10 créditos') && LASTSYS.includes('Amigos indicados: ') && /assinaram e renderam créditos/.test(LASTSYS), 'chat recebe as regras e a situação das indicações da pessoa');
 globalThis.fetch = of;
 
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);
