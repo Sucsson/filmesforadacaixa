@@ -11,6 +11,7 @@ import { AVISOS, custoBRL, custoMedio } from '../_avisos.js';
 import { perfilParaChat } from '../_perfil.js';
 import { grauPublico } from '../_grau.js';
 import { ciChat } from '../_ci.js';
+import { TETO, tetoDoDia } from '../_teto_ia.js';
 import { stageText, tasteText, alreadyShown, rounds, kindOf } from '../_gosto.js';
 import { checarSaldoIA } from '../_saldo_ia.js';
 import { json, getUser, rpc, db, chatStatus, notify, isAdmin, canSeeCatalog, pickStatus, usePick, chatPicksLeft, filmCard, getSub, addChatCredits } from '../_lib.js';
@@ -257,6 +258,10 @@ export const onRequestPost = async ({ request, env, waitUntil }) => {
       db(env, `chat_messages?email=eq.${encodeURIComponent(user.email)}&conv=eq.${encodeURIComponent(conv)}&role=eq.user&select=id`).catch(() => []),
       db(env, `chat_messages?email=eq.${encodeURIComponent(user.email)}&role=eq.user&created_at=gte.${day}&select=id`).catch(() => []),
     ]);
+    // 08/12/2026: proteção de custo (functions/_teto_ia.js): limite total da conta grátis e teto diário de gasto do site
+    const total = await db(env, `chat_messages?email=eq.${encodeURIComponent(user.email)}&role=eq.user&select=id&limit=${TETO.GRATIS_TOTAL + 1}`).catch(() => []);
+    if ((total || []).length >= TETO.GRATIS_TOTAL) return json({ error: 'limite_total', picks, chat: chatPicksLeft(picks) }, 429);
+    if ((await tetoDoDia(env).catch(() => ({ atingido: false }))).atingido) return json({ error: 'teto', picks, chat: chatPicksLeft(picks) }, 429);
     if ((inConv || []).length >= FREE_MSGS_PER_CONV) return json({ error: 'limite_conversa', picks, chat: chatPicksLeft(picks) }, 429);
     if ((inDay || []).length >= FREE_MSGS_PER_DAY) return json({ error: 'limite_dia', picks, chat: chatPicksLeft(picks) }, 429);
     if (done) { const di = CATALOG.findIndex((d) => d[0] === done); if (di >= 0 && !cited.includes(di)) cited.unshift(di); }

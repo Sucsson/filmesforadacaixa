@@ -153,7 +153,7 @@ ok(r.s === 200 && r.j.ready && r.j.gerado && r.j.perfil.itens.length >= 1 && aiC
 r = await pcall('POST', 'tA', { action: 'nuance', txt: 'curto absurdo sem sangue' });
 ok(r.s === 200, 'conta grátis: pode responder ao perfil (nuance)');
 const API_SRC = fs.readFileSync(new URL('../functions/api/perfil.js', import.meta.url), 'utf8');
-ok(!/canSeeCatalog|subActive|getSub|assinatura/.test(API_SRC.replace(/^\s*\/\/.*$/gm, '')), 'servidor do perfil não exige assinatura');
+ok(!/subActive|getSub|error: 'assinatura'|, 403\)/.test(API_SRC.replace(/^\s*\/\/.*$/gm, '')) && /gratis \? \{ maxDia: TETO\.PERFIL_GRATIS_DIA \}/.test(API_SRC), 'servidor do perfil não exige assinatura (a conta grátis só tem o limite de 1 atualização por dia)');
 const APP = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 ok(/\$\('pfBtn'\)\.hidden = !SESSION;/.test(APP) && !/\$\('chPf'\)\.hidden/.test(APP) && /liberado para TODAS as contas, inclusive a conta grátis/.test(FDC_TEXT), 'botão aparece para qualquer conta logada (grátis inclusive) e o chat sabe que é liberado na conta grátis');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);

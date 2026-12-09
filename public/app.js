@@ -1058,7 +1058,7 @@ $('chForm').addEventListener('submit', async (e) => {
     if (j.picks) { CH.picks = ME.picks = j.picks; LS.set('fdc:me', ME); showQuota(); }
     if (!r.ok) {
       CHM.pop();
-      const LIM = { limite_conversa: 'Esta conversa chegou ao limite de mensagens. Toque em Nova indicação para começar outra.', limite_dia: 'Você chegou ao limite de mensagens de hoje. Volte amanhã!' };
+      const LIM = { limite_conversa: 'Esta conversa chegou ao limite de mensagens. Toque em Nova indicação para começar outra.', limite_dia: 'Você chegou ao limite de mensagens de hoje. Volte amanhã!', limite_total: 'Você usou todas as mensagens do chat da conta grátis. Assine o Acervo Completo para continuar conversando com o curador.', teto: 'O chat da conta grátis fez uma pausa por hoje. Volte amanhã!' };
       $('chMsg').textContent = r.status === 402 ? '' : r.status === 429 ? (LIM[j.error] || '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras. Volte amanhã para pedir suas indicações.') : FREECHAT() ? 'Não consegui responder agora. Nenhuma indicação foi gasta; tente de novo.' : 'Não consegui responder agora. Seu crédito não foi descontado; tente de novo.';
       chDrawLog(); chIn.value = t;
     } else {
@@ -1131,7 +1131,7 @@ function pfDraw(msg = '') {
   const P = j.perfil;
   if (!P) {
     b.innerHTML = `<p class="pfint">Aqui vai aparecer um retrato do seu gosto cinematográfico, construído a partir das suas conversas com o <b>Pergunte ao PCF</b>, das suas avaliações e da sua lista.</p>`
-      + `<p class="msg">${j.pouco ? 'Ainda estamos te conhecendo. Converse com o curador: conte um filme que marcou você e o que te pegou nele. Avaliar filmes no catálogo também ajuda.' : j.motivo === 'limite' ? 'Você atualizou o perfil muitas vezes hoje. Volte amanhã!' : 'Não consegui montar o seu perfil agora. Tente de novo em instantes.'}</p>`
+      + `<p class="msg">${j.pouco ? 'Ainda estamos te conhecendo. Converse com o curador: conte um filme que marcou você e o que te pegou nele. Avaliar filmes no catálogo também ajuda.' : j.motivo === 'limite' ? 'Seu perfil já foi atualizado hoje. Amanhã ele se atualiza de novo com as suas conversas.' : 'Não consegui montar o seu perfil agora. Tente de novo em instantes.'}</p>`
       + `<div class="pfa"><button type="button" data-pfchat>💬 Conversar com o curador</button>${j.pouco ? '' : '<button type="button" data-pfup>🔄 Tentar de novo</button>'}</div>`; return;
   }
   let h = `<p class="pfint">Um retrato em evolução do seu gosto, feito a partir das suas conversas com o Pergunte ao PCF, avaliações, lista e resenhas. São hipóteses: confirme, corrija ou descarte o que não for você. Quanto mais você conversa, mais preciso ele fica.</p>`;
@@ -1164,7 +1164,7 @@ $('pfBody').addEventListener('click', async (e) => {
   if (b.hasAttribute('data-pf')) { b.disabled = true; const s0 = b.dataset.pf; const ok = await pfPost({ action: 'item', id: b.dataset.id, s: s0 }); pfDraw(!ok ? 'Não consegui salvar. Tente de novo.' : s0 === 'ok' ? 'Anotado: isso fica no seu perfil.' : s0 === 'no' ? 'Descartado: não vamos mais usar essa leitura.' : 'Desfeito.'); return; }
   if (b.hasAttribute('data-pfnu')) { const t = $('pfNu').value.trim(); if (t.length < 3) { $('pfNu').focus(); return; } b.disabled = true; const ok = await pfPost({ action: 'nuance', txt: t }); pfDraw(ok ? 'Nuance anotada. Ela já vale para o chat e entra na próxima atualização.' : 'Não consegui salvar. Tente de novo.'); return; }
   if (b.hasAttribute('data-pfup')) { b.disabled = true; b.textContent = 'Atualizando…'; const before = PF && PF.updated_at; await pfLoad(true);
-    pfDraw(PF && PF.gerado ? 'Perfil atualizado.' : PF && PF.motivo === 'limite' ? 'Você já atualizou muitas vezes hoje. Volte amanhã!' : PF && PF.motivo === 'igual' ? 'Nada novo desde a última atualização: converse mais com o curador ou responda ao perfil.' : before ? 'Não consegui atualizar agora. Tente de novo.' : ''); return; }
+    pfDraw(PF && PF.gerado ? 'Perfil atualizado.' : PF && PF.motivo === 'limite' ? 'Seu perfil já foi atualizado hoje. Volte amanhã para uma nova atualização!' : PF && PF.motivo === 'igual' ? 'Nada novo desde a última atualização: converse mais com o curador ou responda ao perfil.' : before ? 'Não consegui atualizar agora. Tente de novo.' : ''); return; }
   if (b.hasAttribute('data-pfdel')) { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Toque de novo para apagar'; return; }
     await api('/api/perfil', { method: 'DELETE' }).catch(() => {}); PF = { ready: true, perfil: null, pouco: true }; $('pfBody').innerHTML = '<p class="msg">Seu perfil e suas respostas foram apagados. Se você quiser, ele é montado de novo da próxima vez que você abrir esta área.</p>'; }
 });

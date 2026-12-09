@@ -1,4 +1,5 @@
-import { json, getUser, db } from '../_lib.js';
+import { json, getUser, db, canSeeCatalog, isAdmin } from '../_lib.js';
+import { TETO, tetoDoDia } from '../_teto_ia.js';
 import { PERFIL, INSTR, evidencia, limpar, paraTela, anotar, nuance, baseOf, temBase, deveGerar } from '../_perfil.js';
 // Etapa 6D: Meu Perfil Cinematográfico (área privada; nunca gasta créditos).
 // Decisão do André (08/12/2026): fica disponível na CONTA GRÁTIS também. Não exigir assinatura aqui (teste em tests/etapa6d-perfil.test.mjs).
@@ -47,8 +48,11 @@ export const onRequestGet = async ({ request, env }) => {
   const ev = await loadEv(env, user), base = baseOf(ev);
   if (!temBase(base)) return out(row, { pouco: true });
   const force = new URL(request.url).searchParams.get('force') === '1';
-  const d = deveGerar(row, base, { force, notasMudaram: notasNovas(row) });
+  // 08/12/2026: conta grátis gera no máximo 1 vez por dia e pausa quando o site passa do teto diário de gasto com IA
+  const gratis = !isAdmin(user, env) && !(await canSeeCatalog(user, env).catch(() => false));
+  const d = deveGerar(row, base, { force, notasMudaram: notasNovas(row), ...(gratis ? { maxDia: TETO.PERFIL_GRATIS_DIA } : {}) });
   if (!d.gerar || !env.ANTHROPIC_API_KEY) return out(row, { motivo: env.ANTHROPIC_API_KEY ? d.motivo : 'desligado' });
+  if (gratis && (await tetoDoDia(env).catch(() => ({ atingido: false }))).atingido) return out(row, { motivo: 'limite' });
   const notas = (row && row.notas) || {};
   let perfil = null; try { perfil = await gerar(env, ev, notas); } catch (e) { console.log('perfil', String(e).slice(0, 200)); }
   if (!perfil) return out(row, { motivo: 'falhou' });

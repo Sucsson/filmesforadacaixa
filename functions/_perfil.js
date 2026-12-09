@@ -32,11 +32,11 @@ export const novidade = (a = {}, b = {}) => ['m', 'f', 'k', 'l', 'r'].reduce((s,
 export const temBase = (b) => (b.m || 0) >= PERFIL.MIN_FALAS || (b.k || 0) + (b.r || 0) + (b.f || 0) >= 3;
 
 // Deve gerar agora? auto: ao abrir o perfil; force: botão "Atualizar agora" ou depois de uma resposta da pessoa.
-export function deveGerar(row, base, { force = false, now = Date.now(), notasMudaram = false } = {}) {
+export function deveGerar(row, base, { force = false, now = Date.now(), notasMudaram = false, maxDia = PERFIL.MAX_DIA } = {}) {
   if (!temBase(base)) return { gerar: false, motivo: 'pouco' };
   const hoje = new Date(now - 3 * 3600e3).toISOString().slice(0, 10); // dia de Brasília
   const usados = row && row.gen_day === hoje ? row.gen_n || 0 : 0;
-  if (usados >= PERFIL.MAX_DIA) return { gerar: false, motivo: 'limite' };
+  if (usados >= maxDia) return { gerar: false, motivo: 'limite' };
   if (!row || !row.perfil) return { gerar: true };
   const nov = novidade(row.base, base);
   if (force) return nov > 0 || notasMudaram ? { gerar: true } : { gerar: false, motivo: 'igual' };

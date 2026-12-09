@@ -1,4 +1,5 @@
 import { ciResumo } from '../../_ci.js';
+import { tetoDoDia } from '../../_teto_ia.js';
 import { json, getUser, isAdmin, isAdminEmail, db } from '../../_lib.js';
 import CATALOG from '../../_catalog.js';
 import FEIJAO from '../../_feijao.js';
@@ -48,6 +49,7 @@ export const onRequestGet = async ({ request, env }) => {
     sql,
     sugNovas: (sug || []).length,
     correcoes: (corr || []).length,
+    tetoIA: await tetoDoDia(env).catch(() => null),
     grauPendentes: grau.filter((g) => !(g && g[1] > 0)).length,
     grauPublicados: grau.filter((g) => g && g[1] > 0).length,
     ciConferir: ciResumo(CATALOG.map((d) => d[0])).conferir18, // só as dúvidas que envolvem o selo 18
