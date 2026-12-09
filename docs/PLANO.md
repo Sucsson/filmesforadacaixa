@@ -302,3 +302,7 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 ### Aviso de renovação dos fundadores: conferência (09/12/2026)
 - Assinante não via o aviso. Causa provável: a conta nova do MP responde 401/403/400 (não só 404) para assinatura da outra conta, e o código só aceitava 404. Agora `contaDaAssinatura()` trata 400/401/403/404 como "não é desta conta" e confere a antiga; `mp()` também cai para a antiga nesses casos (400 só em GET).
 - Painel › Assinaturas: card "🔄 Renovação para o CNPJ" (`/api/admin/migracao`) lista cada assinatura paga ativa: vê o aviso (conta antiga) / já renovou (CNPJ) / não achei / erro, com o motivo. Testes: tests/migracao-aviso.test.mjs.
+
+### Membros online: aviso "rode o etapa14.sql" (09/12/2026)
+- Antes, qualquer erro na leitura virava "rode o etapa14.sql". Agora: só quando a tabela falta (PGRST205/42P01); erro passageiro mostra "indisponível agora".
+- Com SUPABASE_ACCESS_TOKEN, o Painel cria a tabela sozinho (mesmo SQL) e manda `notify pgrst, 'reload schema'`. O etapa14.sql também ganhou esse notify (a API do Supabase às vezes não enxerga a tabela nova). Testes: tests/online-fix.test.mjs.

@@ -10,3 +10,5 @@ create table if not exists public.presence (
 create index if not exists presence_last_seen_idx on public.presence (last_seen desc);
 alter table public.presence enable row level security;
 revoke all on public.presence from anon, authenticated;
+-- Avisa a API do Supabase (PostgREST) que a tabela nova existe; sem isso, o site pode continuar dizendo que ela falta.
+notify pgrst, 'reload schema';
