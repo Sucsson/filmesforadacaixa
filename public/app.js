@@ -397,8 +397,14 @@ $('avf').addEventListener('click', (e) => { const b = e.target.closest('[data-av
 const MORE = [selC, selP, selA, selGe, selDu, selCi, selN, selV, selO, selG];
 function moreCount() { const n = MORE.filter((x) => x !== selG && x.value).length + (selG.value && selG.value !== 'fonte' ? 1 : 0); $('moreN').textContent = n ? n : ''; $('moreN').hidden = !n; }
 $('more').addEventListener('click', () => { const box = $('fmore'), open = box.hidden; box.hidden = !open; $('more').setAttribute('aria-expanded', open); });
-// Ao rolar e os cards do topo sumirem, a faixa compacta aparece na barra fixa
-if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => document.body.classList.toggle('stuck', !en.isIntersecting && en.boundingClientRect.top < 0)).observe($('stats'));
+// Ao rolar e os cards do topo sumirem, a faixa compacta aparece na barra fixa.
+// 09/12/2026: com folga (histerese). Antes, com uma busca que deixava a página quase do tamanho da tela, compactar a barra
+// encurtava a página, o navegador subia a rolagem, a barra voltava ao normal, a página crescia... em ciclo: a tela "travava" piscando.
+{ const ST = $('stats'), FOLGA = 48; let stuck = false, raf = 0;
+  const check = () => { raf = 0; const r = ST.getBoundingClientRect(); const fundo = r.height ? r.bottom : r.top; // posição do fim dos cards em relação ao topo da tela
+    const nv = stuck ? fundo < FOLGA : fundo < -FOLGA; // só gruda depois de passar FOLGA px; só solta ao voltar FOLGA px além
+    if (nv !== stuck) { stuck = nv; document.body.classList.toggle('stuck', stuck); } };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true }); addEventListener('resize', check); check(); }
 const FILT = [selPr, selS, selGf, selP, selA, selV, selGe, selN, selC, selW, selDu, selCi, selO];
 function showClr() { $('clr').hidden = !(q.value.trim() || FILT.some((x) => x.value)); moreCount(); }
 function clearFilters() { q.value = ''; FILT.forEach((x) => { x.value = ''; }); render(); }
