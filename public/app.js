@@ -662,6 +662,7 @@ async function subscribe() {
     if (mpe && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mpe)) { msg.textContent = 'Confira o e-mail da sua conta do Mercado Pago.'; $('subMpEmail').focus(); return; }
     if (mpe) body.mp_email = mpe;
   }
+  body.plano = planoEscolhido(); // 'mensal' ou 'anual' (o servidor confere e define o valor)
   { const rf = LS.get('fdc:ref', null); if (rf && rf.c) body.ref = rf.c; } // veio pelo link de um amigo
   body.sid = MSID; body.src = MSRC; body.a = MATTR; // checkout iniciado e origem da 1ª visita (Fase 2 do painel)
   btn.classList.add('busy'); msg.textContent = 'Abrindo o Mercado Pago…';
@@ -671,11 +672,19 @@ async function subscribe() {
       if (j.claim) LS.set('fdc:claim', { c: j.claim, e: body.email, at: Date.now() });
       location.href = j.url; return;
     }
-    msg.textContent = j.msg && ['email', 'ativa', 'limite'].includes(j.error) ? j.msg : 'Não consegui abrir o pagamento agora. Tente de novo em instantes. (código ' + r.status + (j.msg ? ': ' + j.msg : j.error ? ': ' + j.error : '') + ')';
+    msg.textContent = j.msg && ['email', 'ativa', 'limite', 'assinante', 'plano'].includes(j.error) ? j.msg : 'Não consegui abrir o pagamento agora. Tente de novo em instantes. (código ' + r.status + (j.msg ? ': ' + j.msg : j.error ? ': ' + j.error : '') + ')';
     if (j.error === 'ativa') { msg.innerHTML = esc(j.msg) + ' <button type="button" class="lnk" id="subLogin">Entrar</button>'; $('subLogin').onclick = () => { dApoio.close(); askLogin(); $('lgEmail').value = body.email; }; }
   } catch (e) { msg.textContent = 'Não consegui abrir o pagamento agora. Tente de novo em instantes. (' + String(e && e.message || e).slice(0, 120) + ')'; }
   btn.classList.remove('busy');
 }
+// Planos (dez/2026): mensal R$ 12,90 todo mês · anual R$ 99,90 cobrado de uma vez a cada 12 meses (≈ R$ 8,33/mês só para comparar).
+const PLANO_TXT = {
+  mensal: { nota: 'No cartão · R$ 12,90 cobrados todo mês · cancele quando quiser', btn: 'Mensal · R$ 12,90/mês no cartão · cancele quando quiser' },
+  anual: { nota: 'No cartão · R$ 99,90 cobrados de uma vez agora e renovados a cada 12 meses · não é parcelado · cancele quando quiser', btn: 'Anual · R$ 99,90 de uma vez no cartão · renova a cada 12 meses' },
+};
+const planoEscolhido = () => { const r = document.querySelector('#dApoio input[name="plano"]:checked'); return r && r.value === 'anual' ? 'anual' : 'mensal'; };
+function mostraPlano() { const t = PLANO_TXT[planoEscolhido()]; $('plNota').textContent = t.nota; $('subSmall').textContent = t.btn; $('subMsg').textContent = ''; }
+document.querySelectorAll('#dApoio input[name="plano"]').forEach((r) => r.addEventListener('change', mostraPlano));
 function openApoio(paywall) { track('assinar'); $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION;
   { const me = $('subMpEmail'); if (!me.value && SESSION && SESSION.user && SESSION.user.email) me.value = SESSION.user.email; me.placeholder = SESSION ? 'E-mail da sua conta do Mercado Pago' : 'E-mail do Mercado Pago (se for diferente do de cima)'; }
   $('payHead').hidden = $('payEnd').hidden = !paywall; openD(dApoio); } // o cartão com o preço aparece sempre (6E)

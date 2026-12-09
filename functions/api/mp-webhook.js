@@ -1,4 +1,4 @@
-import { json, mp, db, hmacHex, lower, creditPixPayment, notify, syncPreapproval } from '../_lib.js';
+import { json, mp, db, hmacHex, lower, creditPixPayment, notify, syncPreapproval, planoDoValor, NOME_PLANO } from '../_lib.js';
 import { rewardReferral } from '../_creditos.js';
 import { paymentRow, savePayments } from '../_analitica.js';
 // Recebe os avisos do Mercado Pago e atualiza a assinatura no banco.
@@ -60,9 +60,11 @@ export const onRequestPost = async ({ request, env }) => {
       if (ps === 'rejected') {
         const rows = await db(env, `subscriptions?preapproval_id=eq.${encodeURIComponent(pay.preapproval_id)}&select=email`).catch(() => null);
         const who = rows && rows[0] ? rows[0].email : 'um assinante';
-        await notify(env, 'cobranca_recusada', `Cobrança recusada: ${who}`, [`O cartão de ${who} recusou a cobrança mensal (${pay.payment.status_detail || 'sem detalhe'}). O Mercado Pago costuma tentar de novo nos próximos dias.`, `ref ${dataId}`]);
+        const pl = planoDoValor(pay.transaction_amount);
+        await notify(env, 'cobranca_recusada', `Cobrança recusada: ${who}`, [`O cartão de ${who} recusou a cobrança do plano ${NOME_PLANO[pl.plano]} (R$ ${Number(pay.transaction_amount || 0).toFixed(2).replace('.', ',')}; ${pay.payment.status_detail || 'sem detalhe'}). O Mercado Pago costuma tentar de novo nos próximos dias.`, `ref ${dataId}`]);
       } else if (ps === 'approved') {
-        await notify(env, 'cobranca_paga', 'Cobrança mensal paga', [`Uma renovação de assinatura foi paga: R$ ${Number(pay.transaction_amount || 0).toFixed(2).replace('.', ',')}.`, `ref ${dataId}`]);
+        const pl = planoDoValor(pay.transaction_amount);
+        await notify(env, 'cobranca_paga', `Cobrança paga (plano ${NOME_PLANO[pl.plano]})`, [`Uma cobrança de assinatura foi paga: R$ ${Number(pay.transaction_amount || 0).toFixed(2).replace('.', ',')} (plano ${NOME_PLANO[pl.plano]}${pl.meses >= 12 ? ', vale 12 meses' : ''}).`, `ref ${dataId}`]);
       }
     } else if (type.includes('preapproval')) {
       await syncPreapproval(env, dataId);

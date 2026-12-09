@@ -1,6 +1,6 @@
-import { json, getUser, isAdmin, db, mp, PRICE } from '../../_lib.js';
+import { json, getUser, isAdmin, db, mp, PLANOS, PRECO_FUNDADOR } from '../../_lib.js';
 import { paymentRow, savePayments } from '../../_analitica.js';
-// Painel do dono: cobranças mensais das assinaturas no cartão, com valor bruto e líquido.
+// Painel do dono: cobranças das assinaturas (mensal, anual e fundadores) no cartão, com valor bruto e líquido.
 // Busca direto nos pagamentos do Mercado Pago (os de assinatura) e, como reforço,
 // nas cobranças de cada assinatura. Junta as duas fontes sem repetir.
 const netOf = (p) => {
@@ -14,7 +14,7 @@ const subIdOf = (p) => (p.metadata && (p.metadata.preapproval_id || p.metadata.p
   || (p.point_of_interaction && p.point_of_interaction.transaction_data && p.point_of_interaction.transaction_data.subscription_id)
   || null;
 const isSubPayment = (p) => p.operation_type === 'recurring_payment' || !!subIdOf(p)
-  || Math.abs(Number(p.transaction_amount || 0) - PRICE) < 0.001
+  || [PRECO_FUNDADOR, PLANOS.mensal.valor, PLANOS.anual.valor].some((v) => Math.abs(Number(p.transaction_amount || 0) - v) < 0.001)
   || ((p.point_of_interaction && p.point_of_interaction.type) || '').toUpperCase().includes('SUBSCRIPTION');
 
 export const onRequestGet = async ({ request, env }) => {

@@ -2,12 +2,17 @@
 // Funções puras: recebem as linhas já lidas do banco e devolvem os indicadores. Nada aqui acessa a rede.
 // Definições (valem para o Painel inteiro; documentadas em docs/auditoria-painel.md, seção 8):
 //  - Pagamento "cobrado": assinatura com status approved, refunded ou charged_back (o dinheiro entrou, mesmo que depois tenha voltado).
-//  - Pagante numa data t: tem pagamento de assinatura APROVADO (não devolvido) nos 33 dias até t (mensal + 3 dias de folga, a mesma regra do acesso).
+//  - Pagante numa data t: tem pagamento de assinatura APROVADO (não devolvido) que cobre t: 33 dias para a cobrança mensal
+//    (mensal + 3 dias de folga, a mesma regra do acesso) e 368 dias para a anual (12 meses + 3 dias).
+//  - Planos (dez/2026): mensal R$ 12,90, anual R$ 99,90 (cobrado de uma vez) e fundadores R$ 9,99/mês. O plano de cada cobrança
+//    sai do valor (≥ R$ 50 = anual). MRR/ARR somam o valor MENSAL EQUIVALENTE de cada pagante (anual ÷ 12).
 //  - Pagantes AGORA (estoque): assinatura authorized com acesso válido (tabela subscriptions), como na auditoria da Fase 1.
 //  - Novo assinante: e-mail cujo PRIMEIRO pagamento de assinatura cobrado caiu no período.
 //  - Cancelamento: mudança para "cancelled" no histórico (sub_history) dentro do período (uma por pessoa).
 //  - Tudo em horário de Brasília. Contas do dono ficam fora antes de chegar aqui.
-export const PRICE = 9.99;
+import { PLANOS, planoDoValor } from './_lib.js';
+export const PRICE = PLANOS.mensal.valor; // preço mensal vigente (só para quem ainda não tem cobrança registrada)
+export const ANUAL_DIAS = 368;
 export const DAY = 864e5;
 export const GRACE_DAYS = 33;
 const SP = -3 * 3600e3;
@@ -55,19 +60,35 @@ export function base({ users = [], subs = [], hist = [], pays = [], courts = [],
   const U = users.map((u) => ({ email: lower(u.email), t: ts(u.created_at), last: ts(u.last_sign_in_at) })).filter((u) => u.email && !isNaN(u.t));
   const first = {}; // 1º pagamento cobrado por e-mail
   for (const p of P) if (COBRADO.has(p.status) && !(p.email in first)) first[p.email] = p.t;
+  for (const p of P) { const pl = planoDoValor(p.amount); p.plano = pl.plano; p.meses = pl.meses; p.mensal = pl.mensal; p.dias = pl.meses >= 12 ? ANUAL_DIAS : GRACE_DAYS; }
   const approvedBy = {}; for (const p of P) if (p.status === 'approved') (approvedBy[p.email] ||= []).push(p.t);
+  const covers = {}; for (const p of P) if (p.status === 'approved') (covers[p.email] ||= []).push({ t: p.t, fim: p.t + p.dias * DAY, mensal: p.mensal, plano: p.plano });
+  const lastAny = {}; for (const p of P) if (p.amount > 0) lastAny[p.email] = p; // última cobrança (qualquer status), para saber o plano de quem ainda não pagou
   const cancels = H.filter((h) => h.status_to === 'cancelled' && h.source !== 'registro_inicial');
   const O = Object.fromEntries(origins.map((o) => [lower(o.email), o]));
   const FP = {}; for (const f of picks) if (f.source === 'trilha' || f.source === 'chat') (FP[lower(f.email)] ||= []).push(ts(f.created_at));
   for (const k in FP) FP[k].sort((a, b) => a - b);
   const A = {}; for (const [e, ds] of Object.entries(active || {})) A[lower(e)] = (ds || []).map(String);
-  return { now, P, X, H, U, first, approvedBy, cancels, O, FP, A, subs: subs.map((s) => ({ ...s, email: lower(s.email) })), courts, costs, pre, FPraw: picks };
+  return { now, P, X, H, U, first, approvedBy, covers, lastAny, cancels, O, FP, A, subs: subs.map((s) => ({ ...s, email: lower(s.email) })), courts, costs, pre, FPraw: picks };
 }
 
 // Pagantes numa data (reconstruído pelos pagamentos aprovados).
 export function payingAt(B, t) {
   const out = new Set();
-  for (const [e, list] of Object.entries(B.approvedBy)) if (list.some((x) => x <= t && x > t - GRACE_DAYS * DAY)) out.add(e);
+  for (const [e, list] of Object.entries(B.covers)) if (list.some((c) => c.t <= t && c.fim > t)) out.add(e);
+  return out;
+}
+// Valor mensal equivalente de um pagante: a cobrança aprovada que cobre t (a mais recente); sem ela, a última cobrança; sem nada, o preço mensal.
+export function valorMensal(B, e, t = B.now) {
+  const c = (B.covers[e] || []).filter((x) => x.t <= t && x.fim > t).pop() || (B.covers[e] || []).filter((x) => x.t <= t).pop();
+  if (c) return c.mensal;
+  const l = B.lastAny[e]; return l ? l.mensal : PRICE;
+}
+export const mrrDe = (B, emails, t = B.now) => r2([...emails].reduce((a, e) => a + valorMensal(B, e, t), 0));
+// Quantos pagantes estão em cada plano (mensal, anual, fundador).
+export function mixPlanos(B, emails, t = B.now) {
+  const out = { mensal: 0, anual: 0, fundador: 0 };
+  for (const e of emails) { const c = (B.covers[e] || []).filter((x) => x.t <= t).pop(); const pl = c ? c.plano : B.lastAny[e] ? B.lastAny[e].plano : 'mensal'; out[pl] = (out[pl] || 0) + 1; }
   return out;
 }
 export const payingNow = (B) => B.subs.filter((s) => s.status === 'authorized' && s.until && ts(s.until) > B.now).map((s) => s.email);
@@ -92,15 +113,17 @@ export function flow(B, t0, t1) {
   const extra = B.X.filter((p) => p.status === 'approved' && inP(p.t, t0, t1));
   const ini = payingAt(B, t0 - 1);
   const cancIni = canc.filter((e) => ini.has(e));
+  const mrrIni = mrrDe(B, ini, t0 - 1);
+  const assMes = cobr.reduce((a, p) => a + (p.meses || 1), 0); // anual = 12 assinantes-mês
   return {
     novos, canc, pausas, renovados: renov.length, renovPessoas: new Set(renov.map((p) => p.email)).size,
     bruto: r2(bruto), taxas: r2(taxas), reembolsos: r2(reembolsos), estornos: r2(estornos), liquido: r2(bruto - taxas - reembolsos - estornos),
-    cobrancas: cobr.length, ticket: cobr.length ? r2(bruto / cobr.length) : null,
+    cobrancas: cobr.length, assMes, ticket: cobr.length ? r2(bruto / cobr.length) : null,
     recusados: recusados.length, inadimplencia: r2(inad.reduce((a, p) => a + p.amount, 0)), inadPessoas: new Set(inad.map((p) => p.email)).size,
     pendentes: r2(pendentes.reduce((a, p) => a + p.amount, 0)),
     extraordinarias: r2(extra.reduce((a, p) => a + p.amount, 0)), extraN: extra.length,
     iniPagantes: ini.size, churn: pct(cancIni.length, ini.size), churnN: cancIni.length,
-    mrrIni: r2(ini.size * PRICE), churnReceita: pct(cancIni.length * PRICE, ini.size * PRICE),
+    mrrIni, churnReceita: pct(mrrDe(B, cancIni, t0 - 1), mrrIni),
   };
 }
 
@@ -125,10 +148,12 @@ export function overview(B, per) {
   const end = Math.min(per.t1, B.now) - 1, endPrev = per.prev.t1 - 1;
   const pagNow = payingNow(B).length;
   const pagEnd = per.t1 >= B.now ? pagNow : payingAt(B, end).size, pagEndPrev = payingAt(B, endPrev).size;
+  const mrrEnd = per.t1 >= B.now ? mrrDe(B, payingNow(B)) : mrrDe(B, payingAt(B, end), end), mrrEndPrev = mrrDe(B, payingAt(B, endPrev), endPrev);
   // ARPU (mensal): receita recorrente líquida dos 30 dias até o fim do período ÷ assinantes-mês cobrados nesses dias.
   // Plano mensal: cada cobrança = 1 assinante por 1 mês. Dividir pela média de pagantes inflaria o valor enquanto a base cresce
   // (quem assina no fim da janela paga o mês inteiro mas quase não entra na média).
-  const arpuAt = (tEnd) => { const fl = flow(B, tEnd - 30 * DAY, tEnd); return fl.cobrancas ? r2((fl.bruto - fl.taxas - fl.reembolsos - fl.estornos) / fl.cobrancas) : null; };
+  // Plano anual: 1 cobrança = 12 assinantes-mês (senão o ARPU mensal ficaria inflado pelos R$ 99,90).
+  const arpuAt = (tEnd) => { const fl = flow(B, tEnd - 30 * DAY, tEnd); return fl.assMes ? r2((fl.bruto - fl.taxas - fl.reembolsos - fl.estornos) / fl.assMes) : null; };
   const arpu = arpuAt(end + 1), arpuPrev = arpuAt(endPrev + 1);
   // churn mensal (90 dias) para o LTV e as projeções
   const c90 = churnMensal(B, end + 1);
@@ -143,8 +168,8 @@ export function overview(B, per) {
   const conv = (list) => pct(list.filter((u) => u.email in B.first).length, list.length);
   const kpi = (v, prev, extra = {}) => ({ v, prev, delta: v == null || prev == null ? null : r2(v - prev), deltaPct: v == null || !prev ? null : Math.round(((v - prev) / Math.abs(prev)) * 1000) / 10, ...extra });
   return {
-    mrr: kpi(r2(pagEnd * PRICE), r2(pagEndPrev * PRICE), { tipo: 'estoque', ref: per.t1 >= B.now ? 'agora' : 'no fim do período' }),
-    arr: kpi(r2(pagEnd * PRICE * 12), r2(pagEndPrev * PRICE * 12), { tipo: 'estoque' }),
+    mrr: kpi(mrrEnd, mrrEndPrev, { tipo: 'estoque', ref: per.t1 >= B.now ? 'agora' : 'no fim do período', mix: mixPlanos(B, per.t1 >= B.now ? payingNow(B) : payingAt(B, end), end) }),
+    arr: kpi(r2(mrrEnd * 12), r2(mrrEndPrev * 12), { tipo: 'estoque' }),
     pagantes: kpi(pagEnd, pagEndPrev, { tipo: 'estoque' }),
     churn: kpi(f.churn, fp.churn, { tipo: 'fluxo', n: f.churnN, base: f.iniPagantes }),
     retencao: kpi(f.churn == null ? null : r2(100 - f.churn), fp.churn == null ? null : r2(100 - fp.churn), { tipo: 'fluxo', base: f.iniPagantes }),
@@ -174,8 +199,8 @@ export function tempoMedio(B) {
   const now = B.now, pag = new Set(payingNow(B)); const ms = [];
   for (const [e, t] of Object.entries(B.first)) {
     const c = B.cancels.filter((h) => h.email === e && h.t > t).pop();
-    const lastPay = (B.approvedBy[e] || []).slice(-1)[0] || t;
-    const end = pag.has(e) ? now : c ? c.t : Math.min(now, lastPay + 30 * DAY);
+    const lastC = (B.covers[e] || []).slice(-1)[0];
+    const end = pag.has(e) ? now : c ? c.t : Math.min(now, lastC ? lastC.fim - 3 * DAY : t + 30 * DAY);
     ms.push(Math.max(0, end - t));
   }
   return { meses: ms.length ? r2(ms.reduce((a, b) => a + b, 0) / ms.length / (30 * DAY)) : null, pessoas: ms.length };
@@ -191,14 +216,15 @@ export function months(B, n = 12) {
   for (let m = startM; m <= cur; m = addMonths(m, 1)) {
     const t0 = dayStart(m + '-01'), t1 = Math.min(dayStart(addMonths(m, 1) + '-01'), B.now + 1);
     const f = flow(B, t0, dayStart(addMonths(m, 1) + '-01'));
-    const pagIni = payingAt(B, t0 - 1).size, pagFim = m === cur ? payingNow(B).length : payingAt(B, t1 - 1).size;
+    const iniSet = payingAt(B, t0 - 1), fimSet = m === cur ? payingNow(B) : payingAt(B, t1 - 1);
+    const pagIni = iniSet.size, pagFim = m === cur ? fimSet.length : fimSet.size, mrrFim = mrrDe(B, fimSet, Math.min(t1 - 1, B.now));
     const cad = B.U.filter((u) => inP(u.t, t0, t1));
     const a = m + '-01', b = spDate(t1 - 1);
     out.push({
       mes: m, parcial: m === cur,
       bruto: f.bruto, liquido: f.liquido, taxas: f.taxas, reembolsos: f.reembolsos, estornos: f.estornos, ticket: f.ticket, cobrancas: f.cobrancas,
-      previsto: r2(pagIni * PRICE), // o que a base de pagantes do início do mês deveria pagar
-      pagantes: pagFim, mrr: r2(pagFim * PRICE), arr: r2(pagFim * PRICE * 12),
+      previsto: mrrDe(B, iniSet, t0 - 1), // MRR do início do mês (o anual entra como 1/12 por mês)
+      pagantes: pagFim, mrr: mrrFim, arr: r2(mrrFim * 12),
       novos: f.novos.length, cancelamentos: f.canc.length,
       cadastros: cad.length, conversao: pct(cad.filter((u) => u.email in B.first).length, cad.length),
       ativos: ativos(B, a, b), extraordinarias: f.extraordinarias,
@@ -211,15 +237,17 @@ export function months(B, n = 12) {
 export function projecoes(B) {
   const t = B.now, c = churnMensal(B, t);
   const novos90 = Object.values(B.first).filter((x) => x > t - 90 * DAY && x <= t).length;
-  const novosMes = r2(novos90 / 3), pag = payingNow(B).length;
+  const novosMes = r2(novos90 / 3), pagL = payingNow(B), pag = pagL.length;
+  // valor mensal médio da base atual (mistura de mensal, anual ÷ 12 e fundadores); sem base, o preço mensal vigente
+  const vm = pag ? mrrDe(B, pagL) / pag : PRICE;
   const out = [3, 6, 12].map((k) => {
     let p = pag, acum = 0;
-    for (let i = 0; i < k; i++) { p = p * (1 - c.taxa) + novosMes; acum += p * PRICE; }
-    return { meses: k, pagantes: Math.round(p * 10) / 10, mrr: r2(p * PRICE), receitaAcumulada: r2(acum) };
+    for (let i = 0; i < k; i++) { p = p * (1 - c.taxa) + novosMes; acum += p * vm; }
+    return { meses: k, pagantes: Math.round(p * 10) / 10, mrr: r2(p * vm), receitaAcumulada: r2(acum) };
   });
   return {
     pagantesHoje: pag, out,
-    premissas: [`Preço único: R$ ${PRICE.toFixed(2).replace('.', ',')} por mês (bruto, sem taxas).`,
+    premissas: [`Valor mensal médio por pagante: R$ ${vm.toFixed(2).replace('.', ',')} (mistura atual de planos: mensal R$ 12,90, anual R$ 99,90 ÷ 12 e fundadores R$ 9,99; bruto, sem taxas). Receita acumulada em regime mensal equivalente (o anual entra de uma vez no caixa).`,
       `Novos assinantes por mês: ${String(novosMes).replace('.', ',')} (média dos últimos 90 dias: ${novos90}).`,
       `Churn mensal: ${String(Math.round(c.taxa * 1000) / 10).replace('.', ',')}% (cancelamentos dos últimos 90 dias: ${c.cancelamentos}, sobre a média de ${String(c.mediaPagantes).replace('.', ',')} pagantes).`,
       'Sem reajuste de preço, sem sazonalidade e sem campanhas novas. É uma estimativa, não receita garantida.'],
@@ -261,7 +289,7 @@ export function coortes(B) {
       const dates = L.map(([, t]) => { const d = new Date(t); d.setUTCMonth(d.getUTCMonth() + k); return d.getTime() + 2 * DAY; });
       if (dates.every((x) => x > B.now)) break;
       const due = L.map(([e], i) => ({ e, d: dates[i] })).filter((x) => x.d <= B.now);
-      const kept = due.filter(({ e, d }) => (B.approvedBy[e] || []).some((x) => x <= d && x > d - GRACE_DAYS * DAY));
+      const kept = due.filter(({ e, d }) => (B.covers[e] || []).some((c) => c.t <= d && c.fim > d));
       cols.push(due.length ? Math.round((kept.length / due.length) * 1000) / 10 : null);
     }
     return { coorte: m, n: L.length, ret: cols };

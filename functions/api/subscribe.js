@@ -1,4 +1,4 @@
-import { json, getUser, mp, db, upsertSub, getSub, subActive, lower, randomToken, sha256Hex, PRICE, isAdminEmail } from '../_lib.js';
+import { json, getUser, mp, db, upsertSub, getSub, subActive, lower, randomToken, sha256Hex, planoValido, isAdminEmail } from '../_lib.js';
 import { bindReferral } from '../_creditos.js';
 import { linkOrigin, serverEvent } from '../_analitica.js';
 import { cleanAttr, validSid } from '../_metricas.js';
@@ -18,7 +18,12 @@ const handle = async ({ request, env }) => {
   const body = await request.json().catch(() => ({}));
   const email = user ? user.email : lower(body.email);
   if (!user && !EMAIL_RE.test(email)) return json({ error: 'email', msg: 'Digite um e-mail válido.' }, 400);
+  // Plano escolhido na tela: 'mensal' (R$ 12,90 por mês) ou 'anual' (R$ 99,90 por ano, cobrado inteiro). Sem plano = mensal.
+  const plano = planoValido(body.plano || 'mensal');
+  if (!plano) return json({ error: 'plano', msg: 'Escolha o plano mensal ou o anual.' }, 400);
   const prev = await getSub(env, email);
+  // Quem já tem assinatura no cartão ativa não abre outra (evita cobrança duplicada; vale também para os fundadores de R$ 9,99).
+  if (user && prev && prev.status === 'authorized' && subActive(prev)) return json({ error: 'assinante', msg: 'Você já tem uma assinatura ativa. Para trocar de plano, cancele a atual no Mercado Pago e assine de novo quando ela terminar.' }, 409);
   // Visitante digitando um e-mail que já tem assinatura ativa: não mexe na assinatura dessa pessoa.
   if (!user && prev && subActive(prev)) return json({ error: 'ativa', msg: 'Este e-mail já tem uma assinatura ativa. Entre com ele para acessar o acervo.' }, 409);
   if (!user) { // no máximo 5 checkouts por e-mail por hora, sem login
@@ -40,12 +45,13 @@ const handle = async ({ request, env }) => {
     // "invalid or disallowed content". O webhook acha o e-mail pelo id da assinatura no banco.
     const ref = user ? user.id : crypto.randomUUID();
     const base = (back, ext = ref) => ({
-      reason: 'Acervo Completo - Pipoca com Feijão',
+      reason: plano.id === 'anual' ? 'Acervo Completo Anual - Pipoca com Feijão' : 'Acervo Completo Mensal - Pipoca com Feijão',
       external_reference: ext,
       payer_email: payerEmail,
       back_url: back,
       status: 'pending',
-      auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: PRICE, currency_id: 'BRL' },
+      // mensal: 12,90 a cada 1 mês · anual: 99,90 a cada 12 meses (cobrado de uma vez, renova todo ano)
+      auto_recurring: { frequency: plano.meses, frequency_type: 'months', transaction_amount: plano.valor, currency_id: 'BRL' },
     });
     const alt = env.PAGES_URL || 'https://filmesforadacaixa.pages.dev';
     const tries = [base(`${site}/?assinatura=ok`), base(`${site}/`), base(`${alt}/?assinatura=ok`)];
@@ -55,6 +61,17 @@ const handle = async ({ request, env }) => {
       catch (e) { lastErr = e; console.log('preapproval tentativa', i + 1, String(e.message || e).slice(0, 300)); if (!/disallowed content/i.test(String(e.message))) break; }
     }
     if (!p) throw lastErr;
+    // Conferência: o Mercado Pago tem de ter gravado exatamente o valor e a frequência do plano (o que aparece é o que se cobra).
+    const ar = p.auto_recurring || {};
+    if (ar.transaction_amount != null && (Math.abs(Number(ar.transaction_amount) - plano.valor) > 0.001 || Number(ar.frequency || plano.meses) !== plano.meses)) {
+      await mp(env, `/preapproval/${p.id}`, { method: 'PUT', body: { status: 'cancelled' } }).catch(() => {});
+      console.log('preapproval divergente', JSON.stringify(ar).slice(0, 200));
+      return json({ error: 'mp', msg: 'O Mercado Pago não confirmou o valor do plano. Nada foi cobrado; tente de novo.' });
+    }
+    // Checkout anterior desta pessoa que ficou aberto (não pago): cancela, para ela não acabar pagando dois.
+    if (prev && prev.preapproval_id && prev.preapproval_id !== p.id && prev.status === 'pending') {
+      await mp(env, `/preapproval/${prev.preapproval_id}`, { method: 'PUT', body: { status: 'cancelled' } }).catch((e) => console.log('cancelar checkout antigo', String(e.message || e).slice(0, 160)));
+    }
     await upsertSub(env, {
       email,
       user_id: user ? user.id : prev ? prev.user_id : null,
@@ -78,7 +95,7 @@ const handle = async ({ request, env }) => {
       claim = randomToken();
       await db(env, 'sub_claims', { method: 'POST', body: [{ token_hash: await sha256Hex(claim), email, preapproval_id: p.id, marketing: body.marketing === true }] });
     }
-    return json({ url: p.init_point, ...(claim ? { claim } : {}) });
+    return json({ url: p.init_point, plano: plano.id, valor: plano.valor, ...(claim ? { claim } : {}) });
   } catch (e) {
     const detail = String(e.message || e);
     let msg = ''; try { const j = JSON.parse(detail.slice(detail.indexOf('{'))); msg = j.message || j.error || ''; } catch (_) {}
