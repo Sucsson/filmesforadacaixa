@@ -80,6 +80,7 @@ button:hover{filter:brightness(1.05)}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .gact{display:flex;gap:6px;flex-wrap:wrap}.gact .sec2{padding:6px 10px;font-size:13px}.gact .gdel{background:none;color:#ff9b9b;border:1px solid rgba(255,138,138,.6);box-shadow:none}
+.p2lock{max-width:460px;margin:40px auto;text-align:center}.p2lock .p2ico{font-size:44px;margin:0}.p2lock h2{margin:6px 0 8px}.p2big{display:block;width:100%;min-height:52px;margin:14px 0 6px;border:0;border-radius:14px;background:linear-gradient(180deg,#ffe58a,#f0c43c);color:#3b1a05;font:700 17px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 0 #c99a1c}.p2res{margin-top:14px;text-align:left}.p2res summary{cursor:pointer;color:var(--mute,#aaa);font-size:13.5px}.p2res input{width:100%;margin:8px 0;text-transform:uppercase;letter-spacing:2px}.p2cod{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px dashed #f0c43c}.p2cod ol{columns:2;margin:8px 0;font-size:15px}.p2cod code{letter-spacing:1.5px}.p2inv label{display:block;margin-top:8px}
 .e{flex:1 1 220px;min-width:0;word-break:break-all}.e small{display:block;color:var(--mute);font-size:12.5px;word-break:normal}
 .chip{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--cond);letter-spacing:1.3px;text-transform:uppercase;padding:0;background:none!important;white-space:nowrap;cursor:default;user-select:none}
 .vpl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.vp{display:inline-flex;align-items:center;gap:6px;font-size:13px}.vodt button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;color:inherit;font:inherit;cursor:pointer;min-height:0}.vodt button:hover{border-color:var(--gold2)}.vodt button[aria-pressed=true]{border-color:var(--gold2);box-shadow:0 0 0 2px color-mix(in oklab,var(--gold2) 35%,transparent)}.vplat{margin:8px 0}.vplat summary{cursor:pointer;font-size:13px;color:var(--soft)}.secd{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}.secd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.secd>summary::-webkit-details-marker{display:none}.secd>summary::before{content:'▸';color:var(--gold2);font-size:14px}.secd[open]>summary::before{content:'▾'}.secd>summary h2{margin:6px 0}.secd>summary::after{content:'toque para abrir';font-size:11px;color:var(--soft)}.secd[open]>summary::after{content:'toque para fechar'}.vlh{font-size:14px;margin:12px 0 6px}.vbusca{font-size:12px;color:var(--soft)}.vbusca a{color:var(--gold2)}
@@ -249,7 +250,7 @@ main{padding:22px clamp(14px,2.6vw,36px) 18vh!important;max-width:none!important
 </style></head><body><div class="shell">
 <header class="phead"><div class="brand"><b><span class="b1">Pipoca</span><em>com Feijão</em></b><h1>Painel de Controle</h1><p id="upd">Carregando os números…</p><a class="onl" id="onl" href="#visao" hidden></a></div><div class="acts"><a class="btn bell" href="#avisos" id="bell" aria-label="Avisos">🔔<b id="bellN" hidden></b></a><a class="btn" href="/" id="backSite">← Voltar ao site</a><button type="button" class="btn" id="reload" style="margin:0">↻ Atualizar</button></div></header>
 <nav class="nav" id="nav" aria-label="Guias do painel"><div class="tabrow" role="tablist" aria-label="Módulos"><button type="button" class="ng" role="tab" data-m="1" style="--mc:#f0c43c" aria-selected="false" title="Visão geral: panorama de toda a operação" aria-label="Visão geral"><i aria-hidden="true">📊</i><span>Visão geral</span></button><button type="button" class="ng" role="tab" data-m="10" style="--mc:#ff5a5f" aria-selected="false" title="Alertas: pendências, problemas e ações necessárias" aria-label="Alertas e sistema"><i aria-hidden="true">🔔</i><span>Alertas</span></button><button type="button" class="ng" role="tab" data-m="7" style="--mc:#e0525c" aria-selected="false" title="Catálogo: gestão do principal produto da plataforma" aria-label="Catálogo"><i aria-hidden="true">🎬</i><span>Catálogo</span></button><button type="button" class="ng" role="tab" data-m="3" style="--mc:#4fa3a8" aria-selected="false" title="Assinantes: gestão da base de clientes" aria-label="Assinantes"><i aria-hidden="true">👤</i><span>Assinantes</span></button><button type="button" class="ng" role="tab" data-m="8" style="--mc:#b48cff" aria-selected="false" title="Comunidade: relacionamento e interação dos usuários" aria-label="Comunidade"><i aria-hidden="true">💬</i><span>Comunidade</span></button><button type="button" class="ng" role="tab" data-m="9" style="--mc:#ff7ac2" aria-selected="false" title="Cortesias: benefícios, acessos e ações promocionais" aria-label="Cortesias"><i aria-hidden="true">🎁</i><span>Cortesias</span></button><button type="button" class="ng" role="tab" data-m="6" style="--mc:#7aa7ff" aria-selected="false" title="Uso: comportamento e utilização da plataforma" aria-label="Inteligência de uso"><i aria-hidden="true">🧭</i><span>Uso</span></button><button type="button" class="ng" role="tab" data-m="4" style="--mc:#ff8fa3" aria-selected="false" title="Funil: conversão e desempenho comercial" aria-label="Funil de conversão"><i aria-hidden="true">🎯</i><span>Funil</span></button><button type="button" class="ng" role="tab" data-m="5" style="--mc:#f08a3c" aria-selected="false" title="Marketing: aquisição e estratégias de crescimento" aria-label="Aquisição e marketing"><i aria-hidden="true">📣</i><span>Marketing</span></button><button type="button" class="ng" role="tab" data-m="2" style="--mc:#3fb37f" aria-selected="false" title="Financeiro: receitas, pagamentos e resultados" aria-label="Financeiro"><i aria-hidden="true">💰</i><span>Financeiro</span></button></div>
-<div class="subrow"><div class="subs" data-m="10" style="--mc:#ff5a5f" hidden><a href="#avisos"><i>🔔</i>Avisos</a><a href="#alertas"><i>🚨</i>Alertas<b class="sqn" id="alN" hidden></b></a><a href="#saude"><i>🩺</i>Saúde do site<b class="sqn" id="saN" hidden></b></a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#coleta"><i>🧪</i>Coleta de dados</a></div><div class="subs" data-m="1" style="--mc:#f0c43c" hidden><a href="#visao"><i>📊</i>Visão geral</a><a href="#comparativos"><i>🔁</i>Comparativos</a><a href="#ia"><i>🤖</i>Pergunte aos dados</a></div><div class="subs" data-m="7" style="--mc:#e0525c" hidden><a href="#acervo"><i>📚</i>Acervo e completude</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#sugestoes"><i>🫘</i>Sugestões e importação</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><a href="#correcoes"><i>✏️</i>Correções<b class="sqn" id="crN" hidden></b></a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button></div><div class="subs" data-m="3" style="--mc:#4fa3a8" hidden><a href="#assinantes"><i>👤</i>Assinantes</a><a href="#assinaturas"><i>💳</i>Cobranças no cartão</a><a href="#leads"><i>👥</i>Leads</a></div><div class="subs" data-m="2" style="--mc:#3fb37f" hidden><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#creditos"><i>🪙</i>Créditos do chat</a></div><div class="subs" data-m="4" style="--mc:#ff8fa3" hidden><a href="#funil"><i>🎯</i>Funil de conversão</a><a href="#metricas"><i>📈</i>Funil da trilha</a></div><div class="subs" data-m="5" style="--mc:#f08a3c" hidden><a href="#aquisicao"><i>📣</i>Canais e campanhas</a><a href="#instagram"><i>📸</i>Instagram</a></div><div class="subs" data-m="6" style="--mc:#7aa7ff" hidden><a href="#uso"><i>🧭</i>Uso e produto</a><a href="#chat"><i>🤖</i>Chat com IA</a></div><div class="subs" data-m="8" style="--mc:#b48cff" hidden><a href="#comunidade"><i>💬</i>Moderação</a></div><div class="subs" data-m="9" style="--mc:#ff7ac2" hidden><a href="#ferramentas"><i>🎁</i>Cortesias e créditos</a></div></div></nav>
+<div class="subrow"><div class="subs" data-m="10" style="--mc:#ff5a5f" hidden><a href="#avisos"><i>🔔</i>Avisos</a><a href="#alertas"><i>🚨</i>Alertas<b class="sqn" id="alN" hidden></b></a><a href="#saude"><i>🩺</i>Saúde do site<b class="sqn" id="saN" hidden></b></a><a href="#seguranca"><i>🔐</i>Segurança<b class="sqn" id="p2N" hidden></b></a><a href="#supabase"><i>🗄️</i>Supabase<b class="sqn" id="sqlN" hidden></b></a><a href="#coleta"><i>🧪</i>Coleta de dados</a></div><div class="subs" data-m="1" style="--mc:#f0c43c" hidden><a href="#visao"><i>📊</i>Visão geral</a><a href="#comparativos"><i>🔁</i>Comparativos</a><a href="#ia"><i>🤖</i>Pergunte aos dados</a></div><div class="subs" data-m="7" style="--mc:#e0525c" hidden><a href="#acervo"><i>📚</i>Acervo e completude</a><a href="#vod"><i>🎞️</i>Onde assistir</a><a href="#sugestoes"><i>🫘</i>Sugestões e importação</a><a href="#grau"><i>🌶️</i>Grau de Feijão</a><a href="#correcoes"><i>✏️</i>Correções<b class="sqn" id="crN" hidden></b></a><button type="button" class="nva" data-addfilm><i>➕</i>Adicionar filme</button></div><div class="subs" data-m="3" style="--mc:#4fa3a8" hidden><a href="#assinantes"><i>👤</i>Assinantes</a><a href="#assinaturas"><i>💳</i>Cobranças no cartão</a><a href="#leads"><i>👥</i>Leads</a></div><div class="subs" data-m="2" style="--mc:#3fb37f" hidden><a href="#financeiro"><i>💰</i>Financeiro</a><a href="#creditos"><i>🪙</i>Créditos do chat</a></div><div class="subs" data-m="4" style="--mc:#ff8fa3" hidden><a href="#funil"><i>🎯</i>Funil de conversão</a><a href="#metricas"><i>📈</i>Funil da trilha</a></div><div class="subs" data-m="5" style="--mc:#f08a3c" hidden><a href="#aquisicao"><i>📣</i>Canais e campanhas</a><a href="#instagram"><i>📸</i>Instagram</a></div><div class="subs" data-m="6" style="--mc:#7aa7ff" hidden><a href="#uso"><i>🧭</i>Uso e produto</a><a href="#chat"><i>🤖</i>Chat com IA</a></div><div class="subs" data-m="8" style="--mc:#b48cff" hidden><a href="#comunidade"><i>💬</i>Moderação</a></div><div class="subs" data-m="9" style="--mc:#ff7ac2" hidden><a href="#ferramentas"><i>🎁</i>Cortesias e créditos</a></div></div></nav>
 <main>
 <div id="app"><p class="empty">Carregando…</p></div>
 </main></div>
@@ -263,6 +264,61 @@ const { data } = await sb.auth.getSession();
 const s = data.session;
 if (!s) { app.innerHTML = '<p>Entre no site com o seu e-mail de dono e volte aqui.</p>'; throw 0; }
 const H = { authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json' };
+
+// ===== Segunda camada do Painel: passkey (09/12/2026) =====
+// Depois do login, o Painel pede a passkey (digital, Face ID, PIN do Windows ou o celular por QR code) ou um código de reserva.
+// A ficha recebida vale 12 horas neste navegador e vai no cabeçalho x-painel de toda chamada /api/admin/*.
+const P2K = 'pcf:painel2fa';
+const P2 = {
+  get() { try { const o = JSON.parse(localStorage.getItem(P2K) || 'null'); return o && o.exp > Date.now() ? o.t : null; } catch (e) { return null; } },
+  set(t) { try { localStorage.setItem(P2K, JSON.stringify({ t, exp: Date.now() + 11.9 * 3600e3 })); } catch (e) {} H['x-painel'] = t; },
+  clear() { try { localStorage.removeItem(P2K); } catch (e) {} delete H['x-painel']; },
+};
+{ const t0 = P2.get(); if (t0) H['x-painel'] = t0; }
+const p2b64 = (buf) => { const b = new Uint8Array(buf); let x = ''; for (const c of b) x += String.fromCharCode(c); return btoa(x).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const p2un = (t) => { const u = String(t).replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(u + '==='.slice((u.length + 3) % 4)); return Uint8Array.from(bin, (c) => c.charCodeAt(0)); };
+const p2api = (body) => fetch('/api/painel-2fa', body ? { method: 'POST', headers: H, body: JSON.stringify(body) } : { headers: H }).then(async (r) => ({ s: r.status, j: await r.json().catch(() => ({})) })).catch(() => ({ s: 0, j: {} }));
+const p2suporta = () => !!(window.PublicKeyCredential && navigator.credentials);
+const p2erro = (e) => (e && e.name === 'NotAllowedError' ? 'Cancelado ou o tempo acabou. Tente de novo.' : e && e.name === 'InvalidStateError' ? 'Este aparelho já tem uma passkey do Painel.' : 'Não deu certo agora (' + esc((e && (e.message || e.name)) || 'erro') + ').');
+async function p2entrar() {
+  const o = await p2api({ acao: 'entrada-opcoes' }); if (!o.j.opcoes) throw new Error(o.j.msg || o.j.error || 'sem opções');
+  const op = o.j.opcoes;
+  const c = await navigator.credentials.get({ publicKey: { ...op, challenge: p2un(op.challenge), allowCredentials: op.allowCredentials.map((x) => ({ ...x, id: p2un(x.id) })) } });
+  const r = c.response;
+  const v = await p2api({ acao: 'entrada', ficha: o.j.ficha, id: p2b64(c.rawId), clientDataJSON: p2b64(r.clientDataJSON), authenticatorData: p2b64(r.authenticatorData), signature: p2b64(r.signature) });
+  if (!v.j.ok) throw new Error(v.j.msg || v.j.error); P2.set(v.j.ficha); return v.j;
+}
+async function p2cadastrar(nome) {
+  const o = await p2api({ acao: 'cadastro-opcoes' }); if (!o.j.opcoes) throw new Error(o.j.msg || o.j.error || 'sem opções');
+  const op = o.j.opcoes;
+  const c = await navigator.credentials.create({ publicKey: { ...op, challenge: p2un(op.challenge), user: { ...op.user, id: p2un(op.user.id) }, excludeCredentials: op.excludeCredentials.map((x) => ({ ...x, id: p2un(x.id) })) } });
+  const r = c.response;
+  if (!r.getPublicKey) throw new Error('este navegador é antigo para passkey; atualize o navegador');
+  const v = await p2api({ acao: 'cadastro', ficha: o.j.ficha, nome, id: p2b64(c.rawId), clientDataJSON: p2b64(r.clientDataJSON), publicKey: p2b64(r.getPublicKey()), alg: r.getPublicKeyAlgorithm(), authenticatorData: r.getAuthenticatorData ? p2b64(r.getAuthenticatorData()) : undefined });
+  if (!v.j.ok) throw new Error(v.j.msg || v.j.error); P2.set(v.j.ficha); return v.j;
+}
+const p2codigosHTML = (cs) => `<div class="p2cod"><p><b>Guarde estes códigos de reserva</b> (foto, papel ou gerenciador de senhas). Cada um abre o Painel uma vez, se você estiver sem a passkey. Eles não aparecem de novo.</p><ol>${cs.map((c) => `<li><code>${esc(c)}</code></li>`).join('')}</ol><button type="button" class="sec2" id="p2copia">📋 Copiar códigos</button></div>`;
+const p2copia = (cs) => { const b = document.getElementById('p2copia'); if (b) b.onclick = () => { navigator.clipboard.writeText(cs.join('\n')).then(() => { b.textContent = '✓ Copiados'; }).catch(() => {}); }; };
+// Tela de bloqueio: aparece antes do Painel quando há passkey cadastrada e esta aba ainda não confirmou.
+function p2trava() {
+  return new Promise((done) => {
+    app.innerHTML = `<div class="card p2lock"><p class="p2ico" aria-hidden="true">🔐</p><h2>Confirme que é você</h2>
+    <p class="msg">O Painel de Controle tem uma segunda camada de segurança. Use a sua passkey: digital, Face ID, PIN do Windows ou o celular (lendo o QR code que aparecer).</p>
+    <button type="button" id="p2go" class="p2big">🔑 Entrar com passkey</button>
+    <p class="msg" id="p2m" role="status"></p>
+    <details class="p2res"><summary>Estou sem a passkey: usar um código de reserva</summary><input id="p2c" placeholder="XXXXX-XXXXX" autocomplete="one-time-code" autocapitalize="characters"><button type="button" class="sec2" id="p2cg">Entrar com o código</button></details></div>`;
+    const m = document.getElementById('p2m');
+    const go = async () => { if (!p2suporta()) { m.textContent = 'Este navegador não aceita passkey. Use um código de reserva ou outro navegador.'; return; } m.textContent = 'Aguardando a confirmação no aparelho…'; try { await p2entrar(); m.textContent = '✓ Confirmado'; done(); } catch (e) { m.textContent = e && e.name ? p2erro(e) : (e.message || 'Não deu certo.'); } };
+    document.getElementById('p2go').onclick = go;
+    document.getElementById('p2cg').onclick = async () => { m.textContent = 'Conferindo…'; const v = await p2api({ acao: 'reserva', codigo: document.getElementById('p2c').value }); if (v.j.ok) { P2.set(v.j.ficha); m.textContent = '✓ Código aceito (ele não vale mais).'; done(); } else m.textContent = v.j.msg || 'Código inválido.'; };
+    if (p2suporta()) setTimeout(go, 300);
+  });
+}
+// Se uma chamada do Painel for recusada por falta da segunda camada (ficha vencida), volta para a tela de bloqueio.
+{ const f0 = window.fetch.bind(window); let trav = false;
+  window.fetch = async (u, i) => { const r = await f0(u, i); if (r.status === 401 && String(u).startsWith('/api/admin/') && !trav) { const j = await r.clone().json().catch(() => ({})); if (j.error === '2fa') { trav = true; P2.clear(); location.reload(); } } return r; }; }
+const P2ST = await p2api();
+if (P2ST.j.protegido && !P2ST.j.sessao) { P2.clear(); await p2trava(); }
 const STATUS = { authorized: 'cartão ativo', pending: 'aguardando pagamento', paused: 'pausada', cancelled: 'cancelada', manual: 'cortesia' };
 
 const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -873,6 +929,35 @@ const ALTP = { financeiro: '💰 Financeiro', comercial: '📈 Comercial', tecni
 const SA_SERV = { supabase: 'Banco (Supabase)', mercadopago: 'Mercado Pago', resend: 'E-mails (Resend)', chat: 'Chat com IA', rodarSql: 'Rodar SQL pelo Painel' };
 const SA_TAB = { sub_claims: 'sub_claims', chat_messages: 'chat_messages', chat_feedback: 'chat_feedback' };
 const SA_EV = { pix_pago: 'Vendas no Pix', assinatura_nova: 'Assinaturas novas', cobranca_paga: 'Cobranças pagas', cobranca_recusada: 'Cobranças recusadas', assinatura_cancelled: 'Cancelamentos', assinatura_paused: 'Assinaturas pausadas', reembolso: 'Reembolsos', chat_fdc: 'Conversas no chat', perfil_ia: 'Perfis gerados pela IA', pauta_ia: 'Pautas da IA', importacao: 'Importações', sugestao: 'Sugestões de filme', custo_chat_alto: 'Aviso de custo alto no chat', saldo_ia_20: 'Aviso: saldo da IA em US$ 20', saldo_ia_5: 'Aviso: saldo da IA em US$ 5', erro_chat: 'Erro no chat', erro_webhook: 'Erro no aviso do Mercado Pago', erro_reembolso: 'Erro ao devolver cobrança', erro_catalogo: 'Erro ao carregar o catálogo', erro_email: 'Erro ao enviar e-mail' };
+// 🔐 Segurança do Painel: convite para cadastrar a 1ª passkey, lista de passkeys, nova passkey, códigos de reserva.
+async function drawP2() {
+  const el = document.getElementById('p2Card'); if (!el) return;
+  const st = await p2api(); const j = st.j; const n = document.getElementById('p2N');
+  if (n) n.hidden = !!(j.protegido || !j.sql);
+  if (!j.sql) { el.innerHTML = '<p class="msg">Para ligar a passkey, rode o <b>etapa16.sql</b> na aba <a href="#supabase">🗄️ Supabase</a>.</p>'; return; }
+  if (j.desligado) { el.innerHTML = '<p class="msg">⚠️ A segunda camada está <b>desligada no Cloudflare</b> (variável PAINEL_2FA_DESLIGADO = 1). Apague a variável e publique de novo para religar.</p>'; return; }
+  const nomePadrao = /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Celular' : 'Computador';
+  if (!j.protegido) {
+    el.innerHTML = `<div class="p2inv"><p><b>O Painel ainda não tem a segunda camada.</b> Hoje basta estar logado com o seu e-mail de dono. Com a passkey, o Painel passa a pedir também a sua digital, Face ID, o PIN do Windows ou o celular (lendo um QR code). Quem invadir o seu e-mail não entra.</p>
+    <label for="p2nome">Nome desta passkey</label><input id="p2nome" value="${nomePadrao}">
+    <button type="button" class="p2big" id="p2cad">🔐 Proteger o Painel com passkey</button><p class="msg" id="p2m"></p><div id="p2out"></div></div>`;
+  } else {
+    const L = j.passkeys || [];
+    el.innerHTML = `<p class="msg">✅ Segunda camada <b>ligada</b>. O Painel pede a passkey a cada 12 horas em cada navegador. Códigos de reserva sem uso: <b>${j.reservas ?? '—'}</b>.</p>
+    <ul>${L.map((p) => `<li><div class="e">🔑 ${esc(p.name || 'Passkey')}<small>cadastrada em ${dd(p.created_at)}${p.last_used_at ? ' · último uso ' + dd(p.last_used_at) : ''}</small></div>${L.length > 1 ? `<button type="button" class="sec2" data-p2rm="${esc(p.id)}">Remover</button>` : ''}</li>`).join('')}</ul>
+    <div class="grid2" style="gap:10px;margin-top:10px"><div><label for="p2nome">Nome da nova passkey</label><input id="p2nome" value="${nomePadrao}"><button type="button" class="sec2" id="p2cad">＋ Cadastrar outra passkey (ex.: o celular)</button></div>
+    <div><p class="msg">Perdeu os códigos de reserva? Gere novos (os antigos deixam de valer).</p><button type="button" class="sec2" id="p2new">🔄 Gerar novos códigos de reserva</button></div></div>
+    <p class="msg" id="p2m"></p><div id="p2out"></div>
+    <p class="msg" style="margin-top:10px">Último recurso (perdeu a passkey e os códigos): no Cloudflare, crie a variável <code>PAINEL_2FA_DESLIGADO</code> = <code>1</code> em <a href="https://dash.cloudflare.com/?to=/:account/pages/view/pipocacomfeijao/settings/environment-variables" target="_blank" rel="noopener">Configurações › Variáveis</a> e publique de novo.</p>`;
+  }
+  const m = document.getElementById('p2m'), out = document.getElementById('p2out');
+  const cad = document.getElementById('p2cad');
+  if (cad) cad.onclick = async () => { if (!p2suporta()) { m.textContent = 'Este navegador não aceita passkey.'; return; } m.textContent = 'Siga as instruções do aparelho…';
+    try { const r = await p2cadastrar(document.getElementById('p2nome').value); m.textContent = '✅ Passkey cadastrada.'; if (r.codigos) { out.innerHTML = p2codigosHTML(r.codigos); p2copia(r.codigos); } else setTimeout(drawP2, 900); } catch (e) { m.textContent = e && e.name ? p2erro(e) : String(e.message || e); } };
+  const nw = document.getElementById('p2new');
+  if (nw) nw.onclick = async () => { const r = await p2api({ acao: 'novos-codigos' }); if (r.j.codigos) { out.innerHTML = p2codigosHTML(r.j.codigos); p2copia(r.j.codigos); m.textContent = ''; } else m.textContent = r.j.msg || 'Não deu certo.'; };
+  el.querySelectorAll('[data-p2rm]').forEach((b) => b.onclick = async () => { const r = await p2api({ acao: 'remover', id: b.dataset.p2rm }); m.textContent = r.j.ok ? 'Removida.' : (r.j.msg || 'Não deu certo.'); if (r.j.ok) setTimeout(drawP2, 500); });
+}
 async function drawSaude() {
   const el = document.getElementById('saCard'); if (!el) return;
   const j = await fetch('/api/health', { cache: 'no-store' }).then((x) => x.json()).catch(() => null);
@@ -1455,6 +1540,7 @@ async function load(openGift = false) {
   const kpi = (icon, k, v, d, c, hl) => `<div class="kpi${hl ? ' hl' : ''}" style="--c:${c}"><div class="k"><i>${icon}</i>${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
   app.innerHTML = `<section class="sec" id="avisos"><div class="sech"><h2>🔔 Avisos</h2><span>o que precisa de você e as novidades</span></div><div class="card" id="avCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="alertas"><div class="sech"><h2>🚨 Alertas e sistema</h2><span>histórico de alertas financeiros, comerciais e técnicos</span></div><div class="card" id="alCard"><p class="msg">Carregando…</p></div></section>
+  <section class="sec" id="seguranca"><div class="sech"><h2>🔐 Segurança do Painel</h2><span>passkey (digital, Face ID, PIN do Windows ou o celular) e códigos de reserva</span></div><div class="card" id="p2Card"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="saude"><div class="sech"><h2>🩺 Saúde do site</h2><span>banco, serviços e erros das últimas 24 horas</span></div><div class="card" id="saCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="supabase"><div class="sech"><h2>🗄️ Supabase</h2><span>arquivos para copiar do GitHub e colar no SQL Editor</span></div><div class="card" id="sqlCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="visao"><div class="sech"><h2>📊 Visão geral</h2><span>saúde do negócio no período</span></div><div class="card" id="bizFilt"></div><div id="bizKpis"><p class="msg">Carregando…</p></div><div class="card" id="bizCharts"></div></section>
@@ -1494,7 +1580,7 @@ async function load(openGift = false) {
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   if (window.__painelTab) window.__painelTab();
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawCorr(); drawAvisos(); drawSaude(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawImp(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawCorr(); drawAvisos(); drawSaude(); drawP2(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawImp(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';
