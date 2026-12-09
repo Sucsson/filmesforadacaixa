@@ -42,7 +42,7 @@ CHAT ("Pergunte ao PCF")
 - O saldo aparece no topo do chat. O histórico da conversa pode ser apagado no botão "Apagar histórico".
 
 CRÉDITOS E CARTEIRA (só assinantes ganham créditos)
-- "Seus créditos são conquistados aqui dentro": o caminho principal é ganhar participando da comunidade, compartilhando descobertas e indicando amigos. Para quem tem pressa, ASSINANTES também podem comprar pacotes no Pix, na carteira (botão "🪙 Carteira", seção "Quer agilizar?"): 10 créditos por R$ 9,90 ou 40 créditos por R$ 29,90. Os créditos comprados entram na hora em que o Pix é confirmado e não expiram. Conta grátis não compra créditos.
+- "Seus créditos são conquistados aqui dentro": o caminho principal é ganhar participando da comunidade, compartilhando descobertas e indicando amigos. Para quem tem pressa, ASSINANTES também podem comprar pacotes no Pix, na carteira (botão "🪙 Carteira", seção "Quer agilizar?"): 10 créditos por R$ 9,90 ou 40 créditos por R$ 19,90. Os créditos comprados entram na hora em que o Pix é confirmado e não expiram. Conta grátis não compra créditos.
 - Formas de ganhar créditos hoje (são todas as formas divulgadas; não invente outras):
   1) Presente de assinante: +${REWARDS.GIFT} créditos, uma vez, ao assinar.
   1b) Plano Anual: +${REWARDS.ANUAL} créditos extras, uma vez, para quem assina o Anual (com o presente, ${REWARDS.GIFT + REWARDS.ANUAL} créditos no total). Quem já tinha recebido o presente antes e passa para o Anual ganha os +${REWARDS.ANUAL}.

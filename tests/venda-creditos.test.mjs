@@ -1,4 +1,4 @@
-// Venda de pacotes de créditos no Pix (09/12/2026): 10 por R$ 9,90 e 40 por R$ 29,90, só assinantes.
+// Venda de pacotes de créditos no Pix (09/12/2026): 10 por R$ 9,90 e 40 por R$ 19,90, só assinantes.
 import fs from 'fs';
 const R = new URL('../functions', import.meta.url).pathname, P = new URL('../public', import.meta.url).pathname;
 const env = { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_KEY: 's', MP_ACCESS_TOKEN: 'NOVA', ADMIN_EMAIL: 'dono@ex.com', SITE_URL: 'https://site.test', RESEND_API_KEY: 'r' };
@@ -32,7 +32,7 @@ const buy = async (body, tok, e = env) => { const r = await giros.onRequestPost(
 let pass = 0, fail = 0; const ok = (c, n) => { c ? pass++ : fail++; console.log(c ? '✅' : '❌', n); };
 T.subscriptions.push({ email: 'sub@ex.com', status: 'authorized', until: iso(Date.now() + 30 * D) });
 
-ok(cr.PACOTES.c10.qty === 10 && cr.PACOTES.c10.valor === 9.9 && cr.PACOTES.c40.qty === 40 && cr.PACOTES.c40.valor === 29.9, 'pacotes: 10 por R$ 9,90 e 40 por R$ 29,90');
+ok(cr.PACOTES.c10.qty === 10 && cr.PACOTES.c10.valor === 9.9 && cr.PACOTES.c40.qty === 40 && cr.PACOTES.c40.valor === 19.9, 'pacotes: 10 por R$ 9,90 e 40 por R$ 19,90');
 let r = await buy({ kind: 'chat', pacote: 'c10' }, null); ok(r.s === 401, 'sem login não compra');
 r = await buy({ kind: 'chat', pacote: 'c10' }, 'tF'); ok(r.s === 403 && /assinantes/.test(r.j.msg), 'conta grátis não compra (só assinantes)');
 r = await buy({ kind: 'chat', pacote: 'c10' }, 'tD'); ok(r.s === 403, 'o dono não compra (chat sem limite)');
@@ -53,11 +53,11 @@ ok(T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === 10, 'aviso r
 ok(T.events.some((e) => e.kind === 'pix_pago'), 'dono avisado da compra');
 // pacote de 40 com valor adulterado no pagamento
 r = await buy({ kind: 'chat', pacote: 'c40' }, 'tS'); const p40 = MP.get(r.j.id);
-ok(MPPOST[1].body.transaction_amount === 29.9 && r.j.qty === 40, 'pacote de 40 sai por R$ 29,90');
+ok(MPPOST[1].body.transaction_amount === 19.9 && r.j.qty === 40, 'pacote de 40 sai por R$ 19,90');
 p40.status = 'approved'; p40.transaction_amount = 9.9;
 await lib.creditPixPayment(env, p40);
 ok(T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === 10 && T.events.some((e) => e.kind === 'pix_valor'), 'valor pago diferente do pedido: não credita e avisa o dono');
-p40.transaction_amount = 29.9; await lib.creditPixPayment(env, p40);
+p40.transaction_amount = 19.9; await lib.creditPixPayment(env, p40);
 ok(T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === 50, 'com o valor certo, +40 créditos');
 // trava de Pix em aberto
 await buy({ kind: 'chat', pacote: 'c10' }, 'tS'); await buy({ kind: 'chat', pacote: 'c10' }, 'tS'); await buy({ kind: 'chat', pacote: 'c10' }, 'tS');
@@ -71,6 +71,6 @@ w = await cw('tS', { ...env, CREDITOS_VENDA_DESLIGADA: '1' }); ok(!w.packs.lengt
 // textos
 const A = fs.readFileSync(P + '/app.js', 'utf8'), TM = fs.readFileSync(P + '/termos.html', 'utf8'), F = fs.readFileSync(R + '/_fdc.js', 'utf8');
 ok(/⚡ Quer agilizar\?/.test(A) && /buyCredits\(b\.dataset\.buy\)/.test(A) && /startPix\(\{ kind: 'chat', pacote \}/.test(A), 'carteira: seção "Quer agilizar?" com os pacotes e o Pix');
-ok(/10 créditos por R\$ 9,90<\/b> ou <b>40 créditos por R\$ 29,90/.test(TM) && !/foi encerrada\. Quem já comprou/.test(TM), 'Termos: preços e regras da compra');
-ok(/10 créditos por R\$ 9,90 ou 40 créditos por R\$ 29,90/.test(F), 'chat sabe explicar a compra');
+ok(/10 créditos por R\$ 9,90<\/b> ou <b>40 créditos por R\$ 19,90/.test(TM) && !/foi encerrada\. Quem já comprou/.test(TM), 'Termos: preços e regras da compra');
+ok(/10 créditos por R\$ 9,90 ou 40 créditos por R\$ 19,90/.test(F), 'chat sabe explicar a compra');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);
