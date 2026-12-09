@@ -12,6 +12,8 @@ export const REWARDS = {
   HYPE_AT: 10,
   REVIEW_HOLD_H: 24,
   REFERRAL_MAX_MONTH: 20, // teto de recompensas por indicação por pessoa por mês (acima disso, o dono revisa)
+  DISCUSSION: 5,      // discussão aberta pela pessoa que recebe comentários de DISCUSSION_PEOPLE pessoas diferentes (vale para cada discussão; André, 09/12/2026)
+  DISCUSSION_PEOPLE: 3,
   ANUAL: 10,          // escolheu o plano ANUAL: +10 além do presente de assinante (uma vez por pessoa; André, 09/12/2026)
 };
 
@@ -20,12 +22,13 @@ export const PUBLIC_RULES = [
   { k: 'presente', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` },
   { k: 'anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos extras ao assinar (${REWARDS.GIFT + REWARDS.ANUAL} no total com o presente)` },
   { k: 'resenha', t: `✍️ Sua primeira resenha na comunidade: +${REWARDS.FIRST_REVIEW} créditos` },
+  { k: 'discussao', t: `💬 Cada discussão sua que receber comentários de ${REWARDS.DISCUSSION_PEOPLE} pessoas diferentes: +${REWARDS.DISCUSSION} créditos` },
   { k: 'indicacao', t: `🤝 Cada amigo que assinar pelo seu link: +${REWARDS.REFERRAL} créditos, quando o 1º pagamento dele for confirmado` },
 ];
 
 export const LABELS = {
   saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
-  indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix (antiga)', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
+  indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', discussao: 'Discussão movimentada', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix (antiga)', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
 };
 
 const E = encodeURIComponent;
@@ -46,9 +49,32 @@ export async function checkRewards(env, email) {
     const b = await rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.FIRST_REVIEW, p_kind: 'resenha', p_key: 'primeira_resenha', p_note: `Sua primeira resenha: ${first[0].film}`, p_seen: false }).catch(() => -1);
     if (b >= 0) got.push('resenha');
   }
+  for (const t of await rewardDiscussions(env, email).catch(() => [])) got.push(t);
   for (const p of big || []) {
     const b = await rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.HYPE_MILESTONE, p_kind: 'hypar', p_key: 'hypar10:' + p.id, p_note: `Sua resenha de ${p.film} alcançou ${REWARDS.HYPE_AT} HYPAR`, p_seen: false }).catch(() => -1);
     if (b >= 0) got.push('hypar');
+  }
+  return got;
+}
+
+// Discussão movimentada: para cada discussão (tópico) aberta pela pessoa que recebeu comentários de
+// REWARDS.DISCUSSION_PEOPLE pessoas diferentes (ela mesma não conta; só comentários publicados), +REWARDS.DISCUSSION créditos.
+// Uma vez por discussão (chave 'discussao:<id>'). Só para assinante ativo (a comunidade já é só de assinantes).
+// topicId: confere só essa discussão (chamado quando alguém comenta); sem topicId, confere todas da pessoa.
+export async function rewardDiscussions(env, email, topicId = null) {
+  const sub = await getSub(env, email).catch(() => null);
+  if (!subActive(sub)) return [];
+  const topics = (await db(env, `posts?email=eq.${E(email)}&kind=eq.topic&status=eq.ok${topicId ? `&id=eq.${Number(topicId)}` : ''}&select=id,film,title&limit=500`).catch(() => [])) || [];
+  if (!topics.length) return [];
+  const ids = topics.map((t) => t.id);
+  const coms = (await db(env, `posts?parent_id=in.(${ids.join(',')})&kind=eq.comment&status=eq.ok&select=parent_id,email&limit=10000`).catch(() => [])) || [];
+  const got = [];
+  for (const t of topics) {
+    const people = new Set(coms.filter((c) => c.parent_id === t.id && lower(c.email) !== lower(email)).map((c) => lower(c.email)));
+    if (people.size < REWARDS.DISCUSSION_PEOPLE) continue;
+    const nome = t.title || t.film || 'sua discussão';
+    const b = await rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.DISCUSSION, p_kind: 'discussao', p_key: 'discussao:' + t.id, p_note: `${REWARDS.DISCUSSION_PEOPLE} pessoas comentaram sua discussão "${String(nome).slice(0, 60)}"`, p_seen: false }).catch(() => -1);
+    if (b >= 0) got.push('discussao');
   }
   return got;
 }
