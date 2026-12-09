@@ -306,3 +306,6 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 ### Membros online: aviso "rode o etapa14.sql" (09/12/2026)
 - Antes, qualquer erro na leitura virava "rode o etapa14.sql". Agora: só quando a tabela falta (PGRST205/42P01); erro passageiro mostra "indisponível agora".
 - Com SUPABASE_ACCESS_TOKEN, o Painel cria a tabela sozinho (mesmo SQL) e manda `notify pgrst, 'reload schema'`. O etapa14.sql também ganhou esse notify (a API do Supabase às vezes não enxerga a tabela nova). Testes: tests/online-fix.test.mjs.
+
+### Carteira sem histórico (09/12/2026)
+- A seção "Histórico" saiu da carteira (pedido do André). Saldo/ganhos/usados continuam; o histórico segue no banco (credit_ledger) e na API.

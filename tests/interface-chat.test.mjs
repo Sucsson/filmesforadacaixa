@@ -59,7 +59,7 @@ ok(posts.some((x) => x.carteira && x.carteira.code === 'abcd2345') && !w.localSt
 ok(!$('walBtn').hidden && !w.document.querySelector('[data-pack]'), 'botão Carteira ao lado do e-mail e nenhum pacote à venda');
 $('walBtn').click(); await sleep(150);
 const wb = $('wBody').textContent;
-ok(/16/.test(wb) && /alcançou 10 HYPAR/.test(wb) && $('wLink').value.includes('ref=xyz12345') && /créditos recebidos/.test(wb) && /2 mensagens/.test(wb), 'carteira: saldo, aviso, link, amigos e histórico');
+ok(/16/.test(wb) && /alcançou 10 HYPAR/.test(wb) && $('wLink').value.includes('ref=xyz12345') && /créditos recebidos/.test(wb) && !/2 mensagens/.test(wb) && !/<h4>Histórico/.test(wb), 'carteira: saldo, aviso, link e amigos (sem histórico)');
 // Meu Perfil Cinematográfico (6D)
 w.document.querySelector('[data-perfil]').click(); await sleep(150);
 ok($('dPerf').open && /Você parece gostar de estranheza/.test($('pfBody').textContent) && /Experiências que você procura/.test($('pfBody').textContent) && /você procura/.test($('pfBody').textContent), 'Meu perfil: abre com resumo, categoria e tipo da emoção');
