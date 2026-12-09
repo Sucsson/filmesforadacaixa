@@ -1271,6 +1271,18 @@ function toast(msg) {
 // No navegador ficam: a última visita (para as novidades) e os avisos dispensados (voltam se o número mudar).
 const AV_LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let AV_SINCE = null;
+// Migração para a conta do CNPJ (09/12/2026): quem ainda está na conta antiga vê o botão "Renove sua assinatura".
+async function drawMig() {
+  const el = document.getElementById('migCard'); if (!el) return;
+  const j = await fetch('/api/admin/migracao', { headers: H }).then((x) => x.json()).catch(() => null);
+  if (!j || !j.lista) { el.innerHTML = '<h2>🔄 Renovação para o CNPJ</h2><p class="msg">Não consegui conferir agora.</p>'; return; }
+  if (!j.ligada) { el.innerHTML = '<h2>🔄 Renovação para o CNPJ</h2><p class="msg">Migração desligada (sem MP_ACCESS_TOKEN_ANTIGO): ninguém vê o aviso.</p>'; return; }
+  const C = { antiga: ['🔄 vê o aviso (conta antiga, CPF)', 'soon'], nova: ['✅ já renovou (conta CNPJ)', 'ok'], nenhuma: ['⚠️ não achei no Mercado Pago', 'exp'], erro: ['⚠️ não consegui conferir', 'exp'] };
+  const d = (t) => t ? new Date(t).toLocaleDateString('pt-BR') : '';
+  const L = j.lista, nA = L.filter((x) => x.aviso).length;
+  el.innerHTML = `<h2>🔄 Renovação para o CNPJ</h2><p class="msg">${nA} ${nA === 1 ? 'assinante ainda vê' : 'assinantes ainda veem'} o botão "Renove sua assinatura" (aparece na página inicial, embaixo dos botões de sortear). Quem renova passa para a conta do CNPJ e o aviso some.</p>
+  <ul>${L.map((x) => `<li><div class="e">${esc(x.email)}<small>${x.fundador ? 'fundador · ' : ''}acesso até ${d(x.ate)}${x.motivo ? ' · ' + esc(x.motivo) : ''}${x.conta !== 'nova' && x.conta !== 'antiga' ? ` · MP: nova ${x.nova ?? '-'} / antiga ${x.antiga ?? '-'}` : ''}${x.status && x.status !== 'authorized' ? ' · status no MP: ' + esc(x.status) : ''}</small></div><span class="chip ${C[x.conta][1]}">${C[x.conta][0]}</span></li>`).join('') || '<li><div class="e">Nenhuma assinatura paga ativa.</div></li>'}</ul>`;
+}
 async function drawAvisos() {
   const el = document.getElementById('avCard'); if (!el) return;
   if (AV_SINCE == null) { AV_SINCE = AV_LS.get('fdc:avSeen', ''); AV_LS.set('fdc:avSeen', new Date().toISOString()); } // novidades = desde a visita anterior
@@ -1609,7 +1621,7 @@ async function load(openGift = false) {
   <section class="sec" id="coleta"><div class="sech"><h2>🧪 Coleta de dados</h2><span>o que está sendo registrado (origem, eventos, assinaturas, pagamentos)</span></div><div id="colCard"><div class="card"><p class="msg">Carregando…</p></div></div></section>
   <div class="board"><section class="sec s-fin" id="financeiro"><div class="sech"><h2>Financeiro</h2><span>entradas, saídas e saldo</span></div>
   <div class="card" id="finCard" style="margin-bottom:16px"><p class="msg">Carregando…</p></div><div class="card" id="dashCard"></div></section>
-  <section class="sec s-sub" id="assinaturas"><div class="sech"><h2>Assinaturas</h2><span>cobranças no cartão</span></div><div class="card" id="cardCard"></div></section>
+  <section class="sec s-sub" id="assinaturas"><div class="sech"><h2>Assinaturas</h2><span>cobranças no cartão</span></div><div class="card" id="migCard"><p class="msg">Conferindo a migração…</p></div><div class="card" id="cardCard"></div></section>
   <section class="sec s-lead" id="leads"><div class="sech"><h2>Leads</h2><span>quem se cadastrou</span></div><div class="card" id="leadsCard"></div></section>
   <section class="sec s-com" id="comunidade"><div class="sech"><h2>Comunidade</h2><span>moderação e participação</span></div><div class="card" id="modCard"></div></section>
   <section class="sec s-ai" id="chat"><div class="sech"><h2>Chat com IA</h2><span>uso e custo</span></div><div class="card" id="aiCard"></div></section>
@@ -1634,7 +1646,7 @@ async function load(openGift = false) {
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   if (window.__painelTab) window.__painelTab();
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawCorr(); drawAvisos(); drawSaude(); drawP2(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawImp(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawMig(); drawSug(); drawGrau(); drawCorr(); drawAvisos(); drawSaude(); drawP2(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawImp(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';

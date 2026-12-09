@@ -298,3 +298,7 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - 🔞 Marcados como +18: caixinha em cada filme, "Selecionar os primeiros N", "Selecionar todos os visíveis", "Limpar" e "Tirar o selo dos selecionados (N)" (confirma com 2º toque; 1 commit via /api/admin/classind).
 - "Achei só fora do Brasil": país e plataforma opcionais (servidor grava "Fora do Brasil" / "plataforma não informada").
 - Ranking e card da comunidade: "Em breve, prêmios a serem divulgados para os primeiros colocados do mês" (o chat não inventa prêmio). Testes: tests/vod-lote.test.mjs.
+
+### Aviso de renovação dos fundadores: conferência (09/12/2026)
+- Assinante não via o aviso. Causa provável: a conta nova do MP responde 401/403/400 (não só 404) para assinatura da outra conta, e o código só aceitava 404. Agora `contaDaAssinatura()` trata 400/401/403/404 como "não é desta conta" e confere a antiga; `mp()` também cai para a antiga nesses casos (400 só em GET).
+- Painel › Assinaturas: card "🔄 Renovação para o CNPJ" (`/api/admin/migracao`) lista cada assinatura paga ativa: vê o aviso (conta antiga) / já renovou (CNPJ) / não achei / erro, com o motivo. Testes: tests/migracao-aviso.test.mjs.
