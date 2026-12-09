@@ -96,7 +96,7 @@ ok(T.subscriptions.find((s) => s.email === 'anu@ex.com').status === 'authorized'
 // duas assinaturas autorizadas ao mesmo tempo: avisa o dono
 pre.set('PY', { id: 'PY', status: 'authorized', external_reference: 'anu@ex.com', payer_email: 'anu@ex.com', next_payment_date: iso(Date.now() + 30 * D), auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: 12.9 } });
 await lib.syncPreapproval(env, 'PY');
-ok(T.events.some((e) => e.kind === 'cobranca_duplicada' && /anu@ex.com/.test(e.detail)), 'duas assinaturas ativas: aviso de cobrança duplicada ao dono');
+ok(T.events.some((e) => e.kind === 'assinatura_trocada' && /anu@ex.com/.test(e.detail)) && pre.get(pa.id).status === 'cancelled', 'duas assinaturas ativas: a anterior é cancelada sozinha (sem cobrança dupla) e o dono é avisado');
 ok(new Date(T.subscriptions.find((s) => s.email === 'anu@ex.com').until) >= Date.now() + 367 * D, 'o acesso já pago do anual não encolhe');
 
 // 7. Cancelamento: acesso continua até o fim do período pago
@@ -139,7 +139,7 @@ ok(N.payingAt(B2, now + 360 * D).size === 1 && N.payingAt(B2, now + 370 * D).siz
 // 10. Telas e textos: o que aparece é o que se cobra
 const H = fs.readFileSync(P + '/index.html', 'utf8'), A = fs.readFileSync(P + '/app.js', 'utf8'), TM = fs.readFileSync(P + '/termos.html', 'utf8');
 ok(/value="anual" checked/.test(H) && H.indexOf('value="anual"') < H.indexOf('value="mensal"') && /an\.checked = true; mostraPlano\(\)/.test(A) && /<b>R\$ 12,90<\/b>\/mês/.test(H) && /<b>R\$ 99,90<\/b>\/ano/.test(H) && /equivale a R\$(&nbsp;| )8,33\/mês/.test(H) && /Economize R\$ 54,90/.test(H) && H.indexOf('class="curnote curtop"') < H.indexOf('id="apoioT"'), 'janela de assinatura: anual primeiro e marcado ao abrir, mensal 12,90/mês, anual 99,90/ano, equivalente 8,33, economia 54,90 e aviso da curadoria no topo');
-ok(!/R\$ 9,99/.test(H) && !/R\$ 9,99/.test(A), 'preço antigo não aparece mais no site');
+ok(!/R\$ 9,99/.test(H.replace(/<label class="pl pl-fund"[\s\S]*?<\/label>/, '')) && !/R\$ 9,99/.test(A.replace(/fundador: \{ nota:[^\n]*/, '')), 'preço antigo só aparece no plano de fundador (escondido, só para fundadores na migração)');
 ok(/R\$ 99,90 cobrados de uma vez agora e renovados a cada 12 meses · não é parcelado/.test(A) && /body\.plano = planoEscolhido\(\)/.test(A), 'anual explica que é cobrado de uma vez (não parcelado) e o plano escolhido vai ao servidor');
 ok(/R\$ 12,90 cobrados todo mês/.test(TM) && /R\$ 99,90 cobrados de uma vez/.test(TM) && /não é parcelado/.test(TM) && !/Assinantes fundadores/.test(TM) && !/Indicações compradas antes/.test(TM), 'Termos: dois planos e anual de uma vez (sem os itens de fundadores e de indicações compradas antes, a pedido do André)');
 ok(/R\$ 12,90 por mês/.test(FDC_TEXT) && /R\$ 99,90 por ano, cobrado DE UMA VEZ/.test(FDC_TEXT) && /R\$ 8,33 por mês/.test(FDC_TEXT) && /R\$ 54,90/.test(FDC_TEXT) && /fundadores[\s\S]{0,200}R\$ 9,99/.test(FDC_TEXT), 'chat explica os dois planos e a condição dos fundadores');

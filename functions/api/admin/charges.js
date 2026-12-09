@@ -43,8 +43,9 @@ export const onRequestGet = async ({ request, env }) => {
   // 1) Pagamentos recentes da conta que são de assinatura (exclui Pix avulso).
   try {
     const begin = new Date(Date.now() - 400 * 864e5).toISOString();
+    for (const conta of env.MP_ACCESS_TOKEN_ANTIGO ? [undefined, 'antiga'] : [undefined]) // na migração, as duas contas
     for (let offset = 0; offset < 1000; offset += 100) {
-      const r = await mp(env, `/v1/payments/search?sort=date_created&criteria=desc&range=date_created&begin_date=${encodeURIComponent(begin)}&end_date=NOW&limit=100&offset=${offset}`);
+      const r = await mp(env, `/v1/payments/search?sort=date_created&criteria=desc&range=date_created&begin_date=${encodeURIComponent(begin)}&end_date=NOW&limit=100&offset=${offset}`, { conta });
       const res = (r && r.results) || [];
       res.forEach((p) => keep(p));
       res.filter((p) => p.payment_method_id !== 'pix' && isSubPayment(p)).forEach((p) => add(p));
@@ -55,7 +56,8 @@ export const onRequestGet = async ({ request, env }) => {
   // 2) Reforço: cobranças de cada assinatura.
   await Promise.all(Object.entries(byPre).map(async ([pre, email]) => {
     try {
-      const r = await mp(env, `/authorized_payments/search?preapproval_id=${encodeURIComponent(pre)}`);
+      let r = await mp(env, `/authorized_payments/search?preapproval_id=${encodeURIComponent(pre)}`);
+      if (env.MP_ACCESS_TOKEN_ANTIGO && !((r && r.results) || []).length) r = await mp(env, `/authorized_payments/search?preapproval_id=${encodeURIComponent(pre)}`, { conta: 'antiga' }).catch(() => r);
       for (const a of (r && r.results) || []) {
         const pid = a.payment && a.payment.id;
         if (!pid || found.has(String(pid))) continue;

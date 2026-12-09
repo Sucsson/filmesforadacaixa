@@ -428,7 +428,9 @@ const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três film
 function showQuota() {
   quotaEl.classList.remove('fb');
   if (FULL()) { quotaEl.hidden = !ME.active || ME.admin; rollB.disabled = false;
-    if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`;
+    if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`
+      + (ME.migrar ? '<button type="button" class="qmig" id="qMig">🔄 Renove sua assinatura na conta nova (sem cobrança agora)</button>' : '');
+    if (ME.migrar && $('qMig')) $('qMig').onclick = () => openApoio(false, ME.migrar);
     return; }
   rollB.disabled = false;
   if (!SESSION) { quotaEl.hidden = true; quotaEl.innerHTML = ''; return; } // visitante: só a chamada da trilha
@@ -681,12 +683,20 @@ async function subscribe() {
 const PLANO_TXT = {
   mensal: { nota: 'No cartão · R$ 12,90 cobrados todo mês · cancele quando quiser', btn: 'Mensal · R$ 12,90 por mês no cartão' },
   anual: { nota: 'No cartão · R$ 99,90 cobrados de uma vez agora e renovados a cada 12 meses · não é parcelado · cancele quando quiser', btn: 'Anual · R$ 99,90 por ano no cartão' },
+  fundador: { nota: 'No cartão · R$ 9,99 cobrados todo mês, o seu preço de fundador · cancele quando quiser', btn: 'Fundador · R$ 9,99 por mês no cartão' },
 };
-const planoEscolhido = () => { const r = document.querySelector('#dApoio input[name="plano"]:checked'); return r && r.value === 'mensal' ? 'mensal' : 'anual'; };
-function mostraPlano() { const t = PLANO_TXT[planoEscolhido()]; $('plNota').textContent = t.nota; $('subSmall').textContent = t.btn; $('subMsg').textContent = ''; }
+const planoEscolhido = () => { const r = document.querySelector('#dApoio input[name="plano"]:checked'); return r && ['mensal', 'fundador'].includes(r.value) ? r.value : 'anual'; };
+let MIG = null; // migração para a conta do CNPJ: { fundador, ate } (vem do /api/me)
+function mostraPlano() { const k = planoEscolhido(), t = PLANO_TXT[k]; $('plNota').textContent = MIG ? t.nota.replace(' cobrados de uma vez agora e renovados', ' cobrados de uma vez na data acima e renovados').replace(' cobrados todo mês', ' cobrados todo mês a partir da data acima') : t.nota; $('subSmall').textContent = t.btn; $('subMsg').textContent = ''; }
 document.querySelectorAll('#dApoio input[name="plano"]').forEach((r) => r.addEventListener('change', mostraPlano));
 $('mpOutro').addEventListener('click', () => { $('subMp').hidden = false; $('mpOutro').hidden = true; $('mpOutro').setAttribute('aria-expanded', 'true'); const me = $('subMpEmail'); if (SESSION && me.value.trim().toLowerCase() === String(SESSION.user.email || '').toLowerCase()) me.select(); me.focus(); });
-function openApoio(paywall) { track('assinar'); $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION;
+function openApoio(paywall, mig) { track('assinar'); $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION;
+  // Migração (fundadores): Anual ou Mensal de fundador (preço de sempre); nada é cobrado agora, a nova começa quando a atual renovaria.
+  MIG = mig || null;
+  { const fund = !!(MIG && MIG.fundador); document.querySelector('#dApoio .pl-fund').hidden = !fund; document.querySelector('#dApoio .pl-mensal').hidden = fund;
+    const n = $('migNota'); n.hidden = !MIG;
+    if (MIG) { const d = MIG.ate ? new Date(new Date(MIG.ate).getTime() - 3 * 864e5) : null; const quando = d && d > Date.now() ? d.toLocaleDateString('pt-BR') : 'hoje';
+      n.innerHTML = `🔄 <b>Renovação da sua assinatura</b> (o Pipoca com Feijão agora recebe pela conta da empresa). <b>Nada é cobrado agora:</b> a nova assinatura começa em <b>${esc(quando)}</b>, quando a atual renovaria, e a atual é cancelada sozinha. Seu acesso continua igual.`; } }
   { const an = document.querySelector('#dApoio input[name="plano"][value="anual"]'); if (an) { an.checked = true; mostraPlano(); } } // abre sempre com o Anual marcado
   { const me = $('subMpEmail'); if (!me.value && SESSION && SESSION.user && SESSION.user.email) me.value = SESSION.user.email; me.placeholder = SESSION ? 'E-mail da sua conta do Mercado Pago' : 'E-mail da sua conta do Mercado Pago';
     // O campo do e-mail do Mercado Pago fica recolhido: só aparece para quem toca em "usa outro e-mail?" (ou já tinha trocado antes).

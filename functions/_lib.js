@@ -1,7 +1,7 @@
 // Funções compartilhadas pelas rotas /api/*.
 // Variáveis de ambiente (configuradas no Cloudflare Pages):
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY
-//   MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET
+//   MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET (conta do CNPJ); durante a migração: MP_ACCESS_TOKEN_ANTIGO, MP_WEBHOOK_SECRET_ANTIGO (conta do CPF)
 //   ADMIN_EMAIL, SITE_URL (ex.: https://pipocacomfeijao.com.br)
 
 import ADAPT from './_adaptacoes.js';
@@ -15,6 +15,8 @@ import BAST from './_bastidores.js';
 export const PLANOS = {
   mensal: { id: 'mensal', nome: 'Mensal', valor: 12.90, meses: 1 },
   anual: { id: 'anual', nome: 'Anual', valor: 99.90, meses: 12 },
+  // Só para os fundadores (quem já pagou R$ 9,99), na migração para a conta do CNPJ: mantém o preço de sempre.
+  fundador: { id: 'fundador', nome: 'Mensal de fundador', valor: 9.99, meses: 1, restrito: true },
 };
 export const PRECO_FUNDADOR = 9.99;
 export const PRICE = PLANOS.mensal.valor; // preço mensal vigente para assinaturas novas
@@ -34,6 +36,17 @@ export function planoDoPreapproval(p) {
   return { plano, meses, valor };
 }
 export const NOME_PLANO = { mensal: 'mensal', anual: 'anual', fundador: 'fundador (R$ 9,99)' };
+// Fundador = quem já teve cobrança de assinatura aprovada de R$ 9,99 (cópia local dos pagamentos) ou está na lista FUNDADORES
+// (variável opcional no Cloudflare, e-mails separados por vírgula, para garantir).
+export async function isFundador(env, email) {
+  const e = lower(email); if (!e) return false;
+  if (String(env.FUNDADORES || '').split(/[,;\s]+/).map(lower).filter(Boolean).includes(e)) return true;
+  const rows = await db(env, `payments?email=eq.${encodeURIComponent(e)}&kind=eq.assinatura&status=in.(approved,refunded)&amount=eq.9.99&select=id&limit=1`).catch(() => null);
+  if (rows && rows.length) return true;
+  const sub = await getSub(env, e).catch(() => null);
+  if (sub && sub.preapproval_id) { const pay = await db(env, `payments?preapproval_id=eq.${encodeURIComponent(sub.preapproval_id)}&status=eq.approved&amount=eq.9.99&select=id&limit=1`).catch(() => null); if (pay && pay.length) return true; }
+  return false;
+}
 // Presente de créditos do chat para assinantes. A venda de pacotes de créditos foi encerrada na Etapa 3B
 // (os saldos e o histórico continuam; valores de recompensa em functions/_creditos.js).
 export const CHAT_GIFT = 10;
@@ -134,16 +147,38 @@ export async function canSeeCatalog(user, env) {
   return subActive(await getSub(env, user.email));
 }
 
-export async function mp(env, path, { method = 'GET', body, headers = {} } = {}) {
+// Migração para a conta do CNPJ (dez/2026): MP_ACCESS_TOKEN = conta NOVA (CNPJ); MP_ACCESS_TOKEN_ANTIGO = conta antiga (CPF),
+// enquanto ainda houver assinaturas lá. Consultas e alterações de UMA assinatura/pagamento que não existem na conta nova
+// (404) são refeitas na conta antiga. Criar assinaturas e buscas usam a conta nova (ou conta: 'antiga' para forçar).
+const MP_RECURSO = /^\/(preapproval|v1\/payments|authorized_payments)\/[^/?]+$/;
+async function mpCall(token, path, method, body, headers) {
   const r = await fetch(`https://api.mercadopago.com${path}`, {
     method,
-    headers: { authorization: `Bearer ${env.MP_ACCESS_TOKEN}`, 'content-type': 'application/json', ...headers },
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await r.text();
+  return { r, text };
+}
+export const migracaoMP = (env) => !!env.MP_ACCESS_TOKEN_ANTIGO;
+export async function mp(env, path, { method = 'GET', body, headers = {}, conta } = {}) {
+  const tok = conta === 'antiga' ? env.MP_ACCESS_TOKEN_ANTIGO : env.MP_ACCESS_TOKEN;
+  let { r, text } = await mpCall(tok, path, method, body, headers);
+  if (r.status === 404 && conta !== 'antiga' && env.MP_ACCESS_TOKEN_ANTIGO && MP_RECURSO.test(path.split('?')[0])) {
+    ({ r, text } = await mpCall(env.MP_ACCESS_TOKEN_ANTIGO, path, method, body, headers));
+  }
   const data = text ? JSON.parse(text) : null;
   if (!r.ok) throw new Error(`mp ${method} ${path}: ${r.status} ${text}`);
   return data;
+}
+// A assinatura está na conta antiga (CPF)? Só faz sentido durante a migração.
+export async function naContaAntiga(env, id) {
+  if (!migracaoMP(env) || !id) return false;
+  const nova = await mpCall(env.MP_ACCESS_TOKEN, `/preapproval/${encodeURIComponent(id)}`, 'GET');
+  if (nova.r.ok) return false;
+  if (nova.r.status !== 404) return false;
+  const antiga = await mpCall(env.MP_ACCESS_TOKEN_ANTIGO, `/preapproval/${encodeURIComponent(id)}`, 'GET');
+  return antiga.r.ok;
 }
 
 // Data em que o acesso acaba, a partir da assinatura do Mercado Pago.
@@ -329,9 +364,10 @@ ${lines.map((l) => `<p style="margin:0 0 6px">${esc(l)}</p>`).join('')}
 export async function syncPreapproval(env, id) {
   const p = await mp(env, `/preapproval/${id}`);
   let email = lower(p.external_reference || '');
-  if (!email.includes('@')) { // referência pode ser o id do usuário: acha pelo id da assinatura
+  if (!email.includes('@')) { // referência pode ser o id do usuário: acha pelo id da assinatura, depois pelo id do usuário
     const rows = await db(env, `subscriptions?preapproval_id=eq.${encodeURIComponent(p.id)}&select=email`).catch(() => null);
-    email = rows && rows[0] ? rows[0].email : lower(p.payer_email || '');
+    const byUser = !(rows && rows[0]) && p.external_reference ? await db(env, `subscriptions?user_id=eq.${encodeURIComponent(p.external_reference)}&select=email`).catch(() => null) : null;
+    email = rows && rows[0] ? rows[0].email : byUser && byUser[0] ? byUser[0].email : lower(p.payer_email || '');
   }
   if (!email) return p;
   const prev = await getSub(env, email);
@@ -339,9 +375,16 @@ export async function syncPreapproval(env, id) {
   // não pode derrubar nem trocar a assinatura atual. Só uma assinatura nova autorizada pode substituir a registrada.
   if (prev && prev.preapproval_id && prev.preapproval_id !== p.id && p.status !== 'authorized') return p;
   const pl = planoDoPreapproval(p);
-  // Duas assinaturas autorizadas ao mesmo tempo = duas cobranças. O site fica com a nova e avisa o dono para cancelar a outra no Mercado Pago.
-  if (p.status === 'authorized' && prev && prev.preapproval_id && prev.preapproval_id !== p.id && prev.status === 'authorized' && subActive(prev)) {
-    await notify(env, 'cobranca_duplicada', `Atenção: ${email} tem duas assinaturas ativas`, [`${email} ativou uma assinatura nova (${NOME_PLANO[pl.plano]}, R$ ${pl.valor.toFixed(2).replace('.', ',')}) enquanto a anterior (${prev.preapproval_id}) continuava ativa. Cancele a anterior no Mercado Pago para não cobrar duas vezes.`], 'erro').catch(() => {});
+  // Assinatura nova autorizada enquanto a anterior continuava ativa (ex.: migração para a conta do CNPJ, troca de plano):
+  // o site CANCELA a anterior sozinho, para não cobrar duas vezes. O acesso já pago continua (a data nunca encolhe).
+  if (p.status === 'authorized' && prev && prev.preapproval_id && prev.preapproval_id !== p.id && prev.status === 'authorized') {
+    const v = `R$ ${pl.valor.toFixed(2).replace('.', ',')}`;
+    try {
+      await mp(env, `/preapproval/${encodeURIComponent(prev.preapproval_id)}`, { method: 'PUT', body: { status: 'cancelled' } });
+      await notify(env, 'assinatura_trocada', `Assinatura trocada: ${email}`, [`${email} ativou uma assinatura nova (plano ${NOME_PLANO[pl.plano]}, ${v}). A anterior (${prev.preapproval_id}) foi cancelada automaticamente para não cobrar duas vezes.`]).catch(() => {});
+    } catch (e) {
+      await notify(env, 'cobranca_duplicada', `Atenção: ${email} tem duas assinaturas ativas`, [`${email} ativou uma assinatura nova (plano ${NOME_PLANO[pl.plano]}, ${v}), mas o site não conseguiu cancelar a anterior (${prev.preapproval_id}). Cancele-a no Mercado Pago para não cobrar duas vezes.`, String(e.message || e).slice(0, 160)], 'erro').catch(() => {});
+    }
   }
   await upsertSub(env, {
     email,
