@@ -49,7 +49,7 @@ r = await post(sub, { email: 'alt@ex.com', plano: 'mensal' }); ok(r.s === 409, '
 // retirar
 r = await post(subs, { email: 'alt@ex.com', retirar: true }, 'dono');
 const s = T.subscriptions.find((x) => x.email === 'alt@ex.com');
-ok(r.j.ok && r.j.retirado && !lib.subActive(s) && s.status === 'manual', 'retirar: acesso acaba na hora (conta volta a ser grátis)');
+ok(r.j.ok && r.j.retirado && !lib.subActive(s) && s.status === 'manual' && new Date(s.until) <= Date.now() - 50e3, 'retirar: acesso acaba na hora, com 1 minuto de margem para relógios (conta volta a ser grátis)');
 ok(T.courtesies.every((c) => new Date(c.until) <= Date.now()) && T.courtesies.length === 2, 'retirar: registros de cortesia encerrados, não apagados');
 ok(T.sub_history.some((h) => h.email === 'alt@ex.com' && /cortesia retirada/.test(h.reason || '')), 'retirar: fica no histórico da assinatura');
 // depois de retirar: dá para testar a assinatura com este e-mail
@@ -62,5 +62,6 @@ ok(r.s === 400 && /Mercado Pago/.test(r.j.error) && lib.subActive(T.subscription
 r = await post(subs, { email: 'ninguem@ex.com', retirar: true }, 'dono'); ok(r.s === 400, 'e-mail sem cortesia: recusado');
 // tela
 const A = fs.readFileSync(P + '/admin.html', 'utf8');
+ok(/r\.headers\.get\('date'\)/.test(A) && /load\(okMsg\)/.test(A) && !/load\(true\)/.test(A) && /timeZone: 'America\/Sao_Paulo'/.test(A), 'Painel usa a hora do servidor, mostra a mensagem certa e a data de edição no horário de Brasília');
 ok(/data-gedit=/.test(A) && /data-gdel=/.test(A) && /✏️ Editar/.test(A) && /⛔ Retirar acesso/.test(A) && /retirar: true/.test(A) && /confirm\('Retirar agora o acesso/.test(A), 'Painel: botões Editar e Retirar acesso nas cortesias ativas, com confirmação');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);

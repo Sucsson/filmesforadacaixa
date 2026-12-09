@@ -20,7 +20,8 @@ export const onRequestPost = async ({ request, env }) => {
   if (retirar) {
     const prev = await getSub(env, e);
     if (!prev || prev.status !== 'manual') return json({ error: prev && prev.status === 'authorized' ? 'é uma assinatura paga (cancele no Mercado Pago)' : 'não há cortesia para este e-mail' }, 400);
-    const now = new Date().toISOString();
+    // 1 minuto no passado: o acesso já acabou para o servidor e para qualquer relógio levemente adiantado ou atrasado.
+    const now = new Date(Date.now() - 60e3).toISOString();
     await upsertSub(env, { email: e, user_id: prev.user_id, preapproval_id: prev.preapproval_id, status: 'manual', until: now, note: prev.note },
       { prev, source: 'painel', reason: 'cortesia retirada pelo dono', actor: user.email });
     await db(env, `courtesies?email=eq.${encodeURIComponent(e)}&until=gt.${now}`, { method: 'PATCH', body: { until: now } }).catch(() => {});
