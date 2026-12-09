@@ -12,6 +12,6 @@ ok(/participar vale <strong>créditos para o chat<\/strong>/.test(comu) && /HYPA
 ok(!/class="sugb"/.test(IDX) && /data-sugerir/.test(IDX), 'seção de sugestões do fim da página removida (o botão Sugerir continua para quem entra)');
 ok(/body\.visitor header:has\(>\.acctbar:not\(\.on\)\)\{grid-template-rows:[^}]*28px auto;/.test(IDX), 'celular: vão entre a trilha e a Comunidade PCF diminuído');
 ok(/<b>ASSINAR ACERVO COMPLETO<\/b>/.test(IDX) && /id="apoiar">⭐ ASSINAR ACERVO COMPLETO/.test(IDX) && !/ASSINAR AGORA/.test(IDX), 'botões com o texto ASSINAR ACERVO COMPLETO');
-ok(/class="md apoio" id="dApoio"/.test(IDX) && /<ul class="ben bgrid">/.test(IDX) && (IDX.match(/<li[^>]*><i aria-hidden="true">/g) || []).length === 10 && /<h3>Acervo Completo<\/h3>/.test(IDX), 'card de assinatura moderno: cabeçalho com preço e 10 benefícios em cartões');
+ok(/class="md apoio" id="dApoio"/.test(IDX) && /<ul class="ben bgrid">/.test(IDX) && ((IDX.match(/<ul class="ben bgrid">[\s\S]*?<\/ul>/) || [''])[0].match(/<li[^>]*><i aria-hidden="true">/g) || []).length === 10 && /<h3>Acervo Completo<\/h3>/.test(IDX), 'card de assinatura moderno: cabeçalho com preço e 10 benefícios em cartões');
 ok(!/\$\('apoioT'\)\.hidden/.test(APP), 'o preço aparece também no paywall');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);

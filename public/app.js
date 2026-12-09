@@ -679,8 +679,8 @@ async function subscribe() {
 }
 // Planos (dez/2026): mensal R$ 12,90 todo mês · anual R$ 99,90 cobrado de uma vez a cada 12 meses (≈ R$ 8,33/mês só para comparar).
 const PLANO_TXT = {
-  mensal: { nota: 'No cartão · R$ 12,90 cobrados todo mês · cancele quando quiser', btn: 'Mensal · R$ 12,90/mês no cartão · cancele quando quiser' },
-  anual: { nota: 'No cartão · R$ 99,90 cobrados de uma vez agora e renovados a cada 12 meses · não é parcelado · cancele quando quiser', btn: 'Anual · R$ 99,90 de uma vez no cartão · renova a cada 12 meses' },
+  mensal: { nota: 'No cartão · R$ 12,90 cobrados todo mês · cancele quando quiser', btn: 'Mensal · R$ 12,90 por mês no cartão' },
+  anual: { nota: 'No cartão · R$ 99,90 cobrados de uma vez agora e renovados a cada 12 meses · não é parcelado · cancele quando quiser', btn: 'Anual · R$ 99,90 por ano no cartão' },
 };
 const planoEscolhido = () => { const r = document.querySelector('#dApoio input[name="plano"]:checked'); return r && r.value === 'mensal' ? 'mensal' : 'anual'; };
 function mostraPlano() { const t = PLANO_TXT[planoEscolhido()]; $('plNota').textContent = t.nota; $('subSmall').textContent = t.btn; $('subMsg').textContent = ''; }
