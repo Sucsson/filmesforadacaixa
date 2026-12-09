@@ -1,4 +1,4 @@
-import { json, getUser, getSub, subActive, isAdmin, pickStatus, migracaoMP, naContaAntiga, isFundador } from '../_lib.js';
+import { json, getUser, getSub, subActive, isAdmin, pickStatus, migracaoMP, naContaAntiga, isFundador, renovacaoAutorizada } from '../_lib.js';
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!user) return json({ loggedIn: false });
@@ -14,6 +14,7 @@ export const onRequestGet = async ({ request, env }) => {
     picks: await pickStatus(env, user.email),
     // Migração para a conta do CNPJ: assinatura ativa que ainda está na conta antiga → o site pede para renovar (sem cobrar agora).
     ...(migracaoMP(env) && sub && sub.status === 'authorized' && subActive(sub) && !isAdmin(user, env) && await naContaAntiga(env, sub.preapproval_id).catch(() => false)
+      && !(await renovacaoAutorizada(env, user.email).catch(() => null))
       ? { migrar: { fundador: await isFundador(env, user.email), ate: sub.until } } : {}),
   });
 };

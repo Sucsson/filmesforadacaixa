@@ -1,4 +1,4 @@
-import { json, getUser, mp, db, upsertSub, getSub, subActive, lower, randomToken, sha256Hex, planoValido, isAdminEmail, isFundador, naContaAntiga } from '../_lib.js';
+import { json, getUser, mp, db, upsertSub, getSub, subActive, lower, randomToken, sha256Hex, planoValido, isAdminEmail, isFundador, naContaAntiga, renovacaoAutorizada } from '../_lib.js';
 import { bindReferral } from '../_creditos.js';
 import { linkOrigin, serverEvent } from '../_analitica.js';
 import { cleanAttr, validSid } from '../_metricas.js';
@@ -30,6 +30,8 @@ const handle = async ({ request, env }) => {
   if (user && prev && prev.status === 'authorized' && subActive(prev)) {
     migra = await naContaAntiga(env, prev.preapproval_id).catch(() => false);
     if (!migra) return json({ error: 'assinante', msg: 'Você já tem uma assinatura ativa. Para trocar de plano, cancele a atual no Mercado Pago e assine de novo quando ela terminar.' }, 409);
+    // Já renovou na conta do CNPJ (aguardando a 1ª cobrança): não abre outra renovação, que cancelaria a que já está feita.
+    if (migra && await renovacaoAutorizada(env, email).catch(() => null)) return json({ error: 'renovado', msg: 'Você já renovou sua assinatura na conta nova. A primeira cobrança cai na data em que a antiga renovaria.' }, 409);
   }
   if (plano.restrito && !migra) return json({ error: 'plano', msg: 'O plano de fundador vale para renovar a sua assinatura atual.' }, 403);
   // 1ª cobrança da assinatura nova na migração: no dia em que a antiga cobraria (acesso pago até prev.until, com 3 dias de folga).
@@ -87,7 +89,7 @@ const handle = async ({ request, env }) => {
       // (a nova assinatura é ligada à pessoa por ele) e guardamos o id do checkout para cancelar os anteriores não pagos.
       await db(env, `subscriptions?email=eq.${encodeURIComponent(email)}`, { method: 'PATCH', body: { user_id: user.id } }).catch(() => {});
       const ant = await db(env, `events?kind=eq.checkout_migracao&detail=like.${encodeURIComponent(email + '|*')}&select=detail`).catch(() => []);
-      for (const e of ant || []) { const id = String(e.detail).split('|')[1]; if (id && id !== p.id) await mp(env, `/preapproval/${encodeURIComponent(id)}`, { method: 'PUT', body: { status: 'cancelled' } }).catch(() => {}); }
+      for (const e of ant || []) { const id = String(e.detail).split('|')[1]; if (!id || id === p.id) continue; const q = await mp(env, `/preapproval/${encodeURIComponent(id)}`).catch(() => null); if (q && q.status === 'pending') await mp(env, `/preapproval/${encodeURIComponent(id)}`, { method: 'PUT', body: { status: 'cancelled' } }).catch(() => {}); }
       await db(env, 'events', { method: 'POST', body: [{ kind: 'checkout_migracao', level: 'info', detail: email + '|' + p.id + '|' + plano.id }] }).catch(() => {});
     } else
     await upsertSub(env, {

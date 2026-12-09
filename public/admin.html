@@ -1360,11 +1360,17 @@ async function drawMig() {
   const j = await fetch('/api/admin/migracao', { headers: H }).then((x) => x.json()).catch(() => null);
   if (!j || !j.lista) { el.innerHTML = '<h2>🔄 Renovação para o CNPJ</h2><p class="msg">Não consegui conferir agora.</p>'; return; }
   if (!j.ligada) { el.innerHTML = '<h2>🔄 Renovação para o CNPJ</h2><p class="msg">Migração desligada (sem MP_ACCESS_TOKEN_ANTIGO): ninguém vê o aviso.</p>'; return; }
-  const C = { antiga: ['🔄 vê o aviso (conta antiga, CPF)', 'soon'], nova: ['✅ já renovou (conta CNPJ)', 'ok'], nenhuma: ['⚠️ não achei no Mercado Pago', 'exp'], erro: ['⚠️ não consegui conferir', 'exp'] };
-  const d = (t) => t ? new Date(t).toLocaleDateString('pt-BR') : '';
-  const L = j.lista, nA = L.filter((x) => x.aviso).length;
-  el.innerHTML = `<h2>🔄 Renovação para o CNPJ</h2><p class="msg">${nA} ${nA === 1 ? 'assinante ainda vê' : 'assinantes ainda veem'} o botão "Renove sua assinatura" (aparece na página inicial, embaixo dos botões de sortear). Quem renova passa para a conta do CNPJ e o aviso some.</p>
-  <ul>${L.map((x) => `<li><div class="e">${esc(x.email)}<small>${x.fundador ? 'fundador · ' : ''}acesso até ${d(x.ate)}${x.motivo ? ' · ' + esc(x.motivo) : ''}${x.conta !== 'nova' && x.conta !== 'antiga' ? ` · MP: nova ${x.nova ?? '-'} / antiga ${x.antiga ?? '-'}` : ''}${x.status && x.status !== 'authorized' ? ' · status no MP: ' + esc(x.status) : ''}</small></div><span class="chip ${C[x.conta][1]}">${C[x.conta][0]}</span></li>`).join('') || '<li><div class="e">Nenhuma assinatura paga ativa.</div></li>'}</ul>`;
+  // Situação de cada assinante (functions/api/admin/migracao.js). "Renovou" inclui quem ainda está sem cobrança até a data da antiga.
+  const S = { renovou: ['✅ renovou (conta CNPJ)', 'ok'], renovou_sem_registro: ['✅ renovou (aguardando o site registrar)', 'ok'], checkout_aberto: ['🛒 abriu a renovação, não concluiu', 'soon'], nao_renovou: ['🔄 ainda não renovou', 'soon'], erro: ['⚠️ não consegui conferir', 'exp'] };
+  const d = (t) => t ? new Date(t).toLocaleDateString('pt-BR') : '', brlv = (v) => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+  const PL = { mensal: 'Mensal', anual: 'Anual', fundador: 'Mensal de fundador' };
+  const L = j.lista.slice().sort((a, b) => (b.fundador - a.fundador)), nA = L.filter((x) => x.aviso).length, F = j.fundadores || { total: 0, renovaram: 0 };
+  const det = (x) => { const r = x.renovacao; if (!r) return ''; const quando = r.primeira && Date.parse(r.primeira) > Date.now() ? `1ª cobrança em ${d(r.primeira)} (sem cobrança até lá)` : r.proxima ? `próxima cobrança ${d(r.proxima)}` : '';
+    return ` · plano ${esc(PL[r.plano] || r.plano)} ${brlv(r.valor)}${quando ? ' · ' + quando : ''}`; };
+  el.innerHTML = `<h2>🔄 Renovação para o CNPJ</h2>
+  <p class="msg"><b>Fundadores: ${F.renovaram} de ${F.total} já ${F.renovaram === 1 ? 'renovou' : 'renovaram'} na conta do CNPJ.</b> Quem renovou aparece como "teste grátis" no Mercado Pago até a 1ª cobrança, que cai perto da data em que a assinatura antiga renovaria.</p>
+  <p class="msg">${nA} ${nA === 1 ? 'assinante ainda vê' : 'assinantes ainda veem'} o botão "Renove sua assinatura" (aparece na página inicial, embaixo dos botões de sortear). Quem renova passa para a conta do CNPJ e o aviso some.</p>
+  <ul>${L.map((x) => { const s = S[x.situacao] || S.erro; return `<li><div class="e">${x.fundador ? '⭐ ' : ''}${esc(x.email)}<small>${x.fundador ? 'fundador · ' : ''}acesso até ${d(x.ate)}${det(x)}${x.motivo ? ' · ' + esc(x.motivo) : ''}${x.situacao === 'erro' ? ` · MP: nova ${x.nova ?? '-'} / antiga ${x.antiga ?? '-'}` : ''}${x.status && x.status !== 'authorized' ? ' · status no MP: ' + esc(x.status) : ''}</small></div><span class="chip ${s[1]}">${s[0]}</span></li>`; }).join('') || '<li><div class="e">Nenhuma assinatura paga ativa.</div></li>'}</ul>`;
 }
 async function drawAvisos() {
   const el = document.getElementById('avCard'); if (!el) return;

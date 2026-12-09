@@ -175,6 +175,18 @@ export async function mp(env, path, { method = 'GET', body, headers = {}, conta 
 }
 // A assinatura está na conta antiga (CPF)? Só faz sentido durante a migração.
 export async function naContaAntiga(env, id) { return (await contaDaAssinatura(env, id)).conta === 'antiga'; }
+// Renovação já concluída na conta do CNPJ (checkout do botão "Renove", autorizado, ainda sem a 1ª cobrança): devolve a assinatura do MP.
+// Serve para o site não mostrar o botão de novo e não cancelar essa renovação se a pessoa abrir outro checkout.
+export async function renovacaoAutorizada(env, email) {
+  const e = lower(email); if (!e) return null;
+  const evs = (await db(env, `events?kind=eq.checkout_migracao&detail=like.${encodeURIComponent(e + '|*')}&select=detail`).catch(() => [])) || [];
+  for (const ev of evs) {
+    const id = String(ev.detail || '').split('|')[1]; if (!id) continue;
+    const p = await mp(env, `/preapproval/${encodeURIComponent(id)}`).catch(() => null);
+    if (p && p.status === 'authorized') return p;
+  }
+  return null;
+}
 // Diagnóstico (09/12/2026): em qual conta do MP a assinatura está. { conta: 'nova'|'antiga'|'nenhuma'|'erro', nova, antiga, status }
 export async function contaDaAssinatura(env, id) {
   if (!migracaoMP(env)) return { conta: 'nova', motivo: 'migração desligada (sem MP_ACCESS_TOKEN_ANTIGO)' };
