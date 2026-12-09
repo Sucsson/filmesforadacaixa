@@ -767,7 +767,8 @@ dGiros.addEventListener('close', () => clearInterval(gTimer));
 // Gera um Pix (indicações ou pacote do chat) e acompanha até ser pago.
 async function startPix(body, onPaid) {
   const msg = $('gMsg'); msg.textContent = 'Gerando o Pix…';
-  const r = await api('/api/giros', { method: 'POST', body: JSON.stringify(body) }); const j = await r.json();
+  const r = await api('/api/giros', { method: 'POST', body: JSON.stringify(body) }); const txt = await r.text(); let j = {};
+  try { j = JSON.parse(txt); } catch (e) { throw new Error(`Não consegui gerar o Pix agora (erro ${r.status}). Tente de novo em instantes.`); }
   if (!r.ok || !j.qr) throw new Error(j.msg || 'pix');
   const what = j.kind === 'chat' ? `${j.qty} créditos do chat` : `${j.qty} ${pl(j.qty, 'indicação', 'indicações')}`;
   $('gStep1').hidden = true; $('gStep2').hidden = false;
@@ -1134,12 +1135,19 @@ async function openWallet() {
   if ((j.packs || []).length) { // 09/12/2026: venda de créditos no Pix, como atalho (só assinantes)
     const maior = j.packs.reduce((a, p) => (p.qty > a.qty ? p : a)), base = j.packs.reduce((a, p) => (p.qty < a.qty ? p : a));
     const desc = Math.round((1 - (maior.valor / maior.qty) / (base.valor / base.qty)) * 100);
-    h += `<h4>⚡ Quer agilizar?</h4><div class="wbuy"><p>Ganhar participando é o caminho principal. Se tiver pressa, compre um pacote no Pix:</p><div class="wpk">${j.packs.map((p) => `<button type="button" class="wpkb${p === maior ? ' best' : ''}" data-buy="${esc(p.id)}">${p === maior && desc > 0 ? `<em>${desc}% mais barato</em>` : ''}<b>${p.qty} créditos</b><span>${brl(p.valor)}</span></button>`).join('')}</div></div>`;
+    h += `<h4>⚡ Quer agilizar?</h4><div class="wbuy"><p>Ganhar participando é o caminho principal. Se tiver pressa, compre um pacote no Pix:</p><div class="wpk">${j.packs.map((p) => `<button type="button" class="wpkb${p === maior ? ' best' : ''}" data-buy="${esc(p.id)}" aria-pressed="false">${p === maior && desc > 0 ? `<em>${desc}% mais barato</em>` : ''}<b>${p.qty} créditos</b><span>${brl(p.valor)}</span></button>`).join('')}</div><button type="button" class="ok wide wbuygo" id="wBuyGo" hidden>Confirmar</button></div>`;
   }
   h += `<h4>Histórico</h4>` + (j.history.length ? `<ul>${j.history.map((x) => `<li><span>${esc(x.label)}${x.note ? `<small>${esc(x.note)} · ${d(x.at)}</small>` : `<small>${d(x.at)}</small>`}</span><span class="${x.delta > 0 ? 'p' : 'n'}">${sign(x.delta)}</span></li>`).join('')}</ul>` : '<p class="msg">Nenhuma movimentação ainda.</p>');
   $('wBody').innerHTML = h;
   const pw = $('wBody').querySelector('[data-paywall]'); if (pw) pw.addEventListener('click', () => dWal.close());
-  $('wBody').querySelectorAll('[data-buy]').forEach((b) => { b.onclick = () => buyCredits(b.dataset.buy); });
+  // 09/12/2026: tocar no pacote só seleciona; o Pix é gerado no botão de confirmar
+  const okb = $('wBuyGo');
+  $('wBody').querySelectorAll('[data-buy]').forEach((b) => { b.onclick = () => {
+    $('wBody').querySelectorAll('[data-buy]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const p = (j.packs || []).find((x) => x.id === b.dataset.buy);
+    if (okb && p) { okb.hidden = false; okb.dataset.buy = p.id; okb.innerHTML = `Gerar Pix de <b>${brl(p.valor)}</b> · ${p.qty} créditos`; }
+  }; });
+  if (okb) okb.onclick = () => { if (okb.dataset.buy) buyCredits(okb.dataset.buy); };
   const cp = $('wCopy'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(j.ref.link); cp.textContent = 'Copiado!'; } catch (e) { $('wLink').select(); } };
   const sh = $('wShare'); if (sh) sh.onclick = () => navigator.share({ title: 'Pipoca com Feijão', text: 'Descubra filmes com premissas fora do comum. Entra pelo meu link:', url: j.ref.link }).catch(() => {});
   if (j.notices.length && CH.chat != null) { CH.chat = j.balance; chDraw(); }

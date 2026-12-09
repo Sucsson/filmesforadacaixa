@@ -1,4 +1,4 @@
-import { json, getUser, mp, db, getCredits, creditPixPayment, chatStatus, isAdmin, canSeeCatalog, lower } from '../_lib.js';
+import { json, getUser, mp, db, getCredits, creditPixPayment, chatStatus, isAdmin, canSeeCatalog, lower, notify } from '../_lib.js';
 import { PACOTES, vendaAtiva } from '../_creditos.js';
 // Compras no Pix: indicações avulsas seguem encerradas (Etapa 1). Pacotes de créditos do chat RELIGADOS em 09/12/2026,
 // só para assinantes (functions/_creditos.js: PACOTES). POST { kind: 'chat', pacote: 'c10' | 'c40' } -> Pix (QR e copia e cola).
@@ -6,7 +6,21 @@ import { PACOTES, vendaAtiva } from '../_creditos.js';
 
 const brData = (t) => { const d = new Date(t - 3 * 3600e3); return d.toISOString().replace('Z', '-03:00'); }; // horário de Brasília
 
-export const onRequestPost = async ({ request, env }) => {
+export const onRequestPost = async (ctx) => {
+  // Sempre responde em JSON (antes, um erro fora do try virava página de erro e o Safari mostrava "The string did not match the expected pattern")
+  try { return await comprar(ctx); } catch (e) {
+    await registrarErro(ctx.env, 'geral', e).catch(() => {});
+    return json({ error: 'interno', msg: 'Não consegui gerar o Pix agora. Tente de novo em instantes.' }, 500);
+  }
+};
+// Erro ao gerar o Pix: vai para Alertas no Painel (e e-mail), com o motivo devolvido pelo Mercado Pago
+async function registrarErro(env, onde, e) {
+  const t = String((e && e.message) || e).slice(0, 400);
+  console.log('pix', onde, t);
+  await notify(env, 'pix_erro', 'Erro ao gerar Pix de créditos', [`Etapa: ${onde}`, t], 'erro');
+}
+
+async function comprar({ request, env }) {
   const user = await getUser(request, env);
   if (!user) return json({ error: 'login' }, 401);
   const body = await request.json().catch(() => ({}));
@@ -33,10 +47,10 @@ export const onRequestPost = async ({ request, env }) => {
     await db(env, 'pix_orders', { method: 'POST', body: [{ id: String(pay.id), email, qty: pk.qty, amount: pk.valor, status: pay.status, kind: 'chat' }] });
     return json({ id: String(pay.id), kind: 'chat', qty: pk.qty, amount: pk.valor, qr: td.qr_code, img: td.qr_code_base64 || '' });
   } catch (e) {
-    console.log('pix', String(e.message || e).slice(0, 300));
+    await registrarErro(env, 'mercadopago', e).catch(() => {});
     return json({ error: 'mp', msg: 'Não consegui gerar o Pix agora. Tente de novo em instantes.' }, 502);
   }
-};
+}
 
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
