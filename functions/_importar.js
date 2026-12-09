@@ -88,7 +88,8 @@ export function lerBlocos(texto) {
     if (!cur) continue;
     if (/^FIM\.?$/i.test(l)) { cur = null; continue; } // só a palavra sozinha: "Fim dos Tempos (2008)" é um filme
     if (!l.includes('|')) continue;
-    const cols = l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+    // tabela markdown (| a | b |): tira as barras das pontas; senão, uma barra no fim quer dizer última coluna em branco (ex.: "+18" vazio)
+    const cols = (l.startsWith('|') ? l.replace(/^\||\|$/g, '') : l).split('|').map((c) => c.trim());
     if (linhaHeader(cols) || cols.every((c) => /^:?-{2,}:?$/.test(c) || !c)) continue;
     cur.linhas.push(cols);
   }
@@ -189,7 +190,8 @@ export function previa(texto, { sugeridos = [], texto2 = '', fonte = 'Outra', fo
       const [titulo, ondeT, data, pagina, classeT] = [...c, '', '', '', ''].slice(0, 5).map(vazio);
       linhasOnde.push({ fonte: b.fonte, titulo, ondeT, data, pagina });
       // 08/12/2026: o pedido de "onde assistir" também traz a classificação indicativa (5ª coluna, opcional)
-      if (b.tipo === 'onde' && classeT) linhasClasse.push({ fonte: b.fonte, titulo, valorT: classeT, ref: '', data: dataOk(data) });
+      // 5ª coluna = "+18" ou em branco (em branco = a IA diz que não é 18). Respostas antigas, com 4 colunas, não contam.
+      if (b.tipo === 'onde' && c.length >= 5) linhasClasse.push({ fonte: b.fonte, titulo, valorT: classeT, ref: '', data: dataOk(data), so18: true });
     }
   }
   onde.push(...combinarOnde(linhasOnde, { atual, hoje }));

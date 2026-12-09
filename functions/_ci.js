@@ -9,7 +9,9 @@ import CLASSIND from './_classind.js';
 
 export const CI_VALORES = ['L', '10', '12', '14', '16', '18'];
 export const CI_TODOS = [...CI_VALORES, 'NC'];
-export const CI_NOME = { L: 'Livre', 10: '10 anos', 12: '12 anos', 14: '14 anos', 16: '16 anos', 18: '18 anos', NC: 'Não classificado no Brasil' };
+// 'N18' = o dono conferiu que NÃO é 18 (faixa exata não informada): conta como conferido, sem selo. 'n18' = resposta de uma IA "não é +18".
+export const CI_DONO = [...CI_TODOS, 'N18'];
+export const CI_NOME = { L: 'Livre', 10: '10 anos', 12: '12 anos', 14: '14 anos', 16: '16 anos', 18: '18 anos', NC: 'Não classificado no Brasil', N18: 'não é 18', n18: 'não é +18' };
 export const ciTexto = (c) => (c === 'L' ? 'Livre para todos os públicos' : CI_VALORES.includes(c) ? `Não recomendado para menores de ${c} anos` : '');
 export const ciRank = (c) => CI_VALORES.indexOf(c); // L = 0 … 18 = 5; -1 = sem classificação
 
@@ -31,10 +33,11 @@ export function ciNorm(v) {
 export function ciStatus(t, dados = CLASSIND) {
   const e = dados[t];
   if (!e) return { st: 'sem', c: '', p: {} };
-  const c = CI_TODOS.includes(e.c) ? e.c : '';
+  const c = CI_DONO.includes(e.c) ? e.c : '';
   const p = e.p && typeof e.p === 'object' ? e.p : {};
   if (c) return { st: 'confirmado', c, p, f: e.f || '', at: e.at || '', u: e.u || '' };
   const vals = [...new Set(Object.values(p).filter((v) => CI_TODOS.includes(v)))];
+  if (!vals.length && Object.values(p).includes('n18')) return { st: 'sem', c: '', p };
   if (!vals.length) return { st: 'sem', c: '', p };
   return { st: 'conferir', c: '', p, div: vals.length > 1, at: e.at || '', u: e.u || '' };
 }
@@ -42,12 +45,17 @@ export function ciStatus(t, dados = CLASSIND) {
 export const ciPublico = (t, dados = CLASSIND) => { const s = ciStatus(t, dados); return CI_VALORES.includes(s.c) ? s.c : ''; };
 // Selo do site: só 18 confirmado
 export const ciSelo = (t, dados = CLASSIND) => (ciPublico(t, dados) === '18' ? '18' : '');
-// Dúvida que o dono precisa resolver: só quando alguma IA disse 18 e não está confirmado
-export const ciPendente18 = (t, dados = CLASSIND) => { const s = ciStatus(t, dados); return s.st === 'conferir' && Object.values(s.p).includes('18'); };
+// Dúvida que o dono precisa resolver (no Mapa de disponibilidade): alguma IA disse 18 e não está confirmado
+export const ciPendente18 = (t, dados = CLASSIND) => { const e = dados[t]; if (!e || (e.c && CI_DONO.includes(e.c))) return false; return Object.values(e.p || {}).includes('18'); };
+// Lista para o dono conferir: { t, p, uma (só uma IA disse e nenhuma outra respondeu), div (texto) }
+export function ciParaConferir(titulos, dados = CLASSIND) {
+  return titulos.filter((t) => ciPendente18(t, dados)).map((t) => { const p = dados[t].p || {}, ent = Object.entries(p), nao = ent.filter(([, x]) => x !== '18');
+    return { t, p, uma: !nao.length && ent.length === 1, div: ent.map(([f, x]) => `${f}: ${x === '18' ? '+18' : 'não é +18'}`).join(' · ') }; });
+}
 // Texto para o chat: confirmada, ou "não confirmada" com o que as IAs disseram (o chat avisa a incerteza)
 export function ciChat(t, dados = CLASSIND) {
   const s = ciStatus(t, dados);
-  if (s.st === 'confirmado') return s.c === 'NC' ? 'classificação: não classificado no Brasil' : 'classificação ' + s.c;
+  if (s.st === 'confirmado') return s.c === 'NC' ? 'classificação: não classificado no Brasil' : s.c === 'N18' ? 'classificação: não é 18 (faixa exata não informada)' : 'classificação ' + s.c;
   if (s.st === 'conferir') { const v = [...new Set(Object.values(s.p))].filter((x) => CI_TODOS.includes(x)).sort((a, b) => ciRank(a) - ciRank(b)); return 'classificação NÃO confirmada (fontes: ' + v.map((x) => (x === 'NC' ? 'não classificado' : x)).join(' ou ') + ')'; }
   return '';
 }
@@ -58,7 +66,7 @@ export function ciResumo(titulos, dados = CLASSIND) {
   const r = { total: titulos.length, confirmados: 0, noSite: 0, nc: 0, conferir: 0, conferir18: 0, divergentes: 0, sem: 0, porValor: Object.fromEntries(CI_TODOS.map((v) => [v, 0])) };
   for (const t of titulos) {
     const s = ciStatus(t, dados);
-    if (s.st === 'confirmado') { r.confirmados++; r.porValor[s.c]++; if (s.c === 'NC') r.nc++; else r.noSite++; }
+    if (s.st === 'confirmado') { r.confirmados++; r.porValor[s.c] = (r.porValor[s.c] || 0) + 1; if (s.c === 'NC' || s.c === 'N18') r.nc++; else r.noSite++; }
     else if (s.st === 'conferir') { r.conferir++; if (s.div) r.divergentes++; if (Object.values(s.p).includes('18')) r.conferir18++; }
     else r.sem++;
   }
@@ -76,7 +84,8 @@ export function combinarClasse(linhas, { achar, atual = CLASSIND } = {}) {
     const t = achar(l.titulo);
     if (!t) { out.push({ titulo: l.titulo, acervo: null, st: 'fora', respostas: {} }); continue; }
     if (!por.has(t)) por.set(t, { titulo: l.titulo, acervo: t, respostas: {}, ref: '' });
-    const g = por.get(t), v = ciNorm(l.valorT);
+    // l.so18: veio da última coluna do pedido de "onde assistir" ("+18" ou em branco). Em branco = essa IA diz que NÃO é 18.
+    const g = por.get(t), v0 = ciNorm(l.valorT), v = l.so18 ? (v0 === '18' ? '18' : 'n18') : v0;
     if (v) { g.respostas[l.fonte] = v; if (l.ref && !g.ref) g.ref = String(l.ref).slice(0, 160); }
   }
   for (const g of por.values()) {
@@ -84,8 +93,21 @@ export function combinarClasse(linhas, { achar, atual = CLASSIND } = {}) {
     const base = { titulo: g.titulo, acervo: g.acervo, respostas: g.respostas, ref: g.ref };
     if (!fontes.length) { out.push({ ...base, st: 'incerto' }); continue; }
     if (a.st === 'confirmado' && a.f === 'dono') { out.push({ ...base, st: 'dono', c: a.c }); continue; }
-    // Decisão do André (08/12/2026): se alguma IA disser 18, o filme já entra como 18 (selo no site), sem esperar a 2ª IA.
-    if (vals.includes('18')) { out.push({ ...base, st: a.st === 'confirmado' && a.c === '18' ? 'mantido' : 'ok', c: '18', por18: true }); continue; }
+    // +18 (André, 08/12/2026): duas IAs dizendo 18 = confirmado (selo). Uma só, ou uma diz 18 e a outra não =
+    // vai para o dono conferir no Mapa de disponibilidade (VOD), marcado como "classificação".
+    const sim = fontes.filter((f) => g.respostas[f] === '18'), nao = fontes.filter((f) => g.respostas[f] !== '18');
+    const anteriores = Object.entries(a.p || {}).filter(([f]) => !fontes.includes(f));
+    const simAnt = anteriores.filter(([, x]) => x === '18'), naoAnt = anteriores.filter(([, x]) => x !== '18');
+    const nome = (x) => (x === '18' ? '+18' : x === 'n18' ? 'não é +18' : CI_NOME[x] || x);
+    if (sim.length) {
+      if (a.st === 'confirmado' && a.c === '18') { out.push({ ...base, st: 'mantido', c: '18', so18: true }); continue; }
+      if (nao.length || (sim.length === 1 && naoAnt.length && !simAnt.length)) { out.push({ ...base, st: 'conferir', so18: true, div: [...anteriores, ...fontes.map((f) => [f, g.respostas[f]])].map(([f, x]) => `${f}: ${nome(x)}`).join(' · ') }); continue; }
+      if (sim.length >= 2 || simAnt.length) { out.push({ ...base, st: 'ok', c: '18', so18: true, junto: simAnt.map(([f]) => f) }); continue; }
+      out.push({ ...base, st: 'conferir', so18: true, uma: true }); continue;
+    }
+    if (a.st === 'confirmado' && a.c === '18' && a.f !== 'dono') { out.push({ ...base, st: 'conferir', so18: true, div: `já registrado: +18 (${a.f}) · agora: ${fontes.map((f) => f + ': ' + nome(g.respostas[f])).join(' · ')}` }); continue; }
+    if (!vals.some((x) => x !== 'n18')) { out.push({ ...base, st: 'nao18' }); continue; } // todas dizem "não é +18": nada a gravar
+    if (vals.includes('n18')) { out.push({ ...base, st: 'incerto' }); continue; } // mistura de "não é +18" com faixa: sem conclusão
     if (vals.length > 1) { out.push({ ...base, st: 'conferir', div: fontes.map((f) => `${f}: ${CI_NOME[g.respostas[f]]}`).join(' · ') }); continue; }
     const v = vals[0];
     if (a.st === 'confirmado') {
@@ -124,12 +146,13 @@ export function escreverClassind(obj) {
 export function aplicarClasse(text, linhas, hoje) {
   const obj = lerClassind(text); let n = 0;
   for (const l of linhas) {
-    if (!l.acervo || !['ok', 'conferir'].includes(l.st)) continue;
+    if (!l.acervo || !['ok', 'conferir', 'nao18'].includes(l.st)) continue;
     const e = obj[l.acervo] || {};
     if (e.f === 'dono' && e.c) continue;
     e.p = { ...(e.p || {}), ...l.respostas };
     if (l.st === 'ok') { e.c = l.c; e.f = [...new Set([...(l.junto || []), ...Object.keys(l.respostas)])].join(' + '); }
-    else { delete e.c; delete e.f; }
+    else if (l.st === 'conferir') { delete e.c; delete e.f; }
+    // 'nao18': só guarda as respostas (para comparar com outra IA depois); não mexe em classificação já confirmada
     e.at = hoje; if (l.ref) e.u = l.ref;
     obj[l.acervo] = e; n++;
   }
@@ -140,7 +163,7 @@ export function aplicarRevisaoCi(text, itens, validos, hoje) {
   const obj = lerClassind(text); let n = 0;
   for (const it of itens || []) {
     const t = String(it && it.t || ''), c = String(it && it.c || '');
-    if (!validos.has(t) || !(c === '' || CI_TODOS.includes(c))) continue;
+    if (!validos.has(t) || !(c === '' || CI_DONO.includes(c))) continue;
     const e = obj[t] || {};
     if (c) { if (e.c === c && e.f === 'dono') continue; e.c = c; e.f = 'dono'; e.at = hoje; }
     else { if (!e.c) continue; delete e.c; delete e.f; }

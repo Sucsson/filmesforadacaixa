@@ -2,6 +2,7 @@ import { json, getUser, isAdmin, db } from '../../_lib.js';
 import { commitGitHub } from '../../_sugestoes.js';
 import { previa, linhaSugestao, aplicarOnde, FONTES } from '../../_importar.js';
 import ONDE from '../../_onde.js';
+import { pedidoOnde } from '../../_pedidos.js';
 import { aplicarClasse } from '../../_ci.js';
 // Painel do dono: importar a pesquisa do ChatGPT/Gemini (blocos PCF-IMPORT). POST { acao: 'previa' | 'importar', texto, fonte }
 // Filmes novos -> fila de Sugestões (o dono gera o card e aprova como sempre). Onde assistir -> commit em functions/_onde.js.
@@ -38,7 +39,7 @@ export const onRequestPost = async ({ request, env }) => {
     }
   }
   // Classificação indicativa: confirmadas (2 IAs iguais) e as que ficam para o dono conferir -> functions/_classind.js
-  const okCi = (P.classe || []).filter((l) => l.st === 'ok' || l.st === 'conferir');
+  const okCi = (P.classe || []).filter((l) => l.st === 'ok' || l.st === 'conferir' || l.st === 'nao18');
   if (okCi.length) {
     if (!env.GITHUB_TOKEN) res.erros.push('classificação: falta o segredo GITHUB_TOKEN no Cloudflare');
     else {
@@ -51,4 +52,10 @@ export const onRequestPost = async ({ request, env }) => {
   }
   if (res.sugestoes || res.atualizados || res.classificados) await db(env, 'events', { method: 'POST', body: [{ kind: 'importacao', level: 'info', detail: `${fonte}: ${res.sugestoes} sugestões, ${res.atualizados} onde assistir, ${res.classificados} classificação` }] }).catch(() => {});
   return json({ ok: !res.erros.length, ...res, ...P });
+};
+
+// Pedido padrão de "onde assistir" + "+18", sem filmes (botão 📋 Copiar pedido do Painel)
+export const onRequestGet = async ({ request, env }) => {
+  if (!isAdmin(await getUser(request, env), env)) return json({ error: 'proibido' }, 403);
+  return json({ pedido: pedidoOnde([]) });
 };

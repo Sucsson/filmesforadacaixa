@@ -163,12 +163,6 @@ main{max-width:none}
 /* Classificação indicativa */
 .ci{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 3px;border-radius:5px;box-sizing:border-box;font:800 12px/1 Inter,sans-serif;color:#fff;vertical-align:middle}
 .ciL{background:#0c9447}.ci10{background:#0f7dc2}.ci12{background:#f8c411;color:#1d1815}.ci14{background:#e67824}.ci16{background:#db2827}.ci18{background:#1d1815;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}.ciNC{background:#555;font-size:10px}
-#ciCard ul{max-height:620px;overflow:auto}#ciCard li{align-items:center;gap:10px}#ciCard li .e{flex:1 1 240px}#ciCard li .e small{display:block;color:var(--mute);font-weight:400}
-#ciCard .gsel{display:flex;gap:8px;align-items:center;flex:none}#ciCard .gsel select{margin:0;min-height:38px;width:190px}#ciCard li.dirty{background:rgba(240,196,60,.08)}
-#ciCard .gtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}#ciCard .gtools input{flex:1 1 220px;margin:0}#ciCard .gtools button{margin:0;min-height:38px;padding:0 13px;font-size:12.5px}
-#ciCard [data-ct][aria-pressed=true]{background:rgba(240,196,60,.14);color:var(--gold2);border-color:var(--gold)}
-#ciCard .gsave{position:sticky;bottom:0;background:var(--card);padding:10px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#ciCard .gsave button{margin:0}
-#ciCard .ped{margin:10px 0;padding:12px;border:1px dashed var(--line);border-radius:14px}#ciCard .ped button{margin:6px 8px 0 0}
 /* Grau de Feijão */
 #grauCard .gtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}#grauCard .gtools input{flex:1 1 220px;margin:0}#grauCard .gtools button{margin:0;min-height:38px;padding:0 13px;font-size:12.5px}
 #grauCard [data-gt][aria-pressed=true]{background:rgba(240,196,60,.14);color:var(--gold2);border-color:var(--gold)}
@@ -922,14 +916,17 @@ async function drawAlertas(reload = true) {
 // 📥 Importar pesquisa (ChatGPT/Gemini/Grok): blocos PCF-IMPORT. Filmes novos vão para a fila de Sugestões; "onde assistir" atualiza o acervo.
 function drawImp() {
   const el = document.getElementById('impCard'); if (!el || el.dataset.on) return; el.dataset.on = '1';
-  el.innerHTML = `<h2>📥 Importar pesquisa (ChatGPT, Gemini ou Grok)</h2><p class="msg">Cole aqui a resposta inteira do pedido padrão (blocos <b>PCF-IMPORT v1</b> de filmes novos, <b>PCF-IMPORT v1 ONDE</b> de conferência, que agora também diz se o filme é +18 na última coluna ou <b>PCF-IMPORT v1 CLASSIFICACAO</b> de classificação indicativa; o pedido só de classificação e a lista simples de filmes 18+ estão logo abaixo). Veja a prévia antes: filmes novos entram na fila de Sugestões abaixo (você gera o card e aprova como sempre); a conferência de "onde assistir" atualiza o acervo direto.</p>
+  el.innerHTML = `<h2>📥 Importar pesquisa (ChatGPT, Gemini ou Grok)</h2><p class="msg">Use o <b>📋 Copiar pedido</b> abaixo: ele pede onde o filme está no Brasil e se a classificação indicativa é +18. Cole aqui a resposta inteira (blocos <b>PCF-IMPORT v1 ONDE</b>; também aceita <b>PCF-IMPORT v1</b> de filmes novos e <b>PCF-IMPORT v1 CLASSIFICACAO</b>). A prévia separa a disponibilidade (confirmado, não encontrado, só 1 IA, divergente) e o +18 (confirmado por 2 IAs, só 1 IA, divergente). O que ficar em dúvida vai para <a href="#vod">🎞️ Onde assistir</a>, marcado como "▶ Disponibilidade" ou "🔞 Classificação".</p>
   <label for="impF">De onde veio</label><select id="impF"><option>Gemini</option><option>ChatGPT</option><option>Grok</option><option>Outra</option></select>
   <label for="impT">Resposta colada</label><textarea id="impT" rows="6" style="width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:10px;font:500 13px ui-monospace,monospace" placeholder="PCF-IMPORT v1 ONDE&#10;Perfect Blue (1997) | MUBI; Prime Video (aluguel) | 2026-12-08 | https://…&#10;FIM"></textarea>
   <details id="impD2" style="margin-top:8px"><summary><b>Comparar com a resposta de outra IA</b> (opcional, recomendado para "onde assistir")</summary>
   <label for="impF2">Segunda IA</label><select id="impF2"><option>ChatGPT</option><option>Gemini</option><option>Grok</option><option>Outra</option></select>
   <label for="impT2">Resposta da segunda IA (mesma lista de filmes)</label><textarea id="impT2" rows="6" style="width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:10px;font:500 13px ui-monospace,monospace"></textarea>
   <p class="msg">Com as duas: plataforma que as duas acharam = confirmada; nenhuma nas duas = conferido sem plataforma; quando só uma acha plataforma ("apenas 1 IA identificou") ou as duas citam plataformas diferentes ("divergente"), o filme fica sem plataforma no site até você conferir. Só com uma: "não confirmado" e plataformas com ressalva ("página localizada", "indicada") não são gravados, e se ela discordar de uma conferência recente de outra IA o filme também vira divergente.</p></details>
-  <button type="button" id="impPv">Ver prévia</button> <button type="button" id="impGo" class="sec2" hidden>Importar</button> <button type="button" id="impCl" class="sec2">Limpar</button><div id="impOut"></div>`;
+  <button type="button" id="impPv">Ver prévia</button> <button type="button" id="impGo" class="sec2" hidden>Importar</button> <button type="button" id="impCl" class="sec2">Limpar</button> <button type="button" id="impPed" class="sec2">📋 Copiar pedido (onde assistir + +18)</button><span class="msg" id="impPedM"></span><div id="impOut"></div>`;
+  document.getElementById('impPed').onclick = async () => { const m = document.getElementById('impPedM'); const j = await fetch('/api/admin/importar', { headers: H }).then((x) => x.json()).catch(() => null);
+    if (!j || !j.pedido) { m.textContent = ' Não consegui pegar o pedido.'; return; }
+    try { await navigator.clipboard.writeText(j.pedido); m.textContent = ' ✓ Copiado. Cole na IA e, abaixo, a lista de filmes (de 30 em 30).'; } catch (e) { m.textContent = ' Não deu para copiar.'; } };
   const ST = { novo: ['ok', 'novo'], acervo: ['off', 'já no acervo'], repetido: ['off', 'já na fila'], erro: ['pend', 'erro'], ok: ['ok', 'atualizar'], fora: ['pend', 'não está no acervo'], vazio: ['pend', 'sem resposta'], so_desconhecidas: ['pend', 'plataforma não reconhecida'],
     divergente: ['soon', 'divergente'], ressalva: ['off', 'com ressalva (não grava)'], incerto: ['off', 'não confirmado (não grava)'] };
   const chip = (s) => `<span class="chip ${ST[s][0]}">${ST[s][1]}</span>`;
@@ -937,10 +934,10 @@ function drawImp() {
   const run = async (acao) => {
     const out = document.getElementById('impOut'), go = document.getElementById('impGo'); out.innerHTML = '<p class="msg">' + (acao === 'importar' ? 'Importando…' : 'Lendo…') + '</p>';
     const r = await fetch('/api/admin/importar', { method: 'POST', headers: H, body: JSON.stringify({ acao, texto: document.getElementById('impT').value, fonte: document.getElementById('impF').value, texto2: document.getElementById('impT2').value, fonte2: document.getElementById('impF2').value }) }).then((x) => x.json()).catch(() => ({ msg: 'Sem conexão.' }));
-    const CIL = { ok: ['ok', 'confirmar'], conferir: ['soon', 'você confere'], mantido: ['off', 'já confirmado igual'], dono: ['off', 'você já decidiu (não muda)'], incerto: ['off', 'não confirmado (não grava)'], fora: ['pend', 'não está no acervo'] };
-    const ciTab = (L) => `<h3 style="font-size:14px;margin:10px 0 4px">Classificação indicativa (${L.length})</h3><div class="tot">${[[L.filter((l) => l.st === 'ok').length, 'confirmadas (IAs concordam)'], [L.filter((l) => l.st === 'conferir' && l.uma).length, 'só 1 IA (você confere)'], [L.filter((l) => l.st === 'conferir' && !l.uma).length, 'divergentes (você confere)'], [L.filter((l) => ['incerto', 'mantido', 'dono', 'fora'].includes(l.st)).length, 'sem mudança']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div><div style="overflow-x:auto"><table class="dt" style="min-width:520px"><tr><th>Filme</th><th>Situação</th><th>Respostas</th></tr>${L.map((l) => `<tr><td>${esc(l.acervo || l.titulo)}${l.acervo ? ` <a href="${ciGoogle(l.acervo)}" target="_blank" rel="noopener" title="Conferir no Google">🔎</a>` : ''}</td><td><span class="chip ${CIL[l.st][0]}">${CIL[l.st][1]}</span></td><td style="text-align:left">${Object.entries(l.respostas || {}).map(([f, v]) => esc(f) + ': ' + ciChip(v)).join(' · ') || '—'}${l.div ? '<br><small class="msg">' + esc(l.div) + '</small>' : ''}</td></tr>`).join('')}</table></div>`;
+    const CIL = { ok: ['ok', 'confirmar'], conferir: ['soon', 'você confere'], nao18: ['off', 'não é +18'], mantido: ['off', 'já confirmado igual'], dono: ['off', 'você já decidiu (não muda)'], incerto: ['off', 'não confirmado (não grava)'], fora: ['pend', 'não está no acervo'] };
+    const ciTab = (L) => `<h3 style="font-size:14px;margin:10px 0 4px">🔞 Classificação indicativa: +18 (${L.length})</h3><div class="tot">${[[L.filter((l) => l.st === 'ok').length, '+18 confirmado (2 IAs)'], [L.filter((l) => l.st === 'conferir' && l.uma).length, '+18 só 1 IA (vai para Onde assistir)'], [L.filter((l) => l.st === 'conferir' && !l.uma).length, 'divergentes (vão para Onde assistir)'], [L.filter((l) => l.st === 'nao18').length, 'não é +18'], [L.filter((l) => ['incerto', 'mantido', 'dono', 'fora'].includes(l.st)).length, 'sem mudança']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div><div style="overflow-x:auto"><table class="dt" style="min-width:520px"><tr><th>Filme</th><th>Situação</th><th>Respostas</th></tr>${L.map((l) => `<tr><td>${esc(l.acervo || l.titulo)}${l.acervo ? ` <a href="${ciGoogle(l.acervo)}" target="_blank" rel="noopener" title="Conferir no Google">🔎</a>` : ''}</td><td><span class="chip ${CIL[l.st][0]}">${CIL[l.st][1]}</span></td><td style="text-align:left">${Object.entries(l.respostas || {}).map(([f, v]) => esc(f) + ': ' + (v === 'n18' ? 'não é +18' : ciChip(v))).join(' · ') || '—'}${l.div ? '<br><small class="msg">' + esc(l.div) + '</small>' : ''}</td></tr>`).join('')}</table></div>`;
     if (!r.filmes) { out.innerHTML = `<p class="msg">${esc(r.msg || 'Não consegui ler.')}</p>`; go.hidden = true; return; }
-    const nNovo = r.filmes.filter((f) => f.st === 'novo').length, nOnde = r.onde.filter((l) => l.st === 'ok' || l.st === 'divergente').length, nCi = (r.classe || []).filter((l) => l.st === 'ok' || l.st === 'conferir').length;
+    const nNovo = r.filmes.filter((f) => f.st === 'novo').length, nOnde = r.onde.filter((l) => l.st === 'ok' || l.st === 'divergente').length, nCi = (r.classe || []).filter((l) => l.st === 'ok' || l.st === 'conferir' || l.st === 'nao18').length;
     const cnt = (k, f) => r.onde.filter((l) => l.st === k && (!f || f(l))).length;
     let h = '';
     if (acao === 'importar') h += `<div class="${r.ok ? 'avok' : 'card'}" style="margin:8px 0">${r.ok ? '✅' : '⚠️'} ${r.sugestoes} ${r.sugestoes === 1 ? 'filme entrou' : 'filmes entraram'} na fila de Sugestões · ${r.atualizados} ${r.atualizados === 1 ? 'filme teve' : 'filmes tiveram'} o "onde assistir" atualizado${r.classificados ? ` · ${r.classificados} com classificação indicativa gravada` : ''}${r.atualizados || r.classificados ? ' (o site publica em 1 a 2 minutos)' : ''}.${r.erros && r.erros.length ? '<br>' + r.erros.map(esc).join('<br>') : ''}</div>`;
@@ -949,7 +946,7 @@ function drawImp() {
     if ((r.classe || []).length) h += ciTab(r.classe);
     out.innerHTML = h;
     go.hidden = acao === 'importar' || !(nNovo + nOnde + nCi); go.textContent = 'Importar ' + [nNovo ? nNovo + (nNovo === 1 ? ' filme novo' : ' filmes novos') : '', nOnde ? nOnde + ' "onde assistir"' : '', nCi ? nCi + ' classificação' : ''].filter(Boolean).join(' e ');
-    if (acao === 'importar' && r.classificados) setTimeout(() => drawCi(), 90000);
+
     if (acao === 'importar') { if (typeof drawSug === 'function') drawSug(); if (typeof drawVod === 'function') setTimeout(() => { if (VOD_ABERTO == null) drawVod(); }, 120000); }
   };
   document.getElementById('impPv').onclick = () => run('previa');
@@ -1008,6 +1005,11 @@ async function drawVod() {
   const j = await fetch('/api/admin/vod', { headers: H }).then((x) => x.json()).catch(() => null);
   if (!j || !j.counts) { el.innerHTML = '<h2>Onde assistir</h2><p class="msg">Não consegui carregar o relatório agora.</p>'; return; }
   const c = j.counts, n = (v) => (v || 0).toLocaleString('pt-BR'), pc = (v) => String(v).replace('.', ',') + '%';
+  // 08/12/2026: classificação (+18) a conferir entra junto, marcada; "só 1 IA" = uma IA disse +18 e nenhuma outra respondeu
+  const CIU = (j.ci || []).filter((x) => x.uma), CID = (j.ci || []).filter((x) => !x.uma);
+  const ciBox = (x) => `<div class="alc" data-ci="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b><span class="chip pend">🔞 Classificação</span><span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span></div>
+    <small class="msg">${esc(x.div)}</small><div class="vbusca"><a href="${ciGoogle(x.t)}" target="pcfbusca" rel="noopener">🔎 ${esc(x.t.replace(/\s*\((\d{4})\)\s*$/, ' $1'))} classificação indicativa</a></div>
+    <div class="lbtns"><button type="button" data-ci18="18">🔞 É +18</button><button type="button" data-ci18="N18">Não é +18</button></div></div>`;
   const ST = { confirmado: ['Confirmado', 'ok'], nao_confirmado: ['Não encontrado em nenhuma plataforma', 'off'], pendente: ['Pendente', 'pend'], vencido: ['Vencido', 'soon'], divergente: ['Divergente', 'exp'] };
   const dt = (a) => a ? new Date(a + 'T12:00:00').toLocaleDateString('pt-BR') : 'nunca';
   const dem = (x) => [x.rec ? x.rec + ' ' + (x.rec === 1 ? 'indicação' : 'indicações') : '', x.sav ? x.sav + ' ' + (x.sav === 1 ? 'lista' : 'listas') : ''].filter(Boolean).join(' · ');
@@ -1016,7 +1018,7 @@ async function drawVod() {
   const busca = (t, pls = []) => { const ano = (/(\d{4})\)\s*$/.exec(t) || [])[1] || ''; const nome = t.replace(/\s*\([^)]*\)\s*$/, '').trim();
     const g = (txt) => `<a href="https://www.google.com/search?q=${encodeURIComponent(txt.replace(/\s+/g, ' ').trim())}" target="pcfbusca" rel="noopener" title="Ctrl+clique (no Mac, ⌘+clique) abre em segundo plano, sem sair do Painel">🔎 ${esc(txt.replace(/\s+/g, ' ').trim())}</a>`;
     return [g(`${nome} ${ano} onde assistir`), ...pls.map((p) => g(`${nome} ${ano} ${p}`))].join(' · ') + ' <small class="msg">(Ctrl+clique abre sem sair do Painel)</small>'; };
-  const mine = (x) => `<div class="alc" data-titulo="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b>${x.div ? `<span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span>` : `<span class="chip ${ST[x.st || 'nao_confirmado'][1]}">${ST[x.st || 'nao_confirmado'][0]}</span>`}${dem(x) ? '<small>' + dem(x) + '</small>' : ''}</div>
+  const mine = (x) => `<div class="alc" data-titulo="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b>${x.div ? '<span class="chip ok">▶ Disponibilidade</span>' : ''}${x.div ? `<span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span>` : `<span class="chip ${ST[x.st || 'nao_confirmado'][1]}">${ST[x.st || 'nao_confirmado'][0]}</span>`}${dem(x) ? '<small>' + dem(x) + '</small>' : ''}</div>
     ${x.div ? `<small class="msg">${esc(x.div)}</small>` : ''}${x.ex ? `<small class="msg">🌍 Fora do Brasil: ${esc(x.ex)}</small>` : ''}
     <div class="vbusca">Pesquisar no Google: ${busca(x.t, x.br.map((b) => b.s))}</div>
     <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}"> ${esc(b.s)}</label>`).join('')}
@@ -1026,7 +1028,7 @@ async function drawVod() {
     <p class="mnote">Fica só no registro interno (o site não mostra nem recomenda VPN). No Brasil, o filme fica como "não encontrado em nenhuma plataforma".</p>
     <div class="lbtns"><button type="button" data-a="fora">Salvar fora do Brasil</button></div></details></div>`;
   el.innerHTML = `<h2>Mapa de disponibilidade (VOD)</h2>
-  <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (nunca conferidos)'], ['uma', n(j.uma || 0), 'apenas 1 IA identificou (conferir)'], ['div', n(c.divergente - (j.uma || 0)), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`], ['fora', n(j.fora || 0), 'só fora do Brasil (registro interno)']].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
+  <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (nunca conferidos)'], ['uma', n((j.uma || 0) + CIU.length), 'apenas 1 IA identificou (conferir)'], ['div', n(c.divergente - (j.uma || 0) + CID.length), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`], ['fora', n(j.fora || 0), 'só fora do Brasil (registro interno)']].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
   <div id="vodList"></div>
   <datalist id="vodPaises">${['EUA', 'Reino Unido', 'Canadá', 'Portugal', 'Espanha', 'França', 'Alemanha', 'Itália', 'México', 'Argentina', 'Japão', 'Coreia do Sul', 'Austrália'].map((p) => `<option value="${p}">`).join('')}</datalist>
   <datalist id="vodPlats">${(j.lista || []).map((p) => `<option value="${esc(p)}">`).join('')}</datalist>
@@ -1053,8 +1055,8 @@ async function drawVod() {
     b.setAttribute('aria-pressed', 'true'); VOD_ABERTO = b.dataset.k;
     const f = b.dataset.f;
     if (f === 'uma' || f === 'div') {
-      const L = (j.conferir || []).filter((x) => (f === 'uma') === !!x.uma);
-      vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3>` + (L.length ? L.map(mine).join('') : '<p class="msg">Nenhum filme aqui. 🎉</p>');
+      const L = (j.conferir || []).filter((x) => (f === 'uma') === !!x.uma), LC = f === 'uma' ? CIU : CID;
+      vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length + LC.length)})</h3>` + (L.length + LC.length ? `${L.length ? `<p class="msg">▶ Disponibilidade: ${n(L.length)}</p>` + L.map(mine).join('') : ''}${LC.length ? `<p class="msg" style="margin-top:12px">🔞 Classificação indicativa (+18): ${n(LC.length)}</p>` + LC.map(ciBox).join('') : ''}` : '<p class="msg">Nenhum filme aqui. 🎉</p>');
     } else if (f === 'nao_confirmado' || f === 'fora') { // dá para conferir de novo daqui (inclusive registrar onde achou fora do Brasil)
       const L = (j.all || []).filter((x) => x.st === 'nao_confirmado' && (f !== 'fora' || x.ex)).map((x) => ({ ...x, br: [] }));
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3>` + (L.length ? L.map(mine).join('') : '<p class="msg">Nenhum filme aqui.</p>');
@@ -1068,6 +1070,17 @@ async function drawVod() {
   // Quando o Painel recarrega o mapa (ex.: 2 min depois de importar), a lista que estava aberta continua aberta
   if (VOD_ABERTO != null) { const b = el.querySelector(`.vodt button[data-k="${VOD_ABERTO}"]`); if (b) abrir(b, false); }
   vl.onclick = async (e) => {
+    const cb = e.target.closest('button[data-ci18]');
+    if (cb) { // decisão do dono sobre o +18 (grava em functions/_classind.js)
+      const box = cb.closest('[data-ci]'), t = box.dataset.ci, c = cb.dataset.ci18, antes = box.innerHTML;
+      box.innerHTML = `<b>${esc(t)}</b> <span class="chip soon">gravando…</span>`;
+      VOD_FILA = VOD_FILA.then(async () => {
+        const r = await fetch('/api/admin/classind', { method: 'POST', headers: H, body: JSON.stringify({ itens: [{ t, c }] }) }).then((x) => x.json()).catch(() => ({}));
+        if (!r.ok) { toast(`Não gravou ${t}: ` + (r.error === 'github' ? 'falta o GITHUB_TOKEN' : r.error || 'tente de novo')); box.innerHTML = antes; return; }
+        box.innerHTML = `<b>${esc(t)}</b> <span class="chip ok">gravado</span> <small class="msg">${c === '18' ? '🔞 +18 (selo no site em 1 a 2 minutos)' : 'não é +18'}</small>`;
+      });
+      return;
+    }
     const btn = e.target.closest('button[data-a]'); if (!btn) return;
     const box = btn.closest('[data-titulo]'), titulo = box.dataset.titulo;
     let fora = [];
@@ -1275,40 +1288,11 @@ async function drawGrau(reload = true) {
 }
 // Classificação indicativa (functions/api/admin/classind.js + functions/_ci.js): as IAs respondem pelo pedido padrão
 // (colado em Sugestões e importação › Importar pesquisa); 2 IAs iguais confirmam; o resto o dono confere aqui.
-let CI = null, CI18_TXT = '';
+
 const CI_OPT = [['', '— sem confirmação —'], ['L', 'L · Livre'], ['10', '10 anos'], ['12', '12 anos'], ['14', '14 anos'], ['16', '16 anos'], ['18', '18 anos'], ['NC', 'Não classificado no Brasil']];
 // 🔎 busca no Google: "Título (ano) classificação indicativa" (para o dono conferir direto)
 const ciGoogle = (t) => 'https://www.google.com/search?q=' + encodeURIComponent(String(t).replace(/\s*\((\d{4})\)\s*$/, ' $1') + ' classificação indicativa');
 const ciChip = (c) => (c ? `<span class="ci ci${c}" title="${c === 'NC' ? 'Não classificado no Brasil' : c === 'L' ? 'Livre' : c + ' anos'}">${c === 'NC' ? 'NC' : c}</span>` : '');
-async function drawCi() {
-  // 08/12/2026 (André): sem aba própria. A classificação é importada junto com a pesquisa (📥 Importar pesquisa: bloco
-  // PCF-IMPORT v1 CLASSIFICACAO ou 5ª coluna do ONDE), com a prévia mostrando confirmadas, "só 1 IA" e divergentes.
-  // Aqui ficam só o resumo, o pedido para copiar e a lista simples de filmes 18+.
-  const el = document.getElementById('ciCard'); if (!el) return;
-  const j = await fetch('/api/admin/classind', { headers: H }).then((x) => x.json()).catch(() => null);
-  if (!j || !j.resumo) { el.innerHTML = '<p class="msg">Não consegui carregar a classificação agora.</p>'; return; }
-  CI = j; const R = j.resumo, V = R.porValor || {};
-  const faixas = ['L', '10', '12', '14', '16', '18'].filter((v) => V[v]).map((v) => `${ciChip(v)} ${V[v]}`).join(' · ');
-  el.innerHTML = `<h2>🔞 Classificação indicativa</h2><p class="msg">Venha junto com a pesquisa em 📥 Importar pesquisa (o pedido de "onde assistir" já pergunta se o filme é +18, na última coluna). Se alguma IA disser 18, o filme já entra como 18 (selo no site); nas outras faixas, duas IAs iguais confirmam e as dúvidas ficam só para o chat.</p>
-  <div class="tot"><div><b>${R.confirmados}</b><span>com classificação</span></div><div><b>${V['18'] || 0}</b><span>com selo 18 no site</span></div><div><b>${R.conferir}</b><span>só 1 IA ou divergentes (chat avisa a incerteza)</span></div><div><b>${R.sem}</b><span>sem pesquisa</span></div></div>
-  ${faixas ? `<p class="msg">${faixas}${V.NC ? ` · ${ciChip('NC')} ${V.NC}` : ''}</p>` : ''}
-  <div class="ped"><b>📋 Pedido só de classificação</b><p class="msg" style="margin:4px 0 0">Sem nomes de filmes: cole na IA e, logo abaixo, a sua lista. Com mais de 30 filmes, a IA responde de 30 em 30 (escreva "continue").</p>
-    <button type="button" id="ciPed">📋 Copiar pedido</button><span class="msg" id="ciPedMsg"></span></div>
-  <details class="ped"><summary><b>🔞 Lista simples de filmes 18+</b></summary><p class="msg" style="margin:4px 0 0">Cole a lista que a IA deu (um filme por linha, com ou sem o ano). Veja a prévia e importe: os filmes encontrados já entram como <b>18</b>, com o selo no site.</p>
-    <textarea id="ci18T" rows="5" style="width:100%;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:10px;font:500 13px ui-monospace,monospace" placeholder="Irreversível (2002)&#10;Enter the Void (2009)&#10;Anticristo"></textarea>
-    <button type="button" id="ci18Pv">Ver prévia</button> <button type="button" id="ci18Go" class="sec2" hidden>Importar</button><div id="ci18Out"></div></details>`;
-  document.getElementById('ciPed').onclick = async () => { const m = document.getElementById('ciPedMsg');
-    try { await navigator.clipboard.writeText(CI.pedido); m.textContent = ' ✓ Copiado. Cole na IA e, abaixo, a lista de filmes.'; } catch (e) { m.textContent = ' Não deu para copiar.'; } };
-  const t18 = document.getElementById('ci18T'); if (CI18_TXT) { t18.value = CI18_TXT; t18.closest('details').open = true; } t18.oninput = () => { CI18_TXT = t18.value; document.getElementById('ci18Go').hidden = true; };
-  const run18 = async (previa) => { const out = document.getElementById('ci18Out'), go = document.getElementById('ci18Go'); out.innerHTML = '<p class="msg">' + (previa ? 'Procurando no catálogo…' : 'Gravando…') + '</p>';
-    const k = await fetch('/api/admin/classind', { method: 'POST', headers: H, body: JSON.stringify({ lista18: t18.value, previa }) }).then((x) => x.json()).catch(() => ({ error: 'conexão' }));
-    if (k.error) { out.innerHTML = `<p class="msg">⚠️ ${k.error === 'github' ? 'Falta o segredo GITHUB_TOKEN no Cloudflare.' : 'Erro: ' + esc(k.error)}</p>`; return; }
-    if (previa) { out.innerHTML = `<p class="msg" style="margin-top:8px"><b>${k.ok.length}</b> ${k.ok.length === 1 ? 'filme encontrado' : 'filmes encontrados'} no catálogo${k.fora.length ? ` · <b>${k.fora.length}</b> não encontrados (ficam de fora)` : ''}.</p>${k.ok.length ? '<ul class="mnote" style="margin:4px 0 0 18px;padding:0">' + k.ok.map((x) => `<li>${ciChip('18')} ${esc(x.t)} · <a href="${ciGoogle(x.t)}" target="_blank" rel="noopener">🔎 Google</a></li>`).join('') + '</ul>' : ''}${k.fora.length ? '<details style="margin-top:6px"><summary class="msg">Não encontrados</summary><ul class="mnote" style="margin:4px 0 0 18px;padding:0">' + k.fora.map((x) => `<li>${esc(x)}</li>`).join('') + '</ul></details>' : ''}`;
-      go.hidden = !k.ok.length; go.textContent = `Importar ${k.ok.length} como 18`; return; }
-    CI18_TXT = ''; t18.value = ''; go.hidden = true; out.innerHTML = `<p class="avok" style="margin-top:8px">✅ ${k.n} ${k.n === 1 ? 'filme marcado' : 'filmes marcados'} como 18. O selo aparece no site em 1 ou 2 minutos.</p>`;
-    setTimeout(() => drawCi(), 90000); };
-  document.getElementById('ci18Pv').onclick = () => run18(true); document.getElementById('ci18Go').onclick = () => run18(false);
-}
 // ✏️ Correções dos usuários (functions/api/admin/correcoes.js): avisos de Grau de Feijão, classificação e onde assistir.
 const CR_K = { grau: ['🫘', 'Grau de Feijão'], classind: ['🔞', 'Classificação indicativa'], onde: ['▶', 'Onde assistir'] };
 const CR_CIO = [['L', 'L · Livre'], ['10', '10 anos'], ['12', '12 anos'], ['14', '14 anos'], ['16', '16 anos'], ['18', '18 anos'], ['NC', 'Não classificado no Brasil']];
@@ -1484,7 +1468,7 @@ async function load(openGift = false) {
   <section class="sec s-ai" id="chat"><div class="sech"><h2>Chat com IA</h2><span>uso e custo</span></div><div class="card" id="aiCard"></div></section>
   <section class="sec s-cred" id="creditos"><div class="sech"><h2>Créditos</h2><span>carteira, recompensas e indicações</span></div><div class="card" id="credCard"></div></section>
   <section class="sec s-vod" id="vod"><div class="sech"><h2>Onde assistir</h2><span>cobertura do mapa VOD no Brasil</span></div><div class="card" id="vodCard"><p class="msg">Carregando…</p></div></section>
-  <section class="sec s-sug" id="sugestoes"><div class="sech"><h2>Sugestões</h2><span>sugestões dos usuários e filmes que você inclui</span></div><div class="card" id="impCard" style="margin-bottom:16px"></div><div class="card" id="ciCard" style="margin-bottom:16px"><p class="msg">Carregando…</p></div><div class="card" id="sugCard"><p class="msg">Carregando…</p></div></section>
+  <section class="sec s-sug" id="sugestoes"><div class="sech"><h2>Sugestões</h2><span>sugestões dos usuários e filmes que você inclui</span></div><div class="card" id="impCard" style="margin-bottom:16px"></div><div class="card" id="sugCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec s-grau" id="correcoes"><div class="sech"><h2>Correções dos usuários</h2><span>Grau de Feijão, classificação e onde assistir: você confere e aplica</span></div><div class="card" id="crCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec s-grau" id="grau"><div class="sech"><h2>Grau de Feijão</h2><span>a IA propôs, você revisa e publica</span></div><div class="card" id="grauCard"><p class="msg">Carregando…</p></div></section>
   <section class="sec" id="instagram"><div class="sech"><h2>📸 Instagram</h2><span>pautas de vídeos sobre premissas do catálogo</span></div><div class="card" id="igCard"><p class="msg">Carregando…</p></div></section>
@@ -1503,7 +1487,7 @@ async function load(openGift = false) {
   <button id="cgo">Dar créditos</button><p class="msg" id="cgm"></p></div></div></section></div>`;
   if (window.__painelTab) window.__painelTab();
   document.getElementById('upd').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawCi(); drawCorr(); drawAvisos(); drawSaude(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawImp(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
+  drawDash(px, cx, {}, (ch && ch.rows) || []); drawCharges(cx, undefined, new Set(act.map((x) => x.email))); drawLeads(ld); drawAI(ch, act); drawMod(); drawVod(); drawSug(); drawGrau(); drawCorr(); drawAvisos(); drawSaude(); drawSql(); drawIg(); drawMet(); drawColeta(); drawBiz(); drawIA(); drawAlertas(); drawImp(); drawCred((ch && ch.rows || []).filter((u) => (u.email || '').toLowerCase() !== ((s && s.user && s.user.email) || '').toLowerCase()));
   const d = new Date(Date.now() + 30 * 864e5); document.getElementById('ut').value = d.toISOString().slice(0, 10);
   document.getElementById('cgo').onclick = async () => {
     const m = document.getElementById('cgm'); m.textContent = 'Enviando…';

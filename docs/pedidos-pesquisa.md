@@ -36,10 +36,12 @@ FIM
 
 ## Pedido 2: conferir onde assistir + se é +18 (de 30 em 30 títulos)
 
+Fonte do texto: `functions/_pedidos.js` (botão 📋 Copiar pedido em Painel › Sugestões e importação).
+
 ```
 Você é pesquisador do Pipoca com Feijão. Confira onde cada filme da lista abaixo está disponível HOJE no Brasil (assinatura, aluguel, compra ou grátis), olhando a página da própria plataforma. Não use JustWatch. Plataformas pequenas e de nicho contam. Se for aluguel, compra ou grátis, escreva entre parênteses depois do nome, ex.: "Prime Video (aluguel)"; assinatura não precisa. Se não encontrar em nenhuma, escreva "não encontrado". Nunca invente.
 
-Diga também se a CLASSIFICAÇÃO INDICATIVA do filme no Brasil é 18 ("não recomendado para menores de 18 anos", do Ministério da Justiça / ClassInd). Só vale a classificação do Brasil: nunca converta a de outro país (R, NC-17 etc.) nem deduza pelo conteúdo. Se for 18, escreva "+18" na última coluna; se não for, ou se não tiver certeza, deixe a última coluna em branco.
+Diga também se a CLASSIFICAÇÃO INDICATIVA do filme no Brasil é 18 ("não recomendado para menores de 18 anos", do Ministério da Justiça / ClassInd). Só vale a classificação do Brasil: nunca converta a de outro país (R, NC-17 etc.) nem deduza pelo conteúdo. Se for 18, escreva "+18" na última coluna; se não for, ou se não tiver certeza, deixe a última coluna em branco, mas mantenha as 5 colunas (a linha termina com " | ").
 
 Procure em TODAS estas plataformas (e em outras que encontrar no Brasil):
 - Generalistas: Netflix; Amazon Prime Video; HBO Max; Disney+; Apple TV; Paramount+; Globoplay; Claro video; Claro tv+.
@@ -49,8 +51,7 @@ Procure em TODAS estas plataformas (e em outras que encontrar no Brasil):
 - Lojas (aluguel/compra): Apple TV Store; Amazon Video; Paramount+ Premium.
 Escreva o nome da plataforma como está nesta lista. Nas lojas, diga se é aluguel ou compra, ex.: "Apple TV Store (aluguel)". O JustWatch TV Beta é uma plataforma de filmes; o site/agregador JustWatch continua NÃO valendo como fonte.
 
-Lista de filmes:
-[TÍTULOS, UM POR LINHA, COMO "Título (ano)"]
+A lista de filmes vem no fim deste pedido (ou na minha próxima mensagem), um filme por linha, como "Título (ano)". Se a lista tiver mais de 30 filmes, responda em grupos de 30: mande só os 30 primeiros num bloco completo (PCF-IMPORT … FIM) e espere eu escrever "continue" para mandar os 30 seguintes, até acabar.
 
 Responda APENAS com o bloco abaixo, um filme por linha, campos separados por " | ", sem texto antes ou depois. Repita o título exatamente como veio na lista:
 
