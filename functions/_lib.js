@@ -150,6 +150,8 @@ export async function canSeeCatalog(user, env) {
 // Migração para a conta do CNPJ (dez/2026): MP_ACCESS_TOKEN = conta NOVA (CNPJ); MP_ACCESS_TOKEN_ANTIGO = conta antiga (CPF),
 // enquanto ainda houver assinaturas lá. Consultas e alterações de UMA assinatura/pagamento que não existem na conta nova
 // (404) são refeitas na conta antiga. Criar assinaturas e buscas usam a conta nova (ou conta: 'antiga' para forçar).
+// O MP responde 404, e às vezes 400/401/403, quando o recurso é de OUTRA conta: em todos esses casos tenta a antiga.
+const NAO_E_DESTA_CONTA = [400, 401, 403, 404];
 const MP_RECURSO = /^\/(preapproval|v1\/payments|authorized_payments)\/[^/?]+$/;
 async function mpCall(token, path, method, body, headers) {
   const r = await fetch(`https://api.mercadopago.com${path}`, {
@@ -164,7 +166,7 @@ export const migracaoMP = (env) => !!env.MP_ACCESS_TOKEN_ANTIGO;
 export async function mp(env, path, { method = 'GET', body, headers = {}, conta } = {}) {
   const tok = conta === 'antiga' ? env.MP_ACCESS_TOKEN_ANTIGO : env.MP_ACCESS_TOKEN;
   let { r, text } = await mpCall(tok, path, method, body, headers);
-  if (r.status === 404 && conta !== 'antiga' && env.MP_ACCESS_TOKEN_ANTIGO && MP_RECURSO.test(path.split('?')[0])) {
+  if (NAO_E_DESTA_CONTA.includes(r.status) && (method === 'GET' || r.status !== 400) && conta !== 'antiga' && env.MP_ACCESS_TOKEN_ANTIGO && MP_RECURSO.test(path.split('?')[0])) {
     ({ r, text } = await mpCall(env.MP_ACCESS_TOKEN_ANTIGO, path, method, body, headers));
   }
   const data = text ? JSON.parse(text) : null;
@@ -172,13 +174,18 @@ export async function mp(env, path, { method = 'GET', body, headers = {}, conta 
   return data;
 }
 // A assinatura está na conta antiga (CPF)? Só faz sentido durante a migração.
-export async function naContaAntiga(env, id) {
-  if (!migracaoMP(env) || !id) return false;
-  const nova = await mpCall(env.MP_ACCESS_TOKEN, `/preapproval/${encodeURIComponent(id)}`, 'GET');
-  if (nova.r.ok) return false;
-  if (nova.r.status !== 404) return false;
-  const antiga = await mpCall(env.MP_ACCESS_TOKEN_ANTIGO, `/preapproval/${encodeURIComponent(id)}`, 'GET');
-  return antiga.r.ok;
+export async function naContaAntiga(env, id) { return (await contaDaAssinatura(env, id)).conta === 'antiga'; }
+// Diagnóstico (09/12/2026): em qual conta do MP a assinatura está. { conta: 'nova'|'antiga'|'nenhuma'|'erro', nova, antiga, status }
+export async function contaDaAssinatura(env, id) {
+  if (!migracaoMP(env)) return { conta: 'nova', motivo: 'migração desligada (sem MP_ACCESS_TOKEN_ANTIGO)' };
+  if (!id) return { conta: 'nenhuma', motivo: 'assinatura sem preapproval_id no banco' };
+  const p = `/preapproval/${encodeURIComponent(id)}`;
+  const nova = await mpCall(env.MP_ACCESS_TOKEN, p, 'GET').catch(() => null);
+  if (nova && nova.r.ok) return { conta: 'nova', nova: 200 };
+  if (nova && !NAO_E_DESTA_CONTA.includes(nova.r.status)) return { conta: 'erro', nova: nova.r.status, motivo: 'Mercado Pago (conta nova) respondeu erro ' + nova.r.status };
+  const antiga = await mpCall(env.MP_ACCESS_TOKEN_ANTIGO, p, 'GET').catch(() => null);
+  if (antiga && antiga.r.ok) { let st = null; try { st = JSON.parse(antiga.text).status; } catch (e) {} return { conta: 'antiga', nova: nova ? nova.r.status : 0, antiga: 200, status: st }; }
+  return { conta: antiga && NAO_E_DESTA_CONTA.includes(antiga.r.status) ? 'nenhuma' : 'erro', nova: nova ? nova.r.status : 0, antiga: antiga ? antiga.r.status : 0, motivo: 'não achei a assinatura em nenhuma das duas contas' };
 }
 
 // Data em que o acesso acaba, a partir da assinatura do Mercado Pago.
