@@ -3,7 +3,9 @@ import fs from 'fs';
 const R = new URL('../functions', import.meta.url).pathname;
 const env = { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_KEY: 'svc-secreta', ADMIN_EMAIL: 'dono@site.test', RESEND_API_KEY: 're', SITE_URL: 'https://site.test' };
 const T = { admin_passkeys: [], admin_backup_codes: [], events: [] };
-const USERS = { tokD: { id: 'ud', email: 'dono@site.test' }, tokX: { id: 'ux', email: 'outro@ex.com' } };
+const jwt = (sid) => 'h.' + Buffer.from(JSON.stringify({ sub: 'u', session_id: sid })).toString('base64url') + '.s';
+const TOK = { D: jwt('sessao-1'), D2: jwt('sessao-2'), X: jwt('sessao-x') };
+const USERS = { [TOK.D]: { id: 'ud', email: 'dono@site.test' }, [TOK.D2]: { id: 'ud', email: 'dono@site.test' }, [TOK.X]: { id: 'ux', email: 'outro@ex.com' } };
 const parse = (q) => { const f = []; for (const [k, v] of new URLSearchParams(q)) { if (['select', 'on_conflict', 'order', 'limit'].includes(k)) continue; const i = v.indexOf('.'); f.push([k, v.slice(0, i), v.slice(i + 1)]); } return f; };
 const match = (row, f) => f.every(([k, op, v]) => op === 'eq' ? String(row[k]) === v : op === 'neq' ? String(row[k]) !== v : op === 'gte' ? String(row[k]) >= v : op === 'gt' ? String(row[k]) > v : op === 'is' ? (v === 'null' ? row[k] == null : true) : true);
 const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
@@ -27,10 +29,10 @@ const F = await import(R + '/_painel2fa.js');
 const route = await import(R + '/api/painel-2fa.js'), mw = await import(R + '/api/admin/_middleware.js');
 let pass = 0, fail = 0; const ok = (c, n) => { c ? pass++ : fail++; console.log(c ? '✅' : '❌', n); };
 const ORIGIN = 'https://site.test', RP = 'site.test';
-const req = (method, body, tok = 'tokD', ficha, url = ORIGIN + '/api/painel-2fa') => new Request(url, { method, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok, ...(ficha ? { 'x-painel': ficha } : {}) }, body: body ? JSON.stringify(body) : undefined });
+const req = (method, body, tok = TOK.D, ficha, url = ORIGIN + '/api/painel-2fa') => new Request(url, { method, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok, ...(ficha ? { 'x-painel': ficha } : {}) }, body: body ? JSON.stringify(body) : undefined });
 const post = async (body, ficha, tok) => { const r = await route.onRequestPost({ request: req('POST', body, tok, ficha), env }); return { s: r.status, j: await r.json() }; };
 const get = async (ficha, tok) => { const r = await route.onRequestGet({ request: req('GET', null, tok, ficha), env }); return { s: r.status, j: await r.json() }; };
-const viaMw = async (ficha, e = env, tok = 'tokD') => { let passou = false; const r = await mw.onRequest({ request: req('GET', null, tok, ficha, ORIGIN + '/api/admin/subs'), env: e, next: async () => { passou = true; return new Response('ok'); } }); return { passou, s: r.status }; };
+const viaMw = async (ficha, e = env, tok = TOK.D) => { let passou = false; const r = await mw.onRequest({ request: req('GET', null, tok, ficha, ORIGIN + '/api/admin/subs'), env: e, next: async () => { passou = true; return new Response('ok'); } }); return { passou, s: r.status }; };
 const enc = new TextEncoder(), b64u = F.b64u;
 const sha = async (u8) => new Uint8Array(await crypto.subtle.digest('SHA-256', u8));
 const authData = async (flags, count, rp = RP) => { const h = await sha(enc.encode(rp)); const a = new Uint8Array(37); a.set(h, 0); a[32] = flags; a[33] = (count >>> 24) & 255; a[34] = (count >>> 16) & 255; a[35] = (count >>> 8) & 255; a[36] = count & 255; return a; };
@@ -54,8 +56,8 @@ ok((await viaMw()).passou, 'sem o SQL: rotas do Painel seguem funcionando');
 SQL_OK = true; F.limpaCache();
 r = await get(); ok(r.j.sql && !r.j.protegido, 'SQL rodado, sem passkey: ainda não protegido');
 ok((await viaMw()).passou, 'sem passkey cadastrada: rotas do Painel seguem funcionando (convite no Painel)');
-r = await get(null, 'tokX'); ok(r.s === 403, 'quem não é dono não vê nada');
-r = await post({ acao: 'cadastro-opcoes' }, null, 'tokX'); ok(r.s === 403, 'quem não é dono não cadastra passkey');
+r = await get(null, TOK.X); ok(r.s === 403, 'quem não é dono não vê nada');
+r = await post({ acao: 'cadastro-opcoes' }, null, TOK.X); ok(r.s === 403, 'quem não é dono não cadastra passkey');
 
 // 2. Cadastro da 1ª passkey
 r = await post({ acao: 'cadastro-opcoes' });
@@ -75,9 +77,10 @@ F.limpaCache();
 let m = await viaMw(); ok(!m.passou && m.s === 401, 'com passkey cadastrada: rota do Painel sem a ficha é recusada (401)');
 ok((await viaMw(FICHA1)).passou, 'com a ficha do Painel: rota liberada');
 ok(!(await viaMw(FICHA1.slice(0, -2) + 'aa')).passou, 'ficha adulterada: recusada');
+ok(!(await viaMw(FICHA1, env, TOK.D2)).passou, 'saiu e entrou de novo (outra sessão de login): a ficha antiga não vale, pede a passkey de novo');
 const falsa = b64u(enc.encode(JSON.stringify({ t: 'painel', exp: Date.now() + 9e9 }))) + '.' + '0'.repeat(64);
 ok(!(await viaMw(falsa)).passou, 'ficha inventada (sem a chave do servidor): recusada');
-ok((await viaMw(null, env, 'tokX')).passou, 'quem não é dono segue para a rota (que responde 403)');
+ok((await viaMw(null, env, TOK.X)).passou, 'quem não é dono segue para a rota (que responde 403)');
 ok((await viaMw(null, { ...env, PAINEL_2FA_DESLIGADO: '1' })).passou, 'último recurso: PAINEL_2FA_DESLIGADO = 1 no Cloudflare libera o Painel');
 r = await post({ acao: 'cadastro-opcoes' }); ok(r.s === 401, 'cadastrar outra passkey exige já ter passado pela segunda camada');
 
@@ -125,5 +128,5 @@ r = await post({ acao: 'remover', id: CRED }); ok(r.s === 401, 'remover sem fich
 // 8. Tela
 const A = fs.readFileSync(new URL('../public/admin.html', import.meta.url), 'utf8');
 ok(/if \(P2ST\.j\.protegido && !P2ST\.j\.sessao\) \{ P2\.clear\(\); await p2trava\(\); \}/.test(A) && A.indexOf('await p2trava()') < A.lastIndexOf('\nload();'), 'Painel pede a passkey antes de carregar os dados');
-ok(/H\['x-painel'\] = t/.test(A) && /j\.error === '2fa'/.test(A) && /id="seguranca"/.test(A) && /Proteger o Painel com passkey/.test(A) && /PAINEL_2FA_DESLIGADO/.test(A), 'ficha em todas as chamadas, volta à trava quando vence, seção 🔐 Segurança com convite e último recurso');
+ok(/'pcf:painel2fa'/.test(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8')) && /H\['x-painel'\] = t/.test(A) && /j\.error === '2fa'/.test(A) && /id="seguranca"/.test(A) && /Proteger o Painel com passkey/.test(A) && /PAINEL_2FA_DESLIGADO/.test(A), 'ficha em todas as chamadas, volta à trava quando vence, seção 🔐 Segurança com convite e último recurso');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);
