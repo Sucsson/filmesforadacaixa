@@ -292,3 +292,9 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - Substitui o "Ranking de escritores". Mensal (mês no horário de Brasília), top 10, aparece com 3+ pessoas.
 - Soma só `credit_ledger` com kind em resenha, discussao, indicacao, hypar (delta > 0). Compra (cartao/pix), presente, anual, dono, estorno e saldo_anterior não contam. Banidos e quem não tem apelido ficam fora.
 - `workRank()` em functions/_comunidade.js; API devolve `ranking`; textos do chat (_fdc.js), termos e card da landing atualizados. Testes: tests/ranking-trabalho.test.mjs.
+
+### Painel VOD em lote + prêmios do ranking (09/12/2026)
+- Listas do mapa VOD mostram no máximo 20 filmes (`VOD_MAX`); "Mostrar mais 20" abre o resto; a busca acha em todos.
+- 🔞 Marcados como +18: caixinha em cada filme, "Selecionar os primeiros N", "Selecionar todos os visíveis", "Limpar" e "Tirar o selo dos selecionados (N)" (confirma com 2º toque; 1 commit via /api/admin/classind).
+- "Achei só fora do Brasil": país e plataforma opcionais (servidor grava "Fora do Brasil" / "plataforma não informada").
+- Ranking e card da comunidade: "Em breve, prêmios a serem divulgados para os primeiros colocados do mês" (o chat não inventa prêmio). Testes: tests/vod-lote.test.mjs.

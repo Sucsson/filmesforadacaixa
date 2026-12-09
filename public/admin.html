@@ -84,6 +84,8 @@ li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 0;bo
 .p2lock{max-width:460px;margin:40px auto;text-align:center}.p2lock .p2ico{font-size:44px;margin:0}.p2lock h2{margin:6px 0 8px}.p2big{display:block;width:100%;min-height:52px;margin:14px 0 6px;border:0;border-radius:14px;background:linear-gradient(180deg,#ffe58a,#f0c43c);color:#3b1a05;font:700 17px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 0 #c99a1c}.p2res{margin-top:14px;text-align:left}.p2res summary{cursor:pointer;color:var(--mute,#aaa);font-size:13.5px}.p2res input{width:100%;margin:8px 0;text-transform:uppercase;letter-spacing:2px}.p2cod{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px dashed #f0c43c}.p2cod ol{columns:2;margin:8px 0;font-size:15px}.p2cod code{letter-spacing:1.5px}.p2inv label{display:block;margin-top:8px}
 .e{flex:1 1 220px;min-width:0;word-break:break-all}.e small{display:block;color:var(--mute);font-size:12.5px;word-break:normal}
 .chip{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--cond);letter-spacing:1.3px;text-transform:uppercase;padding:0;background:none!important;white-space:nowrap;cursor:default;user-select:none}
+.vmore{display:block;margin:12px auto 4px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.v18bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;margin:6px 0 10px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}.v18bar input[type=number]{width:70px;min-height:36px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit}.v18bar button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}.v18bar .v18go{background:#9c0f27;color:#fff;border-color:#9c0f27;font-weight:700}.v18bar .v18go:disabled{opacity:.45;cursor:default}.v18s input{width:20px;height:20px;accent-color:#9c0f27}
 .vpl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.vp{display:inline-flex;align-items:center;gap:6px;font-size:13px}.vodt button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;color:inherit;font:inherit;cursor:pointer;min-height:0}.vodt button:hover{border-color:var(--gold2)}.vodt button[aria-pressed=true]{border-color:var(--gold2);box-shadow:0 0 0 2px color-mix(in oklab,var(--gold2) 35%,transparent)}.vplat{margin:8px 0}.vplat summary{cursor:pointer;font-size:13px;color:var(--soft)}.secd{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}.secd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.secd>summary::-webkit-details-marker{display:none}.secd>summary::before{content:'▸';color:var(--gold2);font-size:14px}.secd[open]>summary::before{content:'▾'}.secd>summary h2{margin:6px 0}.secd>summary::after{content:'toque para abrir';font-size:11px;color:var(--soft)}.secd[open]>summary::after{content:'toque para fechar'}.vlh{font-size:14px;margin:12px 0 6px}.vbusca{font-size:12px;color:var(--soft)}.vbusca a{color:var(--gold2)}
 .vp{white-space:nowrap}.vpo{flex-wrap:wrap;white-space:normal}.vfora{margin-top:8px}.vfora>summary{cursor:pointer;font-size:13px;color:var(--soft)}.vfora input{width:150px;min-height:0;font-size:13px;padding:5px 8px;border-radius:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}.vadd{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}.vmais{min-height:0;padding:5px 10px;font-size:12px;border-radius:8px;background:none;border:1px dashed var(--gold2);color:var(--gold2);cursor:pointer}.vpo input[data-k=add]{width:190px;min-height:0;font-size:13px;padding:5px 8px;border-radius:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}.vp input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}.vp select{width:auto;min-width:0;min-height:0;font-size:12px;padding:3px 6px;border-radius:6px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
 .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in oklab,currentColor 22%,transparent)}
@@ -1094,6 +1096,7 @@ async function drawColeta() {
     return `<li><div class="e">${esc(c.email)}<small>dada em ${dt(c.granted_at)}${c.granted_by ? ' por ' + esc(c.granted_by) : ''} · até ${dt(c.until)}${c.reason ? ' · ' + esc(c.reason) : ''}</small></div><span class="chip ${on ? 'ok' : 'off'}">${on ? 'Ativa' : 'Expirada'}</span></li>`; }).join('') + '</ul>' : '';
 }
 // Mapa "Onde assistir" (VOD): cobertura, plataformas e fila de conferência (functions/_vod.js).
+const VOD_MAX = 20; // listas mostram no máximo 20 filmes por vez
 let VOD_FILA = Promise.resolve(); // gravações da conferência, uma de cada vez
 let VOD_ABERTO = null; // quadro do mapa VOD aberto (sobrevive às atualizações da tela)
 async function drawVod() {
@@ -1120,7 +1123,7 @@ async function drawVod() {
     <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}" data-t="${esc(b.t || 'assinatura')}"${x.pre ? ' checked' : ''}> ${esc(b.s)}</label>`).join('')}
     <span class="vp vpo vadd">Outra: <input data-k="add" list="vodPlats" placeholder="digite para achar…" aria-label="Outra plataforma" autocomplete="off"><button type="button" class="vmais" data-a="mais">+ Adicionar outra</button></span></div>
     <div class="lbtns"><button type="button" data-a="salvar">Salvar onde achei</button><button type="button" data-a="nenhuma">Não achei em nenhuma</button></div>
-    <details class="vfora"><summary>🌍 Achei só fora do Brasil</summary><div class="vpl"><span class="vp vpo">País: <input data-k="pais" list="vodPaises" placeholder="ex.: EUA" autocomplete="off"></span><span class="vp vpo">Plataforma: <input data-k="fs" list="vodPlats" placeholder="ex.: Tubi" autocomplete="off"></span><span class="vp vpo">Link (opcional): <input data-k="fu" placeholder="https://…" autocomplete="off"></span></div>
+    <details class="vfora"><summary>🌍 Achei só fora do Brasil</summary><div class="vpl"><span class="vp vpo">País (opcional): <input data-k="pais" list="vodPaises" placeholder="ex.: EUA" autocomplete="off"></span><span class="vp vpo">Plataforma (opcional): <input data-k="fs" list="vodPlats" placeholder="ex.: Tubi" autocomplete="off"></span><span class="vp vpo">Link (opcional): <input data-k="fu" placeholder="https://…" autocomplete="off"></span></div>
     <p class="mnote">Fica só no registro interno (o site não mostra nem recomenda VPN). No Brasil, o filme fica como "não encontrado em nenhuma plataforma".</p>
     <div class="lbtns"><button type="button" data-a="fora">Salvar fora do Brasil</button></div></details></div>`;
   el.innerHTML = `<h2>Mapa de disponibilidade (VOD)</h2>
@@ -1158,10 +1161,11 @@ async function drawVod() {
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3><p class="msg">Achou algo errado? Desmarque a plataforma, acrescente outra e toque em <b>Salvar onde achei</b>. Se o filme saiu de todas, toque em <b>Não achei em nenhuma</b>.</p>` + (L.length ? L.map(mine).join('') : '<p class="msg">Nenhum filme aqui.</p>');
     } else if (f === 'ci18') { // 09/12/2026: rever os filmes com selo +18 e tirar o selo dos que estiverem errados
       const L = j.ci18 || [];
-      const box18 = (x) => `<div class="alc" data-ci="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b><span class="chip pend">🔞 +18</span>${x.f || x.at ? `<small>${esc([x.f === 'dono' ? 'marcado por você' : x.f ? 'fonte: ' + x.f : '', x.at ? dt(x.at) : ''].filter(Boolean).join(' · '))}</small>` : ''}</div>
+      const box18 = (x) => `<div class="alc" data-ci="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="v18s"><input type="checkbox" data-sel18 aria-label="Selecionar ${esc(x.t)}"></label><b>${esc(x.t)}</b><span class="chip pend">🔞 +18</span>${x.f || x.at ? `<small>${esc([x.f === 'dono' ? 'marcado por você' : x.f ? 'fonte: ' + x.f : '', x.at ? dt(x.at) : ''].filter(Boolean).join(' · '))}</small>` : ''}</div>
         <div class="vbusca"><a href="${ciGoogle(x.t)}" target="pcfbusca" rel="noopener">🔎 ${esc(x.t.replace(/\s*\((\d{4})\)\s*$/, ' $1'))} classificação indicativa</a></div>
         <div class="lbtns"><button type="button" data-ci18="N18">Não é +18 (tirar o selo)</button></div></div>`;
-      vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3><p class="msg">Estes filmes mostram o selo 🔞 no site. Se algum estiver errado, toque em <b>Não é +18</b>: o selo sai em 1 a 2 minutos.</p>` + (L.length ? L.map(box18).join('') : '<p class="msg">Nenhum filme marcado como +18.</p>');
+      vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3><p class="msg">Estes filmes mostram o selo 🔞 no site. Se algum estiver errado, toque em <b>Não é +18</b>: o selo sai em 1 a 2 minutos. Para vários de uma vez, marque os quadradinhos (ou escolha quantos selecionar) e tire o selo em conjunto.</p>`
+        + (L.length ? `<div class="v18bar"><span class="vp">Selecionar os primeiros <input type="number" id="v18n" min="1" max="${L.length}" value="${Math.min(20, L.length)}" inputmode="numeric" aria-label="Quantos selecionar"> <button type="button" id="v18qt">Selecionar</button></span><button type="button" id="v18all">Selecionar todos os visíveis</button><button type="button" id="v18none">Limpar seleção</button><button type="button" class="v18go" id="v18go" disabled>Tirar o selo dos selecionados (0)</button></div>` + L.map(box18).join('') : '<p class="msg">Nenhum filme marcado como +18.</p>');
     } else if (f === 'nao_confirmado' || f === 'fora') { // dá para conferir de novo daqui (inclusive registrar onde achou fora do Brasil)
       const L = (j.all || []).filter((x) => x.st === 'nao_confirmado' && (f !== 'fora' || x.ex)).map((x) => ({ ...x, br: [] }));
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3>` + (L.length ? L.map(mine).join('') : '<p class="msg">Nenhum filme aqui.</p>');
@@ -1171,9 +1175,39 @@ async function drawVod() {
     }
     // Listas longas: campo para achar o filme pelo nome
     const itens = vl.querySelectorAll('[data-titulo],[data-ci],li');
+    // 09/12/2026: no máximo 20 filmes por vez; o resto fica oculto até tocar em "Mostrar mais" (a busca acha em todos)
+    let lim = VOD_MAX;
+    const cap = () => { let k = 0; itens.forEach((it) => { it.hidden = k++ >= lim; }); const rest = itens.length - Math.min(lim, itens.length), mb = vl.querySelector('.vmore');
+      if (mb) { mb.hidden = rest <= 0; mb.textContent = `Mostrar mais ${Math.min(VOD_MAX, rest)} (faltam ${n(rest)})`; } };
+    if (itens.length > VOD_MAX) { const last = itens[itens.length - 1]; (last.closest('ul') || last).insertAdjacentHTML('afterend', '<button type="button" class="vmore"></button>');
+      vl.querySelector('.vmore').onclick = () => { lim += VOD_MAX; cap(); }; cap(); }
     if (itens.length > 8) { const h = vl.querySelector('.vlh'); h.insertAdjacentHTML('afterend', '<input type="search" class="vfind" placeholder="Achar filme pelo nome…" aria-label="Achar filme pelo nome" style="width:100%;max-width:420px;min-height:40px;margin:6px 0 10px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit">');
       const nr = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-      vl.querySelector('.vfind').oninput = (ev) => { const q = nr(ev.target.value.trim()); itens.forEach((it) => { it.hidden = !!q && !nr(it.textContent).includes(q); }); }; }
+      vl.querySelector('.vfind').oninput = (ev) => { const q = nr(ev.target.value.trim()); if (!q) { cap(); return; } const mb = vl.querySelector('.vmore'); if (mb) mb.hidden = true; itens.forEach((it) => { it.hidden = !nr(it.textContent).includes(q); }); }; }
+    if (f === 'ci18') { // seleção em conjunto para tirar o selo +18
+      const go = vl.querySelector('#v18go'), boxes = () => [...vl.querySelectorAll('input[data-sel18]')];
+      const conta = () => { const k = boxes().filter((i) => i.checked).length; if (go) { go.disabled = !k; go.textContent = `Tirar o selo dos selecionados (${k})`; delete go.dataset.sure; } };
+      vl.onchange = (ev) => { if (ev.target.matches('input[data-sel18]')) conta(); };
+      if (go) {
+        vl.querySelector('#v18all').onclick = () => { boxes().forEach((i) => { if (!i.closest('[data-ci]').hidden) i.checked = true; }); conta(); };
+        vl.querySelector('#v18none').onclick = () => { boxes().forEach((i) => { i.checked = false; }); conta(); };
+        vl.querySelector('#v18qt').onclick = () => { const q = Math.max(1, Math.min(boxes().length, parseInt(vl.querySelector('#v18n').value, 10) || 0)); boxes().forEach((i, k) => { i.checked = k < q; });
+          if (q > lim) { lim = Math.ceil(q / VOD_MAX) * VOD_MAX; cap(); } conta(); };
+        go.onclick = () => {
+          const sel = boxes().filter((i) => i.checked).map((i) => i.closest('[data-ci]')); if (!sel.length) return;
+          if (!go.dataset.sure) { go.dataset.sure = '1'; go.textContent = `Toque de novo para tirar o selo de ${sel.length} ${sel.length === 1 ? 'filme' : 'filmes'}`; return; }
+          const itensN = sel.map((b) => ({ t: b.dataset.ci, c: 'N18' })), antes = sel.map((b) => b.innerHTML);
+          sel.forEach((b) => { b.innerHTML = `<b>${esc(b.dataset.ci)}</b> <span class="chip soon">gravando…</span>`; });
+          go.disabled = true; go.textContent = 'Gravando…';
+          VOD_FILA = VOD_FILA.then(async () => {
+            const r = await fetch('/api/admin/classind', { method: 'POST', headers: H, body: JSON.stringify({ itens: itensN }) }).then((x) => x.json()).catch(() => ({}));
+            if (!r.ok) { toast('Não gravou: ' + (r.error === 'github' ? 'falta o GITHUB_TOKEN' : r.error || 'tente de novo')); sel.forEach((b, k) => { b.innerHTML = antes[k]; }); conta(); return; }
+            sel.forEach((b) => { b.innerHTML = `<b>${esc(b.dataset.ci)}</b> <span class="chip ok">gravado</span> <small class="msg">não é +18 (o selo sai do site em 1 a 2 minutos)</small>`; });
+            toast(`Selo +18 retirado de ${sel.length} ${sel.length === 1 ? 'filme' : 'filmes'}.`); conta();
+          });
+        };
+      }
+    }
     if (rolar) vl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   el.querySelector('.vodt').onclick = (e) => { const b = e.target.closest('button[data-f]'); if (b) abrir(b, true); };
@@ -1196,8 +1230,7 @@ async function drawVod() {
     let fora = [];
     if (btn.dataset.a === 'fora') {
       const v = (k) => box.querySelector(`input[data-k="${k}"]`).value.trim();
-      if (!v('pais') || !v('fs')) { toast('Preencha o país e a plataforma.'); return; }
-      fora = [{ pais: v('pais'), s: v('fs'), u: v('fu') }];
+      fora = [{ pais: v('pais'), s: v('fs'), u: v('fu') }]; // país e plataforma são opcionais
     }
     if (btn.dataset.a === 'mais') { // mais um campo "Outra" para o mesmo filme
       const novo = document.createElement('input'); Object.assign(novo, { placeholder: 'digite para achar…', autocomplete: 'off' });
@@ -1217,7 +1250,7 @@ async function drawVod() {
       if (!pl.length) { toast('Marque pelo menos uma plataforma, ou use "Não achei em nenhuma".'); return; }
     } else if (btn.dataset.a === 'nenhuma' && !btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Toque de novo para confirmar'; return; }
     // Não trava a tela: o filme entra numa fila e você já pode conferir o próximo (as gravações vão uma de cada vez)
-    const resumo = fora.length ? `🌍 fora do Brasil: ${esc(fora[0].pais)} (${esc(fora[0].s)})` : pl.length ? esc(pl.map((p) => p.s).join(', ')) : 'não encontrado em nenhuma plataforma';
+    const resumo = fora.length ? `🌍 fora do Brasil${fora[0].pais || fora[0].s ? ': ' + esc([fora[0].pais, fora[0].s].filter(Boolean).join(' · ')) : ''}` : pl.length ? esc(pl.map((p) => p.s).join(', ')) : 'não encontrado em nenhuma plataforma';
     const antes = box.innerHTML;
     box.innerHTML = `<b>${esc(titulo)}</b> <span class="chip soon">gravando…</span> <small class="msg">${resumo}</small>`;
     VOD_FILA = VOD_FILA.then(async () => {
