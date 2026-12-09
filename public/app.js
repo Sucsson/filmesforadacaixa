@@ -1427,7 +1427,7 @@ function cDraw() {
   const filmRow = (x, extra) => `<li><a href="${fhash(x.film)}">${esc(ctitle(x.film))}</a><small>${extra(x)}</small></li>`;
   cview.innerHTML = `<div class="chead">${out}</div><div class="chero"><h2>Comunidade PCF</h2><p>A experiência continua depois dos créditos.</p>`
     + (j.me.nick ? `<p class="cmeL">Você participa como <a href="${ahash(j.me.nick)}">@${esc(j.me.nick)}</a> · ${j.me.reviews} ${pl(j.me.reviews, 'resenha', 'resenhas')} · 🔥 ${j.me.hypes} HYPAR ${pl(j.me.hypes, 'recebido', 'recebidos')}</p>` : '') + '</div>'
-    + tabsHTML('res') + onboardHTML(j)
+    + tabsHTML('res') + '<div id="cDes"></div>' + onboardHTML(j)
     + (canWrite(j) ? `<section class="cbox cwrite"><h3>✍️ Escreva sua resenha</h3><p class="cnote">Escolha um filme do catálogo e conte o que ele despertou em você: interpretações, sensações, cenas marcantes. Mínimo de ${j.cfg.REVIEW_MIN || 80} caracteres.</p>${editorHTML('review', { pick: true, ph: 'Comece sua resenha aqui…' })}${filmList()}</section>` : '')
     + (j.relevant.length ? `<section class="cbox"><h3>🔥 Resenhas em destaque</h3>${SPOILER_NOTE}${j.relevant.map((p) => postHTML(p, { film: true, cut: true })).join('')}</section>` : '')
     + `<section class="cbox"><h3>Resenhas recentes</h3>${j.recent.length ? SPOILER_NOTE + j.recent.map((p) => postHTML(p, { film: true, cut: true })).join('') : '<p class="cwait">Ainda não há resenhas. A primeira pode ser a sua!</p>'}</section>`
@@ -1438,7 +1438,53 @@ function cDraw() {
     + '</div>'
     + (j.topics && j.topics.length ? `<section class="cbox"><h3>💬 Em discussão agora</h3><ul class="ctops">${j.topics.slice(0, 3).map((t) => topicRow(t)).join('')}</ul><a class="cbt" href="${dhash()}">Ver todas as discussões ›</a></section>` : '')
     + rulesHTML(j.rules);
+  drawDesafio();
 }
+// 🎬 Desafio do mês (09/12/2026): 3 filmes, quiz de 5 perguntas por filme (+1 crédito por acerto, −1 por erro).
+let DES = null;
+async function drawDesafio() {
+  const el = $('cDes'); if (!el) return;
+  let j = null; try { j = await api('/api/desafio').then((r) => (r.ok ? r.json() : null)); } catch (e) {}
+  if (!j || !j.desafio || !$('cDes')) { el.innerHTML = ''; return; }
+  DES = j; const d = j.desafio, fim = new Date(d.fim).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  const tile = (f) => { const r = j.feitos[f];
+    return `<li class="dsf"><a class="dsn" href="${fhash(f)}">${esc(ctitle(f))}</a>${r ? `<span class="dsr">✅ ${r.acertos}/${r.acertos + r.erros} · ${r.creditos >= 0 ? '+' : '−'}${Math.abs(r.creditos)} ${pl(Math.abs(r.creditos), 'crédito', 'créditos')}</span><a class="dsb ghost" href="${fhash(f)}">✍️ Resenha vale 2</a>`
+      : j.participando ? `<button type="button" class="dsb" data-quiz="${esc(f)}">Fazer o quiz</button>` : ''}</li>`; };
+  el.innerHTML = `<section class="cbox desf"><div class="dsh"><span class="dsk">🎬 Desafio do mês · até ${fim}</span><h3>${esc(d.titulo)}</h3>
+    <p class="cnote">Assista aos 3 filmes e responda o quiz de cada um quando quiser: <b>+${j.regras.hit} crédito por acerto, −${j.regras.miss} por erro</b>. Resenha de filme do desafio vale <b>crédito dobrado</b>.</p></div>
+    <ol class="dsl">${d.filmes.map(tile).join('')}</ol>
+    ${j.participando ? '' : '<button type="button" class="ok dsgo" id="desIn">🍿 Quero participar: vou assistir aos 3 filmes</button>'}
+    ${j.placar.length ? `<div class="dsp"><b>🏆 Placar</b><ol>${j.placar.map((x) => `<li><a href="${ahash(x.nick)}">@${esc(x.nick)}</a> <small>${x.pontos} ${pl(Math.abs(x.pontos), 'ponto', 'pontos')}</small></li>`).join('')}</ol>${j.meu ? `<p class="cnote">Você: ${j.meu.pos}º lugar · ${j.meu.pontos} ${pl(Math.abs(j.meu.pontos), 'ponto', 'pontos')}</p>` : ''}</div>` : ''}
+    <p class="cnote dsps">🏆 Em breve, os pontos poderão ser trocados por prêmios.</p></section>`;
+  const b = $('desIn'); if (b) b.onclick = async () => { b.disabled = true; const r = await api('/api/desafio', { method: 'POST', body: JSON.stringify({ acao: 'participar' }) }).catch(() => null); if (r && r.ok) drawDesafio(); else { b.disabled = false; b.textContent = 'Não deu certo agora. Tente de novo.'; } };
+  el.querySelectorAll('[data-quiz]').forEach((x) => { x.onclick = () => abrirQuiz(x.dataset.quiz); });
+}
+function abrirQuiz(film) {
+  const P = (DES && DES.desafio.perguntas[film]) || []; if (!P.length) return;
+  const dq = $('dQuiz'), body = $('qzBody'), R = []; let i = 0;
+  const passo = () => {
+    if (i < P.length) {
+      const p = P[i];
+      body.innerHTML = `<p class="qzk">${esc(ctitle(film))} · pergunta ${i + 1} de ${P.length}</p><h4 class="qzq">${esc(p.q)}</h4><div class="qzo">${p.o.map((o, k) => `<button type="button" data-k="${k}">${esc(o)}</button>`).join('')}</div><p class="cnote">Responde uma vez só. Acerto +1 crédito, erro −1.</p>`;
+      body.querySelectorAll('[data-k]').forEach((bt) => { bt.onclick = () => { R[i] = Number(bt.dataset.k); i++; passo(); }; });
+      return;
+    }
+    body.innerHTML = '<p class="msg">Corrigindo…</p>';
+    api('/api/desafio', { method: 'POST', body: JSON.stringify({ acao: 'quiz', film, respostas: R }) }).then(async (r) => {
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { body.innerHTML = `<p class="msg">${esc(j.msg || 'Não consegui corrigir agora. Tente de novo.')}</p>`; return; }
+      body.innerHTML = `<h4 class="qzq">${j.acertos} de ${P.length} ${j.acertos >= 4 ? '🎉' : j.acertos >= 2 ? '👏' : '🍿'}</h4>
+        <p class="qzres">${j.creditos >= 0 ? '+' : '−'}${Math.abs(j.creditos)} ${pl(Math.abs(j.creditos), 'crédito', 'créditos')} · saldo ${j.saldo}</p>
+        <ol class="qzg">${P.map((p, k) => `<li class="${j.gabarito[k].ok ? 'qok' : 'qno'}">${j.gabarito[k].ok ? '✅' : '❌'} ${esc(p.q)}<small>${esc(p.o[j.gabarito[k].c])}</small></li>`).join('')}</ol>
+        <div class="qzc"><a class="ok" href="${fhash(film)}" >✍️ Escrever resenha (vale 2 créditos)</a><a class="ghost" href="${dhash(film)}">💬 Abrir uma discussão</a></div>`;
+      body.querySelectorAll('.qzc a').forEach((a) => { a.onclick = () => dq.close(); });
+      if (CH) { CH.chat = j.saldo; }
+      drawDesafio();
+    }).catch(() => { body.innerHTML = '<p class="msg">Sem conexão agora. Tente de novo.</p>'; });
+  };
+  passo(); openD(dq);
+}
+
 async function cSend(body) { const r = await api('/api/comunidade', { method: 'POST', body: JSON.stringify(body) }); return { r, j: await r.json().catch(() => ({})) }; }
 const findPost = (id, j = CM || {}) => { const all = [j.topic, ...(j.answers || []), ...(j.reviews || []), ...(j.reviews || []).flatMap((r) => r.answers || []), ...(j.recent || []), ...(j.relevant || [])].filter(Boolean); return all.find((p) => p.id === id); };
 // Os mesmos controles (HYPAR, responder, editar, excluir, denunciar, publicar) valem na página da comunidade e no painel

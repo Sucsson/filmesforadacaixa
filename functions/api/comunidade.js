@@ -108,7 +108,7 @@ export const onRequestGet = async ({ request, env }) => {
     const [all, hy, led] = await Promise.all([
       db(env, `posts?status=eq.ok&created_at=gte.${since}&select=${COLS}&order=created_at.desc&limit=3000`),
       db(env, `hypes?created_at=gte.${since}&select=post_id,email,created_at&limit=10000`),
-      db(env, `credit_ledger?created_at=gte.${mesInicio()}&kind=in.(${RANK_KINDS.join(',')})&delta=gt.0&select=email,delta,kind,created_at&limit=20000`).catch(() => []),
+      db(env, `credit_ledger?created_at=gte.${mesInicio()}&kind=in.(${RANK_KINDS.join(',')})&select=email,delta,kind,created_at&limit=20000`).catch(() => []),
     ]);
     const posts = (all || []).filter((p) => !banned.has(p.email));
     const ids = new Set(posts.map((p) => p.id));

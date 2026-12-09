@@ -122,17 +122,17 @@ export function relevant(posts, now = Date.now()) {
 // Ranking da comunidade (09/12/2026): quem mais "trabalha" na comunidade no mês. Conta só créditos ganhos com atividades
 // (resenha, discussão movimentada, amigo indicado, reconhecimento). Créditos comprados, presente de assinante, bônus do
 // Anual, cortesias e devoluções NÃO entram.
-export const RANK_KINDS = ['resenha', 'discussao', 'indicacao', 'hypar'];
+export const RANK_KINDS = ['resenha', 'discussao', 'indicacao', 'hypar', 'quiz']; // quiz conta o saldo (acertos - erros)
 export function mesInicio(now = Date.now()) { const d = new Date(now - 3 * 3600e3); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1, 3)).toISOString(); }
 export function workRank(ledger, nicks, banned = new Set()) {
   const A = new Map();
   for (const l of ledger || []) {
-    if (!RANK_KINDS.includes(l.kind) || !(l.delta > 0) || banned.has(l.email) || !nicks[l.email]) continue;
+    if (!RANK_KINDS.includes(l.kind) || !(l.delta > 0 || l.kind === 'quiz') || banned.has(l.email) || !nicks[l.email]) continue;
     const a = A.get(l.email) || { nick: nicks[l.email], credits: 0, acts: 0, last: '' };
-    a.credits += l.delta; a.acts++; if (String(l.created_at) > a.last) a.last = String(l.created_at);
+    a.credits += l.delta; if (l.delta > 0) a.acts++; if (String(l.created_at) > a.last) a.last = String(l.created_at);
     A.set(l.email, a);
   }
-  const ok = [...A.values()].sort((x, y) => y.credits - x.credits || y.acts - x.acts || (x.last < y.last ? -1 : 1))
+  const ok = [...A.values()].filter((a) => a.credits > 0).sort((x, y) => y.credits - x.credits || y.acts - x.acts || (x.last < y.last ? -1 : 1))
     .map(({ nick, credits, acts }) => ({ nick, credits, acts }));
   return ok.length >= CFG.RANK_MIN ? ok.slice(0, 10) : null;
 }

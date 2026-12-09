@@ -312,3 +312,12 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 
 ### Painel › Uso e produto: Comunidade e Cortesias no alto (09/12/2026)
 - Ordem: Uso geral, Comunidade, Cortesias, Sorteador, Experiência grátis, Catálogo. No computador (≥1000px) os quadros vão para a coluna mais curta (`empilhar()`, 2 colunas; 3 a partir de 1700px), sem buracos. Testes: tests/uso-layout.test.mjs.
+
+### Desafio do mês (quiz) — 09/12/2026
+- Pedido do André: 3 filmes por mês; assinante toca em "Quero participar" (compromisso de ver os 3) e faz o quiz de cada filme quando quiser, em 30 dias. 5 perguntas por filme (15 no total), uma tentativa: +1 crédito por acerto, −1 por erro (saldo nunca negativo). Placar = acertos − erros; pontos depois trocados por prêmios (ainda não definidos).
+- Resenhas: +1 crédito por resenha publicada (uma por filme, após 24 h); resenha de filme do desafio escrita durante o desafio: +2. O bônus da 1ª resenha (+3) continua.
+- Ranking do mês passou a contar o quiz (saldo acertos − erros, kind 'quiz').
+- Banco: supabase/etapa17.sql (desafios, desafio_part, desafio_resp, rpc desafio_quiz) com o desafio de Natal pronto como RASCUNHO: Rare Exports, O Estranho Mundo de Jack, Brazil (15 perguntas revisáveis).
+- Painel › Comunidade: editor (3 filmes, 5 perguntas cada, "✨ Gerar perguntas com IA", Salvar, "🚀 Lançar agora (30 dias)", Encerrar, placar). André lança quando tiver público.
+- Site: quadro "🎬 Desafio do mês" no topo da Comunidade + janela do quiz (uma pergunta por vez, gabarito no fim, convite para resenha/discussão). Regras do quiz aparecem na carteira só com desafio no ar.
+- Arquivos: functions/_desafio.js, functions/api/desafio.js, functions/api/admin/desafio.js. Testes: tests/desafio.test.mjs.
