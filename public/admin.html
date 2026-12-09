@@ -1521,7 +1521,9 @@ function abrir(id, rolar = true) {
   aplicar();
   const tb = TABS.find((b) => b.dataset.m === m); if (tb) tb.scrollIntoView({ block: 'nearest', inline: 'nearest' }); a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (rolar) scrollTo({ top: 0, behavior: 'smooth' });
-  history.replaceState(null, '', '#' + id);
+  // endereço sem #seção: assim o Enter na barra de endereço recarrega o Painel (com # o navegador só pula para a âncora e não recarrega).
+  // A seção volta pela memória do navegador (pcf:painel:ult); links /admin.html#secao continuam funcionando.
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   return true;
 }
 // mostra só a seção escolhida (chamada também depois de cada carregamento dos números)
