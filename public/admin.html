@@ -79,6 +79,7 @@ button{min-height:42px;padding:0 18px;border-radius:999px;border:0;background:li
 button:hover{filter:brightness(1.05)}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.gact{display:flex;gap:6px;flex-wrap:wrap}.gact .sec2{padding:6px 10px;font-size:13px}.gact .gdel{background:none;color:#ff9b9b;border:1px solid rgba(255,138,138,.6);box-shadow:none}
 .e{flex:1 1 220px;min-width:0;word-break:break-all}.e small{display:block;color:var(--mute);font-size:12.5px;word-break:normal}
 .chip{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--cond);letter-spacing:1.3px;text-transform:uppercase;padding:0;background:none!important;white-space:nowrap;cursor:default;user-select:none}
 .vpl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.vp{display:inline-flex;align-items:center;gap:6px;font-size:13px}.vodt button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;color:inherit;font:inherit;cursor:pointer;min-height:0}.vodt button:hover{border-color:var(--gold2)}.vodt button[aria-pressed=true]{border-color:var(--gold2);box-shadow:0 0 0 2px color-mix(in oklab,var(--gold2) 35%,transparent)}.vplat{margin:8px 0}.vplat summary{cursor:pointer;font-size:13px;color:var(--soft)}.secd{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}.secd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.secd>summary::-webkit-details-marker{display:none}.secd>summary::before{content:'▸';color:var(--gold2);font-size:14px}.secd[open]>summary::before{content:'▾'}.secd>summary h2{margin:6px 0}.secd>summary::after{content:'toque para abrir';font-size:11px;color:var(--soft)}.secd[open]>summary::after{content:'toque para fechar'}.vlh{font-size:14px;margin:12px 0 6px}.vbusca{font-size:12px;color:var(--soft)}.vbusca a{color:var(--gold2)}
@@ -1483,7 +1484,7 @@ async function load(openGift = false) {
   <label for="mt">Motivo</label><select id="mt"><option value="Sorteio ou promoção">Sorteio ou promoção</option><option value="Parceria ou divulgação">Parceria ou divulgação</option><option value="Problema de pagamento">Problema de pagamento</option><option value="Compensação por falha">Compensação por falha</option><option value="Presente">Presente</option><option value="Teste">Teste</option><option value="Outro">Outro</option></select>
   <label for="nt">Detalhe (opcional)</label><input id="nt" placeholder="Ex.: sorteio do Instagram de dezembro">
   <button id="go">Dar cortesia</button>
-  ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p><div id="giftLog"></div></div>
+  ${gifts.length ? '<h2 style="margin-top:14px">Cortesias ativas</h2><ul>' + gifts.map((x) => `<li><div class="e">${esc(x.email)}<small>até ${new Date(x.until).toLocaleDateString('pt-BR')}${x.note ? ' · ' + esc(x.note) : ''}</small></div><span class="chip ok">Ativa</span><span class="gact"><button type="button" class="sec2" data-gedit="${esc(x.email)}" data-guntil="${esc(String(x.until).slice(0, 10))}">✏️ Editar</button><button type="button" class="sec2 gdel" data-gdel="${esc(x.email)}">⛔ Retirar acesso</button></span></li>`).join('') + '</ul>' : ''}<p class="msg" id="gm">${openGift ? 'Cortesia liberada!' : ''}</p><div id="giftLog"></div></div>
   <div class="card"><h2>💬 Dar créditos do chat</h2><p class="msg">Para compensar uma falha ou presentear alguém.</p>
   <label for="cge">E-mail</label><input id="cge" type="email" placeholder="cliente@email.com">
   <label for="cgq">Quantidade</label><input id="cgq" type="number" min="1" max="100" value="5">
@@ -1497,12 +1498,25 @@ async function load(openGift = false) {
     const r = await fetch('/api/admin/chatgift', { method: 'POST', headers: H, body: JSON.stringify({ email: document.getElementById('cge').value, qty: document.getElementById('cgq').value }) });
     const j = await r.json().catch(() => ({})); m.textContent = j.ok ? 'Feito! Saldo de créditos agora: ' + j.balance + '.' : 'Erro: ' + (j.error || r.status);
   };
+  // Cortesias ativas: ✏️ Editar (preenche o formulário com a data atual para trocar) e ⛔ Retirar acesso (acaba agora).
+  document.querySelectorAll('[data-gedit]').forEach((b) => b.onclick = () => {
+    document.getElementById('em').value = b.dataset.gedit; document.getElementById('ut').value = b.dataset.guntil;
+    document.getElementById('go').textContent = 'Salvar nova data'; document.getElementById('gm').textContent = 'Editando a cortesia de ' + b.dataset.gedit + ': troque a data (e o motivo, se quiser) e toque em Salvar nova data.';
+    document.getElementById('em').scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('ut').focus({ preventScroll: true });
+  });
+  document.querySelectorAll('[data-gdel]').forEach((b) => b.onclick = async () => {
+    const e = b.dataset.gdel, gm = document.getElementById('gm');
+    if (!confirm('Retirar agora o acesso de ' + e + '? A cortesia acaba na hora e a conta volta a ser grátis.')) return;
+    b.disabled = true; gm.textContent = 'Retirando…';
+    const r = await fetch('/api/admin/subs', { method: 'POST', headers: H, body: JSON.stringify({ email: e, retirar: true }) });
+    const j = await r.json().catch(() => ({})); gm.textContent = j.ok ? 'Acesso de ' + e + ' retirado. A conta agora é grátis.' : 'Erro: ' + (j.error || r.status); b.disabled = false; if (j.ok) setTimeout(() => load(true), 600);
+  });
   document.getElementById('go').onclick = async () => {
     const gm = document.getElementById('gm');
     const mt = document.getElementById('mt').value, nt = document.getElementById('nt').value.trim();
     const body = { email: document.getElementById('em').value, until: document.getElementById('ut').value + 'T23:59:00-03:00', reason: nt ? mt + ' · ' + nt : mt };
     const r = await fetch('/api/admin/subs', { method: 'POST', headers: H, body: JSON.stringify(body) });
-    const j = await r.json(); gm.textContent = j.ok ? 'Cortesia liberada!' : 'Erro: ' + (j.error || r.status); if (j.ok) setTimeout(() => load(true), 600);
+    const j = await r.json(); gm.textContent = j.ok ? (document.getElementById('go').textContent === 'Salvar nova data' ? 'Cortesia atualizada!' : 'Cortesia liberada!') : 'Erro: ' + (j.error || r.status); if (j.ok) setTimeout(() => load(true), 600);
   };
 }
 load();
