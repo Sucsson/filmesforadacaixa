@@ -33,21 +33,19 @@ alter table public.chat_messages add column if not exists conv text;
 create index if not exists chat_messages_conv_idx on public.chat_messages (email, conv);
 
 -- Situação das indicações de uma pessoa (mesma conta que use_free_pick faz).
--- legacy: indicações de boas-vindas já usadas no sistema antigo contam dentro das 3.
+-- As 3 contam só a partir da regra nova (decisão do André, 08/12/2026): boas-vindas usadas no sistema antigo NÃO entram na conta.
 create or replace function public.free_pick_status(p_email text)
 returns jsonb language plpgsql stable as $$
-declare e text := lower(p_email); legacy int := 0; n_tr int; n_ch int; tot int; tr_title text; paid int; chc int;
+declare e text := lower(p_email); n_tr int; n_ch int; tot int; tr_title text; paid int; chc int;
 begin
-  select greatest(0, least(3, 3 - welcome_left)) into legacy from public.free_spins where email = e;
-  legacy := coalesce(legacy, 0);
   select count(*) filter (where source = 'trilha'), count(*) filter (where source = 'chat'),
          max(title) filter (where source = 'trilha')
     into n_tr, n_ch, tr_title from public.free_picks where email = e;
-  tot := greatest(0, 3 - legacy - n_tr - n_ch);
+  tot := greatest(0, 3 - n_tr - n_ch);
   select coalesce(max(balance), 0) into paid from public.credits where email = e;
   select coalesce(max(balance), 0) into chc from public.chat_credits where email = e;
   return jsonb_build_object(
-    'used', least(3, legacy + n_tr + n_ch), 'left', tot,
+    'used', least(3, n_tr + n_ch), 'left', tot,
     'trilha_done', n_tr > 0, 'trilha_title', tr_title,
     'trilha_left', case when n_tr = 0 and tot > 0 then 1 else 0 end,
     'chat_left', greatest(0, least(2 - n_ch, tot - case when n_tr > 0 then 0 else 1 end)),

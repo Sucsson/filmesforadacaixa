@@ -10,7 +10,7 @@ const match = (row, f) => f.every(([k, op, v]) => op === 'eq' ? String(row[k]) =
 const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
 // --- imitação de free_pick_status / use_free_pick
 function status(e) {
-  const fs = T.free_spins.find((r) => r.email === e); const legacy = fs ? Math.max(0, Math.min(3, 3 - fs.welcome_left)) : 0;
+  const legacy = 0; // boas-vindas antigas não contam (etapa15.sql)
   const mine = T.free_picks.filter((r) => r.email === e), ntr = mine.filter((r) => r.source === 'trilha').length, nch = mine.filter((r) => r.source === 'chat').length;
   const tot = Math.max(0, 3 - legacy - ntr - nch);
   return { used: Math.min(3, legacy + ntr + nch), left: tot, trilha_done: ntr > 0, trilha_title: (mine.find((r) => r.source === 'trilha') || {}).title || null,

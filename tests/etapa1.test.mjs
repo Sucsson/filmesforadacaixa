@@ -12,7 +12,7 @@ const match = (row, f) => f.every(([k, op, v]) => op === 'eq' ? String(row[k]) =
 const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
 // --- imitação de free_pick_status / use_free_pick
 function status(e) {
-  const fs = T.free_spins.find((r) => r.email === e); const legacy = fs ? Math.max(0, Math.min(3, 3 - fs.welcome_left)) : 0;
+  const legacy = 0; // boas-vindas antigas não contam (etapa15.sql)
   const mine = T.free_picks.filter((r) => r.email === e), ntr = mine.filter((r) => r.source === 'trilha').length, nch = mine.filter((r) => r.source === 'chat').length;
   const tot = Math.max(0, 3 - legacy - ntr - nch);
   return { used: Math.min(3, legacy + ntr + nch), left: tot, trilha_done: ntr > 0, trilha_title: (mine.find((r) => r.source === 'trilha') || {}).title || null,
@@ -112,7 +112,9 @@ ok(r.s === 200, 'mesmo sem indicações, dá para tirar dúvida sobre o filme j�
 // 4. Cotas e saldos antigos
 T.free_spins.push({ email: 'bia@ex.com', welcome_left: 0 }); T.credits.push({ email: 'bia@ex.com', balance: 1 });
 r = await call(me, null, 'tB', 'GET');
-ok(r.j.picks.left === 0 && r.j.picks.paid === 1, 'quem já usou as 3 de boas-vindas antigas não ganha mais 3; indicação comprada aparece');
+ok(r.j.picks.left === 3 && r.j.picks.paid === 1, 'quem já usou as 3 de boas-vindas antigas ganha as 3 novas (conta só a regra nova); indicação comprada aparece');
+for (const c of ['x1', 'x2', 'x3']) T.free_picks.push({ email: 'bia@ex.com', source: 'chat', title: 'Antes', conv_id: 'convbia' + c, created_at: new Date().toISOString() });
+r = await call(me, null, 'tB', 'GET'); ok(r.j.picks.left === 0, 'depois das 3 novas, acabou');
 AI = [`Este.\nFILMES: ${idx(FILM)}`];
 r = await call(chat, { ...U('quero'), conv: 'convbia00001' }, 'tB');
 ok(r.s === 200 && r.j.picked && T.credits[0].balance === 0, 'indicação comprada antes continua valendo no chat');
