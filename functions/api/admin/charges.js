@@ -41,17 +41,24 @@ export const onRequestGet = async ({ request, env }) => {
   };
 
   // 1) Pagamentos recentes da conta que são de assinatura (exclui Pix avulso).
-  try {
-    const begin = new Date(Date.now() - 400 * 864e5).toISOString();
-    for (const conta of env.MP_ACCESS_TOKEN_ANTIGO ? [undefined, 'antiga'] : [undefined]) // na migração, as duas contas
-    for (let offset = 0; offset < 1000; offset += 100) {
-      const r = await mp(env, `/v1/payments/search?sort=date_created&criteria=desc&range=date_created&begin_date=${encodeURIComponent(begin)}&end_date=NOW&limit=100&offset=${offset}`, { conta });
-      const res = (r && r.results) || [];
-      res.forEach((p) => keep(p));
-      res.filter((p) => p.payment_method_id !== 'pix' && isSubPayment(p)).forEach((p) => add(p));
-      if (res.length < 100) break;
-    }
-  } catch (e) { errors.push('payments/search: ' + e.message); }
+  // Na migração, as duas contas são consultadas AO MESMO TEMPO (antes uma depois da outra: o ↻ Atualizar ficava lento).
+  const begin = new Date(Date.now() - 400 * 864e5).toISOString();
+  const porConta = await Promise.all((env.MP_ACCESS_TOKEN_ANTIGO ? [undefined, 'antiga'] : [undefined]).map(async (conta) => {
+    const lista = [];
+    try {
+      for (let offset = 0; offset < 1000; offset += 100) {
+        const r = await mp(env, `/v1/payments/search?sort=date_created&criteria=desc&range=date_created&begin_date=${encodeURIComponent(begin)}&end_date=NOW&limit=100&offset=${offset}`, { conta });
+        const res = (r && r.results) || [];
+        lista.push(...res);
+        if (res.length < 100) break;
+      }
+    } catch (e) { errors.push('payments/search' + (conta ? ' (' + conta + ')' : '') + ': ' + e.message); }
+    return lista;
+  }));
+  for (const res of porConta) {
+    res.forEach((p) => keep(p));
+    res.filter((p) => p.payment_method_id !== 'pix' && isSubPayment(p)).forEach((p) => add(p));
+  }
 
   // 2) Reforço: cobranças de cada assinatura.
   await Promise.all(Object.entries(byPre).map(async ([pre, email]) => {

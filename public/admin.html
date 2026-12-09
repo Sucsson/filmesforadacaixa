@@ -37,6 +37,7 @@ main{padding:26px clamp(16px,3vw,40px) 40vh;max-width:1500px;width:100%}
 .top p{margin:4px 0 0;color:var(--soft);font-size:13.5px}
 .top .acts{display:flex;gap:8px}
 .btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13.5px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.65;cursor:progress}
 .btn:hover{border-color:var(--gold)}
 @media(max-width:999px){
  .shell{grid-template-columns:minmax(0,1fr)}
@@ -1617,7 +1618,11 @@ async function load(openGift = false) {
 load();
 
 // menu: destaca a seção visível e o botão Atualizar recarrega os números
-document.getElementById('reload').onclick = () => load();
+document.getElementById('reload').onclick = async (ev) => {
+  const b = ev.currentTarget; if (b.disabled) return;
+  b.disabled = true; const t = b.textContent; b.textContent = '⏳ Atualizando…';
+  try { await load(); } finally { b.disabled = false; b.textContent = t; }
+};
 // Atalho do topo: leva ao formulário "Adicionar um filme ao catálogo" (seção Sugestões).
 // Guias temáticas (08/12/2026): módulo no topo, seções do módulo como sub-guias; mostra uma seção por vez, na largura toda.
 const NAV = document.getElementById('nav'), TABS = [...NAV.querySelectorAll('.ng')], GRUPOS = [...NAV.querySelectorAll('.subs')], navA = [...NAV.querySelectorAll('.subs a')];
