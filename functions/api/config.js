@@ -4,7 +4,8 @@ import { REWARDS } from '../_creditos.js';
 // chat: se o chat com IA está ligado (existe a chave ANTHROPIC_API_KEY no Cloudflare).
 // google: se o login com Google está ligado no Supabase (Authentication > Providers > Google). O botão só aparece
 //   quando estiver ligado, e o site ainda o esconde em navegadores de apps (Instagram etc.), onde o Google bloqueia.
-// seller: identificação do vendedor exigida para comércio eletrônico (variáveis SELLER_NAME, SELLER_DOC, SELLER_ADDRESS).
+// Identificação do vendedor (SELLER_NAME, SELLER_DOC, SELLER_ADDRESS): fora do ar a pedido do André (08/12/2026) até o MEI/endereço comercial;
+// as variáveis continuam no Cloudflare. Para voltar: devolver o campo seller aqui e o bloco/script em termos.html (ver docs/PLANO.md).
 let GCACHE = { at: 0, on: false };
 async function googleOn(env) {
   if (Date.now() - GCACHE.at < 5 * 60e3) return GCACHE.on;
@@ -25,5 +26,4 @@ export const onRequestGet = async ({ env }) => json({
   googleClientId: String(env.GOOGLE_CLIENT_ID || '').replace(/\s+/g, ''),
   // Recompensas públicas (a de HYPAR é sigilosa e não sai daqui).
   rewards: { gift: REWARDS.GIFT, firstReview: REWARDS.FIRST_REVIEW, referral: REWARDS.REFERRAL },
-  seller: { name: env.SELLER_NAME || 'André Simantob', doc: env.SELLER_DOC || '', address: env.SELLER_ADDRESS || '' },
 });
