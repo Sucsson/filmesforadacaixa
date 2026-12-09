@@ -23,6 +23,7 @@ globalThis.fetch = async (url, init = {}) => {
     return J({}, 404);
   }
   if (u.host === 'api.resend.com') return J({ id: 'm' });
+  if (u.host === 'quebrado.test') throw new Error('rede caiu');
   throw new Error('fetch não simulado: ' + url);
 };
 const lib = await import(R + '/_lib.js'), cr = await import(R + '/_creditos.js');
@@ -68,9 +69,14 @@ const cw = async (tok, e = env) => (await cart.onRequestGet({ request: req(null,
 let w = await cw('tS'); ok(w.packs && w.packs.length === 2 && w.packs[0].qty === 10, 'carteira do assinante mostra os 2 pacotes');
 w = await cw('tF'); ok(!w.packs || !w.packs.length, 'conta grátis não vê pacotes');
 w = await cw('tS', { ...env, CREDITOS_VENDA_DESLIGADA: '1' }); ok(!w.packs.length, 'venda pausada: pacotes somem da carteira');
+// erro inesperado no servidor: responde em JSON (nunca página de erro) e registra o motivo para o dono
+{ const ev = T.events.length; const e2 = { ...env, SUPABASE_URL: 'https://quebrado.test' };
+  const rq = await giros.onRequestPost({ request: req({ kind: 'chat', pacote: 'c10' }, 'tS'), env: e2 }).catch(() => null);
+  ok(rq && rq.headers.get('content-type').includes('application/json') && (await rq.json()).msg, 'erro inesperado: resposta continua em JSON, com mensagem legível'); }
+MP.fail = true;
 // textos
 const A = fs.readFileSync(P + '/app.js', 'utf8'), TM = fs.readFileSync(P + '/termos.html', 'utf8'), F = fs.readFileSync(R + '/_fdc.js', 'utf8');
-ok(/⚡ Quer agilizar\?/.test(A) && /buyCredits\(b\.dataset\.buy\)/.test(A) && /startPix\(\{ kind: 'chat', pacote \}/.test(A), 'carteira: seção "Quer agilizar?" com os pacotes e o Pix');
+ok(/⚡ Quer agilizar\?/.test(A) && /buyCredits\(okb\.dataset\.buy\)/.test(A) && /id="wBuyGo" hidden>Confirmar</.test(A) && /Gerar Pix de <b>/.test(A) && /startPix\(\{ kind: 'chat', pacote \}/.test(A), 'carteira: seção "Quer agilizar?": escolhe o pacote e confirma no botão para gerar o Pix');
 ok(/10 créditos por R\$ 9,90<\/b> ou <b>40 créditos por R\$ 19,90/.test(TM) && !/foi encerrada\. Quem já comprou/.test(TM), 'Termos: preços e regras da compra');
 ok(/10 créditos por R\$ 9,90 ou 40 créditos por R\$ 19,90/.test(F), 'chat sabe explicar a compra');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);
