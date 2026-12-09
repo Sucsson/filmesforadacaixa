@@ -141,6 +141,7 @@ main{max-width:none}
 @keyframes flash{0%{box-shadow:0 0 0 3px var(--gold),0 10px 30px rgba(0,0,0,.25)}100%{box-shadow:0 0 0 0 transparent,0 10px 30px rgba(0,0,0,.25)}}
 
 /* métricas */
+.mgrid.mcols{display:flex;align-items:flex-start;gap:16px}.mgrid.mcols>.mcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:16px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
 .fun td:nth-child(2){font-weight:700;color:var(--ink)}.fun .bar{display:block;height:6px;border-radius:3px;background:var(--gold);opacity:.7;margin-top:4px;min-width:2px}
 .fun td.lb{text-align:left;width:46%}.fun tr.sep td{border-top:2px solid var(--line);padding-top:12px}
@@ -843,18 +844,6 @@ async function drawUso() {
     ${serie.length > 1 ? barsD(serie) : ''}
     <p class="mnote"><b>Critério de atividade:</b> conta logada no site no dia. Abrir uma página sem login não conta. Frequência no período: ${nf(U.faixas.um)} com 1 dia, ${nf(U.faixas.doisATres)} com 2–3, ${nf(U.faixas.quatroASete)} com 4–7, ${nf(U.faixas.oitoMais)} com 8+. ${esc(U.sessao)}</p>
     <h3 style="margin:12px 0 4px;font-size:14px">Recursos mais usados (navegadores)</h3><table class="dt"><tr><th>Recurso</th><th>Navegadores</th><th>Dias de uso</th></tr>${U.recursos.map((r) => `<tr><td>${esc(r.nome)}</td><td>${nf(r.nav)}</td><td>${nf(r.navDias)}</td></tr>`).join('') || '<tr><td colspan="3">Nada no período.</td></tr>'}</table></div>
-  <div class="card"><h2>🎲 Sorteador</h2>${tot([[nf(S.usos), 'dias de uso'], [nf(S.pessoas), 'navegadores que usaram'], [nf(S.usosPorPessoa, 1), 'dias por navegador'], [pc(S.voltaram), 'voltaram depois do 1º'], [nf(S.assinantes) + ' / ' + nf(S.gratis), 'assinantes / grátis'], [pc(S.conversao), 'viraram assinantes']])}
-    <h3 style="margin:8px 0 4px;font-size:14px">Filmes mais sorteados</h3>${lst(S.maisSorteados, fl)}
-    <p class="mnote">${esc(S.nota)} Na conta grátis (prévias): ${pc(S.conversaoGratis)} de ${nf(S.gratisLigados)} já assinaram.</p></div>
-  <div class="card"><h2>🆓 Experiência gratuita</h2>${tot([[nf(G.consumidas), 'indicações grátis usadas no período'], [nf(G.porFonte.trilha) + ' / ' + nf(G.porFonte.chat), 'trilha / chat'], [nf(G.atingiramLimite), 'chegaram ao limite (3)'], [pc(G.voltaramDepois), 'voltaram depois do limite'], [pc(G.conversaoPosPaywall), 'assinaram depois do paywall'], [G.diasAteAssinar.mediana == null ? '—' : nf(G.diasAteAssinar.mediana, 1) + ' d', 'do cadastro à assinatura (mediana)']])}
-    <p class="mnote">${nf(G.atingiramNoPeriodo)} chegaram ao limite dentro do período. Média do cadastro à assinatura: ${G.diasAteAssinar.media == null ? '—' : nf(G.diasAteAssinar.media, 1) + ' dias'} (${nf(G.diasAteAssinar.pessoas)} pessoas). ${esc(G.nota)}</p></div>
-  <div class="card"><h2>🎬 Uso do catálogo</h2><div class="grid2" style="gap:10px">
-    <div><b>👁️ Mais visualizados (bastidores)</b>${lst(C.visualizados, fl)}</div><div><b>💾 Mais salvos</b>${lst(C.salvos, fl)}</div>
-    <div><b>👍 Mais bem avaliados</b>${lst(C.bons, fl)}</div><div><b>✍️ Mais resenhados</b>${lst(C.resenhados, fl)}</div>
-    <div><b>🔎 Mais pesquisados</b>${lst(C.pesquisas, (x) => `"${esc(x.termo)}" <small>· ${nf(x.n)}</small>`)}</div>
-    <div><b>▶ Cliques em "onde assistir"</b> <small>(${nf(C.disponibilidade.navegadores)} navegadores)</small>${lst(C.disponibilidade.filmes, fl)}</div></div>
-    <h3 style="margin:12px 0 4px;font-size:14px">Filtros usados (categorias, gêneros, países, décadas…)</h3>${Object.keys(C.filtros).length ? `<table class="dt"><tr><th>Filtro</th><th>Escolhas mais usadas</th></tr>${Object.entries(C.filtros).map(([g, v]) => `<tr><td>${esc(g)}</td><td style="text-align:left">${v.slice(0, 6).map((x) => esc(x.valor) + ' <small>(' + nf(x.n) + ')</small>').join(', ')}</td></tr>`).join('')}</table>` : '<p class="msg">Nenhum filtro usado no período.</p>'}
-    <p class="mnote">${esc(C.nota)}</p></div>
   <div class="card"><h2>💬 Comunidade: participação</h2>${tot([[nf(M.membros), 'membros'], [nf(M.ativos7), 'participaram em 7 dias'], [nf(M.ativos30), 'participaram em 30 dias'], [nf(M.leitores), 'contas que leram no período'], [nf(M.resenhas), 'resenhas'], [nf(M.comentarios + M.topicos), 'discussões e respostas'], [nf(M.hypar), 'HYPAR'], [nf(M.avaliacoes), 'avaliações 👍/👎 (navegadores)']])}
     <div class="grid2" style="gap:10px"><div><b>Filmes mais discutidos</b>${lst(M.filmes, (x) => `${esc(x.filme)} <small>· ${nf(x.resenhas)} res. · ${nf(x.outros)} outras · ${nf(x.pessoas)} pessoas</small>`)}</div>
     <div><b>Usuários mais ativos</b>${lst(M.maisAtivos, (x) => `${esc(x.apelido)} <small>· ${nf(x.pontos)} pts${x.assinante ? '' : ' · não assina mais'}</small>`)}</div></div>
@@ -869,9 +858,38 @@ async function drawUso() {
     ${K.porMotivo.length ? `<table class="dt"><tr><th>Motivo</th><th>Cortesias</th><th>Usadas</th><th>Converteram</th></tr>${K.porMotivo.map((m) => `<tr><td>${esc(m.motivo)}</td><td>${nf(m.n)}</td><td>${nf(m.usadas)}</td><td>${nf(m.converteram)}</td></tr>`).join('')}</table>` : ''}
     ${K.lista.length ? `<div style="overflow-x:auto"><table class="dt" style="min-width:520px"><tr><th>Pessoa</th><th>Concedida</th><th>Até</th><th>Dias de uso</th><th>Converteu</th></tr>${K.lista.map((c) => `<tr><td>${esc(c.email)}<br><small class="msg">${esc(c.motivo || 'sem motivo')}</small></td><td>${dd(c.concedida)}</td><td>${dd(c.ate)}${c.ativa ? '' : ' <small class="msg">(expirada)</small>'}</td><td>${nf(c.diasUso)}</td><td>${c.converteu ? '✅' : c.jaPagava ? 'já pagava' : '—'}</td></tr>`).join('')}</table></div>` : ''}
     <p class="mnote">${esc(K.nota)}</p></div>
+  <div class="card"><h2>🎲 Sorteador</h2>${tot([[nf(S.usos), 'dias de uso'], [nf(S.pessoas), 'navegadores que usaram'], [nf(S.usosPorPessoa, 1), 'dias por navegador'], [pc(S.voltaram), 'voltaram depois do 1º'], [nf(S.assinantes) + ' / ' + nf(S.gratis), 'assinantes / grátis'], [pc(S.conversao), 'viraram assinantes']])}
+    <h3 style="margin:8px 0 4px;font-size:14px">Filmes mais sorteados</h3>${lst(S.maisSorteados, fl)}
+    <p class="mnote">${esc(S.nota)} Na conta grátis (prévias): ${pc(S.conversaoGratis)} de ${nf(S.gratisLigados)} já assinaram.</p></div>
+  <div class="card"><h2>🆓 Experiência gratuita</h2>${tot([[nf(G.consumidas), 'indicações grátis usadas no período'], [nf(G.porFonte.trilha) + ' / ' + nf(G.porFonte.chat), 'trilha / chat'], [nf(G.atingiramLimite), 'chegaram ao limite (3)'], [pc(G.voltaramDepois), 'voltaram depois do limite'], [pc(G.conversaoPosPaywall), 'assinaram depois do paywall'], [G.diasAteAssinar.mediana == null ? '—' : nf(G.diasAteAssinar.mediana, 1) + ' d', 'do cadastro à assinatura (mediana)']])}
+    <p class="mnote">${nf(G.atingiramNoPeriodo)} chegaram ao limite dentro do período. Média do cadastro à assinatura: ${G.diasAteAssinar.media == null ? '—' : nf(G.diasAteAssinar.media, 1) + ' dias'} (${nf(G.diasAteAssinar.pessoas)} pessoas). ${esc(G.nota)}</p></div>
+  <div class="card"><h2>🎬 Uso do catálogo</h2><div class="grid2" style="gap:10px">
+    <div><b>👁️ Mais visualizados (bastidores)</b>${lst(C.visualizados, fl)}</div><div><b>💾 Mais salvos</b>${lst(C.salvos, fl)}</div>
+    <div><b>👍 Mais bem avaliados</b>${lst(C.bons, fl)}</div><div><b>✍️ Mais resenhados</b>${lst(C.resenhados, fl)}</div>
+    <div><b>🔎 Mais pesquisados</b>${lst(C.pesquisas, (x) => `"${esc(x.termo)}" <small>· ${nf(x.n)}</small>`)}</div>
+    <div><b>▶ Cliques em "onde assistir"</b> <small>(${nf(C.disponibilidade.navegadores)} navegadores)</small>${lst(C.disponibilidade.filmes, fl)}</div></div>
+    <h3 style="margin:12px 0 4px;font-size:14px">Filtros usados (categorias, gêneros, países, décadas…)</h3>${Object.keys(C.filtros).length ? `<table class="dt"><tr><th>Filtro</th><th>Escolhas mais usadas</th></tr>${Object.entries(C.filtros).map(([g, v]) => `<tr><td>${esc(g)}</td><td style="text-align:left">${v.slice(0, 6).map((x) => esc(x.valor) + ' <small>(' + nf(x.n) + ')</small>').join(', ')}</td></tr>`).join('')}</table>` : '<p class="msg">Nenhum filtro usado no período.</p>'}
+    <p class="mnote">${esc(C.nota)}</p></div>
   </div>`;
+  empilhar(el.querySelector('.mgrid'));
   if (ac) drawAcervo(j.acervo, ac);
 }
+// 09/12/2026: no computador, os quadros de Uso e produto se encaixam em colunas (cada um vai para a coluna mais curta),
+// sem buracos: Comunidade e Cortesias ficam no alto da página em vez de lá no fim.
+function empilhar(g) {
+  if (!g) return;
+  const cards = g.__cards || (g.__cards = [...g.children]);
+  const vw = typeof innerWidth === 'number' ? innerWidth : 0, n = vw >= 1700 ? 3 : vw >= 1000 ? 2 : 1;
+  if (!g.__ro && typeof ResizeObserver === 'function') { g.__ro = new ResizeObserver(() => { if (g.__zero && g.offsetWidth) { g.__n = 0; empilhar(g); } }); g.__ro.observe(g); }
+  if (g.__n === n && !g.__zero) return; g.__n = n;
+  if (n === 1) { g.classList.remove('mcols'); g.replaceChildren(...cards); return; }
+  g.classList.add('mcols'); const cols = Array.from({ length: n }, () => Object.assign(document.createElement('div'), { className: 'mcol' }));
+  g.replaceChildren(...cols); const alt = cols.map(() => 0);
+  if (!g.offsetWidth) { g.__zero = true; cards.forEach((c, i) => cols[i % n].append(c)); return; } // aba escondida: mede quando aparecer
+  g.__zero = false; g.replaceChildren(...cards); g.classList.remove('mcols'); const H = cards.map((c) => c.getBoundingClientRect().height); g.classList.add('mcols'); g.replaceChildren(...cols);
+  cards.forEach((c, i) => { const k = alt.indexOf(Math.min(...alt)); cols[k].append(c); alt[k] += H[i] * (n === 2 ? 1 : 1) + 16; });
+}
+if (typeof addEventListener === 'function') addEventListener('resize', () => { clearTimeout(empilhar.t); empilhar.t = setTimeout(() => { const g = document.querySelector('#usoCard .mgrid'); if (g) { g.__n = 0; empilhar(g); } }, 200); });
 function drawAcervo(A, el) {
   const nf2 = (v) => nf(v); const mini = (arr, n = 12) => `<table class="dt">${arr.slice(0, n).map((x) => `<tr><td>${esc(x.k)}</td><td>${nf2(x.n)}</td></tr>`).join('')}</table>${arr.length > n ? `<p class="mnote">+ ${arr.length - n} outros</p>` : ''}`;
   const Cm = A.completude, V = A.disponibilidade, VL = { confirmado: 'Confirmado em dia', nao_confirmado: 'Não encontrado em nenhuma plataforma', pendente: 'Nunca conferido', vencido: 'Conferência vencida', divergente: 'Fontes divergentes' };
