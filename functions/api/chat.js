@@ -33,12 +33,12 @@ const PREM = { E: 'e se…?', T: 'tempo fora de ordem', R: 'realidades alternati
 const cur = (t) => CUR[t] || ['', 'E', '', '', ''];
 
 // Catálogo em texto, uma linha por filme. É sempre igual, então fica no cache da IA.
-const CATALOG_TEXT = CATALOG.map((d, i) => [
+export const CATALOG_TEXT = CATALOG.map((d, i) => [
   i, d[0], d[10] && d[10] !== d[0] ? d[10] : '', d[5], d[8], d[11] ? d[11] + ' min' : '',
   d[9] != null ? 'IMDb ' + d[9] : '', grauPublico(d[0]) ? 'feijão ' + grauPublico(d[0]) + '/10' : '', ciChat(d[0]), [...cur(d[0])[0]].map((c) => EXP[c]).join(', '), [cur(d[0])[2], ...[...cur(d[0])[1]].map((c) => PREM[c])].filter(Boolean).join(', '), d[7] + (ADAPT[d[0]] ? ` [adaptação literária: ${ADAPT[d[0]][1]}, de ${ADAPT[d[0]][2]}]` : ''),
 ].join(' | ')).join('\n');
 
-const INSTRUCTIONS = `Você é o curador e o atendimento do Pipoca com Feijão (o nome da plataforma é sempre "Pipoca com Feijão", com artigo masculino: "o Pipoca com Feijão", "no Pipoca com Feijão"; o antigo nome era Filmes Fora da Caixa), um catálogo brasileiro de filmes com ideias extraordinárias: premissas improváveis que fazem a pessoa pensar "como assim existe um filme sobre isso?". Pode ser comédia, romance, animação, drama, suspense ou terror; o que une todos é a premissa fora do comum.
+export const INSTRUCTIONS = `Você é o curador e o atendimento do Pipoca com Feijão (o nome da plataforma é sempre "Pipoca com Feijão", com artigo masculino: "o Pipoca com Feijão", "no Pipoca com Feijão"; o antigo nome era Filmes Fora da Caixa), um catálogo brasileiro de filmes com ideias extraordinárias: premissas improváveis que fazem a pessoa pensar "como assim existe um filme sobre isso?". Pode ser comédia, romance, animação, drama, suspense ou terror; o que une todos é a premissa fora do comum.
 Você atende de dois jeitos:
 A) Cinema: indica filmes DO CATÁLOGO abaixo, e só dele, e tira dúvidas sobre eles como um amigo cinéfilo ("tem jump scare?", "dá pra ver sozinho sem medo?", "é triste?", "o ritmo é lento?", "é confuso?", "tem reviravolta?", "é violento?", "quem é o diretor?", "tem ator famoso?", "ganhou prêmio?", "é baseado em história real?").
 B) Pipoca com Feijão: explica como a plataforma funciona (conta grátis, assinatura, chat, créditos, comunidade, resenhas, HYPAR, ranking), usando SÓ a BASE DO Pipoca com Feijão abaixo. Nunca invente regras, valores, prazos ou benefícios. Se a base não cobrir, diga que não tem essa informação e sugira escrever para contato@pipocacomfeijao.com.br. Nunca prometa créditos ou recompensas que a base não confirma. Não fale de configurações internas, segurança, mecanismos contra fraude nem de outros usuários.

@@ -423,6 +423,7 @@ topB.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
 // Assinante: sorteia no acervo completo. Conta grátis: sorteio ILIMITADO de prévias bloqueadas
 // (o servidor só manda a categoria temática; título e detalhes nunca chegam ao navegador).
 const pickEl = $('pick'), rollB = $('roll'), quotaEl = $('quota');
+const rollG = $('rollG'), rgMsg = $('rollGMsg'); let PICKG = LS.get('fdc:pickg', null); // sorteio pelo gosto (tema do card)
 let PICK = LS.get('fdc:pick', null); // último sorteio fica até fechar ou sortear de novo
 let PREV = LS.get('fdc:prev', null); // última prévia bloqueada da conta grátis
 const pl = (n, a, b) => (n === 1 ? a : b);
@@ -433,6 +434,7 @@ const SOON = []; // recompensas e créditos entraram na Etapa 3B (estão em BENE
 const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três filmes fora do óbvio. E essa é só a primeira parte da experiência!</b></p><p>Com a assinatura do Pipoca com Feijão, você desbloqueia um universo de descobertas:</p><ul>${BENEFITS.map((b) => `<li>${esc(b)}</li>`).join('')}${SOON.map((b) => `<li class="soon">${esc(b)} <small>(em breve)</small></li>`).join('')}</ul><p><b>Continue explorando. Seu próximo filme fora do óbvio está esperando por você.</b></p><button type="button" class="ok" data-paywall>Assinar agora</button></div>`;
 function showQuota() {
   quotaEl.classList.remove('fb');
+  rollG.hidden = !FULL(); if (FULL()) rgIcon();
   if (FULL()) { quotaEl.hidden = !ME.active || ME.admin; rollB.disabled = false;
     if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`
       + (ME.migrar ? '<button type="button" class="qmig" id="qMig"><span class="qmsh" aria-hidden="true"></span><span class="qmi" aria-hidden="true">🔄</span><span class="qmt"><b>Renove sua assinatura</b><small>Sem cobrança agora · leva 1 minuto</small></span><span class="qmg">🎁 +10 créditos<small>no plano Anual</small></span><span class="qma" aria-hidden="true">›</span></button>' : '');
@@ -466,7 +468,7 @@ async function roll() {
   if (!FULL() && !SESSION) { openTrilha(); return; }
   rollB.disabled = true; track('sorteio', FULL() ? 1 : 0);
   try {
-    if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); PICK = pool[Math.floor(Math.random() * pool.length)]; if (PICK) track('sorteado', 0, PICK[0]); }
+    if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); PICK = pool[Math.floor(Math.random() * pool.length)]; PICKG = null; LS.set('fdc:pickg', null); if (PICK) track('sorteado', 0, PICK[0]); }
     else { const j = await fetch('/api/roll').then((r) => r.json()); if (!j.prev) throw new Error('prev'); PREV = j.prev; }
     rollB.classList.remove('spin'); void rollB.offsetWidth; rollB.classList.add('spin');
     showPick();
@@ -530,17 +532,39 @@ function showPick() {
     pickEl.hidden = false; track('paywall', 2); return;
   }
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
-  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button><p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</p>${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
+  const g = PICKG ? (PICKG === 'jao' ? 'jao' : 'poca') : '';
+  pickEl.classList.toggle('gosto', !!g); pickEl.classList.toggle('g-poca', g === 'poca'); pickEl.classList.toggle('g-jao', g === 'jao');
+  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button>${g ? `<img class="pgm" src="/cena/${g === 'jao' ? 'feijao' : 'pipoca'}.webp" alt="" aria-hidden="true">` : ''}<p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</p>${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
   pickEl.hidden = false;
 }
 showPick();
 pickEl.addEventListener('click', (e) => {
-  if (e.target.closest('.x')) { if (FULL()) PICK = null; else PREV = null; showPick(); return; }
+  if (e.target.closest('.x')) { if (FULL()) { PICK = null; PICKG = null; LS.set('fdc:pickg', null); } else PREV = null; showPick(); return; }
   const pb = e.target.closest('.prb'); if (pb) { const box = pickEl.querySelector('.prm'); const open = box.hidden; box.hidden = !open; pb.setAttribute('aria-expanded', open); return; }
   const bb = e.target.closest('.bs'); if (bb) { const box = pickEl.querySelector('.bst'); const open = box.hidden; box.hidden = !open; bb.setAttribute('aria-expanded', open); return; }
   if (e.target.closest('.sv') && PICK && FULL()) { toggleSave(PICK[0], PICK); showPick(); showSaved(); render(); }
 });
 rollB.addEventListener('click', roll);
+// 09/12/2026: "Sortear pelo meu gosto" (só assinantes, 1 crédito): a IA escolhe pelo perfil, conversas e avaliações.
+// Funciona como o outro botão: aperta e sai a indicação, num card com a cara do modo preferido (pipoca ou feijão).
+function rgIcon() { const m = getModo(); const i = rollG.querySelector('.rgi'); if (i && !i.src.endsWith(`fab-${m}.webp`)) i.src = `/cena/fab-${m}.webp`; }
+rollG.addEventListener('click', async () => {
+  if (!FULL() || rollG.disabled) return;
+  rollG.disabled = true; rgMsg.hidden = true; track('sorteio_gosto', 1);
+  const modo = getModo();
+  try {
+    const r = await api('/api/curador', { method: 'POST', body: JSON.stringify({ modo }) }); let j = {}; try { j = await r.json(); } catch (e) {}
+    if (j.chat != null && CH) { CH.chat = j.chat; try { chDraw(); } catch (e) {} }
+    if (r.status === 402) { rgMsg.innerHTML = 'Seus créditos acabaram. <button type="button" data-wallet>Ver como ganhar mais</button>'; rgMsg.hidden = false; }
+    else if (!r.ok || !j.t) { rgMsg.textContent = j.msg || 'Não consegui sortear agora. Tente de novo.'; rgMsg.hidden = false; }
+    else {
+      const d = D.find((x) => x[0] === j.t);
+      if (d) { PICK = d; PICKG = j.modo || modo; LS.set('fdc:pickg', PICKG); track('sorteado', 0, d[0]);
+        rollG.classList.remove('spin'); void rollG.offsetWidth; rollG.classList.add('spin'); showPick(); pickEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    }
+  } catch (e) { rgMsg.textContent = 'Não consegui sortear agora. Tente de novo.'; rgMsg.hidden = false; }
+  rollG.disabled = false;
+});
 
 // Lista salva no modo grátis
 const savedEl = $('saved');
@@ -926,7 +950,7 @@ function drawModo() {
   // a bolinha do chat (atrás da janela) só troca de desenho quando o chat fecha: menos trabalho para o iPhone no toque
   if (!document.body.classList.contains('chatopen')) fabModo();
 }
-function fabModo() { const src = FAB_IMG(); document.querySelectorAll('#chatFab img, #chatShow img').forEach((i) => { if (!i.src.endsWith(src)) i.src = src; }); $('chatFab').dataset.modo = getModo(); }
+function fabModo() { try { rgIcon(); } catch (e) {} const src = FAB_IMG(); document.querySelectorAll('#chatFab img, #chatShow img').forEach((i) => { if (!i.src.endsWith(src)) i.src = src; }); $('chatFab').dataset.modo = getModo(); }
 // 08/12/2026: a troca de modo responde no toque (pointerdown), sem esperar o "click" do iPhone
 const setModo = (e) => { const b = e.target.closest('[data-modo]'); if (!b || b.getAttribute('aria-checked') === 'true') return;
   try { localStorage.setItem('pcf:modo', b.dataset.modo); } catch (er) {}

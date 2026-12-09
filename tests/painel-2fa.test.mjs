@@ -76,7 +76,7 @@ const CODIGOS = r.j.codigos, FICHA1 = r.j.ficha;
 F.limpaCache();
 let m = await viaMw(); ok(!m.passou && m.s === 401, 'com passkey cadastrada: rota do Painel sem a ficha é recusada (401)');
 ok((await viaMw(FICHA1)).passou, 'com a ficha do Painel: rota liberada');
-ok(!(await viaMw(FICHA1.slice(0, -2) + 'aa')).passou, 'ficha adulterada: recusada');
+ok(!(await viaMw(FICHA1.slice(0, -2) + (FICHA1.slice(-2) === 'aa' ? 'bb' : 'aa'))).passou, 'ficha adulterada: recusada');
 ok(!(await viaMw(FICHA1, env, TOK.D2)).passou, 'saiu e entrou de novo (outra sessão de login): a ficha antiga não vale, pede a passkey de novo');
 const falsa = b64u(enc.encode(JSON.stringify({ t: 'painel', exp: Date.now() + 9e9 }))) + '.' + '0'.repeat(64);
 ok(!(await viaMw(falsa)).passou, 'ficha inventada (sem a chave do servidor): recusada');
