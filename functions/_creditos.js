@@ -10,6 +10,9 @@ export const PACOTES = {
   c40: { id: 'c40', qty: 40, valor: 19.90 }, // R$ 0,50 por crédito: ~50% mais barato que 4 pacotes de 10 (André, 09/12/2026; antes R$ 29,90)
 };
 export const vendaAtiva = (env) => String(env.CREDITOS_VENDA_DESLIGADA || '') !== '1';
+// Meio de pagamento dos pacotes. 09/12/2026: CARTÃO (Checkout do Mercado Pago) enquanto a conta do CNPJ não consegue
+// cadastrar chave Pix (restrição do próprio Mercado Pago). Quando o Pix liberar: CREDITOS_MEIO=pix no Cloudflare.
+export const meioCreditos = (env) => (String(env.CREDITOS_MEIO || '').toLowerCase() === 'pix' ? 'pix' : 'cartao');
 
 export const REWARDS = {
   GIFT: 10,           // presente de boas-vindas da assinatura (uma vez)
@@ -35,7 +38,7 @@ export const PUBLIC_RULES = [
 
 export const LABELS = {
   saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
-  indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', discussao: 'Discussão movimentada', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
+  indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', discussao: 'Discussão movimentada', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix', cartao: 'Compra no cartão', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
 };
 
 const E = encodeURIComponent;

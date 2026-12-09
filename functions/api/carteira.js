@@ -1,5 +1,5 @@
 import { json, getUser, db, isAdmin, canSeeCatalog } from '../_lib.js';
-import { REWARDS, PUBLIC_RULES, checkRewards, refCode, bindReferral, wallet, maskEmail, PACOTES, vendaAtiva } from '../_creditos.js';
+import { REWARDS, PUBLIC_RULES, checkRewards, refCode, bindReferral, wallet, maskEmail, PACOTES, vendaAtiva, meioCreditos } from '../_creditos.js';
 // Carteira de créditos (Etapa 3B). Só mostra dados da própria pessoa.
 // GET: saldo, ganhos, consumidos, histórico, avisos novos (marcados como vistos), link e amigos indicados.
 // POST { action: 'ref', code }: liga a conta recém-criada a quem indicou (link ?ref=).
@@ -21,7 +21,7 @@ export const onRequestGet = async ({ request, env }) => {
       ref = { code, link: `${site}/?ref=${code}`, reward: REWARDS.REFERRAL, friends: fr.map((f) => ({ who: maskEmail(f.friend_email), status: f.status, at: f.done_at || f.created_at })) };
     }
     const packs = sub && !isAdmin(user, env) && vendaAtiva(env) ? Object.values(PACOTES) : [];
-    return json({ ready: true, sub, ...w, rules: PUBLIC_RULES, ref, packs });
+    return json({ ready: true, sub, ...w, rules: PUBLIC_RULES, ref, packs, meio: meioCreditos(env) });
   } catch (e) {
     console.log('carteira', String(e).slice(0, 200));
     return json({ ready: false, sub, error: 'indisponivel' }, 503); // etapa3.sql ainda não rodado

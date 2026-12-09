@@ -1,5 +1,5 @@
 import { json, getUser, mp, db, getCredits, creditPixPayment, chatStatus, isAdmin, canSeeCatalog, lower, notify } from '../_lib.js';
-import { PACOTES, vendaAtiva } from '../_creditos.js';
+import { PACOTES, vendaAtiva, meioCreditos } from '../_creditos.js';
 // Compras no Pix: indicações avulsas seguem encerradas (Etapa 1). Pacotes de créditos do chat RELIGADOS em 09/12/2026,
 // só para assinantes (functions/_creditos.js: PACOTES). POST { kind: 'chat', pacote: 'c10' | 'c40' } -> Pix (QR e copia e cola).
 // GET ?id=: confere se um Pix foi pago e credita (o aviso do Mercado Pago também credita, pelo webhook).
@@ -37,6 +37,18 @@ async function comprar({ request, env }) {
     const abertos = (await db(env, `pix_orders?email=eq.${encodeURIComponent(email)}&credited=eq.false&created_at=gte.${encodeURIComponent(desde)}&select=id`).catch(() => [])) || [];
     if (abertos.length >= 3) return json({ error: 'limite', msg: 'Você já tem Pix em aberto. Pague um deles ou espere alguns minutos.' }, 429);
     const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
+    if (meioCreditos(env) === 'cartao') { // Checkout do Mercado Pago só com cartão, à vista; o pedido tem id próprio
+      const oid = 'c-' + crypto.randomUUID();
+      const pref = await mp(env, '/checkout/preferences', { method: 'POST', body: {
+        items: [{ id: pk.id, title: `Pipoca com Feijão: ${pk.qty} créditos do chat`, quantity: 1, unit_price: pk.valor, currency_id: 'BRL' }],
+        payer: { email }, external_reference: `chat:${pk.id}:${email}:${oid}`, notification_url: `${site}/api/mp-webhook`,
+        back_urls: { success: `${site}/?creditos=${oid}`, pending: `${site}/?creditos=${oid}`, failure: `${site}/?creditos=${oid}&falhou=1` }, auto_return: 'approved',
+        payment_methods: { excluded_payment_types: [{ id: 'ticket' }, { id: 'bank_transfer' }, { id: 'atm' }], installments: 1 },
+      } });
+      if (!pref || !pref.init_point) throw new Error('checkout sem link');
+      await db(env, 'pix_orders', { method: 'POST', body: [{ id: oid, email, qty: pk.qty, amount: pk.valor, status: 'checkout', kind: 'chat' }] });
+      return json({ meio: 'cartao', oid, url: pref.init_point, qty: pk.qty, amount: pk.valor });
+    }
     const pay = await mp(env, '/v1/payments', { method: 'POST', headers: { 'X-Idempotency-Key': crypto.randomUUID() }, body: {
       transaction_amount: pk.valor, description: `Pipoca com Feijão: ${pk.qty} créditos do chat`, payment_method_id: 'pix',
       payer: { email }, external_reference: `chat:${pk.id}:${email}`, notification_url: `${site}/api/mp-webhook`,
@@ -56,6 +68,7 @@ export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!user) return json({ error: 'login' }, 401);
   const id = new URL(request.url).searchParams.get('id') || '';
+  if (/^c-[0-9a-f-]{36}$/.test(id)) return pedidoCartao(env, user, id);
   if (!/^\d+$/.test(id)) return json({ error: 'id' }, 400);
   try {
     const rows = await db(env, `pix_orders?id=eq.${id}&select=*`);
@@ -74,3 +87,21 @@ export const onRequestGet = async ({ request, env }) => {
     return json({ error: 'mp', detail: String(e.message || e) }, 502);
   }
 };
+
+// Volta do Checkout (cartão): confere o pedido; se o aviso ainda não chegou, procura o pagamento no Mercado Pago.
+async function pedidoCartao(env, user, oid) {
+  try {
+    const o = ((await db(env, `pix_orders?id=eq.${encodeURIComponent(oid)}&select=*`)) || [])[0];
+    if (!o || o.email !== lower(user.email)) return json({ error: 'pedido' }, 404);
+    let status = o.status, credited = o.credited;
+    if (!credited) {
+      const ref = `chat:${Object.values(PACOTES).find((p) => p.qty === o.qty)?.id || ''}:${o.email}:${oid}`;
+      const r = await mp(env, `/v1/payments/search?external_reference=${encodeURIComponent(ref)}&sort=date_created&criteria=desc`).catch(() => null);
+      const pays = (r && r.results) || [];
+      const ok = pays.find((p) => p.status === 'approved');
+      if (ok) { await creditPixPayment(env, ok); credited = true; status = 'approved'; }
+      else if (pays[0]) status = pays[0].status;
+    }
+    return json({ status, credited, qty: o.qty, chat: (await chatStatus(env, user)).chat });
+  } catch (e) { return json({ error: 'mp', msg: 'Não consegui conferir o pagamento agora.' }, 502); }
+}
