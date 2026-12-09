@@ -223,23 +223,26 @@ export async function creditPixPayment(env, pay) {
   const ref = String(pay.external_reference || '');
   const isChat = ref.startsWith('chat:');
   if (!ref.startsWith('giros:') && !isChat) return false;
+  // Pedido: no Pix, o id é o do pagamento; no cartão (Checkout), o id do pedido vai no fim do external_reference (c-<uuid>)
+  const oid = (ref.match(/:(c-[0-9a-f-]{36})$/) || [])[1];
+  const idPed = oid || String(pay.id), cartao = !!oid;
   // Confere o valor pago com o pedido (o pedido é criado pelo próprio site; isto é só uma trava a mais)
-  const ped = ((await db(env, `pix_orders?id=eq.${encodeURIComponent(String(pay.id))}&select=amount,credited`).catch(() => [])) || [])[0];
+  const ped = ((await db(env, `pix_orders?id=eq.${encodeURIComponent(idPed)}&select=amount,credited`).catch(() => [])) || [])[0];
   if (!ped || ped.credited) return false;
   if (Math.abs(Number(pay.transaction_amount) - Number(ped.amount)) > 0.009) {
-    await notify(env, 'pix_valor', 'Pix com valor diferente do pedido', [`Pagamento ${pay.id}: pago R$ ${pay.transaction_amount}, pedido R$ ${ped.amount}. Créditos não liberados; confira no Mercado Pago.`], 'erro').catch(() => {});
+    await notify(env, 'pix_valor', 'Pagamento com valor diferente do pedido', [`Pagamento ${pay.id}: pago R$ ${pay.transaction_amount}, pedido R$ ${ped.amount}. Créditos não liberados; confira no Mercado Pago.`], 'erro').catch(() => {});
     return false;
   }
-  const rows = await db(env, `pix_orders?id=eq.${encodeURIComponent(String(pay.id))}&credited=eq.false`, {
+  const rows = await db(env, `pix_orders?id=eq.${encodeURIComponent(idPed)}&credited=eq.false`, {
     method: 'PATCH',
     body: { credited: true, status: 'approved', paid_at: new Date().toISOString() },
     prefer: 'return=representation',
   });
   if (!rows || !rows.length) return false;
-  if (isChat) await addChatCredits(env, rows[0].email, rows[0].qty, 'pix', `Pacote de ${rows[0].qty} créditos`);
+  if (isChat) await addChatCredits(env, rows[0].email, rows[0].qty, cartao ? 'cartao' : 'pix', `Pacote de ${rows[0].qty} créditos`);
   else await rpc(env, 'add_credits', { p_email: rows[0].email, p_qty: rows[0].qty });
   const o = rows[0], brl = 'R$ ' + Number(o.amount).toFixed(2).replace('.', ',');
-  await notify(env, 'pix_pago', `Compra no Pix: ${brl}`, [`${o.email} comprou ${o.qty} ${isChat ? 'créditos do chat' : o.qty === 1 ? 'indicação' : 'indicações'} por ${brl}.`]);
+  await notify(env, 'pix_pago', `Compra ${cartao ? 'no cartão' : 'no Pix'}: ${brl}`, [`${o.email} comprou ${o.qty} ${isChat ? 'créditos do chat' : o.qty === 1 ? 'indicação' : 'indicações'} por ${brl}, ${cartao ? 'no cartão' : 'no Pix'}.`]);
   return true;
 }
 

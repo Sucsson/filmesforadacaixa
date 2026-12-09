@@ -149,7 +149,7 @@ async function refreshMe() {
   }
   if (!FULL() && !failed && D.length) { D = []; try { localStorage.removeItem('fdc:cat'); } catch (e) {} }
   if (ME.loggedIn) await loadUserState();
-  if (ME.loggedIn) bindRef();
+  if (ME.loggedIn) { bindRef(); voltaCompra(); }
   setMode();
   // Já entrou: a janela "Entrar" (esperando o link do e-mail) não faz mais sentido nesta aba.
   const dl = document.getElementById('dLogin'); if (ME.loggedIn && dl && dl.open) dl.close();
@@ -766,12 +766,15 @@ $('gCopy').addEventListener('click', async () => {
 dGiros.addEventListener('close', () => clearInterval(gTimer));
 // Gera um Pix (indicações ou pacote do chat) e acompanha até ser pago.
 async function startPix(body, onPaid) {
-  const msg = $('gMsg'); msg.textContent = 'Gerando o Pix…';
+  const msg = $('gMsg'); msg.textContent = 'Preparando o pagamento…'; $('gTit').textContent = 'Pagamento';
   const r = await api('/api/giros', { method: 'POST', body: JSON.stringify(body) }); const txt = await r.text(); let j = {};
   try { j = JSON.parse(txt); } catch (e) { throw new Error(`Não consegui gerar o Pix agora (erro ${r.status}). Tente de novo em instantes.`); }
+  if (r.ok && j.url) { // cartão: vai para o Checkout do Mercado Pago e volta em /?creditos=<pedido>
+    LS.set('pcf:compra', { oid: j.oid, qty: j.qty, at: Date.now() }); msg.textContent = 'Abrindo o pagamento no Mercado Pago…'; location.href = j.url; return;
+  }
   if (!r.ok || !j.qr) throw new Error(j.msg || 'pix');
   const what = j.kind === 'chat' ? `${j.qty} créditos do chat` : `${j.qty} ${pl(j.qty, 'indicação', 'indicações')}`;
-  $('gStep1').hidden = true; $('gStep2').hidden = false;
+  $('gStep1').hidden = true; $('gStep2').hidden = false; $('gTit').textContent = 'Pagamento no Pix';
   $('gInfo').innerHTML = `<b>${what} · ${brl(j.amount)}</b><br>Pague pelo app do seu banco. O código vale por 30 minutos.`;
   $('gImg').src = 'data:image/png;base64,' + j.img; $('gImg').hidden = !j.img;
   $('gCode').value = j.qr; msg.textContent = '⏳ Aguardando o pagamento…';
@@ -1109,6 +1112,24 @@ $('chForm').addEventListener('submit', async (e) => {
 // ---------- carteira de créditos (Etapa 3B) ----------
 // Link de indicação: ?ref=código fica guardado até a pessoa entrar (ou assinar sem login).
 { const r0 = new URLSearchParams(location.search).get('ref'); if (r0 && /^[a-z0-9]{6,12}$/i.test(r0)) { LS.set('fdc:ref', { c: r0.toLowerCase(), at: Date.now() }); const u = new URL(location.href); u.searchParams.delete('ref'); history.replaceState(null, '', u.pathname + u.search + u.hash); } }
+// Volta do pagamento no cartão (/?creditos=<pedido>): confere e mostra quando os créditos entrarem
+async function voltaCompra() {
+  const u = new URL(location.href), oid = u.searchParams.get('creditos'); if (!oid || !/^c-[0-9a-f-]{36}$/.test(oid)) return;
+  const falhou = u.searchParams.has('falhou'); u.searchParams.delete('creditos'); u.searchParams.delete('falhou');
+  ['collection_id', 'collection_status', 'payment_id', 'status', 'external_reference', 'payment_type', 'merchant_order_id', 'preference_id', 'site_id', 'processing_mode', 'merchant_account_id'].forEach((k) => u.searchParams.delete(k));
+  history.replaceState(null, '', u.pathname + u.search + u.hash);
+  const d = $('dGiros'); $('gStep1').hidden = true; $('gStep2').hidden = true; $('gTit').textContent = 'Pagamento no cartão'; const m = $('gMsg'); openD(d);
+  m.textContent = '⏳ Confirmando seu pagamento…';
+  const t0 = Date.now();
+  const tick = async () => {
+    let st = null; try { st = await api('/api/giros?id=' + oid).then((x) => x.json()); } catch (e) {}
+    if (st && st.credited) { m.innerHTML = `✅ <b>Pagamento confirmado!</b> ${st.qty} créditos já estão na sua carteira.`; if (st.chat != null) { CH.chat = st.chat; try { chDraw(); } catch (e) {} } LS.set('pcf:compra', null); return; }
+    if (st && ['rejected', 'cancelled'].includes(st.status)) { m.textContent = 'O pagamento não foi aprovado e nada foi cobrado. Você pode tentar de novo pela carteira, com outro cartão.'; return; }
+    if (Date.now() - t0 > 120e3) { m.textContent = st && st.status === 'in_process' ? 'O Mercado Pago está analisando o pagamento. Os créditos entram sozinhos assim que for aprovado; você recebe o aviso na carteira.' : falhou ? 'O pagamento não foi concluído e nada foi cobrado.' : 'Ainda não recebemos a confirmação. Se você concluiu o pagamento, os créditos entram sozinhos em instantes.'; return; }
+    setTimeout(tick, 3000);
+  };
+  tick();
+}
 async function bindRef() {
   const rf = LS.get('fdc:ref', null); if (!rf || !rf.c || !SESSION || !SESSION.access_token) return;
   try { const r = await api('/api/carteira', { method: 'POST', body: JSON.stringify({ action: 'ref', code: rf.c }) }); if (r.status !== 503) localStorage.removeItem('fdc:ref'); } catch (e) {}
@@ -1135,7 +1156,7 @@ async function openWallet() {
   if ((j.packs || []).length) { // 09/12/2026: venda de créditos no Pix, como atalho (só assinantes)
     const maior = j.packs.reduce((a, p) => (p.qty > a.qty ? p : a)), base = j.packs.reduce((a, p) => (p.qty < a.qty ? p : a));
     const desc = Math.round((1 - (maior.valor / maior.qty) / (base.valor / base.qty)) * 100);
-    h += `<h4>⚡ Quer agilizar?</h4><div class="wbuy"><p>Ganhar participando é o caminho principal. Se tiver pressa, compre um pacote no Pix:</p><div class="wpk">${j.packs.map((p) => `<button type="button" class="wpkb${p === maior ? ' best' : ''}" data-buy="${esc(p.id)}" aria-pressed="false">${p === maior && desc > 0 ? `<em>${desc}% mais barato</em>` : ''}<b>${p.qty} créditos</b><span>${brl(p.valor)}</span></button>`).join('')}</div><button type="button" class="ok wide wbuygo" id="wBuyGo" hidden>Confirmar</button></div>`;
+    h += `<h4>⚡ Quer agilizar?</h4><div class="wbuy"><p>Ganhar participando é o caminho principal. Se tiver pressa, compre um pacote${j.meio === 'cartao' ? '' : ' no Pix'}:</p><div class="wpk">${j.packs.map((p) => `<button type="button" class="wpkb${p === maior ? ' best' : ''}" data-buy="${esc(p.id)}" aria-pressed="false">${p === maior && desc > 0 ? `<em>${desc}% mais barato</em>` : ''}<b>${p.qty} créditos</b><span>${brl(p.valor)}</span></button>`).join('')}</div><button type="button" class="ok wide wbuygo" id="wBuyGo" hidden>Confirmar</button>${j.meio === 'cartao' ? '<p class="msg" style="margin:8px 0 0;text-align:center">💳 Pagamento à vista no cartão, pelo Mercado Pago. Os créditos entram assim que o pagamento é aprovado.</p>' : ''}</div>`;
   }
   h += `<h4>Histórico</h4>` + (j.history.length ? `<ul>${j.history.map((x) => `<li><span>${esc(x.label)}${x.note ? `<small>${esc(x.note)} · ${d(x.at)}</small>` : `<small>${d(x.at)}</small>`}</span><span class="${x.delta > 0 ? 'p' : 'n'}">${sign(x.delta)}</span></li>`).join('')}</ul>` : '<p class="msg">Nenhuma movimentação ainda.</p>');
   $('wBody').innerHTML = h;
@@ -1145,7 +1166,7 @@ async function openWallet() {
   $('wBody').querySelectorAll('[data-buy]').forEach((b) => { b.onclick = () => {
     $('wBody').querySelectorAll('[data-buy]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     const p = (j.packs || []).find((x) => x.id === b.dataset.buy);
-    if (okb && p) { okb.hidden = false; okb.dataset.buy = p.id; okb.innerHTML = `Gerar Pix de <b>${brl(p.valor)}</b> · ${p.qty} créditos`; }
+    if (okb && p) { okb.hidden = false; okb.dataset.buy = p.id; okb.innerHTML = j.meio === 'cartao' ? `Pagar <b>${brl(p.valor)}</b> no cartão · ${p.qty} créditos` : `Gerar Pix de <b>${brl(p.valor)}</b> · ${p.qty} créditos`; }
   }; });
   if (okb) okb.onclick = () => { if (okb.dataset.buy) buyCredits(okb.dataset.buy); };
   const cp = $('wCopy'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(j.ref.link); cp.textContent = 'Copiado!'; } catch (e) { $('wLink').select(); } };

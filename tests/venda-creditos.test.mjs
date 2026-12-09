@@ -1,14 +1,14 @@
 // Venda de pacotes de créditos no Pix (09/12/2026): 10 por R$ 9,90 e 40 por R$ 19,90, só assinantes.
 import fs from 'fs';
 const R = new URL('../functions', import.meta.url).pathname, P = new URL('../public', import.meta.url).pathname;
-const env = { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_KEY: 's', MP_ACCESS_TOKEN: 'NOVA', ADMIN_EMAIL: 'dono@ex.com', SITE_URL: 'https://site.test', RESEND_API_KEY: 'r' };
+const env = { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_KEY: 's', MP_ACCESS_TOKEN: 'NOVA', ADMIN_EMAIL: 'dono@ex.com', SITE_URL: 'https://site.test', RESEND_API_KEY: 'r', CREDITOS_MEIO: 'pix' }; // os testes de Pix; o cartão é testado no fim (sem CREDITOS_MEIO)
 const D = 864e5, iso = (t) => new Date(t).toISOString();
 const T = { subscriptions: [], pix_orders: [], chat_credits: [], credit_ledger: [], events: [] };
 const parse = (q) => { const f = []; for (const [k, v] of new URLSearchParams(q)) { if (['select', 'order', 'limit', 'on_conflict'].includes(k)) continue; const i = v.indexOf('.'); f.push([k, v.slice(0, i), v.slice(i + 1)]); } return f; };
 const match = (row, f) => f.every(([k, op, v]) => op === 'eq' ? String(row[k]) === v : op === 'gte' ? String(row[k]) >= v : true);
 const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
 const USERS = { tS: { id: 's', email: 'sub@ex.com' }, tF: { id: 'f', email: 'free@ex.com' }, tD: { id: 'd', email: 'dono@ex.com' } };
-const MP = new Map(); let nPay = 1000; const MPPOST = [];
+const MP = new Map(); let nPay = 1000; const MPPOST = []; const PREFS = [];
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url), m = (init.method || 'GET').toUpperCase(), body = init.body ? JSON.parse(init.body) : null;
   if (u.host === 'sb.test' && u.pathname === '/auth/v1/user') { const x = USERS[(init.headers.authorization || '').slice(7)]; return x ? J(x) : J({}, 401); }
@@ -19,6 +19,8 @@ globalThis.fetch = async (url, init = {}) => {
     if (m === 'PATCH') { const rows = T[t].filter((r) => match(r, f)); rows.forEach((r) => Object.assign(r, body)); return J(rows); } }
   if (u.host === 'api.mercadopago.com') {
     if (u.pathname === '/v1/payments' && m === 'POST') { MPPOST.push({ body, headers: init.headers }); const id = ++nPay; const p = { id, status: 'pending', transaction_amount: body.transaction_amount, external_reference: body.external_reference, point_of_interaction: { transaction_data: { qr_code: 'PIXCODE' + id, qr_code_base64: 'QkFTRTY0' } } }; MP.set(String(id), p); return J(p, 201); }
+    if (u.pathname === '/checkout/preferences' && m === 'POST') { PREFS.push(body); return J({ id: 'pref' + PREFS.length, init_point: 'https://mp.test/checkout/' + PREFS.length }, 201); }
+    if (u.pathname === '/v1/payments/search') { const ref = u.searchParams.get('external_reference'); return J({ results: [...MP.values()].filter((p) => p.external_reference === ref) }); }
     if (u.pathname.startsWith('/v1/payments/')) { const p = MP.get(u.pathname.split('/').pop()); return p ? J(p) : J({ message: 'nf' }, 404); }
     return J({}, 404);
   }
@@ -73,7 +75,25 @@ w = await cw('tS', { ...env, CREDITOS_VENDA_DESLIGADA: '1' }); ok(!w.packs.lengt
 { const ev = T.events.length; const e2 = { ...env, SUPABASE_URL: 'https://quebrado.test' };
   const rq = await giros.onRequestPost({ request: req({ kind: 'chat', pacote: 'c10' }, 'tS'), env: e2 }).catch(() => null);
   ok(rq && rq.headers.get('content-type').includes('application/json') && (await rq.json()).msg, 'erro inesperado: resposta continua em JSON, com mensagem legível'); }
-MP.fail = true;
+// ---------- cartão (meio padrão enquanto o Pix do CNPJ não libera) ----------
+const envC = { ...env }; delete envC.CREDITOS_MEIO;
+T.pix_orders.forEach((o) => { o.credited = true; }); // limpa a trava de Pix em aberto
+r = await buy({ kind: 'chat', pacote: 'c40' }, 'tS', envC);
+const pf = PREFS[PREFS.length - 1];
+ok(r.s === 200 && r.j.meio === 'cartao' && r.j.url === 'https://mp.test/checkout/' + PREFS.length && /^c-[0-9a-f-]{36}$/.test(r.j.oid), 'cartão: gera o link do Checkout do Mercado Pago');
+ok(pf.items[0].unit_price === 19.9 && pf.items[0].quantity === 1 && pf.payment_methods.installments === 1 && pf.payment_methods.excluded_payment_types.some((x) => x.id === 'bank_transfer') && pf.payment_methods.excluded_payment_types.some((x) => x.id === 'ticket') && pf.external_reference === `chat:c40:sub@ex.com:${r.j.oid}` && pf.back_urls.success === `https://site.test/?creditos=${r.j.oid}` && pf.notification_url === 'https://site.test/api/mp-webhook', 'Checkout só cartão, à vista, R$ 19,90, com pedido próprio, volta ao site e aviso');
+ok(T.pix_orders.some((o) => o.id === r.j.oid && o.qty === 40 && o.amount === 19.9 && !o.credited), 'pedido do cartão registrado');
+const antes = T.chat_credits.find((x) => x.email === 'sub@ex.com').balance;
+let gc = await (await giros.onRequestGet({ request: req(null, 'tS', 'GET', 'https://site.test/api/giros?id=' + r.j.oid), env: envC })).json();
+ok(!gc.credited && T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === antes, 'antes de pagar: nada creditado');
+const pc = { id: ++nPay, status: 'approved', transaction_amount: 19.9, external_reference: pf.external_reference }; MP.set(String(pc.id), pc);
+gc = await (await giros.onRequestGet({ request: req(null, 'tS', 'GET', 'https://site.test/api/giros?id=' + r.j.oid), env: envC })).json();
+ok(gc.credited && gc.qty === 40 && T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === antes + 40 && T.credit_ledger.some((x) => x.kind === 'cartao'), 'pagou no cartão: +40 créditos ao voltar ao site (histórico "Compra no cartão")');
+await lib.creditPixPayment(envC, pc);
+ok(T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === antes + 40 && T.events.some((e) => e.kind === 'pix_pago' && /no cartão/.test(e.detail)), 'aviso do Mercado Pago depois: não credita de novo; dono avisado "Compra no cartão"');
+gc = await giros.onRequestGet({ request: req(null, 'tF', 'GET', 'https://site.test/api/giros?id=' + r.j.oid), env: envC }); ok(gc.status === 404, 'ninguém confere o pedido de outra pessoa');
+w = await cw('tS', envC); ok(w.meio === 'cartao', 'carteira informa que o pagamento é no cartão');
+ok(/Pagar <b>\$\{brl\(p\.valor\)\}<\/b> no cartão/.test(fs.readFileSync(P + '/app.js', 'utf8')) && /voltaCompra\(\)/.test(fs.readFileSync(P + '/app.js', 'utf8')), 'tela: botão "Pagar no cartão" e confirmação ao voltar do Mercado Pago');
 // textos
 const A = fs.readFileSync(P + '/app.js', 'utf8'), TM = fs.readFileSync(P + '/termos.html', 'utf8'), F = fs.readFileSync(R + '/_fdc.js', 'utf8');
 ok(/⚡ Quer agilizar\?/.test(A) && /buyCredits\(okb\.dataset\.buy\)/.test(A) && /id="wBuyGo" hidden>Confirmar</.test(A) && /Gerar Pix de <b>/.test(A) && /startPix\(\{ kind: 'chat', pacote \}/.test(A), 'carteira: seção "Quer agilizar?": escolhe o pacote e confirma no botão para gerar o Pix');
