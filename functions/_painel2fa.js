@@ -31,8 +31,15 @@ async function confere(env, token, tipo) {
   if (!o || o.t !== tipo || !(o.exp > Date.now())) return null;
   return o;
 }
-export const novaSessao = (env) => assina(env, { t: 'painel', exp: Date.now() + P2.HORAS * 3600e3, n: b64u(rand(9)) });
-export const sessaoValida = async (env, token) => !!(await confere(env, token, 'painel'));
+// A ficha do Painel fica presa à SESSÃO de login (session_id do Supabase): saiu e entrou de novo = pede a passkey outra vez.
+export function sessaoDoLogin(request) {
+  const tok = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const p = tok.split('.')[1]; if (!p) return '';
+  try { const o = JSON.parse(new TextDecoder().decode(unb64u(p))); return String(o.session_id || ''); } catch (e) { return ''; }
+}
+export const novaSessao = (env, sid) => assina(env, { t: 'painel', s: String(sid || ''), exp: Date.now() + P2.HORAS * 3600e3, n: b64u(rand(9)) });
+// (sem session_id no login, o que não deveria acontecer, a ficha só vale para quem também não tem)
+export const sessaoValida = async (env, token, sid) => { const o = await confere(env, token, 'painel'); return !!o && String(o.s || '') === String(sid || ''); };
 export async function novoDesafio(env, uso) { const ch = b64u(rand(32)); return { ch, ficha: await assina(env, { t: 'desafio', u: uso, ch, exp: Date.now() + P2.DESAFIO_MIN * 60e3 }) }; }
 async function desafioDe(env, ficha, uso) { const o = await confere(env, ficha, 'desafio'); return o && o.u === uso ? o.ch : null; }
 
