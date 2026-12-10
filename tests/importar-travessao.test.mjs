@@ -11,4 +11,12 @@ t('Eega vai para Prime Video', () => { const l = P.onde.find((x) => x.titulo ===
 t('travessão longo também funciona', () => { const l = P.onde.find((x) => x.titulo === 'Forgotten (2017)'); assert.strictEqual(l.plataformas[0].s, 'Netflix'); });
 t('título fora do acervo é ignorado', () => { const l = P.onde.find((x) => x.titulo.startsWith('Filme Inexistente')); assert.strictEqual(l.st, 'fora'); });
 t('sem cabeçalho também lê', () => { const Q = I.previa('Eega (2012) - Netflix\n', { fonte: 'Copilot', atual }); assert.strictEqual(Q.onde.length, 1); });
+// 10/12/2026: acha pelo título original e sem o ano
+t('acha pelo título original, sem ano e com "Título / Original (ano)"', () => {
+  assert.strictEqual(I.acharNoAcervo('La Casa Lobo (2018)'), 'A Casa Lobo (2018)');
+  assert.strictEqual(I.acharNoAcervo('A Casa Lobo'), 'A Casa Lobo (2018)');
+  assert.strictEqual(I.acharNoAcervo('Predestination (2014)'), 'O Predestinado (2014)');
+  assert.strictEqual(I.acharNoAcervo('Sede de Sangue / Thirst (2009)'), 'Sede de Sangue (2009)');
+  assert.strictEqual(I.acharNoAcervo('Fingers (1978)'), null); // ano diferente: não é o mesmo filme
+});
 console.log(falhas ? 'FALHOU' : 'OK', ok, falhas); if (falhas) process.exit(1);

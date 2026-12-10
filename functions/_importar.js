@@ -133,7 +133,24 @@ export function lerBlocos(texto) {
 }
 // Filmes do acervo pelo título exato ("Título (ano)") ou, sem ano no catálogo, "Título (ano)" montado como no pedido.
 const porTitulo = (() => { const m = new Map(); for (const d of CATALOG) { m.set(nrm(d[0]), d[0]); if (!/\(\d{4}\)\s*$/.test(d[0]) && d[4]) m.set(nrm(`${d[0]} (${d[4]})`), d[0]); } return m; })();
-export const acharNoAcervo = (t) => porTitulo.get(nrm(t)) || null;
+// 10/12/2026: também acha pelo título original (ex.: "La casa lobo (2018)", "Predestination (2014)"), sem o ano
+// (quando só um filme tem aquele nome) e por "Título / Original (ano)" ou "Título (Original, ano)".
+const semAno = (t) => String(t || '').replace(/\s*\((?:[^()]*,\s*)?\d{4}\)\s*$/, '').trim();
+const anoDe = (t) => Number((/(\d{4})\)\s*$/.exec(String(t || '')) || [])[1]) || 0;
+const porNome = (() => { const m = new Map(); const add = (k, d) => { if (!k) return; const x = nrm(k); m.set(x, [...(m.get(x) || []), d]); };
+  for (const d of CATALOG) { add(semAno(d[0]), d); const par = /\(([^(),]+),\s*\d{4}\)\s*$/.exec(d[0]); if (par) add(par[1], d); if (d[10]) add(d[10], d); } return m; })();
+export const acharNoAcervo = (t) => {
+  const ex = porTitulo.get(nrm(t)); if (ex) return ex;
+  const ano = anoDe(t), par = /\(([^(),]+),\s*\d{4}\)\s*$/.exec(String(t || ''));
+  const nomes = [...semAno(t).split(/\s+\/\s+/), ...(par ? [par[1]] : [])].map((x) => x.trim()).filter((x) => x.length >= 2);
+  for (const n of nomes) {
+    const L = porNome.get(nrm(n)) || [];
+    const ok = ano ? L.filter((d) => !d[4] || Math.abs(d[4] - ano) <= 1) : L;
+    const u = [...new Set(ok.map((d) => d[0]))];
+    if (u.length === 1) return u[0];
+  }
+  return null;
+};
 
 // Junta as linhas de "onde assistir" por filme (várias linhas do mesmo filme = várias plataformas) e decide o que gravar.
 // Uma fonte: plataformas firmes = confirmado; só com ressalva ("página localizada", "indicada") = a conferir; "não confirmado" = não grava.
