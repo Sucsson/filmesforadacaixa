@@ -50,10 +50,13 @@ const RESSALVA = /pendente|indicad[oa]|localizad[oa]|a confirmar|confirmar cat|r
 // A própria IA avisa que achou outra obra (ex.: uma série com o mesmo nome): a plataforma não vale para o filme.
 const OUTRA_OBRA = /[ée] de uma s[ée]rie|n[aã]o (?:de )?um filme|outr[ao] (?:t[ií]tulo|obra|filme)/i;
 const tipoDe = (txt) => { const k = nrm(txt); return /\balug/.test(k) ? 'aluguel' : /\bcompr/.test(k) ? 'compra' : /an[uú]ncio|anuncio/.test(k) ? 'anuncios' : /gratuit|gratis|\bfree\b/.test(k) ? 'gratis' : /assinatura/.test(k) ? 'assinatura' : null; };
+// 10/12/2026 (André): distribuidoras viram a plataforma onde o filme está (Prime Video); Claro video virou Claro tv+
+const REDIR = { 'Reserva Imovision': 'Prime Video', 'Diamond Films': 'Prime Video', 'Claro video': 'Claro tv+' };
 function nomePlataforma(nome) {
   let n = nome.trim().replace(/^canais?\s+/i, '').replace(/\s+(?:no|na|via)\s+(?:prime video|amazon|apple tv)$/i, '').replace(/\s+(?:amazon|apple tv|prime video)\s+channels?$/i, '').replace(/\s+channels?$/i, '').trim();
   const k = nrm(n);
-  return { s: PLAT[k] || ALIAS[k] || ALIAS[k.replace(/ brasil$/, '')] || null, loja: LOJA.test(n.toLowerCase().trim()), nome: n };
+  const s0 = PLAT[k] || ALIAS[k] || ALIAS[k.replace(/ brasil$/, '')] || null;
+  return { s: REDIR[s0] || s0, loja: LOJA.test(n.toLowerCase().trim()), nome: n };
 }
 // "Prime Video (aluguel); Netflix" ou texto livre ("Apple TV Store — página localizada; Netflix indisponível")
 // -> { ok: [{ s, t, ressalva }], desconhecidas, negadas, nenhuma, incerto }
