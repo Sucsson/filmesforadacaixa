@@ -75,7 +75,9 @@ export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATA
   const total = titles.length, conf = by.confirmado.length;
   // Fila de conferência: primeiro o que o Pipoca com Feijão mais indicou/salvou; depois vencidos e divergentes, depois pendentes.
   const W = { divergente: 3, vencido: 2, pendente: 1, nao_confirmado: 0 };
-  const queue = [...by.divergente, ...by.vencido, ...by.pendente, ...by.nao_confirmado.filter((x) => x.age >= 14)]
+  // 10/12/2026 (André): a fila (e o CSV "fila de conferência") inclui TODOS os "não encontrado em nenhuma plataforma",
+  // não só os conferidos há 14+ dias: são justamente os filmes que ele quer mandar reconferir.
+  const queue = [...by.divergente, ...by.vencido, ...by.pendente, ...by.nao_confirmado]
     .sort((a, b) => (b.rec * 2 + b.sav) - (a.rec * 2 + a.sav) || W[b.st] - W[a.st] || a.t.localeCompare(b.t, 'pt'));
   return {
     total,
