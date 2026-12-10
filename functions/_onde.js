@@ -508,7 +508,7 @@ export default {
   "Survive Style 5+ (2004)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "O Caçador de Troll (2010)": {"at":"2026-12-10","br":[{"s":"Apple TV","t":"aluguel","src":"Copilot (importado pelo Painel em 10/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Thelma (2017)": {"at":"2026-12-07","br":[{"s":"Prime Video","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Looke","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
-  "Exam (2009)": {"at":"2026-12-10","br":[{"s":"YouTube Movies","t":"aluguel","u":"https://www.youtube.com/watch?v=yiWN3mkWoNU","src":"ChatGPT (importado em 10/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
+  "Exam (2009)": {"at":"2026-12-10","br":[{"s":"Mercado Play","t":"assinatura","src":"Conferido pelo dono no Painel (10/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Kumiko, a Caçadora de Tesouros (2014)": {"at":"2026-12-10","br":[{"s":"Filmelier Plus","t":"assinatura","src":"Copilot (importado pelo Painel em 10/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Sombras da Vida (2017)": {"at":"2026-12-07","br":[{"s":"Claro tv+","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Prime Video","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Mad God (2021)": {"at":"2026-12-07","br":[{"s":"Prime Video","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
