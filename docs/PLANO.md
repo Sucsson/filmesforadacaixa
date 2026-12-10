@@ -391,3 +391,4 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
   Aba "Pendentes (a conferir)" do mapa VOD agora tem o formulário de conferência, mostra a nota (com o link da IA, quando houver) e já oferece YouTube Movies para marcar.
 - 10/12/2026 — Card "Onde assistir": quando não há plataforma no Brasil e há registro de fora, mostra "🌍 Fora do Brasil (não disponível aqui)" com país e nome da plataforma (sem links, sem menção a VPN). /api/onde devolve `fora`.
   Painel: tirado o aviso "Fica só no registro interno…" do formulário "Achei só fora do Brasil" (pedido do André).
+- 10/12/2026 — Importar: o título também é achado pelo nome original ("La casa lobo", "Predestination"), sem o ano (se só um filme tem o nome) e por "Título / Original (ano)". Ano diferente continua não batendo (Fingers 1978 ≠ 2019). A Casa Lobo (2018): Bloodstream, conferido pelo André.
