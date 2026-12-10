@@ -1194,7 +1194,7 @@ async function drawVod() {
     const g = (txt) => `<a href="https://www.google.com/search?q=${encodeURIComponent(txt.replace(/\s+/g, ' ').trim())}" target="pcfbusca" rel="noopener" title="Ctrl+clique (no Mac, ⌘+clique) abre em segundo plano, sem sair do Painel">🔎 ${esc(txt.replace(/\s+/g, ' ').trim())}</a>`;
     return [g(`${nome} ${ano} onde assistir`), ...pls.map((p) => g(`${nome} ${ano} ${p}`))].join(' · ') + ' <small class="msg">(Ctrl+clique abre sem sair do Painel)</small>'; };
   const mine = (x) => `<div class="alc" data-titulo="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b>${x.div ? '<span class="chip ok">▶ Disponibilidade</span>' : ''}${x.div ? `<span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span>` : `<span class="chip ${ST[x.st || 'nao_confirmado'][1]}">${ST[x.st || 'nao_confirmado'][0]}</span>`}${dem(x) ? '<small>' + dem(x) + '</small>' : ''}</div>
-    ${x.div ? `<small class="msg">${esc(x.div)}</small>` : ''}${x.ex ? `<small class="msg">🌍 Fora do Brasil: ${esc(x.ex)}</small>` : ''}
+    ${x.div ? `<small class="msg">${esc(x.div)}</small>` : ''}${x.ex ? `<small class="msg">🌍 Fora do Brasil: ${esc(x.ex)}</small>` : ''}${x.st === 'pendente' && x.nota ? `<small class="msg">📝 ${esc(x.nota).replace(/(https:\/\/www\.youtube\.com\/watch\?v=[\w-]+)/g, '<a href="$1" target="pcfbusca" rel="noopener">$1</a>')}</small>` : ''}
     <div class="vbusca">Pesquisar no Google: ${busca(x.t, x.br.map((b) => b.s))}</div>
     <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}" data-t="${esc(b.t || 'assinatura')}"${x.pre ? ' checked' : ''}> ${esc(b.s)}</label>`).join('')}
     <span class="vp vpo vadd">Outra: <input data-k="add" list="vodPlats" placeholder="digite para achar…" aria-label="Outra plataforma" autocomplete="off"><button type="button" class="vmais" data-a="mais">+ Adicionar outra</button></span></div>
@@ -1221,7 +1221,7 @@ async function drawVod() {
     a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
   // Contadores clicáveis: mostram a lista de filmes daquele estado (só 1 IA e divergentes já com o formulário de conferência)
-  const LT = { todos: 'Todos os filmes', confirmado: 'Com plataforma confirmada', nao_confirmado: 'Não encontrado em nenhuma plataforma', pendente: 'Pendentes (nunca conferidos)', uma: 'Apenas 1 IA identificou', div: 'Divergentes', vencido: 'Vencidos', fora: 'Só fora do Brasil (registro interno)', ci18: '🔞 Marcados como +18' };
+  const LT = { todos: 'Todos os filmes', confirmado: 'Com plataforma confirmada', nao_confirmado: 'Não encontrado em nenhuma plataforma', pendente: 'Pendentes (a conferir)', uma: 'Apenas 1 IA identificou', div: 'Divergentes', vencido: 'Vencidos', fora: 'Só fora do Brasil (registro interno)', ci18: '🔞 Marcados como +18' };
   const vl = document.getElementById('vodList');
   const abrir = (b, rolar) => {
     const was = b.getAttribute('aria-pressed') === 'true';
@@ -1242,6 +1242,9 @@ async function drawVod() {
         <div class="lbtns"><button type="button" data-ci18="N18">Não é +18 (tirar o selo)</button></div></div>`;
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3><p class="msg">Estes filmes mostram o selo 🔞 no site. Se algum estiver errado, toque em <b>Não é +18</b>: o selo sai em 1 a 2 minutos. Para vários de uma vez, marque os quadradinhos (ou escolha quantos selecionar) e tire o selo em conjunto.</p>`
         + (L.length ? `<div class="v18bar"><span class="vp">Selecionar os primeiros <input type="number" id="v18n" min="1" max="${L.length}" value="${Math.min(20, L.length)}" inputmode="numeric" aria-label="Quantos selecionar"> <button type="button" id="v18qt">Selecionar</button></span><button type="button" id="v18all">Selecionar todos os visíveis</button><button type="button" id="v18none">Limpar seleção</button><button type="button" class="v18go" id="v18go" disabled>Tirar o selo dos selecionados (0)</button></div>` + L.map(box18).join('') : '<p class="msg">Nenhum filme marcado como +18.</p>');
+    } else if (f === 'pendente') { // 10/12/2026: pendentes com o formulário de conferência; a indicação da IA (ex.: YouTube Movies) aparece para marcar
+      const L = (j.all || []).filter((x) => x.st === 'pendente').map((x) => ({ ...x, br: /YouTube Movies/.test(x.nota || '') ? [{ s: 'YouTube Movies', t: 'aluguel' }] : [] }));
+      vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3><p class="msg">Confira cada filme: se achou, marque a plataforma e toque em <b>Salvar onde achei</b>; se não achou, <b>Não achei em nenhuma</b>.</p>` + (L.length ? L.map(mine).join('') : '<p class="msg">Nenhum filme aqui.</p>');
     } else if (f === 'nao_confirmado' || f === 'fora') { // dá para conferir de novo daqui (inclusive registrar onde achou fora do Brasil)
       const L = (j.all || []).filter((x) => x.st === 'nao_confirmado' && (f === 'fora' ? !!x.ex : !x.ex)).map((x) => ({ ...x, br: [] })); // 10/12/2026: "não encontrado" = nem no Brasil nem fora
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3>` + (L.length ? L.map(mine).join('') : '<p class="msg">Nenhum filme aqui.</p>');

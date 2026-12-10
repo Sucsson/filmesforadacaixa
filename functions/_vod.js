@@ -69,7 +69,7 @@ export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATA
   for (const t of titles) {
     const v = vodStatus(t, now, O);
     const dm = demand[t] || {};
-    by[v.st].push({ t, st: v.st, at: v.at, age: v.age, p: v.p, src: v.src, div: v.div, rec: dm.rec || 0, sav: dm.sav || 0, ex: exDe(O[t]) });
+    by[v.st].push({ t, st: v.st, at: v.at, age: v.age, p: v.p, src: v.src, div: v.div, rec: dm.rec || 0, sav: dm.sav || 0, ex: exDe(O[t]), ...(O[t] && O[t].nota ? { nota: String(O[t].nota).slice(0, 400) } : {}) });
     if (v.st === 'confirmado') for (const s of v.p) plat[s] = (plat[s] || 0) + 1;
   }
   const total = titles.length, conf = by.confirmado.length;
