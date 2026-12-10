@@ -4,7 +4,7 @@ const ROOT = new URL('..', import.meta.url).pathname;
 let f = 0; const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) f++; };
 const C = await import(ROOT + 'functions/api/chat.js');
 ok(C.modoDe('jao') === 'jao' && C.modoDe('poca') === 'poca' && C.modoDe(undefined) === 'poca' && C.modoDe('x') === 'poca', 'modo: só "poca" ou "jao" (padrão Poca)');
-ok(/PERSONALIZADA/.test(C.MODOS.poca) && /Grau de Feijão ALTO/.test(C.MODOS.jao), 'Poca prioriza o gosto da pessoa; Jão prioriza Grau de Feijão alto');
+ok(/PERSONALIZADA/.test(C.MODOS.poca) && /PRIMEIRO o pedido/.test(C.MODOS.jao) && /subordinada à pertinência/.test(C.MODOS.jao) && /Grau de Feijão mais alto/.test(C.MODOS.jao), 'Poca prioriza o gosto da pessoa; Jão: o pedido primeiro, depois o grau mais alto (ousadia subordinada à pertinência)');
 const src = fs.readFileSync(ROOT + 'functions/api/chat.js', 'utf8');
 ok(/MODOS\[modoDe\(body\.modo\)\] \+ ' ' \+ MODO_NEUTRO/.test(src) && /tom neutro, sem personagem/.test(src), 'instrução do modo vai em toda resposta, com escrita neutra');
 ok(/'feijão ' \+ grauPublico\(d\[0\]\) \+ '\/10'/.test(src), 'catálogo da IA traz o Grau de Feijão publicado de cada filme');

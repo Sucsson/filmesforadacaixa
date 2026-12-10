@@ -1,4 +1,5 @@
-<!-- Documento oficial enviado pelo André em 10/12/2026. Referência principal de identidade, posicionamento, experiência e diretrizes: vale sobre textos antigos do site quando houver conflito. Não editar sem pedido dele. -->
+<!-- Documento oficial enviado pelo André em 10/12/2026. Referência principal de identidade, posicionamento, experiência e diretrizes: vale sobre textos antigos do site quando houver conflito. Não editar sem pedido dele.
+ATENÇÃO (André, 10/12/2026): o documento foi escrito ANTES de algumas decisões já aplicadas no site, que continuam valendo sobre ele: (1) as frases do topo, da prévia do link e da bio continuam como estão hoje; (2) o chat continua cobrando 1 crédito por mensagem; (3) a paleta escura atual do site fica (a do documento foi só simulada); (4) o seletor do chat continua sem os nomes "Dicas de Pipoca/Feijão". -->
 
 PIPOCA COM FEIJÃO
 
