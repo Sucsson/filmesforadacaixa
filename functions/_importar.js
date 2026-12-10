@@ -93,6 +93,7 @@ const dataOk = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '');
 // Separa os blocos do texto colado (aceita texto antes/depois, crases de código, marcadores de lista).
 // 10/12/2026: respostas com Markdown (Copilot e outras): **negrito**, _itálico_, `código`, barras de tabela diferentes (│ ｜ ∣),
 // tabulação no lugar da barra e espaços especiais. Tudo vira texto simples antes de ler.
+const TRAV = /^(.{2,200}?\(\d{4}\))\s+[-–—:]\s+(.+)$/; // "Título (ano) - Netflix" ou "Título (ano) — não encontrado"
 const limparLinha = (raw) => String(raw || '')
   .replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/[│｜∣¦]/g, '|').replace(/\t+/g, ' | ')
   .replace(/^\s*(?:>\s*)+/, '').replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '')
@@ -107,7 +108,8 @@ export function lerBlocos(texto) {
     if (h) { cur = { tipo: !h[1] ? 'filmes' : /^onde$/i.test(h[1]) ? 'onde' : 'classe', linhas: [] }; blocos.push(cur); continue; }
     if (!cur) continue;
     if (/^(?:#+\s*)?FIM\.?$/i.test(l)) { cur = null; continue; } // só a palavra sozinha: "Fim dos Tempos (2008)" é um filme
-    if (!l.includes('|')) continue;
+    // 10/12/2026 (Copilot): "Título (ano) - plataformas" (travessão no lugar da barra), uma linha por filme, às vezes sem FIM
+    if (!l.includes('|')) { const m = TRAV.exec(l); if (m) cur.linhas.push([m[1].trim(), m[2].trim()]); continue; }
     // tabela markdown (| a | b |): tira as barras das pontas; senão, uma barra no fim quer dizer última coluna em branco (ex.: "+18" vazio)
     const cols = (l.startsWith('|') ? l.replace(/^\||\|$/g, '') : l).split('|').map((c) => c.trim());
     if (linhaHeader(cols) || cols.every((c) => /^:?-{2,}:?$/.test(c) || !c)) continue;
@@ -118,7 +120,7 @@ export function lerBlocos(texto) {
     const sem = { tipo: 'onde', linhas: [] };
     for (const raw of linhas) {
       const l = limparLinha(raw);
-      if (!l.includes('|')) continue;
+      if (!l.includes('|')) { const m = TRAV.exec(l); if (m) sem.linhas.push([m[1].trim(), m[2].trim()]); continue; }
       const cols = l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
       if (cols.length >= 2 && /\(\d{4}\)\s*$/.test(cols[0]) && !linhaHeader(cols)) sem.linhas.push(cols);
     }
