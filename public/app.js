@@ -872,8 +872,10 @@ async function openOnde(title) {
   let j = null; try { j = await fetch('/api/onde?t=' + encodeURIComponent(title)).then((r) => r.json()); } catch (e) {}
   const p = j && Array.isArray(j.p) ? j.p : null;
   $('oBody').innerHTML = !p ? '<p class="onone">Não consegui carregar agora. Tente de novo em instantes.</p>'
-    : p.length ? `<h4>🇧🇷 No Brasil</h4><ul class="olist">${p.map((s) => `<li class="osv">${OCK}<b>${esc(s)}</b></li>`).join('')}</ul><p class="odt">Indicamos somente plataformas e canais oficiais, com conteúdo licenciado. Disponibilidade sujeita a mudanças.</p>`
+    : p.length ? `<h4>🇧🇷 No Brasil</h4><ul class="olist">${p.map((s) => `<li class="osv">${OCK}<b>${esc(s)}</b></li>`).join('')}</ul>`
     : '<p class="onone">Ainda não temos uma plataforma confirmada para este filme no Brasil. Isso não quer dizer que ele não esteja disponível: a conferência é feita à mão e atualizada aos poucos.</p>';
+  // 10/12/2026: frase padrão em todo "Onde assistir" (texto do André)
+  if (p) $('oBody').insertAdjacentHTML('beforeend', '<p class="odt">A curadoria considera apenas canais oficiais e conteúdos licenciados.<br>Disponibilidade sujeita a mudanças.</p>');
   // 10/12/2026: a curadoria é feita aos poucos, com a ajuda da comunidade
   if (p && SESSION) $('oBody').insertAdjacentHTML('beforeend', `<p class="oinfo">${p.length ? 'Viu algo errado ou achou em outro streaming?' : 'Achou em algum streaming?'} <button type="button" data-corrigir="${esc(title)}" data-ck="onde">Avise a gente</button></p>`);
 }
