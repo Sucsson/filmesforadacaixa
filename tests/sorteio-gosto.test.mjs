@@ -40,5 +40,5 @@ AI = { ok: true, text: 'FILMES: 9' }; T.chat_credits[0].balance = 0; r = await c
 ok(r.s === 402 && r.j.chat === 0, 'sem créditos: avisa e não sorteia');
 const A = fs.readFileSync(P + '/app.js', 'utf8'), H = fs.readFileSync(P + '/index.html', 'utf8');
 ok(/id="rollG" hidden>[^]*Sortear pelo meu gosto<small>1 crédito<\/small>/.test(H) && /rollG\.hidden = !FULL\(\)/.test(A), 'botão "Sortear pelo meu gosto · 1 crédito", só para assinantes');
-ok(/pickEl\.classList\.toggle\('g-jao', g === 'jao'\)/.test(A) && !/g-poca/.test(H + A) && /src="\/cena\/feijao-solo\.webp"/.test(A) && !/Escolhido|combina com você/.test(A.slice(A.indexOf('function showPick'), A.indexOf('function showPick') + 3000)), 'card sempre com o feijão (10/12/2026), sem texto de explicação');
+ok(/pickEl\.classList\.toggle\('g-jao', g === 'jao'\)/.test(A) && !/g-poca/.test(H + A) && /src="\/cena\/feijao-solo\.webp(\?v=\d+)?"/.test(A) && !/Escolhido|combina com você/.test(A.slice(A.indexOf('function showPick'), A.indexOf('function showPick') + 3000)), 'card sempre com o feijão (10/12/2026), sem texto de explicação');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);
