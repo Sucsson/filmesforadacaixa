@@ -34,7 +34,7 @@ TÍTULO NO BRASIL | TÍTULO ORIGINAL | ANO | PAÍS(ES) | GÊNERO(S) | DURAÇÃO 
 FIM
 ```
 
-## Pedido 2: conferir onde assistir + se é +18 (de 30 em 30 títulos)
+## Pedido 2: conferir onde assistir (de 30 em 30 títulos)
 
 Fonte do texto: `functions/_pedidos.js` (botão 📋 Copiar pedido em Painel › Sugestões e importação).
 
