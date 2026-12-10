@@ -1,6 +1,6 @@
 # Plano de execução do FDC (ponto de partida de cada conversa nova)
 
-Leia este arquivo e `docs/documento-mestre.md` (planejamento consolidado do André) antes de começar.
+Leia este arquivo, `docs/identidade-oficial.md` (documento OFICIAL de identidade, posicionamento, experiência e diretrizes, dez/2026: vale sobre textos antigos quando houver conflito) e `docs/documento-mestre.md` (planejamento consolidado do André) antes de começar.
 Trabalhe UMA etapa por conversa, para economizar o limite do plano Pro.
 Quando o André pede uma alteração, execute e publique direto (testada), sem pedir permissão de novo: o pedido já é a autorização.
 Sempre que pedir ao André uma ação em outro serviço (Supabase, Cloudflare, GitHub, Mercado Pago…), mande o LINK DIRETO da página exata onde ele faz a ação (no Painel e na conversa). Links prontos em `LINKS` de `functions/_avisos.js` (Cloudflare usa `?to=/:account/...`; Supabase usa o ref do projeto, ex.: SQL Editor `https://supabase.com/dashboard/project/<ref>/sql/new`).
@@ -360,3 +360,6 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - Nome definido pelo André: thatymlira@gmail.com = **PipocaCuriosa** (`NOMES_INICIAIS`, aplicado no 1º acesso; se ela trocar depois, vale o dela).
 - Testes: `tests/nome-usuario.test.mjs` (20).
 - 10/12/2026: o André cadastrou a chave Pix da conta do CNPJ (pelo Mercado Livre). Pix volta a ser o PADRÃO da compra de créditos (`meioCreditos`): sem variável no Cloudflare; CREDITOS_MEIO=cartao volta ao cartão. Termos e texto do chat atualizados ("no Pix").
+
+### Documento oficial de identidade (10/12/2026)
+- O André enviou o documento oficial de identidade, posicionamento, experiência e diretrizes do projeto: `docs/identidade-oficial.md`. É a referência principal (três frases oficiais com funções diferentes, personagens, paleta, chat com Dicas de Pipoca/Dicas de Feijão, escala de feijões 1–10, princípios inegociáveis). Divergências com o que está no ar foram levantadas para ele decidir antes de mudar.
