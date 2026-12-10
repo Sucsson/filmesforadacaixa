@@ -1182,7 +1182,7 @@ async function drawVod() {
   const csv = (rows, name) => {
     const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const lines = [['Filme', 'Estado', 'Última conferência', 'Plataformas', 'Indicações', 'Listas', 'Observação'].map(q).join(';')]
-      .concat(rows.map((x) => [x.t, ST[x.st][0], x.at || '', (x.p || []).join(', '), x.rec, x.sav, x.div || ''].map(q).join(';')));
+      .concat(rows.map((x) => [x.t, (ST[x.st] || [x.st === 'ci18' ? 'Marcado como +18' : x.st || ''])[0], x.at || '', (x.p || []).join(', '), x.rec || 0, x.sav || 0, typeof x.div === 'string' ? x.div : x.div ? JSON.stringify(x.div) : ''].map(q).join(';')));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' }));
     a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
@@ -1215,6 +1215,12 @@ async function drawVod() {
       const L = (j.all || []).filter((x) => f === 'todos' || x.st === f);
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length)})</h3>` + (L.length ? '<ul>' + L.map(row).join('') + '</ul>' : '<p class="msg">Nenhum filme aqui.</p>');
     }
+    // 10/12/2026 (André): toda lista do mapa tem o seu CSV, com exatamente os filmes daquele número
+    const LCSV = f === 'confirmado' ? (j.confirmed || [])
+      : f === 'uma' || f === 'div' ? (j.conferir || []).filter((x) => (f === 'uma') === !!x.uma).map((x) => ({ ...x, st: 'divergente', p: (x.br || []).map((b) => b.s) }))
+      : f === 'ci18' ? (j.ci18 || []).map((x) => ({ t: x.t, st: 'ci18', at: x.at }))
+      : (j.all || []).filter((x) => f === 'todos' || (f === 'fora' ? x.st === 'nao_confirmado' && x.ex : x.st === f));
+    { const h3 = vl.querySelector('.vlh'); if (h3 && LCSV.length) { h3.insertAdjacentHTML('afterend', `<div class="lbtns" style="margin:4px 0 10px"><button type="button" class="vcsv">⬇️ Baixar esta lista (CSV, ${n(LCSV.length)})</button></div>`); vl.querySelector('.vcsv').onclick = () => csv(LCSV, `onde-assistir-${f}.csv`); } }
     // Listas longas: campo para achar o filme pelo nome
     const itens = vl.querySelectorAll('[data-titulo],[data-ci],li');
     // 09/12/2026: no máximo 20 filmes por vez; o resto fica oculto até tocar em "Mostrar mais" (a busca acha em todos)
