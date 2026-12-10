@@ -441,7 +441,7 @@ const SOON = []; // recompensas e créditos entraram na Etapa 3B (estão em BENE
 const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três filmes fora do óbvio. E essa é só a primeira parte da experiência!</b></p><p>Com a assinatura do Pipoca com Feijão, você desbloqueia um universo de descobertas:</p><ul>${BENEFITS.map((b) => `<li>${esc(b)}</li>`).join('')}${SOON.map((b) => `<li class="soon">${esc(b)} <small>(em breve)</small></li>`).join('')}</ul><p><b>Continue explorando. Seu próximo filme fora do óbvio está esperando por você.</b></p><button type="button" class="ok" data-paywall>Assinar agora</button></div>`;
 function showQuota() {
   quotaEl.classList.remove('fb');
-  rollG.hidden = !FULL(); if (FULL()) rgIcon();
+  rollG.hidden = !FULL();
   if (FULL()) { quotaEl.hidden = !ME.active || ME.admin; rollB.disabled = false;
     if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`
       + (ME.migrar ? '<button type="button" class="qmig" id="qMig"><span class="qmsh" aria-hidden="true"></span><span class="qmi" aria-hidden="true">🔄</span><span class="qmt"><b>Renove sua assinatura</b><small>Sem cobrança agora · leva 1 minuto</small></span><span class="qmg">🎁 +10 créditos<small>no plano Anual</small></span><span class="qma" aria-hidden="true">›</span></button>' : '');
@@ -539,9 +539,9 @@ function showPick() {
     pickEl.hidden = false; track('paywall', 2); return;
   }
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
-  const g = PICKG ? (PICKG === 'jao' ? 'jao' : 'poca') : '';
-  pickEl.classList.toggle('gosto', !!g); pickEl.classList.toggle('g-poca', g === 'poca'); pickEl.classList.toggle('g-jao', g === 'jao');
-  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button>${g ? `<img class="pgm" src="/cena/${g === 'jao' ? 'feijao' : 'pipoca'}.webp" alt="" aria-hidden="true">` : ''}<p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</p>${avisoHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
+  const g = PICKG ? 'jao' : ''; // 10/12/2026: o card do sorteio pelo gosto sempre com o feijão
+  pickEl.classList.toggle('gosto', !!g); pickEl.classList.toggle('g-jao', g === 'jao');
+  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button>${g ? `<img class="pgm" src="/cena/feijao-solo.webp" alt="" aria-hidden="true">` : ''}<p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</p>${avisoHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
   pickEl.hidden = false;
 }
 showPick();
@@ -553,20 +553,18 @@ pickEl.addEventListener('click', (e) => {
 });
 rollB.addEventListener('click', roll);
 // 09/12/2026: "Sortear pelo meu gosto" (só assinantes, 1 crédito): a IA escolhe pelo perfil, conversas e avaliações.
-// Funciona como o outro botão: aperta e sai a indicação, num card com a cara do modo preferido (pipoca ou feijão).
-function rgIcon() { const m = getModo(); const i = rollG.querySelector('.rgi'); if (i && !i.src.endsWith(`fab-${m}.webp`)) i.src = `/cena/fab-${m}.webp`; }
+// Funciona como o outro botão: aperta e sai a indicação, num card com o feijão (desde 10/12/2026, a única identidade visual).
 rollG.addEventListener('click', async () => {
   if (!FULL() || rollG.disabled) return;
   rollG.disabled = true; rgMsg.hidden = true; track('sorteio_gosto', 1);
-  const modo = getModo();
   try {
-    const r = await api('/api/curador', { method: 'POST', body: JSON.stringify({ modo }) }); let j = {}; try { j = await r.json(); } catch (e) {}
+    const r = await api('/api/curador', { method: 'POST', body: JSON.stringify({}) }); let j = {}; try { j = await r.json(); } catch (e) {}
     if (j.chat != null && CH) { CH.chat = j.chat; try { chDraw(); } catch (e) {} }
     if (r.status === 402) { rgMsg.innerHTML = 'Seus créditos acabaram. <button type="button" data-wallet>Ver como ganhar mais</button>'; rgMsg.hidden = false; }
     else if (!r.ok || !j.t) { rgMsg.textContent = j.msg || 'Não consegui sortear agora. Tente de novo.'; rgMsg.hidden = false; }
     else {
       const d = D.find((x) => x[0] === j.t);
-      if (d) { PICK = d; PICKG = j.modo || modo; LS.set('fdc:pickg', PICKG); track('sorteado', 0, d[0]);
+      if (d) { PICK = d; PICKG = 'jao'; LS.set('fdc:pickg', PICKG); track('sorteado', 0, d[0]);
         rollG.classList.remove('spin'); void rollG.offsetWidth; rollG.classList.add('spin'); showPick(); pickEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     }
   } catch (e) { rgMsg.textContent = 'Não consegui sortear agora. Tente de novo.'; rgMsg.hidden = false; }
@@ -986,9 +984,6 @@ function chDraw() {
   $('chatFab').dataset.modo = getModo();
   $('chatFab').innerHTML = `<img src="${FAB_IMG()}" alt="" width="40" height="40" draggable="false">` + '<span class="ft">Não sei o que assistir</span>' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
 }
-// Modos de atendimento (08/12/2026): pipoca (mais personalizado) e feijão (mais feijão). Sem nomes de personagem na tela. A escolha fica no aparelho,
-// vai junto de cada mensagem e troca o desenho da bolinha do chat (pipoca ou feijão).
-const MODO_TX = { poca: 'Indicações mais personalizadas, a partir do seu gosto.', jao: 'Filmes com mais feijão, os mais fora do convencional.' };
 function emOculto() { try { return localStorage.getItem('pcf:ocultarEmail') === '1'; } catch (e) { return false; } }
 const OLHO = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const OLHO_FECHADO = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -997,23 +992,11 @@ document.addEventListener('click', (e) => {
   try { localStorage.setItem('pcf:ocultarEmail', emOculto() ? '0' : '1'); } catch (er) {}
   setMode();
 });
-function getModo() { try { return localStorage.getItem('pcf:modo') === 'jao' ? 'jao' : 'poca'; } catch (e) { return 'poca'; } }
-function FAB_IMG() { return getModo() === 'jao' ? '/cena/fab-jao.webp' : '/cena/fab-poca.webp'; }
-function drawModo() {
-  const m = getModo();
-  document.querySelectorAll('#chModo [data-modo]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.modo === m)));
-  $('chMdH').textContent = MODO_TX[m];
-  // a bolinha do chat (atrás da janela) só troca de desenho quando o chat fecha: menos trabalho para o iPhone no toque
-  if (!document.body.classList.contains('chatopen')) fabModo();
-}
-function fabModo() { try { rgIcon(); } catch (e) {} const src = FAB_IMG(); document.querySelectorAll('#chatFab img, #chatShow img').forEach((i) => { if (!i.src.endsWith(src)) i.src = src; }); $('chatFab').dataset.modo = getModo(); }
-// 08/12/2026: a troca de modo responde no toque (pointerdown), sem esperar o "click" do iPhone
-const setModo = (e) => { const b = e.target.closest('[data-modo]'); if (!b || b.getAttribute('aria-checked') === 'true') return;
-  try { localStorage.setItem('pcf:modo', b.dataset.modo); } catch (er) {}
-  drawModo(); };
-$('chModo').addEventListener('pointerdown', setModo);
-$('chModo').addEventListener('click', setModo);
-drawModo();
+// 10/12/2026 (André): só o feijão como identidade visual; sem a escolha "modo pipoca / modo feijão". O desenho do chat é sempre o feijão.
+function getModo() { return 'jao'; }
+function FAB_IMG() { return '/cena/fab-jao.webp'; }
+function fabModo() { const src = FAB_IMG(); document.querySelectorAll('#chatFab img, #chatShow img').forEach((i) => { if (!i.src.endsWith(src)) i.src = src; }); $('chatFab').dataset.modo = 'jao'; }
+fabModo();
 $('chNew').addEventListener('click', () => { CONV = newConv(); CHQ = false; $('chMsg').textContent = FREECHAT() ? '' : 'Conversa nova: o curador começa do zero, mas continua lembrando do seu gosto.'; chDrawLog(); chDraw(); if (CH.chat > 0) setTimeout(() => chIn.focus({ preventScroll: true }), 60); });
 async function chLoad() {
   if (!SESSION || !SESSION.access_token) { chDraw(); return; }

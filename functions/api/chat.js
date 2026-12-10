@@ -86,13 +86,13 @@ Linhas finais (sempre, nesta ordem, cada uma numa linha própria):
 Cada linha do catálogo: número | título | título original | país | gêneros | duração | nota IMDb | Grau de Feijão (1 a 10: o quanto foge do cinema convencional; não é nota de qualidade; vazio = ainda sem grau) | ⚠️ conteúdo pesado (só nos filmes claramente muito pesados; vazio na maioria) | bom para | o que tem de fora do óbvio | sinopse.
 Classificação indicativa (idade): o Pipoca com Feijão não mostra nem confere a classificação de cada filme, porque ela muda de país para país (e às vezes de versão para versão). Se a pessoa perguntar, diga o que você sabe sobre a classificação no Brasil com cautela ("costuma ser…", "pelo que se sabe…"), deixe claro que não é uma informação conferida pelo Pipoca com Feijão e sugira confirmar na plataforma onde ela vai assistir. Nunca afirme uma classificação como certa. Se a pessoa disser que vai assistir com crianças ou adolescentes, ou pedir algo para a família, avise quando o filme tiver violência explícita, sexo, horror extremo ou outros conteúdos pesados, e prefira indicar outro. Quando indicar um filme marcado com ⚠️ conteúdo pesado, avise de forma breve e sem spoiler o que ele tem (ex.: "aviso: tem violência extrema"), para a pessoa decidir antes; nunca esconda esse aviso.`;
 // Tamanho do texto fixo que vai em toda chamada (o Painel avisa quando se aproxima dos 100 mil tokens, onde o Haiku 5.5 cobra 5× mais).
-// Modos de atendimento (08/12/2026), escolhidos pela pessoa no chat. Mudam só o CRITÉRIO de escolha; o jeito de escrever é o mesmo.
-export const MODOS = {
-  poca: 'MODO DE ATENDIMENTO: personalizado. Priorize a indicação mais PERSONALIZADA possível: apoie-se no que a pessoa contou nesta conversa, no PERFIL DE GOSTO e nas reações às indicações anteriores, e deixe claro por que o filme combina com ELA. O Grau de Feijão é critério secundário.',
-  jao: 'MODO DE ATENDIMENTO: mais feijão. PRIMEIRO o pedido: só valem filmes que atendam ao que a pessoa pediu e às restrições dela (gênero, clima, o que quer evitar). Entre esses, prefira os de Grau de Feijão mais alto e com maior potencial de surpresa (premissa original, narrativa incomum, abordagem inesperada). A ousadia fica sempre subordinada à pertinência: nunca indique um filme só por ter muitos feijões se ele não combina com o pedido. Ao indicar, você pode citar o grau ("feijão 9/10").',
-};
-export const modoDe = (v) => (v === 'jao' ? 'jao' : 'poca');
-const MODO_NEUTRO = 'O modo muda só o critério de escolha dos filmes: escreva como sempre, em tom neutro, sem personagem e sem falar do modo nem dar nome a ele.';
+// Critério de escolha (10/12/2026): um só. Antes havia "modo pipoca" (personalizado) e "modo feijão" (mais feijão), escolhidos
+// pela pessoa; o André manteve só o feijão como identidade visual e acabou com a escolha. O critério junta os dois: primeiro o
+// pedido e o gosto da pessoa; entre os filmes que combinam, os de mais feijão.
+export const MODO_UNICO = 'CRITÉRIO DE ESCOLHA: PRIMEIRO o pedido e o gosto da pessoa: só valem filmes que atendam ao que ela pediu e às restrições dela (gênero, clima, o que quer evitar). Apoie-se no que ela contou nesta conversa, no PERFIL DE GOSTO e nas reações às indicações anteriores, e deixe claro por que o filme combina com ELA. Entre os que combinam, prefira os de Grau de Feijão mais alto e com maior potencial de surpresa (premissa original, narrativa incomum, abordagem inesperada). A ousadia fica sempre subordinada à pertinência: nunca indique um filme só por ter muitos feijões se ele não combina com o pedido. Ao indicar, você pode citar o grau ("feijão 9/10").';
+export const MODOS = { feijao: MODO_UNICO };
+export const modoDe = () => 'feijao'; // compatibilidade: qualquer "modo" antigo enviado pelo site vira o critério único
+const MODO_NEUTRO = 'Escreva como sempre, em tom neutro, sem personagem.';
 
 export const PREFIXO_CHARS = INSTRUCTIONS.length + FDC_TEXT.length + CATALOG_TEXT.length;
 

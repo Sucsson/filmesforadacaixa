@@ -41,12 +41,12 @@ ok(chat.fichaText(0).includes('Bastidores (curiosidade confirmada') && chat.fich
 const html = fs.readFileSync(P + '/index.html', 'utf8');
 const man = JSON.parse(fs.readFileSync(P + '/manifest.webmanifest', 'utf8'));
 ok(/<link rel="manifest" href="\/manifest.webmanifest">/.test(html), 'manifest ligado na página');
-ok(/rel="apple-touch-icon" sizes="180x180" href="\/icons\/apple-touch-icon.png"/.test(html), 'iOS: apple-touch-icon 180x180');
+ok(/rel="apple-touch-icon" sizes="180x180" href="\/icons\/apple-touch-icon.png(\?v=\d+)?"/.test(html), 'iOS: apple-touch-icon 180x180');
 ok(/apple-mobile-web-app-title/.test(html), 'iOS: nome curto na tela de início');
 ok(man.icons.some((i) => i.sizes === '192x192') && man.icons.some((i) => i.sizes === '512x512' && i.purpose === 'any') && man.icons.some((i) => i.purpose === 'maskable'), 'Android: ícones 192, 512 e maskable');
 ok(man.display === 'browser' && man.start_url === '/', 'abre no navegador (o login por link continua funcionando no celular)');
-ok(man.icons.every((i) => fs.existsSync(P + i.src)) && fs.existsSync(P + '/icons/apple-touch-icon.png') && fs.existsSync(P + '/favicon.ico'), 'arquivos dos ícones existem');
-ok(html.includes('og:image" content="https://pipocacomfeijao.com.br/compartilhar.jpg"') && fs.existsSync(P + '/compartilhar.jpg') && fs.statSync(P + '/compartilhar.jpg').size < 300000, 'imagem de compartilhamento: pipoca, endereço completo e arquivo leve (WhatsApp)');
+ok(man.icons.every((i) => fs.existsSync(P + i.src.split('?')[0])) && fs.existsSync(P + '/icons/apple-touch-icon.png') && fs.existsSync(P + '/favicon.ico'), 'arquivos dos ícones existem');
+ok(/og:image" content="https:\/\/pipocacomfeijao\.com\.br\/compartilhar\.jpg(\?v=\d+)?"/.test(html) && fs.existsSync(P + '/compartilhar.jpg') && fs.statSync(P + '/compartilhar.jpg').size < 300000, 'imagem de compartilhamento: feijão (10/12/2026), endereço completo e arquivo leve (WhatsApp)');
 for (const f of ['admin.html', 'termos.html']) ok(/favicon/.test(fs.readFileSync(P + '/' + f, 'utf8')), `favicon também em ${f}`);
 
 // ---------- interface ----------

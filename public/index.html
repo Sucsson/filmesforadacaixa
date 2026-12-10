@@ -9,11 +9,11 @@
 <meta name="description" content="Critério na curadoria e caos na combinação.">
 <!-- Ícone da tela inicial (Etapa 4): gerado por scripts/icones.py a partir de public/icons/fonte.png. A imagem de compartilhamento (og:image) é /compartilhar.jpg -->
 <link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Pipoca com Feijão"><meta name="application-name" content="Pipoca com Feijão">
-<meta property="og:title" content="Pipoca com Feijão"><meta property="og:description" content="Critério na curadoria e caos na combinação."><meta property="og:image" content="https://pipocacomfeijao.com.br/compartilhar.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="1200"><meta property="og:image:alt" content="Pipoca sorridente, mascote do Pipoca com Feijão"><meta property="og:url" content="https://pipocacomfeijao.com.br/"><meta property="og:type" content="website"><meta property="og:site_name" content="Pipoca com Feijão"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Pipoca com Feijão"><meta property="og:description" content="Critério na curadoria e caos na combinação."><meta property="og:image" content="https://pipocacomfeijao.com.br/compartilhar.jpg?v=2"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="1200"><meta property="og:image:alt" content="Pipoca sorridente, mascote do Pipoca com Feijão"><meta property="og:url" content="https://pipocacomfeijao.com.br/"><meta property="og:type" content="website"><meta property="og:site_name" content="Pipoca com Feijão"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
@@ -63,7 +63,7 @@ h1{font:700 clamp(32px,7vw,52px)/1.02 'Barlow Condensed',sans-serif;margin:0 0 8
 .rgmsg button{background:none;border:0;padding:0;color:#ffd76a;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 /* 09/12/2026: card do sorteio pelo gosto, com a cara do modo preferido (pipoca ou feijão), sem texto extra */
 .pick.gosto{border:2.5px solid var(--gc);box-shadow:0 0 0 4px color-mix(in oklab,var(--gc) 28%,transparent),0 14px 34px rgba(0,0,0,.35)}
-.pick.gosto.g-poca{--gc:#f0c43c}.pick.gosto.g-jao{--gc:#8a3a24}
+.pick.gosto.g-jao{--gc:#8a3a24}
 .pick.gosto .pgm{position:absolute;left:12px;top:6px;width:56px;height:56px;object-fit:contain;z-index:3;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 .pick.gosto .k{color:var(--gc)!important;font-weight:800}
 .pick.gosto.g-jao .k{color:light-dark(#8a3a24,#e8a17c)!important}
@@ -655,65 +655,23 @@ dialog.md.chatd{background:light-dark(#fdf8ee,#1f1c19);color:light-dark(#25221f,
   .chatfab.drag{transform:scale(1.1);transition:none}
   .chatfab.snap{transition:left .25s ease,top .25s ease}
 }
-/* Capa: título e subtítulo com os mascotes ao lado (computador: ao lado dos dois; celular: ao lado do subtítulo) */
+/* Capa: título e subtítulo com o mascote (feijão) ao lado (computador: ao lado dos dois; celular: ao lado do subtítulo) */
 .hd>div:has(>.capa){display:grid;grid-template-columns:auto auto;grid-template-areas:"t m" "s m";column-gap:clamp(12px,2vw,28px);align-items:center;justify-content:start}
 .hd>div:has(>.capa)>.logo{grid-area:t}.hd>div:has(>.capa)>.sub{grid-area:s;align-self:start}
-.capa{grid-area:m;position:relative;display:block;width:clamp(170px,15vw,260px);aspect-ratio:700/560;align-self:center;pointer-events:none;background:radial-gradient(closest-side at 62% 52%,rgba(255,176,80,.42),rgba(240,130,50,.16) 62%,transparent)}
+.capa{grid-area:m;position:relative;display:block;width:clamp(84px,7.5vw,130px);aspect-ratio:362/518;align-self:center;pointer-events:none;background:radial-gradient(closest-side at 50% 52%,rgba(255,176,80,.42),rgba(240,130,50,.16) 62%,transparent)}
 .capa img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none}
-/* cada mascote com o seu jeito: a pipoca saltita animada; o feijão, tranquilo, balança de leve e gira o rolo de filme no tempo dele */
-/* 08/12/2026: Poca e Jão com personalidade — ciclo de 6 s em que os dois interagem.
-   Poca: agitada (pulo com mola, pulinho, cutuca o Jão, rebolada). Jão: descolado (balança devagar, se esquiva, acena, flutua). */
-.capa .cpp{transform-origin:32% 94%;animation:cpPoca 6s cubic-bezier(.4,0,.3,1) infinite}
-.capa .cpf{transform-origin:72% 96%;animation:cpJao 6s ease-in-out infinite}
-@keyframes cpPoca{
- 0%{transform:translate(0,0) rotate(0) scale(1,1)}
- 6%{transform:translate(0,0) rotate(0) scale(1.07,.9)}
- 14%{transform:translate(0,-15%) rotate(-7deg) scale(.94,1.08)}
- 20%{transform:translate(0,-17%) rotate(-3deg) scale(.97,1.04)}
- 27%{transform:translate(0,0) rotate(0) scale(1.1,.88)}
- 31%{transform:translate(0,0) rotate(0) scale(.98,1.03)}
- 36%{transform:translate(0,-6%) rotate(5deg) scale(.98,1.03)}
- 41%{transform:translate(0,0) rotate(0) scale(1.05,.94)}
- 47%{transform:translate(4%,-1%) rotate(9deg) scale(1,1)}
- 51%{transform:translate(2.5%,0) rotate(4deg)}
- 55%{transform:translate(4.5%,-1%) rotate(10deg)}
- 62%{transform:translate(0,0) rotate(0)}
- 70%{transform:rotate(-5deg)}
- 74%{transform:rotate(5deg)}
- 78%{transform:rotate(-3deg)}
- 82%{transform:rotate(2deg)}
- 86%,100%{transform:translate(0,0) rotate(0) scale(1,1)}
-}
-@keyframes cpJao{
- 0%{transform:translate(0,0) rotate(0)}
- 18%{transform:translate(0,-1%) rotate(-1.8deg)}
- 36%{transform:translate(0,0) rotate(1.2deg)}
- 46%{transform:translate(2.5%,-.5%) rotate(5deg)}
- 56%{transform:translate(3%,-.5%) rotate(5.5deg)}
- 64%{transform:translate(0,.5%) rotate(-2.5deg)}
- 69%{transform:translate(0,0) rotate(.8deg)}
- 74%{transform:translate(0,0) rotate(-1.2deg)}
- 86%{transform:translate(0,-2.5%) rotate(0)}
- 100%{transform:translate(0,0) rotate(0)}
-}
-/* sombras no chão (a da Poca encolhe quando ela pula) */
-.capa .csh{position:absolute;bottom:3%;height:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,6,8,.45),transparent);pointer-events:none}
-.capa .csh-p{left:16%;width:34%;animation:cpSomb 6s cubic-bezier(.4,0,.3,1) infinite}
-.capa .csh-f{left:56%;width:32%}
-@keyframes cpSomb{0%,6%,27%,31%,41%,62%,100%{transform:scale(1);opacity:1}14%,20%{transform:scale(.55);opacity:.45}36%{transform:scale(.8);opacity:.75}}
-/* faíscas douradas em volta do rolo de filme do Jão */
+/* 10/12/2026 (André): só o feijão (Jão) como identidade visual; balança de leve e as faíscas brilham em volta do rolo de filme */
+.capa .cpf{transform-origin:50% 96%;animation:cpJao 6s ease-in-out infinite}
+@keyframes cpJao{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(0,-1.5%) rotate(-2deg)}50%{transform:translate(0,0) rotate(1.5deg)}75%{transform:translate(0,-2%) rotate(0)}}
+.capa .csh{position:absolute;bottom:2%;height:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,6,8,.45),transparent);pointer-events:none}
+.capa .csh-f{left:14%;width:72%}
 .capa .spk{position:absolute;font-style:normal;color:#ffd76a;text-shadow:0 0 6px rgba(255,200,80,.9);line-height:1;pointer-events:none;opacity:0;animation:cpSpk 2.4s ease-in-out infinite}
-.capa .s1{right:2%;top:14%;font-size:clamp(9px,1vw,14px)}
-.capa .s2{right:13%;top:4%;font-size:clamp(7px,.8vw,11px);animation-delay:.8s}
-.capa .s3{right:-2%;top:36%;font-size:clamp(8px,.9vw,12px);animation-delay:1.6s}
+.capa .s1{right:-6%;top:22%;font-size:clamp(9px,1vw,14px)}
+.capa .s2{right:10%;top:6%;font-size:clamp(7px,.8vw,11px);animation-delay:.8s}
+.capa .s3{right:-14%;top:42%;font-size:clamp(8px,.9vw,12px);animation-delay:1.6s}
 @keyframes cpSpk{0%,100%{opacity:0;transform:scale(.4) rotate(0)}40%{opacity:1;transform:scale(1.15) rotate(25deg)}70%{opacity:.6;transform:scale(.9) rotate(45deg)}}
-/* pipoquinhas que estouram da Poca quando ela aterrissa */
-.capa .pk{position:absolute;left:30%;top:30%;width:6%;aspect-ratio:1;border-radius:46% 54% 50% 50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#f6dc8c 70%);box-shadow:0 0 0 1px rgba(120,70,10,.35);opacity:0;pointer-events:none;animation:cpPk 6s ease-out infinite}
-.capa .k2{left:18%;animation-name:cpPk2}
-@keyframes cpPk{0%,26%{opacity:0;transform:translate(0,0) scale(.3)}28%{opacity:1;transform:translate(0,0) scale(.8)}40%{opacity:0;transform:translate(40%,-160%) scale(1) rotate(160deg)}100%{opacity:0}}
-@keyframes cpPk2{0%,26%{opacity:0;transform:translate(0,0) scale(.3)}28%{opacity:1;transform:translate(0,0) scale(.7)}42%{opacity:0;transform:translate(-60%,-130%) scale(.9) rotate(-140deg)}100%{opacity:0}}
 /* bolinha do chat sem animação (08/12/2026, a pedido do André: atrapalhava o foco na navegação); só troca o desenho conforme o modo */
-@media(prefers-reduced-motion:reduce){.capa .csh,.capa .spk,.capa .pk,#chatFab img{animation:none!important}.capa .spk,.capa .pk{display:none}}
+@media(prefers-reduced-motion:reduce){.capa .cpf,.capa .spk,#chatFab img{animation:none!important}.capa .spk{display:none}}
 @media(prefers-reduced-motion:reduce){.capa img{animation:none!important}}
 /* celular: mascotes ao lado do título; subtítulo embaixo, na largura toda, sempre em 2 linhas */
 @media(max-width:699px){.hd>div:has(>.capa){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t m" "s s";align-items:center;column-gap:8px}.hd>div:has(>.capa)>.logo{font-size:min(7.3vw,42px);margin-bottom:6px}.hd>div:has(>.capa)>.sub>span{display:block;white-space:nowrap}.hd>div:has(>.capa)>.sub{font-size:min(21px,4.75vw);margin-top:6px}.capa{width:min(30vw,140px);margin:-4px 0 -8px}}
@@ -1088,7 +1046,7 @@ body.stuck .fkl{display:none}
 /* Chat: dá para esconder */
 .chathide{position:fixed;z-index:7;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:0;background:#2a1216;color:#fff;font:700 14px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .chathide[hidden],.chatshow[hidden]{display:none}
-/* Chat escondido: a pipoca de fones fica pequena, logo abaixo da seta de voltar ao topo (6C) */
+/* Chat escondido: o feijão fica pequeno, logo abaixo da seta de voltar ao topo (6C) */
 .chatshow{position:fixed;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;width:52px;height:52px;min-height:0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .chatshow img{width:52px;height:52px;display:block;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 4px 8px rgba(0,0,0,.35));transition:transform .15s}
 .chatshow:hover img{transform:scale(1.06)}
@@ -1458,13 +1416,13 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <body class="guest visitor"><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
 <header>
   <div class="hd"><div><h1 class="logo" aria-label="Pipoca com Feijão"><span aria-hidden="true"><span class="l1">Pipoca</span> <span class="l2"><em>c<svg class="reel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="currentColor"/><circle cx="20" cy="20" r="3.4" fill="#6c0f16"/><circle cx="20" cy="9.5" r="5" fill="#6c0f16"/><circle cx="20" cy="30.5" r="5" fill="#6c0f16"/><circle cx="9.5" cy="20" r="5" fill="#6c0f16"/><circle cx="30.5" cy="20" r="5" fill="#6c0f16"/></svg>m</em> Feijão</span></span><svg class="brush" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9C60 4 150 2 296 6C220 8 120 10 30 12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></h1>
-  <p class="sub"><span>Critério na curadoria</span> <span>e caos na combinação</span></p><span class="capa" role="img" aria-label="Os mascotes do Pipoca com Feijão: a pipoca com fone e claquete e o feijão com cachecol segurando um rolo de filme"><i class="csh csh-f" aria-hidden="true"></i><i class="csh csh-p" aria-hidden="true"></i><img class="cpf" src="/cena/feijao.webp?v=1" alt="" width="700" height="560"><img class="cpp" src="/cena/pipoca.webp?v=1" alt="" width="700" height="560"><i class="spk s1" aria-hidden="true">✦</i><i class="spk s2" aria-hidden="true">✦</i><i class="spk s3" aria-hidden="true">✧</i><i class="pk k1" aria-hidden="true"></i><i class="pk k2" aria-hidden="true"></i></span></div></div>
+  <p class="sub"><span>Critério na curadoria</span> <span>e caos na combinação</span></p><span class="capa" role="img" aria-label="O mascote do Pipoca com Feijão: o feijão de cachecol segurando um rolo de filme"><i class="csh csh-f" aria-hidden="true"></i><img class="cpf" src="/cena/feijao-solo.webp?v=1" alt="" width="362" height="518"><i class="spk s1" aria-hidden="true">✦</i><i class="spk s2" aria-hidden="true">✦</i><i class="spk s3" aria-hidden="true">✧</i></span></div></div>
   <div class="acctbar"><span class="acct" id="acct" hidden></span><a class="adm" id="adminLink" href="/admin.html" hidden>Painel de Controle</a><button type="button" class="ent walb pfb" id="pfBtn" data-perfil hidden aria-label="Meu Perfil Cinematográfico">🎞️<span class="wt"> Meu perfil</span></button><button type="button" class="ent walb" id="walBtn" data-wallet hidden aria-label="Carteira de créditos">🪙<span class="wt"> Carteira</span></button><button type="button" class="ent tema" id="tema" aria-label="Mudar para o modo claro" title="Mudar para o modo claro">☀️</button><button type="button" class="ent" id="entrar">Entrar</button></div>
   <div class="stats" id="stats"></div>
   <a class="desmini" id="desMini" href="#comunidade" hidden aria-label="Desafio do Mês: em breve. Abrir a Comunidade"><span class="dsbadge">Em breve</span><b>🎬 Desafio do Mês</b><small>Filmes escolhidos pela curadoria e um quiz para cada um. Em breve por aqui.</small></a>
   <a class="comub" id="comuBtn" href="#comunidade" hidden><span class="ci" aria-hidden="true">💬</span><span class="ct"><b>Comunidade</b><small>Resenhas, discussões e pontos de vista</small></span><span class="ca" aria-hidden="true">›</span><span class="cvolta" aria-hidden="true"><span class="cva">‹</span><b>VOLTAR AO CATÁLOGO</b></span></a>
   <p class="okmsg" id="okMsg" hidden>⏳ Confirmando sua assinatura…</p>
-  <div class="rolls"><button type="button" class="roll" id="roll"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>Sortear um filme</button><button type="button" class="roll rollg" id="rollG" hidden><img class="rgi" src="/cena/fab-poca.webp" alt="" width="34" height="34">Sortear pelo meu gosto<small>1 crédito</small></button><button type="button" class="sgr" data-sugerir><span aria-hidden="true">🫘</span>Sugira um filme com muito feijão</button><p class="rgmsg" id="rollGMsg" role="status" hidden></p></div>
+  <div class="rolls"><button type="button" class="roll" id="roll"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>Sortear um filme</button><button type="button" class="roll rollg" id="rollG" hidden><img class="rgi" src="/cena/fab-jao.webp" alt="" width="34" height="34">Sortear pelo meu gosto<small>1 crédito</small></button><button type="button" class="sgr" data-sugerir><span aria-hidden="true">🫘</span>Sugira um filme com muito feijão</button><p class="rgmsg" id="rollGMsg" role="status" hidden></p></div>
   <div class="hero" id="hero"><h2 class="hrt">Descubra seu filme fora do óbvio</h2><p class="hrs">O cinema é a sétima arte. Sua descoberta começa com <b>sete perguntas</b>.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Começar minha trilha</button><p class="hrn">Grátis · cerca de 1 minuto · seu filme revelado em um ingresso</p></div>
   <div class="quota" id="quota" hidden></div>
   <div class="pick" id="pick" hidden></div>
@@ -1539,11 +1497,11 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao assinar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>. Renovação automática (todo mês no plano Mensal; a cada 12 meses no Anual), cancele quando quiser pelo Mercado Pago. Você pode desistir em até 7 dias e receber o valor de volta. <a href="/termos.html#arrependimento" target="_blank">Termos e direito de arrependimento</a>. O acesso vale em qualquer aparelho em que você entrar com o seu e-mail.</p>
 <div class="bt"><button type="button" class="cl" data-close>Fechar</button></div><div class="mdsp" aria-hidden="true"></div></dialog>
 
-<button type="button" id="chatHide" class="chathide" hidden aria-label="Esconder o chat" title="Esconder o chat">×</button><button type="button" id="chatShow" class="chatshow" hidden aria-label="Mostrar o chat Pergunte ao PCF" title="Pergunte ao PCF"><img src="/cena/fab-poca.webp" alt="" width="52" height="52" draggable="false"></button>
-<button type="button" id="chatFab" class="chatfab" hidden aria-label="Pergunte ao PCF: indicação personalizada"><img src="/cena/fab-poca.webp" alt="" width="40" height="40" draggable="false"><span class="ft">Não sei o que assistir</span></button>
+<button type="button" id="chatHide" class="chathide" hidden aria-label="Esconder o chat" title="Esconder o chat">×</button><button type="button" id="chatShow" class="chatshow" hidden aria-label="Mostrar o chat Pergunte ao PCF" title="Pergunte ao PCF"><img src="/cena/fab-jao.webp" alt="" width="52" height="52" draggable="false"></button>
+<button type="button" id="chatFab" class="chatfab" hidden aria-label="Pergunte ao PCF: indicação personalizada"><img src="/cena/fab-jao.webp" alt="" width="40" height="40" draggable="false"><span class="ft">Não sei o que assistir</span></button>
 <dialog class="md chatd" id="dChat"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><h3>Pergunte ao PCF</h3>
 <p class="chsub">Converse com o curador: conte um filme que marcou você, o que quer sentir hoje ou o que não quer ver de jeito nenhum. Ele entende o seu gosto antes de indicar.</p>
-<div class="chmodo" id="chModo" role="radiogroup" aria-label="Modo de atendimento"><button type="button" role="radio" data-modo="poca" aria-checked="true" aria-label="Modo pipoca: indicações mais personalizadas">Modo<img src="/cena/fab-poca.webp" alt="" width="34" height="34"></button><button type="button" role="radio" data-modo="jao" aria-checked="false" aria-label="Modo feijão: filmes com mais feijão">Modo<img src="/cena/fab-jao.webp" alt="" width="34" height="34"></button></div><p class="chmdh" id="chMdH"></p>
+
 <p class="chbal" id="chBal"></p>
 <div class="chtop" id="chTop"><button type="button" class="chtb" data-wallet id="chWal">🪙 Carteira</button><button type="button" class="chtb" data-perfil id="chPf">🎞️ Meu perfil</button><button type="button" class="chtb chnew" id="chNew" hidden>＋ Nova conversa</button><button type="button" class="chclr" id="chClr" hidden>Apagar histórico</button></div>
 <p class="chdone" id="chDone" hidden></p>
@@ -1614,5 +1572,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261210s"></script>
+<script type="module" src="/app.js?v=20261210t"></script>
 </body></html>

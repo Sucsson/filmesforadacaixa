@@ -6,7 +6,7 @@ import { tasteText, alreadyShown } from '../_gosto.js';
 import { json, getUser, rpc, db, chatStatus, isAdmin, canSeeCatalog, addChatCredits } from '../_lib.js';
 // Sorteio pelo gosto (09/12/2026, pedido do André): igual ao "Sortear um filme" (aperta e sai a indicação, sem texto),
 // mas quem escolhe é a IA, a partir do Meu Perfil Cinematográfico, das conversas, das avaliações e da lista da pessoa.
-// Só assinantes. Custa 1 crédito; se a IA falhar, o crédito volta. O modo (pipoca/feijão) é o mesmo do chat.
+// Só assinantes. Custa 1 crédito; se a IA falhar, o crédito volta. Usa o mesmo critério do chat (único desde 10/12/2026).
 // POST { modo } -> { t: título, chat: saldo }
 
 const SORTEIO = `TAREFA AGORA: SORTEIO PELO GOSTO. Não há conversa: escolha UM filme do CATÁLOGO para esta pessoa assistir hoje, o que mais combina com o PERFIL DE GOSTO e o histórico dela (o que ela curtiu, o que procura, o que evita). Nunca escolha filme que ela já recebeu, avaliou ou salvou, nem os listados como JÁ MOSTRADOS. Varie: não escolha sempre os mesmos tipos. Responda SOMENTE com a linha "FILMES: <número do filme no catálogo>", sem nenhum outro texto.`;
