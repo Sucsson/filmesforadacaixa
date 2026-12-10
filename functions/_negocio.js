@@ -116,7 +116,7 @@ export function flow(B, t0, t1) {
   const mrrIni = mrrDe(B, ini, t0 - 1);
   const assMes = cobr.reduce((a, p) => a + (p.meses || 1), 0); // anual = 12 assinantes-mês
   return {
-    novos, canc, pausas, renovados: renov.length, renovPessoas: new Set(renov.map((p) => p.email)).size,
+    novos, canc, pausas, renovEmails: [...new Set(renov.map((p) => p.email))], recusEmails: [...new Set(recusados.map((p) => p.email))], renovados: renov.length, renovPessoas: new Set(renov.map((p) => p.email)).size,
     bruto: r2(bruto), taxas: r2(taxas), reembolsos: r2(reembolsos), estornos: r2(estornos), liquido: r2(bruto - taxas - reembolsos - estornos),
     cobrancas: cobr.length, assMes, ticket: cobr.length ? r2(bruto / cobr.length) : null,
     recusados: recusados.length, inadimplencia: r2(inad.reduce((a, p) => a + p.amount, 0)), inadPessoas: new Set(inad.map((p) => p.email)).size,
@@ -266,7 +266,10 @@ export function assinantes(B, per) {
   const voltaram = Object.keys(B.first).filter((e) => { const c = B.cancels.find((h) => h.email === e); return c && B.P.some((p) => p.email === e && COBRADO.has(p.status) && p.t > c.t); });
   const tm = tempoMedio(B);
   // lista: quem já pagou ou tem cortesia
-  const emails = new Set([...Object.keys(B.first), ...B.subs.filter((s) => s.status === 'manual' || s.status === 'authorized').map((s) => s.email)]);
+  // quem está por trás de cada número (o Painel filtra a lista ao tocar no número)
+  const grupos = { ativos: [...pag], novos: f.novos, renovados: f.renovEmails, cancelados: f.canc, pausados: f.pausas, inadimplentes: inad.map((s) => s.email),
+    recusados: f.recusEmails, renovarEm7: renovar.map((s) => s.email), cortesias: cortesias.map((s) => s.email), voltaram };
+  const emails = new Set([...Object.keys(B.first), ...B.subs.filter((s) => s.status === 'manual' || s.status === 'authorized').map((s) => s.email), ...Object.values(grupos).flat()]);
   const lista = [...emails].map((e) => {
     const s = B.subs.find((x) => x.email === e) || {}, ps = B.P.filter((p) => p.email === e && COBRADO.has(p.status));
     const status = inad.some((x) => x.email === e) ? 'inadimplente' : pag.has(e) ? 'pagante' : s.status === 'manual' && ts(s.until) > now ? 'cortesia' : s.status === 'cancelled' || s.status === 'paused' ? (ts(s.until) > now ? 'cancelou (acesso até o fim)' : 'cancelado') : ts(s.until) > now ? 'ativo' : 'sem acesso';
@@ -275,7 +278,7 @@ export function assinantes(B, per) {
   return {
     ativos: pag.size, novos: f.novos.length, renovados: f.renovPessoas, cancelados: f.canc.length, pausados: f.pausas.length,
     inadimplentes: inad.length, recusados: f.recusados, renovarEm7: renovar.length, cortesias: cortesias.length,
-    voltaram: voltaram.length, permanencia: tm, lista, coortes: coortes(B),
+    voltaram: voltaram.length, permanencia: tm, lista, grupos: Object.fromEntries(Object.entries(grupos).map(([k, v]) => [k, [...new Set(v)]])), coortes: coortes(B),
   };
 }
 // Coortes por mês do 1º pagamento: % que continua pagando k meses depois (null = ainda não chegou lá).

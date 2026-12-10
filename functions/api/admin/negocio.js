@@ -20,7 +20,7 @@ export const onRequestGet = async ({ request, env }) => {
       missing, amostra: { contas: B.U.length, jaPagaram: Object.keys(B.first).length, pagamentos: B.P.length },
       kpis: overview(B, per), meses: months(B, 12), projecoes: projecoes(B), assinantes: assinantes(B, per),
       funil: funil(B, per, nav || [], navPrev || []), cac: cacCanais(B, per),
-      receita: (({ novos, canc, pausas, ...r }) => r)(flow(B, per.t0, per.t1)),
+      receita: (({ novos, canc, pausas, renovEmails, recusEmails, ...r }) => r)(flow(B, per.t0, per.t1)),
       canais: canais(B), navPorOrigem: (() => { const o = {}; for (const r of nav || []) if (r.k === 'visita' || r.k === 'trilha_email') { o[r.src] ||= { visitantes: 0, iniciaram: 0 }; o[r.src][r.k === 'visita' ? 'visitantes' : 'iniciaram'] += r.n; } return o; })(),
       custos: costs.slice(0, 60), labels: { ...SOURCE_LABEL, 'sem registro': 'Sem registro' },
     });
