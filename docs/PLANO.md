@@ -344,3 +344,8 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - Números que são agregados do servidor sem lista por pessoa (uso, métricas, funil, comunidade) mostram só a explicação; para ter lista neles, é preciso o servidor devolver os itens (pedir por quadro).
 - Os draw* guardam os últimos dados em `globalThis.PD`. Testes: `tests/numeros-clicaveis.test.mjs` (16).
 - 09/12/2026: prévia do link (meta description e og:description) também passou a "Critério na curadoria e caos na combinação." (pedido do André: a frase igual em todo lugar, site, WhatsApp e redes).
+
+### Classificação indicativa desligada (10/12/2026)
+- Decisão do André: o site não mostra nem confere mais classificação indicativa (muda de país para país; conferir filme a filme seria muito trabalhoso). Antes, ele tirou pelo Painel o selo +18 dos 229 filmes marcados (ficaram "N18"); os 508 filmes continuam no catálogo.
+- `CI_ATIVA = false` em `functions/_ci.js`: `/api/catalog` devolve o campo 23 vazio (sem selo e o filtro 18+ some sozinho) e o chat NÃO recebe mais a classificação gravada (antes, receberia "não é 18" nos 229 filmes, inclusive em filmes pesados). Instrução nova no chat: responder com cautela pelo que sabe, dizer que não é informação conferida pelo site, sugerir confirmar na plataforma, nunca afirmar como certa e avisar sobre conteúdo pesado quando a pessoa falar de crianças/família.
+- Pedido padrão de "onde assistir" (`functions/_pedidos.js` e docs/pedidos-pesquisa.md) sem a pergunta do +18. Os dados (`_classind.js`) e as ferramentas do Painel ficam guardados; para religar, `CI_ATIVA = true`.
