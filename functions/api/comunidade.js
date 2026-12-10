@@ -1,4 +1,5 @@
 import CATALOG from '../_catalog.js';
+import { aceitouRegras } from '../_nome.js';
 import { rewardDiscussions } from '../_creditos.js';
 import CUR from '../_curadoria.js';
 import { json, getUser, db, rpc, canSeeCatalog, isAdmin, filmCard, notify } from '../_lib.js';
@@ -39,8 +40,8 @@ async function guard(request, env) {
   return { user };
 }
 async function profiles(env) {
-  const rows = (await db(env, 'profiles?select=email,nick,banned')) || [];
-  return { nicks: Object.fromEntries(rows.map((r) => [r.email, r.nick])), banned: new Set(rows.filter((r) => r.banned).map((r) => r.email)) };
+  const rows = (await db(env, 'profiles?select=email,nick,banned,rules_at')) || [];
+  return { nicks: Object.fromEntries(rows.map((r) => [r.email, r.nick])), banned: new Set(rows.filter((r) => r.banned).map((r) => r.email)), regras: new Set(rows.filter((r) => aceitouRegras(r.rules_at)).map((r) => r.email)) };
 }
 // Publicação no formato público (sem e-mail).
 const pub = (p, me, hyped, nicks, replies = 0) => ({
@@ -53,9 +54,9 @@ export const onRequestGet = async ({ request, env }) => {
   const g = await guard(request, env); if (g.err) return g.err;
   const me = g.user.email, q = new URL(request.url).searchParams;
   try {
-    const { nicks, banned } = await profiles(env);
+    const { nicks, banned, regras } = await profiles(env);
     const hyped = new Set(((await db(env, `hypes?email=eq.${enc(me)}&select=post_id`)) || []).map((h) => h.post_id));
-    const meInfo = { nick: nicks[me] || null, banned: banned.has(me), admin: isAdmin(g.user, env) };
+    const meInfo = { nick: nicks[me] || null, regras: regras.has(me), banned: banned.has(me), admin: isAdmin(g.user, env) };
 
     // Números de cada filme para os cards do catálogo: resenhas e discussões publicadas.
     if (q.get('counts')) {
@@ -139,7 +140,7 @@ export const onRequestPost = async ({ request, env }) => {
   let b = {}; try { b = await request.json(); } catch (e) {}
   const now = new Date().toISOString();
   try {
-    const prof = ((await db(env, `profiles?email=eq.${enc(me)}&select=nick,banned`)) || [])[0];
+    const prof = ((await db(env, `profiles?email=eq.${enc(me)}&select=nick,banned,rules_at`)) || [])[0];
 
     if (b.action === 'nick') {
       if (b.rules !== true) return json({ error: 'regras', msg: 'Para participar, aceite as regras de convivência.' }, 400);
@@ -150,7 +151,8 @@ export const onRequestPost = async ({ request, env }) => {
       return json({ ok: true, nick: v.nick });
     }
 
-    if (!prof) return json({ error: 'perfil', msg: 'Escolha um apelido público antes de participar.' }, 400);
+    if (!prof) return json({ error: 'perfil', msg: 'Escolha seu nome de usuário antes de participar.' }, 400);
+    if (!aceitouRegras(prof.rules_at)) return json({ error: 'regras', msg: 'Para participar, aceite as regras de convivência.' }, 400);
     if (prof.banned && b.action !== 'delete') return json({ error: 'suspenso', msg: 'Sua participação na comunidade está suspensa. Fale com contato@pipocacomfeijao.com.br.' }, 403);
     const id = Number(b.id);
     const getPost = async () => (Number.isInteger(id) && id > 0 ? ((await db(env, `posts?id=eq.${id}&select=${COLS}`)) || [])[0] : null);

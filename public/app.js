@@ -155,6 +155,7 @@ async function refreshMe() {
   if (ME.loggedIn) await loadUserState();
   if (ME.loggedIn) { bindRef(); voltaCompra(); }
   setMode();
+  if (ME.loggedIn && ME.email && !ME.nick) pedirNome(true); // 10/12/2026: toda conta escolhe um nome de usuário
   // Já entrou: a janela "Entrar" (esperando o link do e-mail) não faz mais sentido nesta aba.
   const dl = document.getElementById('dLogin'); if (ME.loggedIn && dl && dl.open) dl.close();
 }
@@ -584,6 +585,28 @@ savedEl.addEventListener('click', (e) => { const b = e.target.closest('[data-rm]
 // ---------- conta, login e assinatura ----------
 const dLogin = $('dLogin'), dApoio = $('dApoio');
 const openD = (d) => { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } };
+// ---------- Nome de usuário (10/12/2026) ----------
+// Toda conta escolhe um nome único, usado em todo o site (topo, comunidade, resenhas, ranking, desafio). Na 1ª vez é obrigatório.
+const dNome = $('dNome');
+function pedirNome(obrigatorio) {
+  if (!dNome || dNome.open) return;
+  dNome.dataset.obr = obrigatorio ? '1' : ''; dNome.querySelector('.mdx').hidden = !!obrigatorio;
+  $('nmTit').textContent = obrigatorio ? 'Escolha seu nome de usuário' : 'Trocar nome de usuário';
+  $('nmIn').value = obrigatorio ? '' : (ME.nick || ''); $('nmMsg').textContent = ''; $('nmBtn').disabled = false;
+  openD(dNome); setTimeout(() => $('nmIn').focus(), 50);
+}
+if (dNome) {
+  dNome.addEventListener('cancel', (e) => { if (dNome.dataset.obr) e.preventDefault(); }); // na 1ª vez, Esc não fecha
+  $('nmForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const msg = $('nmMsg'), btn = $('nmBtn'), v = $('nmIn').value.trim();
+    if (v.length < 3) { msg.textContent = 'Use de 3 a 24 caracteres.'; return; }
+    btn.disabled = true; msg.textContent = 'Salvando…';
+    let j = {}; try { const r = await api('/api/nome', { method: 'POST', body: JSON.stringify({ nick: v }) }); j = await r.json().catch(() => ({})); if (!r.ok) throw 0; } catch (er) { btn.disabled = false; msg.textContent = j.msg || 'Não consegui salvar agora. Tente de novo.'; return; }
+    ME.nick = j.nick; LS.set('fdc:me', ME); dNome.dataset.obr = ''; dNome.close(); setMode();
+    if (document.body.classList.contains('cmode')) { try { cRoute(); } catch (er) {} }
+  });
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-trocar-nome]')) { e.preventDefault(); pedirNome(false); } });
 document.querySelectorAll('dialog [data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 
 let afterLogin = null;
@@ -1353,10 +1376,11 @@ function editorHTML(kind, o = {}) {
     + `<div class="cedb"><label><input type="checkbox" name="sp"${o.spoiler ? ' checked' : ''}> Contém spoiler</label>${kind === 'review' && !o.id ? '<span class="ccount" aria-live="polite"></span>' : ''}<button type="submit" class="ok">${o.id ? 'Salvar' : kind === 'review' ? 'Publicar resenha' : kind === 'topic' ? 'Abrir discussão' : 'Responder'}</button>${o.id || o.cancel ? '<button type="button" class="cbt" data-cancel>Cancelar</button>' : ''}</div><p class="cmsg" role="status"></p></form>`;
 }
 const rulesHTML = (r) => `<details class="crules"><summary>Regras de convivência</summary><ul>${r.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
-const canWrite = (j) => j.me.nick && !j.me.banned;
+const canWrite = (j) => j.me.nick && j.me.regras !== false && !j.me.banned;
 function onboardHTML(j) {
   if (j.me.banned) return '<div class="cme ban">Sua participação na comunidade está suspensa. Você ainda pode ler. Dúvidas: contato@pipocacomfeijao.com.br.</div>';
-  if (j.me.nick) return '';
+  if (j.me.nick && j.me.regras !== false) return '';
+  if (j.me.nick) return `<form class="cme onb" id="cNick"><h3>Entre na comunidade</h3><p>Você vai participar como <b>${esc(j.me.nick)}</b>, o seu nome de usuário. Antes, leia as regras de convivência:</p><input type="hidden" name="nick" value="${esc(j.me.nick)}"><ul>${j.rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><label class="optin"><input type="checkbox" name="rules"> <span>Li e aceito as regras de convivência</span></label><button type="submit" class="ok">Entrar na comunidade</button><p class="cmsg" role="status"></p></form>`;
   return `<form class="cme onb" id="cNick"><h3>Escolha seu apelido público</h3><p>É assim que você vai aparecer nas resenhas e discussões. Seu e-mail nunca é mostrado.</p><input name="nick" maxlength="24" placeholder="Ex.: cinefilo_curioso" aria-label="Apelido público" autocomplete="off"><ul>${j.rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><label class="optin"><input type="checkbox" name="rules"> <span>Li e aceito as regras de convivência</span></label><button type="submit" class="ok">Entrar na comunidade</button><p class="cmsg" role="status"></p></form>`;
 }
 function rankBox(title, list, empty, row, note = '') {
@@ -1782,7 +1806,11 @@ function setMode() {
   const tag = ME.admin ? 'Desenvolvedor' : ME.active ? '⭐ Assinante' : 'Conta grátis';
   // 08/12/2026: botão de ocultar o e-mail (para mostrar a tela, gravar ou tirar print); a escolha fica no aparelho
   const oc = emOculto();
-  $('acct').innerHTML = em ? `<span class="av" aria-hidden="true">${oc ? '👤' : esc(em[0].toUpperCase())}</span><span class="who"><span class="emr"><span class="em">${oc ? 'Usuário' : esc(em)}</span><button type="button" class="emh" data-ocultar-email aria-pressed="${oc}" aria-label="${oc ? 'Mostrar e-mail' : 'Ocultar e-mail'}" title="${oc ? 'Mostrar e-mail' : 'Ocultar e-mail'}">${oc ? OLHO_FECHADO : OLHO}</button></span><span class="atag">${tag}</span></span>` : '';
+  // 10/12/2026: com nome de usuário, o topo mostra o nome (não o e-mail) e o lápis troca o nome
+  const nk = SESSION && ME.nick ? ME.nick : '';
+  $('acct').innerHTML = !em ? '' : nk
+    ? `<span class="av" aria-hidden="true">${esc(nk[0].toUpperCase())}</span><span class="who"><span class="emr"><span class="em">${esc(nk)}</span><button type="button" class="emh" data-trocar-nome aria-label="Trocar nome de usuário" title="Trocar nome de usuário">✏️</button></span><span class="atag">${tag}</span></span>`
+    : `<span class="av" aria-hidden="true">${oc ? '👤' : esc(em[0].toUpperCase())}</span><span class="who"><span class="emr"><span class="em">${oc ? 'Usuário' : esc(em)}</span><button type="button" class="emh" data-ocultar-email aria-pressed="${oc}" aria-label="${oc ? 'Mostrar e-mail' : 'Ocultar e-mail'}" title="${oc ? 'Mostrar e-mail' : 'Ocultar e-mail'}">${oc ? OLHO_FECHADO : OLHO}</button></span><span class="atag">${tag}</span></span>`;
   $('acct').closest('.acctbar').classList.toggle('on', !!em);
   $('acct').hidden = !SESSION;
   $('walBtn').hidden = !SESSION; // carteira de créditos, ao lado do e-mail e do Sair
