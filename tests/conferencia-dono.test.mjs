@@ -31,6 +31,7 @@ t(boxes.length === 1 && /Divergentes \(1\)/.test(card.textContent) && /google\.c
 const bx = boxes[0]; bx.querySelector('input[data-s="Prime Video"]').checked = true;
 bx.querySelector('[data-a="salvar"]').click(); await new Promise((r) => setTimeout(r, 20));
 t(posts[0] && posts[0].titulo === 'B (2001)' && posts[0].plataformas.length === 1 && posts[0].plataformas[0].s === 'Prime Video' && posts[0].plataformas[0].t === 'aluguel' && !bx.querySelector('select[data-k="t"]') && /gravado/.test(bx.textContent), 'salvar envia só a plataforma marcada (sem escolher tipo de acesso; mantém o tipo que já estava)');
+t(/foi para Com plataforma confirmada/.test(bx.textContent) && card.querySelector('.vodt button[data-f="div"] b').textContent === '0' && card.querySelector('.vodt button[data-f="confirmado"] b').textContent === String(R.counts.confirmado + 1), 'salvar onde achei: o filme sai da lista e já conta em "com plataforma confirmada" (10/12/2026)');
 card.querySelector('.vodt button[data-f="uma"]').click();
 boxes = card.querySelectorAll('#vodList [data-titulo]');
 t(boxes.length === 1 && /só 1 IA/.test(boxes[0].textContent), 'quadro "apenas 1 IA" abre só esses');

@@ -1155,7 +1155,7 @@ const VOD_MAX = 20; // listas mostram no máximo 20 filmes por vez
 let VOD_FILA = Promise.resolve(); // gravações da conferência, uma de cada vez
 let VOD_ABERTO = null; // quadro do mapa VOD aberto (sobrevive às atualizações da tela)
 // 10/12/2026: depois de uma importação, espera a publicação e redesenha o mapa sozinho (sem precisar recarregar o Painel)
-let MAPA_T = null;
+let MAPA_T = null, VOD_ANTES = null;
 function aguardarMapa(antes, t0 = Date.now()) {
   clearTimeout(MAPA_T);
   MAPA_T = setTimeout(async () => {
@@ -1165,11 +1165,13 @@ function aguardarMapa(antes, t0 = Date.now()) {
     if (Date.now() - t0 > 5 * 60e3) { if (w) w.textContent = '⚠️ A publicação está demorando. Recarregue o Painel em alguns minutos.'; return; }
     aguardarMapa(antes, t0);
   }, 15000);
+  if (MAPA_T && MAPA_T.unref) MAPA_T.unref(); // (nos testes em Node, não segura o processo)
 }
 async function drawVod() {
   const el = document.getElementById('vodCard'); if (!el) return;
   const j = await fetch('/api/admin/vod', { headers: H }).then((x) => x.json()).catch(() => null);
   if (!j || !j.counts) { el.innerHTML = '<h2>Onde assistir</h2><p class="msg">Não consegui carregar o relatório agora.</p>'; return; }
+  VOD_ANTES = JSON.stringify(j.counts); // para saber quando a publicação de uma conferência terminou
   const c = j.counts, n = (v) => (v || 0).toLocaleString('pt-BR'), pc = (v) => String(v).replace('.', ',') + '%';
   // 08/12/2026: classificação (+18) a conferir entra junto, marcada; "só 1 IA" = uma IA disse +18 e nenhuma outra respondeu
   const CIU = (j.ci || []).filter((x) => x.uma), CID = (j.ci || []).filter((x) => !x.uma);
@@ -1329,7 +1331,15 @@ async function drawVod() {
     VOD_FILA = VOD_FILA.then(async () => {
       const r = await fetch('/api/admin/vod', { method: 'POST', headers: H, body: JSON.stringify({ titulo, plataformas: pl, fora }) }).then((x) => x.json()).catch(() => ({}));
       if (!r.ok) { toast(`Não gravou ${titulo}: ` + (r.msg || 'tente de novo')); box.innerHTML = antes; return; }
-      box.innerHTML = `<b>${esc(titulo)}</b> <span class="chip ok">gravado</span> <small class="msg">${resumo} · o site atualiza em 1 a 2 minutos</small>`;
+      // 10/12/2026 (André): o filme já sai desta lista e conta na lista de destino; o mapa se redesenha sozinho quando a publicação termina
+      const destino = pl.length ? 'confirmado' : 'nao_confirmado', nomeDest = pl.length ? 'Com plataforma confirmada' : 'Não encontrado em nenhuma plataforma';
+      const origem = el.querySelector('.vodt button[aria-pressed="true"]');
+      const bump = (b, d) => { const x = b && b.querySelector('b'); if (!x) return; const v = parseInt(String(x.textContent).replace(/\D/g, ''), 10); if (!isNaN(v)) x.textContent = Math.max(0, v + d).toLocaleString('pt-BR'); };
+      if (origem && origem.dataset.f !== destino && origem.dataset.f !== 'todos') { bump(origem, -1); bump(el.querySelector(`.vodt button[data-f="${destino}"]`), +1); }
+      const h3 = vl.querySelector('.vlh'); if (h3 && origem && origem.dataset.f !== destino) h3.textContent = h3.textContent.replace(/\((\d[\d.]*)\)/, (m, k) => `(${Math.max(0, parseInt(k.replace(/\D/g, ''), 10) - 1)})`);
+      box.innerHTML = `<b>${esc(titulo)}</b> <span class="chip ok">gravado</span> <small class="msg">${resumo} · foi para <b>${nomeDest}</b> · o mapa e o site atualizam sozinhos em 1 a 2 minutos</small>`;
+      box.classList.add('vgrav'); setTimeout(() => { box.style.transition = 'opacity .4s'; box.style.opacity = '0'; setTimeout(() => { box.hidden = true; }, 450); }, 2500);
+      if (typeof aguardarMapa === 'function') aguardarMapa(VOD_ANTES);
     });
   };
   document.getElementById('vodCsv').onclick = () => csv(j.queue, 'fila-onde-assistir.csv');
