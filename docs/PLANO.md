@@ -382,3 +382,4 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - 10/12/2026 — "Onde assistir": quando a lista tem YouTube, aparece "No YouTube, a curadoria considera apenas canais oficiais e conteúdos licenciados." Regra da curadoria: não registrar envios de canais não oficiais.
 
 - 10/12/2026 — Regra geral (não só YouTube): "Indicamos somente plataformas e canais oficiais, com conteúdo licenciado. Disponibilidade sujeita a mudanças." aparece em todo "Onde assistir" com plataforma.
+- 10/12/2026 — Frase padrão (texto do André) em todo "Onde assistir", com ou sem plataforma: "A curadoria considera apenas canais oficiais e conteúdos licenciados. / Disponibilidade sujeita a mudanças."
