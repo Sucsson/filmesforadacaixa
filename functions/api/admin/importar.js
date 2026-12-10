@@ -15,7 +15,8 @@ export const onRequestPost = async ({ request, env }) => {
   // segunda IA (opcional): as duas respostas são comparadas filme a filme
   const texto2 = String(b.texto2 || '').slice(0, 200000), fonte2 = FONTES.includes(b.fonte2) ? b.fonte2 : 'Outra';
   const sug = await db(env, 'suggestions?status=eq.nova&select=title,year&limit=5000').catch(() => []);
-  const P = previa(texto, { sugeridos: sug || [], texto2, fonte, fonte2: fonte2 === fonte ? fonte2 + ' (2ª)' : fonte2, atual: ONDE });
+  let P; try { P = previa(texto, { sugeridos: sug || [], texto2, fonte, fonte2: fonte2 === fonte ? fonte2 + ' (2ª)' : fonte2, atual: ONDE }); }
+  catch (e) { return json({ error: 'leitura', msg: 'Erro ao ler a resposta: ' + String(e && e.message || e).slice(0, 200) }, 400); } // 10/12/2026: mostra o erro real no Painel
   if (!P.blocos) return json({ error: 'formato', msg: 'Não achei nenhum bloco "PCF-IMPORT v1" … "FIM". Cole a resposta inteira do ChatGPT, do Gemini ou do Grok. Se for uma lista simples de filmes 18+, cole em Catálogo › Sugestões e importação › 🔞 Lista simples de filmes 18+.' }, 400);
   if (b.acao !== 'importar') return json({ ok: true, ...P });
   const res = { sugestoes: 0, atualizados: 0, classificados: 0, erros: [] };
