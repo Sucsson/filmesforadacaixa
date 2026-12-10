@@ -584,6 +584,22 @@ savedEl.addEventListener('click', (e) => { const b = e.target.closest('[data-rm]
 
 // ---------- conta, login e assinatura ----------
 const dLogin = $('dLogin'), dApoio = $('dApoio');
+// ---------- Modo claro / escuro (10/12/2026) ----------
+// Sem escolha, segue o aparelho. O botão ☀️/🌙 grava a escolha neste aparelho (pcf:tema) e vale nas próximas visitas.
+const temaAtual = () => document.documentElement.dataset.theme || (matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+function mostrarTema() {
+  const b = $('tema'); if (!b) return; const escuro = temaAtual() === 'dark', t = escuro ? 'Mudar para o modo claro' : 'Mudar para o modo escuro';
+  b.textContent = escuro ? '☀️' : '🌙'; b.setAttribute('aria-label', t); b.title = t;
+}
+if ($('tema')) {
+  $('tema').addEventListener('click', () => {
+    const novo = temaAtual() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = novo; try { localStorage.setItem('pcf:tema', novo); } catch (e) {}
+    mostrarTema();
+  });
+  mostrarTema();
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', mostrarTema); } catch (e) {}
+}
 const openD = (d) => { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } };
 // ---------- Nome de usuário (10/12/2026) ----------
 // Toda conta escolhe um nome único, usado em todo o site (topo, comunidade, resenhas, ranking, desafio). Na 1ª vez é obrigatório.
