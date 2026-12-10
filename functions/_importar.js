@@ -17,7 +17,7 @@ const ALIAS = {
   'amazon prime video': 'Prime Video', 'amazon prime': 'Prime Video', 'prime': 'Prime Video', 'amazon': 'Prime Video', 'prime video channels': 'Prime Video', 'amazon video': 'Prime Video',
   'max': 'HBO Max', 'hbo': 'HBO Max', 'hbomax': 'HBO Max', 'apple tv+': 'Apple TV', 'apple tv plus': 'Apple TV', 'itunes': 'Apple TV', 'apple tv store': 'Apple TV', 'apple tv app': 'Apple TV',
   'disney plus': 'Disney+', 'paramount plus': 'Paramount+', 'globo play': 'Globoplay', 'claro tv+': 'Claro tv+', 'claro tv': 'Claro tv+',
-  'google play filmes': 'Google Play', 'google tv': 'Google Play', 'youtube filmes': 'YouTube', 'youtube movies': 'YouTube', 'mubi': 'MUBI',
+  'google play filmes': 'Google Play', 'google tv': 'Google Play', 'youtube filmes': 'YouTube Movies', 'youtube movies': 'YouTube Movies', 'youtube filmes e series': 'YouTube Movies', 'mubi': 'MUBI',
   'telecine play': 'Telecine', 'pluto': 'Pluto TV', 'belas artes a la carte': 'Belas Artes à La Carte', 'itau cultural play': 'Itaú Cultural Play', 'spcine': 'Spcine Play',
   'mgm': 'MGM+', 'mgm plus': 'MGM+', 'lionsgate plus': 'Lionsgate+', 'universal plus': 'Universal+', 'mercado livre': 'Mercado Play', 'vivo play': 'Vivo Play',
   'filmelier+': 'Filmelier Plus', 'filmelier': 'Filmelier Plus', 'reserva imovision amazon': 'Reserva Imovision', 'filmbox': 'FilmBox+', 'filmbox+': 'FilmBox+', 'paramount+ premium': 'Paramount+', 'paramount premium': 'Paramount+', 'justwatch tv beta': 'JustWatch TV',
