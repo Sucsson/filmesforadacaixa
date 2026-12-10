@@ -1,3 +1,4 @@
+import { nomeDaConta } from '../_nome.js';
 import { json, getUser, getSub, subActive, isAdmin, pickStatus, migracaoMP, naContaAntiga, isFundador, renovacaoAutorizada } from '../_lib.js';
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
@@ -6,6 +7,8 @@ export const onRequestGet = async ({ request, env }) => {
   return json({
     loggedIn: true,
     email: user.email,
+    // Nome de usuário (10/12/2026): usado em todo o site; sem nome, o site pede para escolher. Veja _nome.js.
+    ...(await nomeDaConta(env, user.email).catch(() => ({ nick: null, regras: false }))),
     admin: isAdmin(user, env),
     active: isAdmin(user, env) || subActive(sub),
     until: sub ? sub.until : null,
