@@ -981,7 +981,7 @@ function chDraw() {
   const pay = free && !can && CH.on, buy = !free && n === 0 && CH.on;
   $('chPay').hidden = !pay; $('chBuy').hidden = !buy;
   $('chSug').hidden = convMsgs().length > 0 || buy || pay; document.querySelector('.chrule').hidden = buy || pay || !CH.on; $('chForm').hidden = buy || pay || !CH.on;
-  $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Escolha um pacote, pago no Pix:' : 'Cada mensagem ao chat usa 1 crédito. Escolha um pacote, pago no Pix:';
+  $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Escolha um pacote:' : 'Cada mensagem ao chat usa 1 crédito. Escolha um pacote:';
   $('chSubB').parentElement.hidden = FULL();
   $('chatFab').dataset.modo = getModo();
   $('chatFab').innerHTML = `<img src="${FAB_IMG()}" alt="" width="40" height="40" draggable="false">` + '<span class="ft">Não sei o que assistir</span>' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');

@@ -13,8 +13,9 @@ export const vendaAtiva = (env) => String(env.CREDITOS_VENDA_DESLIGADA || '') !=
 // Meio de pagamento dos pacotes. 09/12/2026: CARTÃO (Checkout do Mercado Pago) enquanto a conta do CNPJ não consegue
 // cadastrar chave Pix (restrição do próprio Mercado Pago). Quando o Pix liberar: CREDITOS_MEIO=pix no Cloudflare.
 // 10/12/2026: o André cadastrou a chave Pix da conta do CNPJ (pelo Mercado Livre); o Pix volta a ser o padrão.
-// Para voltar ao cartão (ex.: problema no Pix), coloque CREDITOS_MEIO=cartao no Cloudflare.
-export const meioCreditos = (env) => (String(env.CREDITOS_MEIO || '').toLowerCase() === 'cartao' ? 'cartao' : 'pix');
+// 10/12/2026 (tarde): no Pix do MEI aparece o nome pessoal do André ("70.524.107 ANDRE SIMANTOB RUBINSZTAJN");
+// a pedido dele, o CARTÃO volta a ser o padrão e o Pix fica desligado. Para religar o Pix: CREDITOS_MEIO=pix no Cloudflare.
+export const meioCreditos = (env) => (String(env.CREDITOS_MEIO || '').toLowerCase() === 'pix' ? 'pix' : 'cartao');
 
 export const REWARDS = {
   GIFT: 10,           // presente de boas-vindas da assinatura (uma vez)
