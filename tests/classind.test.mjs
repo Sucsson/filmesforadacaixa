@@ -126,16 +126,9 @@ if (JSDOM) {
   try { w.eval(app); } catch (e) { console.log('erro ao carregar:', e.message); }
   await sleep(500);
   const d = w.document, chips = () => [...d.querySelectorAll('#list .m .ci')].map((x) => x.textContent);
-  ok(chips().join() === '18,18', 'só o selo 18 aparece no card');
-  ok(/menores de 18 anos/.test(d.querySelector('#list .ci18').getAttribute('title')) && /Pergunte ao chat/.test(d.querySelector('#list .ci18').getAttribute('title')), 'selo explica e orienta perguntar as outras faixas ao chat');
-  const sel = d.getElementById('cind'), n = () => d.querySelectorAll('#list .acts').length;
-  ok(sel && !sel.hidden && sel.closest('#fmore'), 'filtro 18+ nos Filtros avançados');
-  sel.value = 'sem18'; sel.dispatchEvent(new w.Event('change')); await sleep(50);
-  ok(chips().length === 0 && n() === 4, '"Sem filmes 18+" esconde os 18');
-  sel.value = '18'; sel.dispatchEvent(new w.Event('change')); await sleep(50);
-  ok(chips().join() === '18,18' && n() === 2, '"Só filmes 18+" mostra só os 18');
-  d.getElementById('clr').click(); await sleep(50);
-  ok(sel.value === '' && n() === 6, '"Limpar filtros" limpa');
+  const sel = d.getElementById('cind');
+  ok(chips().length === 0 && d.querySelectorAll('#list .acts').length === 6, 'classificação desligada (10/12/2026): nenhum selo 18, mesmo com o campo 23 = 18 (ex.: catálogo antigo guardado no navegador)');
+  ok(sel && sel.hidden && sel.value === '', 'filtro 18+ escondido e sem valor');
 } else console.log('(jsdom ausente: parte de tela pulada)');
 
 console.log(`\n${pass} ok, ${fail} falha(s)`);
