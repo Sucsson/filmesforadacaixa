@@ -10,7 +10,8 @@ import { checkRewards } from '../_creditos.js';
 import { AVISOS, custoBRL, custoMedio } from '../_avisos.js';
 import { perfilParaChat } from '../_perfil.js';
 import { grauPublico } from '../_grau.js';
-import { ciChat } from '../_ci.js';
+import { ciChat, CI_ATIVA } from '../_ci.js';
+import { avisoDe } from '../_pesado.js';
 import { TETO, tetoDoDia } from '../_teto_ia.js';
 import { stageText, tasteText, alreadyShown, rounds, kindOf } from '../_gosto.js';
 import { checarSaldoIA } from '../_saldo_ia.js';
@@ -35,7 +36,7 @@ const cur = (t) => CUR[t] || ['', 'E', '', '', ''];
 // Catálogo em texto, uma linha por filme. É sempre igual, então fica no cache da IA.
 export const CATALOG_TEXT = CATALOG.map((d, i) => [
   i, d[0], d[10] && d[10] !== d[0] ? d[10] : '', d[5], d[8], d[11] ? d[11] + ' min' : '',
-  d[9] != null ? 'IMDb ' + d[9] : '', grauPublico(d[0]) ? 'feijão ' + grauPublico(d[0]) + '/10' : '', ciChat(d[0]), [...cur(d[0])[0]].map((c) => EXP[c]).join(', '), [cur(d[0])[2], ...[...cur(d[0])[1]].map((c) => PREM[c])].filter(Boolean).join(', '), d[7] + (ADAPT[d[0]] ? ` [adaptação literária: ${ADAPT[d[0]][1]}, de ${ADAPT[d[0]][2]}]` : ''),
+  d[9] != null ? 'IMDb ' + d[9] : '', grauPublico(d[0]) ? 'feijão ' + grauPublico(d[0]) + '/10' : '', ...(CI_ATIVA ? [ciChat(d[0])] : []), avisoDe(d[0]) ? '⚠️ conteúdo pesado: ' + avisoDe(d[0]) : '', [...cur(d[0])[0]].map((c) => EXP[c]).join(', '), [cur(d[0])[2], ...[...cur(d[0])[1]].map((c) => PREM[c])].filter(Boolean).join(', '), d[7] + (ADAPT[d[0]] ? ` [adaptação literária: ${ADAPT[d[0]][1]}, de ${ADAPT[d[0]][2]}]` : ''),
 ].join(' | ')).join('\n');
 
 export const INSTRUCTIONS = `Você é o curador e o atendimento do Pipoca com Feijão (o nome da plataforma é sempre "Pipoca com Feijão", com artigo masculino: "o Pipoca com Feijão", "no Pipoca com Feijão"; o antigo nome era Filmes Fora da Caixa), um catálogo brasileiro de filmes com ideias extraordinárias: premissas improváveis que fazem a pessoa pensar "como assim existe um filme sobre isso?". Pode ser comédia, romance, animação, drama, suspense ou terror; o que une todos é a premissa fora do comum.
@@ -82,7 +83,8 @@ Linhas finais (sempre, nesta ordem, cada uma numa linha própria):
 - SUGESTÕES: até duas respostas ou perguntas curtas (até 6 palavras cada) que a pessoa poderia mandar em seguida, na voz dela, separadas por " | " (ex.: SUGESTÕES: Quem é o diretor? | Tem algo mais leve?). Se você acabou de fazer uma pergunta de descoberta, sugira respostas possíveis a ela. Sugira só o que você saberia responder. São só um empurrão: a ideia é a pessoa escrever do jeito dela.
 - A ÚLTIMA linha deve ser exatamente: FILMES: seguido dos números dos filmes indicados, separados por vírgula (ex.: FILMES: 12, 87). Se não indicar nenhum, escreva FILMES: nenhum.
 
-Cada linha do catálogo: número | título | título original | país | gêneros | duração | nota IMDb | Grau de Feijão (1 a 10: o quanto foge do cinema convencional; não é nota de qualidade; vazio = ainda sem grau) | classificação indicativa brasileira (L = livre, 10 a 18 = não recomendado para menores dessa idade; o site só mostra selo nos filmes 18, então a pessoa pergunta as outras aqui; "NÃO confirmada" = as fontes discordam ou só uma respondeu: diga a faixa provável deixando claro que não está confirmada e sugira conferir na plataforma; vazio = o Pipoca com Feijão ainda não tem essa informação: diga isso e nunca deduza pelo conteúdo nem use a classificação de outro país) | bom para | o que tem de fora do óbvio | sinopse.`;
+Cada linha do catálogo: número | título | título original | país | gêneros | duração | nota IMDb | Grau de Feijão (1 a 10: o quanto foge do cinema convencional; não é nota de qualidade; vazio = ainda sem grau) | ⚠️ conteúdo pesado (só nos filmes claramente muito pesados; vazio na maioria) | bom para | o que tem de fora do óbvio | sinopse.
+Classificação indicativa (idade): o Pipoca com Feijão não mostra nem confere a classificação de cada filme, porque ela muda de país para país (e às vezes de versão para versão). Se a pessoa perguntar, diga o que você sabe sobre a classificação no Brasil com cautela ("costuma ser…", "pelo que se sabe…"), deixe claro que não é uma informação conferida pelo Pipoca com Feijão e sugira confirmar na plataforma onde ela vai assistir. Nunca afirme uma classificação como certa. Se a pessoa disser que vai assistir com crianças ou adolescentes, ou pedir algo para a família, avise quando o filme tiver violência explícita, sexo, horror extremo ou outros conteúdos pesados, e prefira indicar outro. Quando indicar um filme marcado com ⚠️ conteúdo pesado, avise de forma breve e sem spoiler o que ele tem (ex.: "aviso: tem violência extrema"), para a pessoa decidir antes; nunca esconda esse aviso.`;
 // Tamanho do texto fixo que vai em toda chamada (o Painel avisa quando se aproxima dos 100 mil tokens, onde o Haiku 5.5 cobra 5× mais).
 // Modos de atendimento (08/12/2026), escolhidos pela pessoa no chat. Mudam só o CRITÉRIO de escolha; o jeito de escrever é o mesmo.
 export const MODOS = {

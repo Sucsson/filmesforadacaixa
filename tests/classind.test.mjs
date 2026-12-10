@@ -32,7 +32,7 @@ ok(st(Dd).st === 'incerto' && P.classe.some((l) => l.st === 'fora'), '"não conf
 // pedido de "onde assistir" com a classificação na 5ª coluna
 const PO = I.previa(`PCF-IMPORT v1 ONDE\n${A} | MUBI | 2026-12-08 | — | 16\n${B} | não encontrado | 2026-12-08 | — | 18\n${Cc} | Netflix | 2026-12-08 | —\nFIM`, { fonte: 'Gemini', atualCi: {} });
 ok(PO.onde.length === 3 && PO.classe.length === 2 && PO.classe.find((l) => l.acervo === A).st === 'nao18' && PO.classe.find((l) => l.acervo === B).st === 'conferir' && PO.classe.find((l) => l.acervo === B).uma && PO.classe.find((l) => l.acervo === B).so18, 'pedido de "onde assistir": 5ª coluna +18 (1 IA = você confere no Mapa); outra coisa = não é +18; resposta com 4 colunas não conta');
-ok(/\| \+18 \(só se for 18 no Brasil; senão, em branco\)/.test(fs.readFileSync(ROOT + '/docs/pedidos-pesquisa.md', 'utf8').split('## Pedido 3')[0]), 'pedido 2 (onde assistir) pergunta só se é +18 (em branco quando não é)');
+ok(!/\+18/.test(fs.readFileSync(ROOT + '/docs/pedidos-pesquisa.md', 'utf8').split('## Pedido 3')[0]), 'pedido 2 (onde assistir) não pergunta mais o +18 (10/12/2026)');
 const P18b = I.previa(`PCF-IMPORT v1 ONDE\n${A} | MUBI | 2026-12-08 | — | +18\n${Cc} | Netflix | 2026-12-08 | — | \nFIM`, { fonte: 'Gemini', atualCi: {} });
 ok(P18b.classe.length === 2 && P18b.classe.find((l) => l.acervo === A).uma && P18b.classe.find((l) => l.acervo === Cc).st === 'nao18' && P18b.onde.length === 2, '"+18" de uma IA só vai para conferência; em branco = não é +18 (não grava classificação)');
 const Pdois = I.previa(`PCF-IMPORT v1 ONDE\n${A} | MUBI | 2026-12-08 | — | +18\n${Cc} | Netflix | 2026-12-08 | — | +18\nFIM`, { fonte: 'Gemini', texto2: `PCF-IMPORT v1 ONDE\n${A} | MUBI | 2026-12-08 | — | +18\n${Cc} | Netflix | 2026-12-08 | — | \nFIM`, fonte2: 'ChatGPT', atualCi: {} });
@@ -84,8 +84,8 @@ ok(/PCF-IMPORT v1 CLASSIFICACAO/.test(doc), 'pedido registrado em docs/pedidos-p
 const S = await import(F + '/_sugestoes.js');
 ok(S.PATHS.classind === 'functions/_classind.js', 'commit do Painel conhece o arquivo da classificação');
 const cat = fs.readFileSync(F + '/api/catalog.js', 'utf8'), chat = fs.readFileSync(F + '/api/chat.js', 'utf8');
-ok(/ciSelo\(d\[0\]\)\]/.test(cat) && C.ciSelo(A, o1) === '' && C.ciSelo('X', { X: { c: '18', f: 'dono' } }) === '18', 'catálogo do assinante: campo 23 = só o selo 18 confirmado (decisão do André)');
-ok(/ciChat\(d\[0\]\)/.test(chat) && /nunca deduza pelo conteúdo nem use a classificação de outro país/.test(chat) && C.ciChat(A, o1) === 'classificação 14' && /NÃO confirmada \(fontes: 14 ou 16\)/.test(C.ciChat(B, o1)) && C.ciChat(Dd, o1) === '', 'chat recebe todas as faixas (confirmadas ou com aviso de incerteza) e não chuta quando falta');
+ok(C.CI_ATIVA === false && /CI_ATIVA \? ciSelo\(d\[0\]\) : '', avisoDe\(d\[0\]\)\]/.test(cat) && C.ciSelo('X', { X: { c: '18', f: 'dono' } }) === '18', 'catálogo do assinante: campo 23 vazio com a classificação desligada (decisão do André, 10/12/2026); a regra do selo continua guardada');
+ok(/CI_ATIVA \? \[ciChat\(d\[0\]\)\] : \[\]/.test(chat) && !/classificação indicativa brasileira \(/.test(chat) && /Classificação indicativa \(idade\): o Pipoca com Feijão não mostra nem confere/.test(chat) && /Nunca afirme uma classificação como certa/.test(chat) && /crianças ou adolescentes/.test(chat) && C.ciChat(A, o1) === 'classificação 14', 'chat não recebe mais a classificação gravada: responde com cautela, sugere conferir na plataforma e avisa sobre conteúdo pesado para crianças (10/12/2026)');
 ok(!C.ciPendente18(B, o1) && C.ciPendente18('X', { X: { p: { ChatGPT: '18' } } }) && C.ciResumo([A, B, Cc], o1).conferir18 === 0, 'dono só precisaria conferir 18 em dados antigos (o 18 agora entra direto)');
 // Decisão do André: se uma IA disser 18, já entra como 18 (selo no site), mesmo sozinha ou discordando da outra
 const P18 = I.previa(`PCF-IMPORT v1 CLASSIFICACAO\n${Dd} | 18 | ClassInd | 2026-12-08\n${Cc} | 16 | x | 2026-12-08\nFIM`, { fonte: 'Gemini', texto2: `PCF-IMPORT v1 CLASSIFICACAO\n${Dd} | 18 | x | 2026-12-08\n${Cc} | 18 | x | 2026-12-08\nFIM`, fonte2: 'ChatGPT', atualCi: {} });
@@ -104,7 +104,7 @@ ok(av && av.nivel === 'acao' && av.onde === '#sugestoes' && av.n === 4, '🔔 av
 const adm = fs.readFileSync(ROOT + '/public/admin.html', 'utf8');
 ok(!/id="classind"/.test(adm) && !/id="ciCard"/.test(adm) && /ciTab\(r\.classe\)/.test(adm) && /id="impPed"/.test(adm) && /data-ci18="18"/.test(adm) && /🔞 Classificação/.test(adm) && /▶ Disponibilidade/.test(adm), 'Painel: sem cartão de classificação; importar tem o pedido (onde + +18) e o Mapa de disponibilidade separa disponibilidade e classificação');
 const PD = await import(F + '/_pedidos.js');
-ok(/PCF-IMPORT v1 ONDE/.test(PD.pedidoOnde()) && /\+18/.test(PD.pedidoOnde()) && /grupos de 30/.test(PD.pedidoOnde()) && !/Quero Ser/.test(PD.pedidoOnde()) && /mantenha as 5 colunas/.test(PD.pedidoOnde()), 'pedido de onde assistir + +18, sem filmes e de 30 em 30');
+ok(/PCF-IMPORT v1 ONDE/.test(PD.pedidoOnde()) && !/\+18/.test(PD.pedidoOnde()) && !/CLASSIFICAÇÃO/.test(PD.pedidoOnde()) && /grupos de 30/.test(PD.pedidoOnde()) && !/Quero Ser/.test(PD.pedidoOnde()), 'pedido de onde assistir sem o +18 (10/12/2026), sem filmes e de 30 em 30');
 const api = await import(F + '/api/admin/classind.js');
 const r403 = await api.onRequestGet({ request: new Request('https://x/api/admin/classind'), env: {} });
 ok(r403.status === 403 || r403.status === 401, 'rota do Painel só para o dono');

@@ -7,6 +7,11 @@
 // responder quem perguntar; o dono só precisa desempatar os casos em que alguma IA disse 18 (ciPendente18).
 import CLASSIND from './_classind.js';
 
+// Decisão do André (10/12/2026): o Pipoca com Feijão NÃO mostra nem confere classificação indicativa (muda de país para país
+// e seria muito difícil conferir filme a filme). Com CI_ATIVA = false, o site não mostra selo/filtro e o chat não recebe
+// a classificação gravada; ele responde com cautela pelo que sabe (veja o texto em functions/api/chat.js).
+// Os dados e as ferramentas do Painel continuam guardados, caso um dia a decisão mude.
+export const CI_ATIVA = false;
 export const CI_VALORES = ['L', '10', '12', '14', '16', '18'];
 export const CI_TODOS = [...CI_VALORES, 'NC'];
 // 'N18' = o dono conferiu que NÃO é 18 (faixa exata não informada): conta como conferido, sem selo. 'n18' = resposta de uma IA "não é +18".

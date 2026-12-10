@@ -1,0 +1,24 @@
+// Aviso de conteúdo pesado (10/12/2026): faixa nos filmes claramente muito pesados, no lugar da classificação indicativa.
+import fs from 'fs';
+const R = new URL('../functions', import.meta.url).pathname, P = new URL('../public', import.meta.url).pathname;
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) { pass++; console.log('✓', m); } else { fail++; console.log('✗', m); } };
+const { PESADO, avisoDe } = await import(R + '/_pesado.js');
+const CATALOG = (await import(R + '/_catalog.js')).default;
+const T = new Set(CATALOG.map((d) => d[0])), K = Object.keys(PESADO);
+ok(K.length >= 50 && K.length < 120, `lista só com os casos claros (${K.length} de ${CATALOG.length})`);
+ok(K.every((t) => T.has(t)), 'todos os títulos existem no catálogo');
+ok(Object.values(PESADO).every((v) => Array.isArray(v) && v.length >= 1 && v.length <= 4 && v.every((x) => typeof x === 'string' && x.length <= 60)), 'motivos curtos (1 a 4 por filme)');
+ok(avisoDe('A Centopéia Humana (2009)').includes('tortura') && avisoDe('Quero Ser John Malkovich (1999)') === '' && avisoDe('A Chegada (2016)') === '', 'filme pesado tem aviso; filme leve não');
+const cat = fs.readFileSync(R + '/api/catalog.js', 'utf8'), chat = fs.readFileSync(R + '/api/chat.js', 'utf8');
+ok(/avisoDe\(d\[0\]\)\]\)\)/.test(cat), 'catálogo do assinante: campo 24 = aviso');
+ok(/'⚠️ conteúdo pesado: ' \+ avisoDe\(d\[0\]\)/.test(chat) && /nunca esconda esse aviso/.test(chat), 'chat recebe o aviso e sempre avisa ao indicar');
+const app = fs.readFileSync(P + '/app.js', 'utf8'), idx = fs.readFileSync(P + '/index.html', 'utf8');
+ok((app.match(/\$\{avisoHTML\(d\)\}/g) || []).length === 2, 'faixa no card do catálogo e no filme sorteado');
+ok(/\.avp\{/.test(idx), 'estilo da faixa');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const line = app.split('\n').find((l) => l.startsWith('const avisoHTML'));
+const avisoHTML = new Function('esc', line.replace('const avisoHTML = ', 'return ') )(esc);
+const d = []; d[24] = 'violência extrema, <tortura>';
+ok(/⚠️<\/span> <b>Conteúdo pesado:<\/b> violência extrema, &lt;tortura&gt;/.test(avisoHTML(d)) && avisoHTML([]) === '', 'faixa aparece só com aviso e escapa o texto');
+console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);

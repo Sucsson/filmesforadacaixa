@@ -12,9 +12,11 @@ const WITH_MOODS = CATALOG.map((d) => [...d, ...(CUR[d[0]] || ['', 'E', '', '', 
 import { json, getUser, canSeeCatalog, notify } from '../_lib.js';
 import { vodPublic } from '../_vod.js';
 import { grauPublico } from '../_grau.js';
-import { ciSelo } from '../_ci.js';
+import { ciSelo, CI_ATIVA } from '../_ci.js';
+import { avisoDe } from '../_pesado.js';
 // 21: plataformas com confirmação em dia no Brasil (só nomes, veja _vod.js). Calculado a cada pedido, porque a confirmação vence.
 // 22: Grau de Feijão publicado (1 a 10; 0 = ainda não revisado pelo dono, não aparece). Veja _grau.js.
+// 24: aviso de conteúdo pesado ('' na maioria; ex.: 'violência extrema, tortura'). Veja _pesado.js.
 // 23: selo de classificação: '18' quando confirmado 18 anos no Brasil; '' nos demais (decisão do André: só o selo 18). Veja _ci.js.
 // Acervo completo: só para assinantes ativos e para o dono.
 export const onRequestGet = async ({ request, env }) => {
@@ -23,7 +25,7 @@ export const onRequestGet = async ({ request, env }) => {
   if (!(await canSeeCatalog(user, env))) return json({ error: 'assinatura' }, 403);
   const now = Date.now();
   try {
-    return json(WITH_MOODS.map((d) => [...d, vodPublic(d[0], now).p, grauPublico(d[0]), ciSelo(d[0])]));
+    return json(WITH_MOODS.map((d) => [...d, vodPublic(d[0], now).p, grauPublico(d[0]), CI_ATIVA ? ciSelo(d[0]) : '', avisoDe(d[0])]));
   } catch (e) { // falha ao montar o catálogo: registra para a central de alertas e devolve erro
     await notify(env, 'erro_catalogo', 'Falha ao carregar o catálogo', [String(e.message || e).slice(0, 300)], 'erro');
     return json({ error: 'catalogo' }, 500);
