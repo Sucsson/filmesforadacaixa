@@ -65,7 +65,7 @@ ok(POSTS.some((p) => p.action === 'hype' && p.id === 1), 'HYPAR funciona dentro 
 const hb0 = posts[0].querySelector('[data-hype]'), st0 = hb0.classList.contains('on'), n0 = hb0.querySelector('b').textContent;
 globalThis.FAIL_HYPE = true; hb0.click(); await sleep(30); globalThis.FAIL_HYPE = false;
 ok(hb0.classList.contains('on') === st0 && hb0.querySelector('b').textContent === n0, 'HYPAR recusado: o botão volta como estava');
-{ const m = posts[0].querySelector('.chmsg'); ok(m && /apelido público/.test(m.textContent) && !!m.querySelector('#cNick'), 'HYPAR recusado: explica o porquê na hora e, sem apelido, já mostra o formulário para escolher'); }
+{ const m = posts[0].querySelector('.chmsg'); ok(m && /apelido público/.test(m.textContent) && !!m.querySelector('[data-escolher-nome]'), 'HYPAR recusado: explica o porquê na hora e, sem nome, já mostra o botão para escolher (10/12/2026)'); }
 // publicar resenha pelo card: recarrega e a contagem sobe
 const f = box.querySelector('.ced[data-kind=review]');
 f.querySelector('textarea').value = 'Minha resenha com bastante coisa para dizer sobre o filme e o que ele despertou em mim ao assistir.';
