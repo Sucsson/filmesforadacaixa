@@ -362,7 +362,7 @@ export default {
   "Histórias Extraordinárias (2008)": {"at":"2026-12-10","br":[{"s":"Apple TV","t":"aluguel","src":"Copilot (importado pelo Painel em 10/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Aterrados (2017)": {"at":"2026-12-08","br":[{"s":"Prime Video","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "4x4 (2019)": {"at":"2026-12-08","br":[{"s":"Prime Video","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
-  "A Casa Lobo (2018)": {"at":"2026-12-10","br":[{"s":"Bloodstream","t":"assinatura","u":"https://mubi.com/pt/us/films/the-wolf-house","src":"Gemini (importado pelo Painel em 10/12/2026)"}],"div":"Fontes discordam (10/12/2026): Gemini: nenhuma · antes (Conferido pelo dono): Bloodstream"},
+  "A Casa Lobo (2018)": {"at":"2026-12-10","br":[{"s":"Bloodstream","t":"assinatura","src":"Conferido pelo dono no Painel (10/12/2026)"}],"nota":"Antes: Fontes discordam (10/12/2026): Gemini: nenhuma · antes (Conferido pelo dono): Bloodstream"},
   "Tony Manero (2008)": {"at":"2026-12-07","br":[{"s":"Netflix","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Whisky (2004)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Mr. Kaplan (2014)": {"at":"2026-12-10","br":[{"s":"Belas Artes à La Carte","t":"assinatura","src":"ChatGPT (importado pelo Painel em 10/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
