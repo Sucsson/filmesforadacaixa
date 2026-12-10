@@ -16,7 +16,7 @@ Tarefa: sugira [QUANTIDADE] filmes [TEMA OPCIONAL, ex.: "de loop temporal", "asi
 Regras:
 1. Só filmes que realmente existem. Confira ano, título original e país. Se não tiver certeza de um dado, escreva "?" no campo, nunca invente.
 2. "Por que foge do óbvio": uma frase sobre a PREMISSA, sem spoiler (nada de final, reviravolta ou segredo da trama).
-3. Onde assistir: confira na página da própria plataforma, no Brasil. Não use JustWatch. Liste só plataformas confirmadas hoje; se for aluguel, compra ou grátis, escreva entre parênteses depois do nome, ex.: "Prime Video (aluguel)". Se não achar nenhuma, escreva "não encontrado".
+3. Onde assistir: confira no Brasil (pode usar o JustWatch, a busca do Google e a página da própria plataforma). Liste só plataformas em que dá para assistir hoje (qualquer forma de acesso; não precisa dizer se é assinatura, aluguel ou compra). Se não achar nenhuma, escreva "não encontrado".
 4. Não repita filmes muito conhecidos do grande público (ex.: Matrix, A Origem, Clube da Luta).
 
 Procure em TODAS estas plataformas (e em outras que encontrar no Brasil):
@@ -39,16 +39,15 @@ FIM
 Fonte do texto: `functions/_pedidos.js` (botão 📋 Copiar pedido em Painel › Sugestões e importação).
 
 ```
-Você é pesquisador do Pipoca com Feijão. Confira onde cada filme da lista abaixo está disponível HOJE no Brasil (assinatura, aluguel, compra ou grátis), olhando a página da própria plataforma. Não use JustWatch. Plataformas pequenas e de nicho contam. Se for aluguel, compra ou grátis, escreva entre parênteses depois do nome, ex.: "Prime Video (aluguel)"; assinatura não precisa. Se não encontrar em nenhuma, escreva "não encontrado". Nunca invente.
-
+Você é pesquisador do Pipoca com Feijão. Confira em quais plataformas cada filme da lista abaixo está disponível para assistir HOJE no Brasil. Vale qualquer forma de acesso (assinatura, aluguel, compra ou grátis): só importa se dá para assistir; não precisa dizer qual é. Pode consultar o JustWatch, a busca do Google e a página da própria plataforma. Plataformas pequenas e de nicho contam. Se não encontrar em nenhuma, escreva "não encontrado". Nunca invente.
 
 Procure em TODAS estas plataformas (e em outras que encontrar no Brasil):
 - Generalistas: Netflix; Amazon Prime Video; HBO Max; Disney+; Apple TV; Paramount+; Globoplay; Claro video; Claro tv+.
 - Independente, autoral e curadoria: MUBI; Belas Artes à La Carte; Reserva Imovision; Filmicca; Looke; Oldflix; MovieSaints; DOCSVILLE; DocAlliance Films; True Story; Eventive; Pijama Films; Lente Curta+; Takflix.
 - Especializadas e internacionais: Cultpix; Dekkoo; Kocowa; Hoichoi; Sun Nxt; Tencent Video; Shahid VIP; Curiosity Stream; Magellan TV; Crunchyroll; Revry; WOW Presents Plus; BroadwayHD; GOSPEL PLAY; Univer Video; KableOne; Bloodstream; FOUND TV; MovieMe.
 - Gratuitas, com anúncios ou acesso aberto: Plex; Pluto TV; Runtime; Mercado Play; NetMovies; Libreflix; Filmzie; Artiflix; Artify; CaixaForum+; TV Brasil Play; JustWatch TV Beta.
-- Lojas (aluguel/compra): Apple TV Store; Amazon Video; Paramount+ Premium.
-Escreva o nome da plataforma como está nesta lista. Nas lojas, diga se é aluguel ou compra, ex.: "Apple TV Store (aluguel)". O JustWatch TV Beta é uma plataforma de filmes; o site/agregador JustWatch continua NÃO valendo como fonte.
+- Lojas digitais: Apple TV Store; Amazon Video; Paramount+ Premium.
+Escreva o nome da plataforma como está nesta lista.
 
 A lista de filmes vem no fim deste pedido (ou na minha próxima mensagem), um filme por linha, como "Título (ano)". Se a lista tiver mais de 30 filmes, responda em grupos de 30: mande só os 30 primeiros num bloco completo (PCF-IMPORT … FIM) e espere eu escrever "continue" para mandar os 30 seguintes, até acabar.
 
