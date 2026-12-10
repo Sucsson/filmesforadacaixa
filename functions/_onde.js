@@ -96,7 +96,7 @@ export default {
   "Depois de Horas (1985)": {"at":"2026-12-07","br":[{"s":"Looke","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"HBO Max","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"NetMovies","t":"anuncios","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Prime Video","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Viagens Alucinantes (1980)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "August in the Water (1995)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
-  "Attack of the Killer Tomatoes (1978)": {"at":"2026-12-10","br":[{"s":"Plex","t":"assinatura","src":"ChatGPT (importado pelo Painel em 10/12/2026)"}],"div":"Fontes discordam (10/12/2026): ChatGPT: nenhuma · antes (Gemini): Plex","nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
+  "Attack of the Killer Tomatoes (1978)": {"at":"2026-12-10","br":[{"s":"Claro tv+","t":"assinatura","src":"Conferido pelo dono no Painel (10/12/2026)"}],"nota":"Antes: Fontes discordam (10/12/2026): ChatGPT: nenhuma · antes (Gemini): Plex"},
   "Bad Boy Bubby (1993)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Bad Taste (1987)": {"at":"2026-12-08","br":[{"s":"Apple TV","t":"assinatura","src":"Gemini (importado pelo Painel em 08/12/2026)"}]},
   "Beau Tem Medo (2023)": {"at":"2026-12-07","br":[{"s":"Prime Video","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
