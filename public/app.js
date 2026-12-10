@@ -634,7 +634,7 @@ function askLogin(then) { afterLogin = then || null; $('lgMsg').textContent = ''
     : then === 'criar' ? 'Crie sua conta grátis com seu e-mail, sem senha: enviamos um link de acesso. Você ganha <b>3 indicações grátis</b>. <button type="button" class="lnk" data-trilha>Dica: comece pela trilha de 7 perguntas</button> e já receba a 1ª.'
     : GOOGLE ? 'Entre com a sua conta Google, num toque, ou com o seu e-mail (enviamos um link de acesso, sem senha).' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
 // ---------- sugerir um filme ----------
-// Quem está logado manda nome, ano e (se souber) onde assistir. O dono vê no Painel, gera o card com a IA e inclui no acervo.
+// Quem está logado manda nome, ano (opcional), onde encontrou o filme (obrigatório desde 10/12/2026) e por quê. O dono vê no Painel, gera o card com a IA e inclui no acervo.
 const dSug = $('dSug');
 async function sugMine() {
   const el = $('sgMine'); el.innerHTML = '';
@@ -656,6 +656,7 @@ $('sgForm').addEventListener('submit', async (e) => {
   const m = $('sgMsg'), btn = $('sgBtn'), title = $('sgT').value.trim(), year = $('sgY').value.trim();
   if (title.length < 2) { m.textContent = 'Escreva o nome do filme.'; $('sgT').focus(); return; }
   if (year && !/^\d{4}$/.test(year)) { m.textContent = 'Confira o ano de lançamento (ex.: 2013) ou deixe em branco.'; $('sgY').focus(); return; }
+  if ($('sgO').value.trim().length < 2) { m.textContent = 'Conte onde você encontrou o filme (ex.: MUBI, Netflix).'; $('sgO').focus(); return; }
   if ($('sgW').value.trim().length < 3) { m.textContent = 'Conte por que você está sugerindo esse filme.'; $('sgW').focus(); return; }
   btn.disabled = true; m.textContent = 'Enviando…';
   try {
@@ -665,7 +666,7 @@ $('sgForm').addEventListener('submit', async (e) => {
     if (j.ja) { m.innerHTML = `Boa escolha: esse já está no acervo, <b>${esc(j.ja)}</b>.${FULL() ? ` <button type="button" class="lnk" data-find="${esc(j.ja)}">Ver no acervo</button>` : ''}`; return; }
     if (j.repetida) { m.textContent = 'Você já tinha sugerido esse. Ele está na fila da curadoria.'; return; }
     if (j.ok) { $('sgForm').reset(); m.textContent = 'Recebemos! 🫘 A curadoria vai conferir se ele tem feijão.'; sugMine(); return; }
-    m.textContent = j.error === 'limite' ? `Você já mandou ${j.limite || 5} sugestões hoje. Volte amanhã!` : j.error === 'ano' ? 'Confira o ano de lançamento.' : j.error === 'ano_obrigatorio' ? 'Por enquanto, informe também o ano de lançamento.' : j.error === 'motivo' ? 'Conte por que você está sugerindo esse filme.' : j.error === 'titulo' ? 'Escreva o nome do filme.' : 'Não consegui enviar agora. Tente de novo em instantes.';
+    m.textContent = j.error === 'limite' ? `Você já mandou ${j.limite || 5} sugestões hoje. Volte amanhã!` : j.error === 'ano' ? 'Confira o ano de lançamento.' : j.error === 'ano_obrigatorio' ? 'Por enquanto, informe também o ano de lançamento.' : j.error === 'onde' ? 'Conte onde você encontrou o filme.' : j.error === 'motivo' ? 'Conte por que você está sugerindo esse filme.' : j.error === 'titulo' ? 'Escreva o nome do filme.' : 'Não consegui enviar agora. Tente de novo em instantes.';
   } catch (err) { m.textContent = 'Não consegui enviar agora. Tente de novo em instantes.'; }
   finally { btn.disabled = false; }
 });
