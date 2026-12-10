@@ -38,12 +38,12 @@ t(boxes.length === 1 && /só 1 IA/.test(boxes[0].textContent), 'quadro "apenas 1
 const b2 = boxes[0].querySelector('[data-a="nenhuma"]'); b2.click(); t(posts.length === 1, '"não achei" pede confirmação antes'); b2.click(); await new Promise((r) => setTimeout(r, 20));
 t(posts[1] && posts[1].titulo === 'A (2000)' && posts[1].plataformas.length === 0, '"não achei em nenhuma" grava lista vazia');
 card.querySelector('.vodt button[data-f="nao_confirmado"]').click();
-t(/C \(2002\)/.test(card.querySelector('#vodList').textContent), 'quadro "não encontrado" lista esses filmes');
+t(/D \(2003\)/.test(card.querySelector('#vodList').textContent) && !/C \(2002\)/.test(card.querySelector('#vodList').textContent), 'quadro "não encontrado" lista só quem não foi achado nem fora do Brasil (C, achado nos EUA, fica em "só fora do Brasil")');
 { // 10/12/2026: cada lista do mapa tem o seu CSV com exatamente aqueles filmes
   const bt = card.querySelector('#vodList .vcsv'); let blob = null; const oc = w.URL.createObjectURL; w.URL.createObjectURL = (b) => { blob = b; return 'blob:x'; }; w.URL.revokeObjectURL = () => {};
   w.HTMLAnchorElement.prototype.click = function () {}; w.HTMLElement.prototype.scrollIntoView = () => {}; bt.click();
   const txt = blob ? await new Promise((r) => { const fr = new w.FileReader(); fr.onload = () => r(String(fr.result)); fr.readAsText(blob); }) : '';
-  t(/Baixar esta lista \(CSV, 2\)/.test(bt.textContent) && /C \(2002\)/.test(txt) && /D \(2003\)/.test(txt) && !/A \(2000\)/.test(txt) && txt.trim().split('\n').length === 3, 'CSV da lista "não encontrado": só esses filmes'); w.URL.createObjectURL = oc;
+  t(/Baixar esta lista \(CSV, 1\)/.test(bt.textContent) && !/C \(2002\)/.test(txt) && /D \(2003\)/.test(txt) && !/A \(2000\)/.test(txt) && txt.trim().split('\n').length === 2, 'CSV da lista "não encontrado": só esses filmes'); w.URL.createObjectURL = oc;
   for (const f of ['todos', 'confirmado', 'uma', 'div', 'fora']) { const b = card.querySelector(`.vodt button[data-f="${f}"]`); if (b.getAttribute('aria-pressed') !== 'true') b.click(); const has = !!card.querySelector('#vodList .vcsv'); t(has || /\(0\)/.test(card.querySelector('#vodList .vlh').textContent), `lista "${f}" tem o botão de CSV`); b.click(); }
   card.querySelector('.vodt button[data-f="nao_confirmado"]').click();
 }
@@ -76,10 +76,12 @@ t(/Divergentes \(1\)/.test(card.querySelector('#vodList').textContent) && card.q
   t(o2['D (2003)'].br.length === 0 && o2['D (2003)'].ex.EUA[0].s === 'Tubi' && /^https/.test(o2['D (2003)'].ex.EUA[0].u), 'grava onde achou fora do Brasil (o Brasil continua sem plataforma)');
   card.querySelector('.vodt button[data-f="nao_confirmado"]').click(); if (card.querySelector('.vodt button[data-f="nao_confirmado"]').getAttribute('aria-pressed') !== 'true') card.querySelector('.vodt button[data-f="nao_confirmado"]').click();
   const bxD = card.querySelector('#vodList [data-titulo="D (2003)"]'); const n0 = posts.length;
-  t(bxD && bxD.querySelector('[data-a="fora"]') && card.querySelector('#vodList [data-titulo="C (2002)"]').textContent.includes('Fora do Brasil: EUA: Tubi'), 'lista "não encontrado" permite conferir de novo e mostra o que já foi achado fora');
+  t(bxD && bxD.querySelector('[data-a="fora"]') && !card.querySelector('#vodList [data-titulo="C (2002)"]'), 'lista "não encontrado" permite conferir de novo (e não tem quem já foi achado fora do Brasil)');
   bxD.querySelector('input[data-k="pais"]').value = 'EUA'; bxD.querySelector('input[data-k="fs"]').value = 'Tubi';
   bxD.querySelector('[data-a="fora"]').click(); await new Promise((r) => setTimeout(r, 20));
   t(posts[n0] && posts[n0].titulo === 'D (2003)' && posts[n0].plataformas.length === 0 && posts[n0].fora[0].pais === 'EUA' && posts[n0].fora[0].s === 'Tubi', '"Salvar fora do Brasil" envia país e plataforma');
+  { const bf = card.querySelector('.vodt button[data-f="fora"]'); if (bf.getAttribute('aria-pressed') !== 'true') bf.click();
+    const bxC = card.querySelector('#vodList [data-titulo="C (2002)"]'); t(bxC && bxC.textContent.includes('Fora do Brasil: EUA: Tubi'), 'lista "só fora do Brasil" tem os filmes achados fora, com o país e a plataforma (10/12/2026)'); bf.click(); }
   card.querySelector('.vodt button[data-f="fora"]').click();
   t(card.querySelectorAll('#vodList [data-titulo]').length === 1, 'quadro "só fora do Brasil" lista esses filmes');
 }

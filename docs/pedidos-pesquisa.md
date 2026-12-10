@@ -39,7 +39,7 @@ FIM
 Fonte do texto: `functions/_pedidos.js` (botão 📋 Copiar pedido em Painel › Sugestões e importação).
 
 ```
-Você é pesquisador do Pipoca com Feijão. Confira em quais plataformas cada filme da lista abaixo está disponível para assistir HOJE no Brasil. Vale qualquer forma de acesso (assinatura, aluguel, compra ou grátis): só importa se dá para assistir; não precisa dizer qual é. Pode consultar o JustWatch, a busca do Google e a página da própria plataforma. Plataformas pequenas e de nicho contam. Se não encontrar em nenhuma, escreva "não encontrado". Nunca invente.
+Você é pesquisador do Pipoca com Feijão. Confira em quais plataformas cada filme da lista abaixo está disponível para assistir HOJE no Brasil. Vale qualquer forma de acesso (assinatura, aluguel, compra ou grátis): só importa se dá para assistir; não precisa dizer qual é. Pode consultar o JustWatch, a busca do Google e a página da própria plataforma. Plataformas pequenas e de nicho contam. Se não encontrar em nenhuma plataforma no Brasil, escreva "não encontrado" e procure se o filme está disponível FORA do Brasil (EUA, Reino Unido, Espanha, Portugal, França, Canadá ou outro país), escrevendo na última coluna o país e as plataformas, ex.: "EUA: Netflix, Tubi; Reino Unido: MUBI". Se não achar nem fora do Brasil, escreva "não encontrado" também na última coluna. Nunca invente.
 
 Procure em TODAS estas plataformas (e em outras que encontrar no Brasil):
 - Generalistas: Netflix; Amazon Prime Video; HBO Max; Disney+; Apple TV; Paramount+; Globoplay; Claro video; Claro tv+.
@@ -54,7 +54,7 @@ A lista de filmes vem no fim deste pedido (ou na minha próxima mensagem), um fi
 Responda APENAS com o bloco abaixo, um filme por linha, campos separados por " | ", sem texto antes ou depois. Repita o título exatamente como veio na lista:
 
 PCF-IMPORT v1 ONDE
-TÍTULO (ANO) | ONDE ASSISTIR NO BRASIL (plataformas separadas por ";") | DATA DA CONFERÊNCIA (AAAA-MM-DD) | PÁGINA CONFERIDA (link ou "—")
+TÍTULO (ANO) | ONDE ASSISTIR NO BRASIL (plataformas separadas por ";") | DATA DA CONFERÊNCIA (AAAA-MM-DD) | PÁGINA CONFERIDA (link ou "—") | FORA DO BRASIL (só se não achou no Brasil; ex.: "EUA: Netflix; Reino Unido: MUBI"; senão "não encontrado" ou em branco)
 FIM
 ```
 

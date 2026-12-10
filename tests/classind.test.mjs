@@ -29,15 +29,11 @@ ok(st(B).st === 'conferir' && /ChatGPT: 14 anos · Gemini: 16 anos/.test(st(B).d
 ok(st(Cc).st === 'conferir' && st(Cc).uma, 'só uma IA = dono confere');
 ok(st(Dd).st === 'incerto' && P.classe.some((l) => l.st === 'fora'), '"não confirmado" não grava; título fora do acervo é ignorado');
 
-// pedido de "onde assistir" com a classificação na 5ª coluna
-const PO = I.previa(`PCF-IMPORT v1 ONDE\n${A} | MUBI | 2026-12-08 | — | 16\n${B} | não encontrado | 2026-12-08 | — | 18\n${Cc} | Netflix | 2026-12-08 | —\nFIM`, { fonte: 'Gemini', atualCi: {} });
-ok(PO.onde.length === 3 && PO.classe.length === 2 && PO.classe.find((l) => l.acervo === A).st === 'nao18' && PO.classe.find((l) => l.acervo === B).st === 'conferir' && PO.classe.find((l) => l.acervo === B).uma && PO.classe.find((l) => l.acervo === B).so18, 'pedido de "onde assistir": 5ª coluna +18 (1 IA = você confere no Mapa); outra coisa = não é +18; resposta com 4 colunas não conta');
+// 10/12/2026: com a classificação desligada, a 5ª coluna do pedido de "onde assistir" é onde a IA achou o filme FORA do Brasil
+const PO = I.previa(`PCF-IMPORT v1 ONDE\n${A} | MUBI | 2026-12-08 | — | 16\n${B} | não encontrado | 2026-12-08 | — | EUA: Tubi\n${Cc} | Netflix | 2026-12-08 | —\nFIM`, { fonte: 'Gemini', atualCi: {} });
+ok(PO.onde.length === 3 && PO.classe.length === 0 && PO.onde.find((l) => l.film === B).fora.EUA[0].s === 'Tubi' && !PO.onde.find((l) => l.film === A).fora, '5ª coluna = fora do Brasil (só conta quando não achou no Brasil); não vira classificação');
 ok(!/\+18/.test(fs.readFileSync(ROOT + '/docs/pedidos-pesquisa.md', 'utf8').split('## Pedido 3')[0]), 'pedido 2 (onde assistir) não pergunta mais o +18 (10/12/2026)');
-const P18b = I.previa(`PCF-IMPORT v1 ONDE\n${A} | MUBI | 2026-12-08 | — | +18\n${Cc} | Netflix | 2026-12-08 | — | \nFIM`, { fonte: 'Gemini', atualCi: {} });
-ok(P18b.classe.length === 2 && P18b.classe.find((l) => l.acervo === A).uma && P18b.classe.find((l) => l.acervo === Cc).st === 'nao18' && P18b.onde.length === 2, '"+18" de uma IA só vai para conferência; em branco = não é +18 (não grava classificação)');
-const Pdois = I.previa(`PCF-IMPORT v1 ONDE\n${A} | MUBI | 2026-12-08 | — | +18\n${Cc} | Netflix | 2026-12-08 | — | +18\nFIM`, { fonte: 'Gemini', texto2: `PCF-IMPORT v1 ONDE\n${A} | MUBI | 2026-12-08 | — | +18\n${Cc} | Netflix | 2026-12-08 | — | \nFIM`, fonte2: 'ChatGPT', atualCi: {} });
-const xa = Pdois.classe.find((l) => l.acervo === A), xc = Pdois.classe.find((l) => l.acervo === Cc);
-ok(xa.st === 'ok' && xa.c === '18' && xc.st === 'conferir' && !xc.uma && /Gemini: \+18/.test(xc.div) && /ChatGPT: não é \+18/.test(xc.div), 'duas IAs com +18 = confirmado (selo); uma diz +18 e a outra não = divergente');
+const Pdois = I.previa(`PCF-IMPORT v1 CLASSIFICACAO\n${A} | 18 | x | 2026-12-08\n${Cc} | 18 | x | 2026-12-08\nFIM`, { fonte: 'Gemini', texto2: `PCF-IMPORT v1 CLASSIFICACAO\n${A} | 18 | x | 2026-12-08\n${Cc} | 16 | x | 2026-12-08\nFIM`, fonte2: 'ChatGPT', atualCi: {} }); // (bloco só de classificação continua sendo lido pelo Painel)
 const oDiv = C.lerClassind(C.aplicarClasse(C.escreverClassind({}), Pdois.classe, '2026-12-08').text);
 const CF = C.ciParaConferir([A, Cc], oDiv);
 ok(C.ciSelo(A, oDiv) === '18' && CF.length === 1 && CF[0].t === Cc && !CF[0].uma && C.ciPendente18(Cc, oDiv), 'Mapa de disponibilidade recebe a divergência de +18 para você conferir');
