@@ -1495,7 +1495,9 @@ let DES = null;
 async function drawDesafio() {
   const el = $('cDes'); if (!el) return;
   let j = null; try { j = await api('/api/desafio').then((r) => (r.ok ? r.json() : null)); } catch (e) {}
-  if (!j || !j.desafio || !$('cDes')) { el.innerHTML = ''; return; }
+  if (!$('cDes')) return;
+  // 10/12/2026 (André): sem desafio no ar, aviso em destaque "Desafio do Mês · Em breve"
+  if (!j || !j.desafio) { el.innerHTML = '<section class="cbox desf desbr" aria-label="Desafio do Mês: em breve"><span class="dsbadge">Em breve</span><h3>Desafio do Mês</h3><p class="cnote">Em breve por aqui. Fique de olho!</p></section>'; return; }
   DES = j; const d = j.desafio, fim = new Date(d.fim).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
   const tile = (f) => { const r = j.feitos[f];
     return `<li class="dsf"><a class="dsn" href="${fhash(f)}">${esc(ctitle(f))}</a>${r ? `<span class="dsr">✅ ${r.acertos}/${r.acertos + r.erros} · ${r.creditos >= 0 ? '+' : '−'}${Math.abs(r.creditos)} ${pl(Math.abs(r.creditos), 'crédito', 'créditos')}</span><a class="dsb ghost" href="${fhash(f)}">✍️ Resenha vale 2</a>`
