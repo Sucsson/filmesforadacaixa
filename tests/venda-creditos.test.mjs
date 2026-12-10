@@ -75,8 +75,9 @@ w = await cw('tS', { ...env, CREDITOS_VENDA_DESLIGADA: '1' }); ok(!w.packs.lengt
 { const ev = T.events.length; const e2 = { ...env, SUPABASE_URL: 'https://quebrado.test' };
   const rq = await giros.onRequestPost({ request: req({ kind: 'chat', pacote: 'c10' }, 'tS'), env: e2 }).catch(() => null);
   ok(rq && rq.headers.get('content-type').includes('application/json') && (await rq.json()).msg, 'erro inesperado: resposta continua em JSON, com mensagem legível'); }
-// ---------- cartão (meio padrão enquanto o Pix do CNPJ não libera) ----------
-const envC = { ...env }; delete envC.CREDITOS_MEIO;
+// ---------- cartão (reserva: CREDITOS_MEIO=cartao; o Pix é o padrão desde 10/12/2026) ----------
+const envC = { ...env, CREDITOS_MEIO: 'cartao' };
+{ const { meioCreditos } = await import(R + '/_creditos.js'); ok(meioCreditos({}) === 'pix' && meioCreditos({ CREDITOS_MEIO: 'cartao' }) === 'cartao', 'Pix é o padrão; cartão só com CREDITOS_MEIO=cartao'); }
 T.pix_orders.forEach((o) => { o.credited = true; }); // limpa a trava de Pix em aberto
 r = await buy({ kind: 'chat', pacote: 'c40' }, 'tS', envC);
 const pf = PREFS[PREFS.length - 1];

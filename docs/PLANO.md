@@ -359,3 +359,4 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - `/api/me` devolve `nick` e `regras`. Conta sem nome: ao entrar, abre a janela "Escolha seu nome de usuário" (obrigatória na 1ª vez: sem ✕ e Esc não fecha), explicando que o nome identifica a pessoa em tudo no site e que o e-mail nunca aparece. No topo (junto de Meu Perfil e Carteira), o nome substitui o e-mail, com ✏️ para trocar.
 - Nome definido pelo André: thatymlira@gmail.com = **PipocaCuriosa** (`NOMES_INICIAIS`, aplicado no 1º acesso; se ela trocar depois, vale o dela).
 - Testes: `tests/nome-usuario.test.mjs` (20).
+- 10/12/2026: o André cadastrou a chave Pix da conta do CNPJ (pelo Mercado Livre). Pix volta a ser o PADRÃO da compra de créditos (`meioCreditos`): sem variável no Cloudflare; CREDITOS_MEIO=cartao volta ao cartão. Termos e texto do chat atualizados ("no Pix").
