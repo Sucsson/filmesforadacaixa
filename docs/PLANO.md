@@ -383,3 +383,4 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 
 - 10/12/2026 — Regra geral (não só YouTube): "Indicamos somente plataformas e canais oficiais, com conteúdo licenciado. Disponibilidade sujeita a mudanças." aparece em todo "Onde assistir" com plataforma.
 - 10/12/2026 — Frase padrão (texto do André) em todo "Onde assistir", com ou sem plataforma: "A curadoria considera apenas canais oficiais e conteúdos licenciados. / Disponibilidade sujeita a mudanças."
+- 10/12/2026 — Decisões do André sobre plataformas: Reserva Imovision e Diamond Films viram Prime Video (26 filmes; o importador também converte daqui pra frente); Claro video vira Claro tv+. YouTube: fica confirmado só quando é a loja (YouTube Movies, aluguel/compra) ou conferido pelo dono; o resto saiu e ficou na nota "YouTube a conferir à mão" (9 filmes voltaram a pendente). Gozu (2003): Claro tv+ (aparece como "O Olho"), conferido pelo dono.

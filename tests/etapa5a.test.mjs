@@ -49,7 +49,7 @@ ok(rep.platforms.map((p) => p.s).join() === 'Netflix,Google Play' || rep.platfor
 
 // ---------- dados reais ----------
 ok(Object.keys(ONDE).every((t) => titles.includes(t)), 'todo título de _onde.js existe no catálogo');
-ok(Object.values(ONDE).every((o) => /^\d{4}-\d{2}-\d{2}$/.test(o.at) && Date.parse(o.at) <= Date.now() + 864e5), 'datas de conferência válidas (sem data futura)');
+ok(Object.values(ONDE).every((o) => !o.at /* 10/12/2026: pendente de conferência manual */ || /^\d{4}-\d{2}-\d{2}$/.test(o.at) && Date.parse(o.at) <= Date.now() + 864e5), 'datas de conferência válidas (sem data futura)');
 const bad = Object.values(ONDE).flatMap((o) => o.br).filter((x) => !PLATAFORMAS.includes(x.s) || !TIPOS.includes(x.t));
 ok(!bad.length, 'nomes de plataforma e tipos padronizados' + (bad.length ? ': ' + JSON.stringify(bad.slice(0, 3)) : ''));
 
@@ -68,7 +68,7 @@ const R1 = await (await call('tDono')).json();
 ok(R1.all.length === CATALOG.length && new Set(R1.all.map((x) => x.t)).size === CATALOG.length, 'CSV do catálogo inteiro tem todos os filmes, uma vez cada');
 ok(R1.total === CATALOG.length && Object.values(R1.counts).reduce((a, b) => a + b, 0) === CATALOG.length, 'relatório cobre o catálogo inteiro (cada filme em um estado)');
 if (PEND) ok(R1.queue[0].t === PEND && R1.queue[0].rec === 2 && R1.queue[0].sav === 1, 'fila começa pelo filme mais indicado/salvo ainda sem conferência');
-else ok(R1.counts.pendente === 0 && R1.queue.every((x) => x.st !== 'confirmado'), 'catálogo todo conferido: fila só com o que precisa reconferir');
+else ok(R1.queue.every((x) => x.st !== 'confirmado'), 'catálogo todo conferido: fila só com o que precisa reconferir');
 { // a ordem da fila pela procura, com dados de teste (não depende do estado real do _onde.js)
   const rq = vodReport(Date.parse('2026-12-10T12:00:00-03:00'), {}, { [titles[3]]: { rec: 2, sav: 1 } }, titles.slice(0, 10));
   ok(rq.queue[0].t === titles[3] && rq.queue.length === 10, 'fila começa pelo filme mais indicado/salvo ainda sem conferência (dados de teste)');
