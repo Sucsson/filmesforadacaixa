@@ -380,3 +380,5 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - 10/12/2026 — "Onde assistir": abaixo das plataformas aparece "Disponibilidade sujeita a mudanças." e, para quem está logado, "Viu algo errado ou achou em outro streaming? Avise a gente" (abre a correção). Decisão do André: a disponibilidade é feita com IA + conferência manual + avisos da comunidade (sem copiar dados de sites de terceiros como a JustWatch); 1 IA só continua valendo como confirmada.
 
 - 10/12/2026 — "Onde assistir": quando a lista tem YouTube, aparece "No YouTube, a curadoria considera apenas canais oficiais e conteúdos licenciados." Regra da curadoria: não registrar envios de canais não oficiais.
+
+- 10/12/2026 — Regra geral (não só YouTube): "Indicamos somente plataformas e canais oficiais, com conteúdo licenciado. Disponibilidade sujeita a mudanças." aparece em todo "Onde assistir" com plataforma.
