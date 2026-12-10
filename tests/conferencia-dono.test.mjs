@@ -38,6 +38,14 @@ const b2 = boxes[0].querySelector('[data-a="nenhuma"]'); b2.click(); t(posts.len
 t(posts[1] && posts[1].titulo === 'A (2000)' && posts[1].plataformas.length === 0, '"não achei em nenhuma" grava lista vazia');
 card.querySelector('.vodt button[data-f="nao_confirmado"]').click();
 t(/C \(2002\)/.test(card.querySelector('#vodList').textContent), 'quadro "não encontrado" lista esses filmes');
+{ // 10/12/2026: cada lista do mapa tem o seu CSV com exatamente aqueles filmes
+  const bt = card.querySelector('#vodList .vcsv'); let blob = null; const oc = w.URL.createObjectURL; w.URL.createObjectURL = (b) => { blob = b; return 'blob:x'; }; w.URL.revokeObjectURL = () => {};
+  w.HTMLAnchorElement.prototype.click = function () {}; w.HTMLElement.prototype.scrollIntoView = () => {}; bt.click();
+  const txt = blob ? await new Promise((r) => { const fr = new w.FileReader(); fr.onload = () => r(String(fr.result)); fr.readAsText(blob); }) : '';
+  t(/Baixar esta lista \(CSV, 2\)/.test(bt.textContent) && /C \(2002\)/.test(txt) && /D \(2003\)/.test(txt) && !/A \(2000\)/.test(txt) && txt.trim().split('\n').length === 3, 'CSV da lista "não encontrado": só esses filmes'); w.URL.createObjectURL = oc;
+  for (const f of ['todos', 'confirmado', 'uma', 'div', 'fora']) { const b = card.querySelector(`.vodt button[data-f="${f}"]`); if (b.getAttribute('aria-pressed') !== 'true') b.click(); const has = !!card.querySelector('#vodList .vcsv'); t(has || /\(0\)/.test(card.querySelector('#vodList .vlh').textContent), `lista "${f}" tem o botão de CSV`); b.click(); }
+  card.querySelector('.vodt button[data-f="nao_confirmado"]').click();
+}
 card.querySelector('.vodt button[data-f="nao_confirmado"]').click();
 t(card.querySelector('#vodList').innerHTML === '', 'tocar de novo fecha a lista');
 card.querySelector('.vodt button[data-f="div"]').click();
