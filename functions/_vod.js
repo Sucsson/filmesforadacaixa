@@ -69,13 +69,27 @@ export function vodPublic(title, now = Date.now(), O = ONDE) {
 }
 
 // Relatório de cobertura para o Painel. demand = { título: { rec, sav } } (indicações entregues e listas salvas).
+// 10/12/2026 (André): continente de cada filme (pelo 1º país do catálogo), para equilibrar o acervo
+export const CONTINENTES = ['América do Norte', 'América do Sul', 'Europa', 'Ásia', 'Oceania', 'África', 'Sem país'];
+const CONT_DE = (() => { const m = {}; const add = (c, l) => l.forEach((p) => { m[p] = c; });
+  add('América do Norte', ['EUA', 'Canadá', 'México', 'Cuba', 'Guatemala', 'Costa Rica', 'Panamá', 'Porto Rico', 'República Dominicana', 'Jamaica', 'Haiti', 'Honduras', 'Nicarágua', 'El Salvador']);
+  add('América do Sul', ['Brasil', 'Argentina', 'Chile', 'Uruguai', 'Paraguai', 'Colômbia', 'Peru', 'Venezuela', 'Bolívia', 'Equador']);
+  add('Europa', ['Reino Unido', 'França', 'Espanha', 'Alemanha', 'Irlanda', 'Suécia', 'Noruega', 'Dinamarca', 'Bélgica', 'Itália', 'Grécia', 'Finlândia', 'Tchecoslováquia', 'Tchéquia', 'República Tcheca', 'Hungria', 'Áustria', 'Holanda', 'Países Baixos', 'Polônia', 'Islândia', 'Estônia', 'União Soviética', 'Rússia', 'Letônia', 'Lituânia', 'Portugal', 'Suíça', 'Romênia', 'Sérvia', 'Iugoslávia', 'Croácia', 'Bulgária', 'Ucrânia', 'Eslováquia', 'Eslovênia', 'Bósnia', 'Luxemburgo', 'Geórgia', 'Alemanha Ocidental', 'Alemanha Oriental']);
+  add('Ásia', ['Japão', 'Coreia do Sul', 'Índia', 'Hong Kong', 'Irã', 'Israel', 'China', 'Taiwan', 'Tailândia', 'Turquia', 'Filipinas', 'Indonésia', 'Vietnã', 'Malásia', 'Singapura', 'Líbano', 'Palestina', 'Cazaquistão', 'Paquistão', 'Bangladesh', 'Coreia do Norte', 'Jordânia', 'Arábia Saudita', 'Emirados Árabes Unidos', 'Camboja', 'Nepal', 'Mongólia']);
+  add('Oceania', ['Austrália', 'Nova Zelândia']);
+  add('África', ['África do Sul', 'Nigéria', 'Egito', 'Marrocos', 'Senegal', 'Quênia', 'Tunísia', 'Argélia', 'Gana', 'Etiópia', 'Mali', 'Burkina Faso', 'Camarões', 'Costa do Marfim', 'Angola', 'Moçambique', 'Ruanda']);
+  return m; })();
+const paisDe = (d) => String((d && d[5]) || '').split(/\s*[\/,;]\s*/)[0].trim();
+const contDe = (pais) => (pais ? CONT_DE[pais] || 'Outros' : 'Sem país');
+const PAIS_T = new Map(CATALOG.map((d) => [d[0], paisDe(d)]));
 export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATALOG.map((d) => d[0])) {
   const by = { confirmado: [], nao_confirmado: [], pendente: [], vencido: [], divergente: [] };
   const plat = {};
   for (const t of titles) {
     const v = vodStatus(t, now, O);
     const dm = demand[t] || {};
-    by[v.st].push({ t, st: v.st, at: v.at, age: v.age, p: v.p, src: v.src, div: v.div, rec: dm.rec || 0, sav: dm.sav || 0, ex: exDe(O[t]), ...(O[t] && O[t].nota ? { nota: String(O[t].nota).slice(0, 400) } : {}) });
+    const pais = PAIS_T.get(t) || '';
+    by[v.st].push({ pais, cont: contDe(pais), t, st: v.st, at: v.at, age: v.age, p: v.p, src: v.src, div: v.div, rec: dm.rec || 0, sav: dm.sav || 0, ex: exDe(O[t]), ...(O[t] && O[t].nota ? { nota: String(O[t].nota).slice(0, 400) } : {}) });
     if (v.st === 'confirmado') for (const s of v.p) plat[s] = (plat[s] || 0) + 1;
   }
   const total = titles.length, conf = by.confirmado.length;
@@ -101,7 +115,8 @@ export function vodReport(now = Date.now(), O = ONDE, demand = {}, titles = CATA
     lista: PLATAFORMAS, tipos: TIPOS,
     queue,
     // catálogo inteiro (para o CSV completo do Painel), em ordem alfabética
-    all: Object.values(by).flat().sort((a, b) => a.t.localeCompare(b.t, 'pt')).map(({ t, st, at, p, rec, sav, div, ex }) => ({ t, st, at, p, rec, sav, div, ex })),
+    all: Object.values(by).flat().sort((a, b) => a.t.localeCompare(b.t, 'pt')).map(({ t, st, at, p, rec, sav, div, ex, nota, pais, cont }) => ({ t, st, at, p, rec, sav, div, ex, ...(nota ? { nota } : {}), pais, cont })),
+    continentes: [...CONTINENTES, 'Outros'],
     fora: by.nao_confirmado.filter((x) => x.ex).length, // não achado no Brasil, mas achado em outro país (registro interno)
   };
 }

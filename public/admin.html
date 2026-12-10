@@ -1161,6 +1161,7 @@ async function drawColeta() {
 // Mapa "Onde assistir" (VOD): cobertura, plataformas e fila de conferência (functions/_vod.js).
 const VOD_MAX = 20; // listas mostram no máximo 20 filmes por vez
 let VOD_FILA = Promise.resolve(); // gravações da conferência, uma de cada vez
+let VOD_CONT = ''; // 10/12/2026: continente escolhido no mapa VOD
 let VOD_ABERTO = null; // quadro do mapa VOD aberto (sobrevive às atualizações da tela)
 // 10/12/2026: depois de uma importação, espera a publicação e redesenha o mapa sozinho (sem precisar recarregar o Painel)
 let MAPA_T = null, VOD_ANTES = null;
@@ -1177,9 +1178,29 @@ function aguardarMapa(antes, t0 = Date.now()) {
 }
 async function drawVod() {
   const el = document.getElementById('vodCard'); if (!el) return;
-  const j = await fetch('/api/admin/vod', { headers: H }).then((x) => x.json()).catch(() => null);
+  let j = await fetch('/api/admin/vod', { headers: H }).then((x) => x.json()).catch(() => null);
   if (!j || !j.counts) { el.innerHTML = '<h2>Onde assistir</h2><p class="msg">Não consegui carregar o relatório agora.</p>'; return; }
   VOD_ANTES = JSON.stringify(j.counts); // para saber quando a publicação de uma conferência terminou
+  // 10/12/2026 (André): filtro por continente (pelo 1º país do filme) e quadro de equilíbrio do catálogo
+  const ALL0 = j.all || [], CONTS = (j.continentes || []).filter((k) => ALL0.some((x) => x.cont === k));
+  if (VOD_CONT && !CONTS.includes(VOD_CONT)) VOD_CONT = '';
+  const contTab = (() => {
+    const lin = CONTS.map((k) => { const L = ALL0.filter((x) => x.cont === k), q = (st) => L.filter((x) => x.st === st).length, conf = q('confirmado');
+      return [k, L.length, conf, q('nao_confirmado'), q('pendente'), q('divergente') + q('vencido')]; }).sort((a, b) => b[1] - a[1]);
+    const tot = ALL0.length || 1, pcI = (a, b) => (b ? Math.round((a / b) * 100) : 0) + '%';
+    return `<details class="vcont"${VOD_CONT ? ' open' : ''}><summary>🌎 Por continente (equilíbrio do catálogo)</summary><div style="overflow-x:auto"><table class="dt"><tr><th>Continente</th><th>Filmes</th><th>% do catálogo</th><th>Com plataforma</th><th>Cobertura</th><th>Não encontrado</th><th>Pendentes</th><th>A conferir</th></tr>`
+      + lin.map(([k, t, c1, nc, pe, cf]) => `<tr${VOD_CONT === k ? ' style="font-weight:700"' : ''}><td style="text-align:left"><button type="button" class="lnk" data-cont="${esc(k)}">${esc(k)}</button></td><td>${t}</td><td>${pcI(t, tot)}</td><td>${c1}</td><td>${pcI(c1, t)}</td><td>${nc}</td><td>${pe}</td><td>${cf}</td></tr>`).join('')
+      + `</table></div><p class="msg">Continente pelo 1º país do filme no catálogo (coproduções contam no país principal). Toque num continente para filtrar o mapa.</p></details>`;
+  })();
+  if (VOD_CONT) {
+    const T = new Set(ALL0.filter((x) => x.cont === VOD_CONT).map((x) => x.t)), f = (L) => (L || []).filter((x) => T.has(x.t));
+    const all = f(j.all), q = (st) => all.filter((x) => x.st === st).length, conf = q('confirmado');
+    const counts = { confirmado: conf, nao_confirmado: q('nao_confirmado'), pendente: q('pendente'), vencido: q('vencido'), divergente: q('divergente') };
+    j = { ...j, all, confirmed: f(j.confirmed), conferir: f(j.conferir), ci18: f(j.ci18), ci: f(j.ci), queue: f(j.queue), counts, total: all.length,
+      coverage: all.length ? Math.round((conf / all.length) * 1000) / 10 : 0, checked: all.length ? Math.round(((conf + counts.nao_confirmado) / all.length) * 1000) / 10 : 0,
+      uma: f(j.conferir).filter((x) => x.uma).length, fora: all.filter((x) => x.st === 'nao_confirmado' && x.ex).length };
+  }
+  const contSel = `<div class="vpl" style="margin:6px 0 10px"><label class="vp vpo">🌎 Continente: <select id="vodCont"><option value="">Todos</option>${CONTS.map((k) => `<option value="${esc(k)}"${VOD_CONT === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select></label>${VOD_CONT ? ' <small class="msg">Mostrando só os filmes deste continente.</small>' : ''}</div>`;
   const c = j.counts, n = (v) => (v || 0).toLocaleString('pt-BR'), pc = (v) => String(v).replace('.', ',') + '%';
   // 08/12/2026: classificação (+18) a conferir entra junto, marcada; "só 1 IA" = uma IA disse +18 e nenhuma outra respondeu
   const CIU = (j.ci || []).filter((x) => x.uma), CID = (j.ci || []).filter((x) => !x.uma);
@@ -1203,7 +1224,8 @@ async function drawVod() {
     <details class="vfora"><summary>🌍 Achei só fora do Brasil</summary><div class="vpl"><span class="vp vpo">País (opcional): <input data-k="pais" list="vodPaises" placeholder="ex.: EUA" autocomplete="off"></span><span class="vp vpo">Plataforma (opcional): <input data-k="fs" list="vodPlats" placeholder="ex.: Tubi" autocomplete="off"></span><span class="vp vpo">Link (opcional): <input data-k="fu" placeholder="https://…" autocomplete="off"></span></div>
     <div class="lbtns"><button type="button" data-a="fora">Salvar fora do Brasil</button></div></details></div>`;
   el.innerHTML = `<h2>Mapa de disponibilidade (VOD)</h2>
-  <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado - (j.fora || 0)), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (nunca conferidos)'], ['uma', n((j.uma || 0) + CIU.length), 'apenas 1 IA identificou (conferir)'], ['div', n(c.divergente - (j.uma || 0) + CID.length), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`], ['fora', n(j.fora || 0), 'só fora do Brasil (registro interno)'], ['ci18', n((j.ci18 || []).length), '🔞 marcados como +18']].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
+  ${contSel}${contTab}
+  <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado - (j.fora || 0)), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (a conferir)'], ['uma', n((j.uma || 0) + CIU.length), 'apenas 1 IA identificou (conferir)'], ['div', n(c.divergente - (j.uma || 0) + CID.length), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`], ['fora', n(j.fora || 0), 'só fora do Brasil'], ['ci18', n((j.ci18 || []).length), '🔞 marcados como +18']].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
   <div id="vodList"></div>
   <datalist id="vodPaises">${['EUA', 'Reino Unido', 'Canadá', 'Portugal', 'Espanha', 'França', 'Alemanha', 'Itália', 'México', 'Argentina', 'Japão', 'Coreia do Sul', 'Austrália'].map((p) => `<option value="${p}">`).join('')}</datalist>
   <datalist id="vodPlats">${(j.lista || []).map((p) => `<option value="${esc(p)}">`).join('')}</datalist>
@@ -1213,10 +1235,14 @@ async function drawVod() {
   <div class="lbtns"><button type="button" id="vodCsv">⬇️ Baixar fila de conferência (CSV)</button><button type="button" id="vodAll">⬇️ Baixar catálogo inteiro (CSV)</button></div>
   <p class="msg" style="margin-top:10px">Referência de mercado: levantamento da ANCINE (${esc(j.ancine.data)}) com ${j.ancine.plataformas} plataformas e mais de ${esc(j.ancine.obras)} obras. É um inventário, não disponibilidade em tempo real: cada filme continua sendo conferido na página da plataforma. Dados em functions/_onde.js (data e página de origem de cada confirmação).</p>`;
   // CSV: a fila (só o que falta conferir) ou o catálogo inteiro, com o estado de cada filme
+  { const sel = document.getElementById('vodCont'); const muda = (v) => { VOD_CONT = v || ''; drawVod(); };
+    if (sel) sel.onchange = () => muda(sel.value);
+    el.querySelectorAll('[data-cont]').forEach((b) => { b.onclick = () => muda(VOD_CONT === b.dataset.cont ? '' : b.dataset.cont); }); }
+  const CP = new Map(ALL0.map((x) => [x.t, x]));
   const csv = (rows, name) => {
     const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const lines = [['Filme', 'Estado', 'Última conferência', 'Plataformas', 'Indicações', 'Listas', 'Observação'].map(q).join(';')]
-      .concat(rows.map((x) => [x.t, (ST[x.st] || [x.st === 'ci18' ? 'Marcado como +18' : x.st || ''])[0], x.at || '', (x.p || []).join(', '), x.rec || 0, x.sav || 0, typeof x.div === 'string' ? x.div : x.div ? JSON.stringify(x.div) : ''].map(q).join(';')));
+    const lines = [['Filme', 'Estado', 'Última conferência', 'Plataformas', 'Indicações', 'Listas', 'Observação', 'País', 'Continente'].map(q).join(';')]
+      .concat(rows.map((x) => [x.t, (ST[x.st] || [x.st === 'ci18' ? 'Marcado como +18' : x.st || ''])[0], x.at || '', (x.p || []).join(', '), x.rec || 0, x.sav || 0, typeof x.div === 'string' ? x.div : x.div ? JSON.stringify(x.div) : '', (CP.get(x.t) || {}).pais || '', (CP.get(x.t) || {}).cont || ''].map(q).join(';')));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' }));
     a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
