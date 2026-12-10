@@ -456,7 +456,7 @@ export default {
   "Killer Sofa (2019)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Fome Animal (1992)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Clube da Luta (1999)": {"at":"2026-12-07","br":[{"s":"Netflix","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Disney+","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Paramount+","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Prime Video","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Claro tv+","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
-  "A Criada (2016)": {"at":"2026-12-10","br":[{"s":"Prime Video","t":"assinatura","src":"ChatGPT (importado pelo Painel em 10/12/2026)"}],"div":"Fontes discordam (10/12/2026): ChatGPT: nenhuma · antes (Gemini): Prime Video","nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
+  "A Criada (2016)": {"at":"2026-12-10","br":[],"nota":"Antes: Fontes discordam (10/12/2026): ChatGPT: nenhuma · antes (Gemini): Prime Video"},
   "Mother: A Busca pela Verdade (2009)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Gosto de Cereja (1997)": {"at":"2026-12-07","br":[{"s":"Reserva Imovision","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
   "O Abutre (Nightcrawler, 2014)": {"at":"2026-12-07","br":[{"s":"Diamond Films","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Prime Video","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
