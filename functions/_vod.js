@@ -21,7 +21,7 @@ export const VOD = {
 };
 // Nomes das plataformas sempre escritos igual (o teste confere). Acrescente aqui quando conferir uma nova.
 export const PLATAFORMAS = ['Netflix', 'Prime Video', 'HBO Max', 'Disney+', 'Apple TV', 'Globoplay', 'MUBI', 'Paramount+', 'Telecine',
-  'Claro tv+', 'YouTube Movies', 'YouTube', 'Google Play', 'Looke', 'Pluto TV', 'Filmicca', 'Belas Artes à La Carte', 'Reserva Imovision',
+  'Claro tv+', 'YouTube Movies', 'Google Play', 'Looke', 'Pluto TV', 'Filmicca', 'Belas Artes à La Carte', 'Reserva Imovision',
   'Itaú Cultural Play', 'Sesc Digital', 'Spcine Play', 'Crunchyroll', 'Darkflix', 'Universal+', 'Oldflix', 'Libreflix', 'Vivo Play',
   'Univer Video', 'Supo Mungam Plus', 'Plex', 'Cinema Virtual', 'Box Brazil Play', 'Cinedie', 'Brasilianas',
   'Bloodstream', 'Cultpix', 'Artiflix', 'NetMovies', 'Mercado Play', 'Canal Brasil', 'Lionsgate+', 'Diamond Films', 'Sony One',
