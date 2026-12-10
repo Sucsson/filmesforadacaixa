@@ -376,3 +376,5 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - 10/12/2026: importador lê respostas do Copilot e outras com Markdown (negrito, itálico, código, cabeçalho com #, tabela, barras │ ｜ ∣, tabulação, espaços especiais) — limparLinha em functions/_importar.js; Copilot entrou na lista de IAs (FONTES e os seletores do Painel).
 
 - 10/12/2026 — Importar (Copilot): o Painel lê também linhas "Título (ano) - plataformas" (travessão/dois-pontos em vez de barra), mesmo sem FIM. A prévia/importação não fica mais presa em "Lendo…": tempo-limite de 60 s e o erro real aparece na tela.
+
+- 10/12/2026 — "Onde assistir": abaixo das plataformas aparece "Disponibilidade sujeita a mudanças." e, para quem está logado, "Viu algo errado ou achou em outro streaming? Avise a gente" (abre a correção). Decisão do André: a disponibilidade é feita com IA + conferência manual + avisos da comunidade (sem copiar dados de sites de terceiros como a JustWatch); 1 IA só continua valendo como confirmada.
