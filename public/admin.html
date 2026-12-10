@@ -1487,7 +1487,26 @@ async function drawMig() {
   el.innerHTML = `<h2>🔄 Renovação para o CNPJ</h2>
   <p class="msg"><b>Fundadores: ${F.renovaram} de ${F.total} já ${F.renovaram === 1 ? 'renovou' : 'renovaram'} na conta do CNPJ.</b> Quem renovou aparece como "teste grátis" no Mercado Pago até a 1ª cobrança, que cai perto da data em que a assinatura antiga renovaria.</p>
   <p class="msg">${nA} ${nA === 1 ? 'assinante ainda vê' : 'assinantes ainda veem'} o botão "Renove sua assinatura" (aparece na página inicial, embaixo dos botões de sortear). Quem renova passa para a conta do CNPJ e o aviso some.</p>
-  <ul>${L.map((x) => { const s = S[x.situacao] || S.erro; return `<li><div class="e">${x.fundador ? '⭐ ' : ''}${esc(x.email)}<small>${x.fundador ? 'fundador · ' : ''}acesso até ${d(x.ate)}${det(x)}${x.motivo ? ' · ' + esc(x.motivo) : ''}${x.situacao === 'erro' ? ` · MP: nova ${x.nova ?? '-'} / antiga ${x.antiga ?? '-'}` : ''}${x.status && x.status !== 'authorized' ? ' · status no MP: ' + esc(x.status) : ''}</small></div><span class="chip ${s[1]}">${s[0]}</span></li>`; }).join('') || '<li><div class="e">Nenhuma assinatura paga ativa.</div></li>'}</ul>`;
+  <ul>${L.map((x) => { const s = S[x.situacao] || S.erro; return `<li><div class="e">${x.fundador ? '⭐ ' : ''}${esc(x.email)}<small>${x.fundador ? 'fundador · ' : ''}acesso até ${d(x.ate)}${det(x)}${x.motivo ? ' · ' + esc(x.motivo) : ''}${x.situacao === 'erro' ? ` · MP: nova ${x.nova ?? '-'} / antiga ${x.antiga ?? '-'}` : ''}${x.status && x.status !== 'authorized' ? ' · status no MP: ' + esc(x.status) : ''}${x.lembrete ? ' · ✉️ lembrete enviado em ' + d(x.lembrete) : ''}</small></div><span class="chip ${s[1]}">${s[0]}</span></li>`; }).join('') || '<li><div class="e">Nenhuma assinatura paga ativa.</div></li>'}</ul>
+  ${nA ? `<div class="pa" style="margin-top:10px"><button type="button" class="b" id="migLem">✉️ Mandar lembrete por e-mail (${nA})</button> <small class="msg">Primeiro mostra a mensagem; só envia quando você confirmar.</small><div id="migLemOut"></div></div>` : ''}`;
+  // 10/12/2026: lembrete por e-mail (um por pessoa), com prévia antes de enviar
+  const lb = document.getElementById('migLem');
+  if (lb) lb.onclick = async () => {
+    const out = document.getElementById('migLemOut'); out.innerHTML = '<p class="msg">Montando a prévia…</p>';
+    const P = await fetch('/api/admin/migracao', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ acao: 'previa' }) }).then((x) => x.json()).catch(() => null);
+    if (!P || !P.para) { out.innerHTML = `<p class="msg">${esc((P && P.msg) || 'Não consegui montar a prévia.')}</p>`; return; }
+    const vao = P.para.filter((x) => !x.pula);
+    out.innerHTML = `<div class="mnote" style="margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px"><p><b>Assunto:</b> ${esc(P.assunto)}</p>${P.texto.map((t) => `<p>${esc(t)}</p>`).join('')}<p>[ botão <b>Renovar minha assinatura</b>: entra na conta e abre a renovação ]</p><p><small>O texto dos planos muda para quem não é fundador (Mensal R$ 12,90 ou Anual R$ 99,90), e a data é a de cada pessoa.</small></p></div>
+      <p class="msg"><b>Vai para ${vao.length} ${vao.length === 1 ? 'pessoa' : 'pessoas'}</b>, um e-mail para cada (ninguém vê o endereço dos outros):</p><ul>${P.para.map((x) => `<li>${x.fundador ? '⭐ ' : ''}${esc(x.email)}${x.pula ? ' · <i>pula: recebeu há menos de 3 dias</i>' : ''}</li>`).join('')}</ul>
+      ${vao.length ? `<button type="button" class="b" id="migLemGo">Enviar agora para ${vao.length}</button>` : '<p class="msg">Ninguém para enviar agora.</p>'}`;
+    const go = document.getElementById('migLemGo');
+    if (go) go.onclick = async () => {
+      go.disabled = true; go.textContent = 'Enviando…';
+      const R = await fetch('/api/admin/migracao', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ acao: 'enviar' }) }).then((x) => x.json()).catch(() => null);
+      if (!R || !R.res) { go.disabled = false; go.textContent = 'Tentar de novo'; out.insertAdjacentHTML('beforeend', `<p class="msg">${esc((R && R.msg) || 'Não consegui enviar.')}</p>`); return; }
+      out.innerHTML = `<p class="msg"><b>✅ ${R.enviados} ${R.enviados === 1 ? 'e-mail enviado' : 'e-mails enviados'}.</b></p><ul>${R.res.map((r) => `<li>${r.ok ? '✅' : '⚠️'} ${esc(r.email)}${r.motivo ? ' · ' + esc(r.motivo) : ''}</li>`).join('')}</ul>`;
+    };
+  };
 }
 async function drawAvisos() {
   const el = document.getElementById('avCard'); if (!el) return;

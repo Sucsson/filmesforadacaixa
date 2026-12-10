@@ -301,12 +301,12 @@ export function filmCard(d, cur) {
 // Precisa do segredo RESEND_API_KEY no Cloudflare. MAIL_FROM é opcional.
 // Remetente: domínio novo, verificado no Resend em 07/12/2026.
 export const MAIL_FROM_PADRAO = 'Pipoca com Feijão <contato@pipocacomfeijao.com.br>';
-async function magicLink(env, email, site) {
+export async function magicLink(env, email, site, path = '/') {
   try {
     const r = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/generate_link`, {
       method: 'POST',
       headers: { apikey: env.SUPABASE_SERVICE_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ type: 'magiclink', email, redirect_to: site + '/' }),
+      body: JSON.stringify({ type: 'magiclink', email, redirect_to: site + path }),
     });
     if (!r.ok) { console.log('generate_link', r.status, (await r.text()).slice(0, 200)); return null; }
     const j = await r.json();
