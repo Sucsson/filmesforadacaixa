@@ -269,7 +269,7 @@ export default {
   "Confissão de Assassinato (2012)": {"at":"2026-12-07","br":[{"s":"Google Play","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Helter Skelter (2012)": {"at":"2026-12-08","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Enquanto Você Dorme (2011)": {"at":"2026-12-08","br":[{"s":"Prime Video","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
-  "O Estranho Thomas (2013)": {"at":"2026-12-07","br":[{"s":"Prime Video","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Runtime","t":"anuncios","src":"Gemini (lista do André, 06/12/2026)"}]},
+  "O Estranho Thomas (2013)": {"at":"2026-12-10","br":[{"s":"Prime Video","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Runtime","t":"anuncios","src":"Gemini (lista do André, 06/12/2026)"},{"s":"YouTube","t":"gratis","src":"Aviso de usuário conferido pelo dono no Painel (10/12/2026)"}]},
   "Byzantium: Uma Vida Eterna (2012)": {"at":"2026-12-08","br":[{"s":"Prime Video","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Deranged (2012)": {"at":"2026-12-08","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Frank (2014)": {"at":"2026-12-07","br":[{"s":"Looke","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
