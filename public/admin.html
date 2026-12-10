@@ -98,6 +98,7 @@ li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 0;bo
 .msg{font-size:12.8px;color:var(--soft);min-height:18px;line-height:1.5}
 .tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px;margin:2px 0 12px}
 .tot div,.dtot div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.tot button.tb{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;color:inherit;font:inherit;cursor:pointer;margin:0}.tot button.tb:hover{border-color:var(--gold2)}.tot button.tb.on{border-color:var(--gold2);box-shadow:0 0 0 2px color-mix(in oklab,var(--gold2) 45%,transparent)}.tot button.tb:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}.tot button.tb b{pointer-events:none}
 .tot b,.dtot b{display:block;font:700 23px/1.1 var(--cond);color:var(--gold2)}.tot span,.dtot span{font-size:11.5px;color:var(--soft)}
 .dtot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.dtot b{font-size:21px}
 .sk{display:flex;width:max-content;max-width:100%}
@@ -756,17 +757,32 @@ function drawFunil(j) {
   <p class="mnote">Origem, aparelho e campanha vêm da 1ª visita ligada à conta (coleta da Fase 2, desde 08/12/2026); contas mais antigas aparecem como "sem registro".</p>`;
   el.querySelectorAll('[data-fg]').forEach((b) => b.onclick = () => { BIZ_G = b.dataset.fg; drawFunil(BIZ_D); });
 }
+let ASS_F = ''; // número tocado em Assinantes (filtra a lista)
 function drawAss(j) {
   const el = document.getElementById('assCard'); if (!el) return;
   const S = j.assinantes, low = j.amostra.jaPagaram < 30;
   const ST = { pagante: 'ok', cortesia: 'soon', inadimplente: 'off', cancelado: 'off', 'sem acesso': 'off' };
   const coh = S.coortes || [], maxK = Math.max(0, ...coh.map((c) => c.ret.length - 1));
-  el.innerHTML = `<div class="tot">${[[S.ativos, 'pagantes agora'], [S.novos, 'novos no período'], [S.renovados, 'renovaram no período'], [S.cancelados, 'cancelaram no período'], [S.pausados, 'pausaram'], [S.inadimplentes, 'inadimplentes agora'], [S.recusados, 'cobranças recusadas'], [S.renovarEm7, 'renovam em 7 dias'], [S.cortesias, 'em cortesia'], [S.voltaram, 'voltaram após cancelar'], [S.permanencia.meses == null ? '—' : nf(S.permanencia.meses, 1), 'meses de permanência (média)']].map(([v, l]) => `<div><b>${typeof v === 'number' ? nf(v) : v}</b><span>${l}</span></div>`).join('')}</div>
+  const TL = [['ativos', S.ativos, 'pagantes agora'], ['novos', S.novos, 'novos no período'], ['renovados', S.renovados, 'renovaram no período'], ['cancelados', S.cancelados, 'cancelaram no período'], ['pausados', S.pausados, 'pausaram'], ['inadimplentes', S.inadimplentes, 'inadimplentes agora'], ['recusados', S.recusados, 'cobranças recusadas'], ['renovarEm7', S.renovarEm7, 'renovam em 7 dias'], ['cortesias', S.cortesias, 'em cortesia'], ['voltaram', S.voltaram, 'voltaram após cancelar'], [null, S.permanencia.meses == null ? '—' : nf(S.permanencia.meses, 1), 'meses de permanência (média)']];
+  const G = S.grupos || {}; if (ASS_F && !G[ASS_F]) ASS_F = '';
+  el.innerHTML = `<div class="tot">${TL.map(([k, v, l]) => (k && G[k] ? `<button type="button" class="tb${ASS_F === k ? ' on' : ''}" data-ag="${k}" aria-pressed="${ASS_F === k}" title="Ver quem está em “${esc(l)}” na lista abaixo"><b>${typeof v === 'number' ? nf(v) : v}</b><span>${l}</span></button>` : `<div><b>${typeof v === 'number' ? nf(v) : v}</b><span>${l}</span></div>`)).join('')}</div>
   <h2>Coortes de retenção ${low ? '<span class="low">amostra pequena</span>' : ''}</h2><p class="msg">Por mês do 1º pagamento: % que continua pagando 1, 2, 3… meses depois. "—" = ainda não chegou lá.</p>
   ${coh.length ? `<div style="overflow-x:auto"><table class="dt coh"><tr><th>Coorte</th><th>Pessoas</th>${Array.from({ length: maxK + 1 }, (_, k) => `<th>Mês ${k}</th>`).join('')}</tr>${coh.map((c) => `<tr><td class="c0">${MESL(c.coorte)}</td><td>${nf(c.n)}</td>${Array.from({ length: maxK + 1 }, (_, k) => { const v = c.ret[k]; return `<td style="${v != null ? `background:color-mix(in oklab, ${C1} ${Math.round(v * 0.55)}%, transparent)` : ''}">${v == null ? '—' : nf(v, 0) + '%'}</td>`; }).join('')}</tr>`).join('')}</table></div>` : '<p class="msg">Ainda sem pagamentos na cópia local.</p>'}
-  <h2 style="margin-top:16px">Assinantes e cortesias</h2><p class="msg">Toque no e-mail para abrir a ficha (pagamentos, renovações, cancelamentos, cortesias, acesso, atividade e origem).</p>
-  <div style="overflow-x:auto"><table class="dt lst" style="min-width:520px"><tr><th>E-mail</th><th>Situação</th><th>Desde</th><th>Pagamentos</th><th>Total</th><th>Origem</th></tr>${S.lista.map((x) => `<tr><td><button type="button" class="lnk" data-fe="${esc(x.email)}">${esc(x.email)}</button></td><td><span class="chip ${ST[x.status] || 'pend'}">${esc(x.status)}</span></td><td>${dd(x.primeira)}</td><td>${nf(x.pagamentos)}</td><td>${brl(x.total)}</td><td>${esc((j.labels || {})[x.origem] || x.origem || '—')}</td></tr><tr class="fxr" hidden><td colspan="6" style="text-align:left"><div class="fich" data-fx="${esc(x.email)}"></div></td></tr>`).join('') || '<tr><td colspan="6">Ninguém ainda.</td></tr>'}</table></div>`;
+  <h2 style="margin-top:16px" id="assLst">Assinantes e cortesias</h2><p class="msg">Toque num número acima para ver só aquelas pessoas aqui. Toque no e-mail para abrir a ficha (pagamentos, renovações, cancelamentos, cortesias, acesso, atividade e origem).</p><p class="msg" id="assFlt"></p>
+  <div style="overflow-x:auto"><table class="dt lst" style="min-width:520px"><tr><th>E-mail</th><th>Situação</th><th>Desde</th><th>Pagamentos</th><th>Total</th><th>Origem</th></tr>${S.lista.map((x) => `<tr data-em="${esc(x.email)}"><td><button type="button" class="lnk" data-fe="${esc(x.email)}">${esc(x.email)}</button></td><td><span class="chip ${ST[x.status] || 'pend'}">${esc(x.status)}</span></td><td>${dd(x.primeira)}</td><td>${nf(x.pagamentos)}</td><td>${brl(x.total)}</td><td>${esc((j.labels || {})[x.origem] || x.origem || '—')}</td></tr><tr class="fxr" hidden><td colspan="6" style="text-align:left"><div class="fich" data-fx="${esc(x.email)}"></div></td></tr>`).join('') || '<tr><td colspan="6">Ninguém ainda.</td></tr>'}</table></div>`;
   el.querySelectorAll('[data-fe]').forEach((b) => b.onclick = () => ficha(b.dataset.fe, el.querySelector(`[data-fx="${CSS.escape(b.dataset.fe)}"]`)));
+  // filtro da lista pelo número tocado (toque de novo no mesmo número para ver todos)
+  const filtrar = (rolar) => {
+    const set = ASS_F ? new Set(G[ASS_F]) : null, nome = (TL.find((t) => t[0] === ASS_F) || [])[2] || '';
+    let n = 0; el.querySelectorAll('tr[data-em]').forEach((tr) => { const on = !set || set.has(tr.dataset.em); tr.hidden = !on; if (on) n++; const fx = tr.nextElementSibling; if (fx && fx.classList.contains('fxr') && !on) fx.hidden = true; });
+    el.querySelectorAll('[data-ag]').forEach((b) => { const on = b.dataset.ag === ASS_F; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    const f = document.getElementById('assFlt');
+    f.innerHTML = set ? `Mostrando <b>${esc(nome)}</b>: ${nf(n)} ${n === 1 ? 'pessoa' : 'pessoas'}. <button type="button" class="lnk" id="assAll">Mostrar todos</button>` : '';
+    const all = document.getElementById('assAll'); if (all) all.onclick = () => { ASS_F = ''; filtrar(false); };
+    const h = document.getElementById('assLst'); if (rolar && h && h.scrollIntoView) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  el.querySelectorAll('[data-ag]').forEach((b) => b.onclick = () => { ASS_F = ASS_F === b.dataset.ag ? '' : b.dataset.ag; filtrar(!!ASS_F); });
+  filtrar(false);
 }
 async function ficha(email, box) {
   if (!box) return; const tr = box.closest('tr');

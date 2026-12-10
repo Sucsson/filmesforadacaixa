@@ -171,6 +171,18 @@ ok(/href="#funil"/.test(adm) && /href="#assinantes"/.test(adm) && /id="bizFilt"/
   ok(/Coortes de retenção/.test(t('assCard')) && /Mês 1/.test(t('assCard')) && /inadimplente/.test(t('assCard')), 'assinantes: indicadores, coortes e lista');
   doc.querySelector('#assCard [data-fe="c@x.com"]').click(); await new Promise((r2) => setTimeout(r2, 10));
   ok(/1ª assinatura/.test(doc.querySelector('#assCard [data-fx="c@x.com"]').textContent) && /Instagram/.test(doc.querySelector('#assCard [data-fx="c@x.com"]').textContent), 'ficha abre ao tocar no e-mail');
+  { // números de Assinantes clicáveis: filtram a lista (09/12/2026)
+    const btns = doc.querySelectorAll('#assCard [data-ag]'), vis = () => [...doc.querySelectorAll('#assCard tr[data-em]')].filter((r) => !r.hidden).map((r) => r.dataset.em);
+    const total = vis().length, G = NJ.assinantes.grupos;
+    ok(btns.length === 10 && G && Array.isArray(G.ativos), 'Assinantes: os 10 números viram botões (a média de permanência não)');
+    const k = Object.keys(G).find((x) => G[x].length && G[x].length < total) || 'ativos';
+    doc.querySelector(`#assCard [data-ag="${k}"]`).click();
+    ok(vis().length === G[k].length && vis().every((e) => G[k].includes(e)) && /Mostrando/.test(t('assCard')) && doc.querySelector(`#assCard [data-ag="${k}"]`).getAttribute('aria-pressed') === 'true', `tocar em um número mostra só aquelas pessoas (${k})`);
+    doc.querySelector(`#assCard [data-ag="${k}"]`).click();
+    ok(vis().length === total && !/Mostrando/.test(doc.getElementById('assFlt').textContent), 'tocar de novo mostra todos');
+    doc.querySelector(`#assCard [data-ag="${k}"]`).click(); doc.getElementById('assAll').click();
+    ok(vis().length === total, '"Mostrar todos" limpa o filtro');
+  }
   ok(/Líquido recebido/.test(t('finCard')) && /Estornos/.test(t('finCard')) && /Inadimplência/.test(t('finCard')) && /Premissas/.test(t('finCard')) && /Histórico mensal/.test(t('finCard')) && doc.getElementById('ccGo'), 'financeiro: receitas separadas, histórico mensal, projeções com premissas e custos de marketing');
   doc.querySelector('#bizFilt [data-bp="custom"]').click();
   ok(!doc.getElementById('bizCu').hidden, 'período personalizado mostra as datas');
