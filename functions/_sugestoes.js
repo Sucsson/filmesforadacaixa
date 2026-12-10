@@ -30,6 +30,8 @@ export function validarSugestao(b, now = Date.now(), opt = {}) {
   // Por que sugere (obrigatório para o usuário) e o Grau de Feijão que a pessoa daria (opcional; fica só no Painel).
   const motivo = clean(b && b.motivo, 400), g = Number(b && b.grau);
   if (opt.publico && motivo.length < 3) return { error: 'motivo' };
+  // 10/12/2026 (André): quem sugere precisa dizer onde encontrou o filme
+  if (opt.publico && onde.length < 2) return { error: 'onde' };
   const grau = Number.isInteger(g) && g >= 1 && g <= 10 ? g : null;
   return { title, year, onde, motivo, grau };
 }

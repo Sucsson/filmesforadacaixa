@@ -95,7 +95,7 @@ globalThis.fetch = async (url, init = {}) => {
   return J({}, 404);
 };
 const U = await import(F + '/api/sugestoes.js'), A = await import(F + '/api/admin/sugestoes.js');
-const call = async (mod, method, tok, body, e = env) => { if (mod === U && method === 'Post' && body && !('motivo' in body)) body = { ...body, motivo: 'premissa fora do comum' }; // motivo virou obrigatório (08/12/2026)
+const call = async (mod, method, tok, body, e = env) => { if (mod === U && method === 'Post' && body && !('motivo' in body)) body = { ...body, motivo: 'premissa fora do comum' }; if (mod === U && method === 'Post' && body && !('onde' in body)) body = { ...body, onde: 'MUBI' }; // onde encontrou: obrigatório (10/12/2026) // motivo virou obrigatório (08/12/2026)
  const r = await mod['onRequest' + method]({ request: new Request('https://site.test/api/x', { method: method.toUpperCase(), headers: tok ? { authorization: 'Bearer ' + tok } : {}, body: body ? JSON.stringify(body) : undefined }), env: e }); return { s: r.status, j: await r.json() }; };
 let r = await call(U, 'Post', null, { title: 'Jantar de Cometas', year: 2013 });
 ok(r.s === 401, 'sugerir exige login');
@@ -159,7 +159,7 @@ DBDOWN = true; r = await call(A, 'Post', 'tDono', { action: 'criar', title: 'Sem
 
 // ---------- telas ----------
 const IDX = fs.readFileSync(P + '/index.html', 'utf8'), ADM = fs.readFileSync(P + '/admin.html', 'utf8'), APP = fs.readFileSync(P + '/app.js', 'utf8');
-ok(/data-sugerir[\s\S]*Sugira um filme/.test(IDX) && /id="dSug"/.test(IDX) && /id="sgT"/.test(IDX) && /id="sgY"/.test(IDX) && !/id="sgY"[^>]*required/.test(IDX) && /id="sgW"[^>]*required/.test(IDX) && /id="sgO"/.test(IDX) && /opcional, se souber/.test(IDX), 'site: botão "Sugerir um filme" e formulário (nome, por que sugere; ano e onde assistir opcionais)');
+ok(/data-sugerir[\s\S]*Sugira um filme/.test(IDX) && /id="dSug"/.test(IDX) && /id="sgT"/.test(IDX) && /id="sgY"/.test(IDX) && !/id="sgY"[^>]*required/.test(IDX) && /id="sgW"[^>]*required/.test(IDX) && /id="sgO"[^>]*required/.test(IDX) && /Onde você encontrou o filme\?/.test(IDX), 'site: botão "Sugerir um filme" e formulário (nome, por que sugere e onde encontrou obrigatórios; ano opcional)');
 ok(/Não está no acervo\? Sugira/.test(APP) && /askLogin\('sugerir'\)/.test(APP), 'busca sem resultado oferece sugerir; sem login pede para entrar');
 ok(/href="#sugestoes"/.test(ADM) && /id="sugCard"/.test(ADM) && /Gerar card/.test(ADM) && /Adicionar ao catálogo/.test(ADM) && /drawSug\(\)/.test(ADM), 'Painel: seção Sugestões com Gerar card e Adicionar ao catálogo');
 ok(!/id="addFilm"/.test(ADM) && /class="nva" data-addfilm><i>➕<\/i>Adicionar filme/.test(ADM) && /id="afT"/.test(ADM) && /id="afY"/.test(ADM) && /action: 'criar'/.test(ADM) && !/id="afO"/.test(ADM), 'Painel: "Adicionar filme" só no menu e formulário (nome e ano) para incluir por conta própria');
