@@ -13,7 +13,10 @@ save(src, 'icon-192.png', 192)               # Android
 save(src, 'icon-512.png', 512)               # Android (tela de abertura e instalação)
 save(src, 'favicon-32.png', 32); save(src, 'favicon-48.png', 48)
 # "maskable": o Android recorta em círculo/gota; a arte vai para os 80% do centro, com a cor da borda em volta
-bg = src.getpixel((4, 4)); m = Image.new('RGB', (1024, 1024), bg); inner = src.resize((820, 820), Image.LANCZOS); m.paste(inner, (102, 102))
-save(m, 'icon-maskable-512.png', 512)
+mk = os.path.join(D, 'fonte-maskable.png')  # 10/12/2026: arte própria para o recorte do Android (sem moldura)
+if os.path.exists(mk): save(Image.open(mk).convert('RGB'), 'icon-maskable-512.png', 512)
+else:
+    bg = src.getpixel((4, 4)); m = Image.new('RGB', (1024, 1024), bg); inner = src.resize((820, 820), Image.LANCZOS); m.paste(inner, (102, 102))
+    save(m, 'icon-maskable-512.png', 512)
 src.resize((48, 48), Image.LANCZOS).save(os.path.join(ROOT, 'public', 'favicon.ico'), sizes=[(16, 16), (32, 32), (48, 48)])
 print('ícones gerados em public/icons e public/favicon.ico')
