@@ -1368,7 +1368,8 @@ function postHTML(p, o = {}) {
 function reviewHTML(p, o = {}) {
   // 08/12/2026: "Contém spoiler" é uma etiqueta logo abaixo do apelido (o texto fica aberto); só a resenha longa fica recolhida até o toque
   const longo = p.body.length > 520, fecha = longo;
-  const film = o.film && p.film ? ` sobre <a class="crf" href="${fhash(p.film)}">${esc(ctitle(p.film))}</a>` : '';
+  // 10/12/2026 (André): o filme da resenha ganha destaque próprio, acima do texto
+  const film = '', filmBox = o.film && p.film ? `<a class="crfilm" href="${fhash(p.film)}"><i aria-hidden="true">🎬</i><span><small>Resenha sobre</small><b>${esc(ctitle(p.film))}</b></span><em aria-hidden="true">›</em></a>` : '';
   const hy = `<button type="button" class="chy${p.hyped ? ' on' : ''}" data-hype="${p.id}" ${p.mine ? 'disabled title="Sua resenha"' : ''} aria-pressed="${p.hyped}">🔥 HYPAR <b>${p.hypes}</b></button>`;
   const acts = [hy,
     o.film ? `<a class="cbt" href="${fhash(p.film)}">💬 ${p.replies ? p.replies + ' ' + pl(p.replies, 'resposta', 'respostas') : 'Responder'}</a>` : '',
@@ -1379,6 +1380,7 @@ function reviewHTML(p, o = {}) {
   const tags = (p.spoiler ? '<span class="crtag spo">⚠️ Contém spoiler</span>' : '') + (p.mine ? '<span class="crtag eu">Sua resenha</span>' : '');
   return `<article class="cpost review cr${fecha ? ' cr-fecha cr-longo' : ''}${p.spoiler ? ' cr-spo' : ''}" data-id="${p.id}">`
     + `<div class="crau"><a class="cav" href="${ahash(p.nick)}" aria-hidden="true" tabindex="-1">${ini}</a><div class="crw2"><a class="cnick" href="${ahash(p.nick)}">@${esc(p.nick)}</a>${tags ? `<p class="crtags">${tags}</p>` : ''}<p class="crm">✍️ resenha${film} · ${when(p.at)}${p.edited ? ' · editado' : ''}</p></div></div>`
+    + filmBox
     + `<div class="crb"><p class="cb">${esc(p.body)}</p>`
     + (fecha ? '<button type="button" class="crx" data-cropen aria-expanded="false">Toque no card para ler tudo ▾</button>' : '') + '</div>'
     + `<div class="cacts">${acts}</div>`

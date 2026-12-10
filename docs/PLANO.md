@@ -399,3 +399,4 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - 10/12/2026 — Sugerir um filme: "Onde você encontrou o filme?" passou a ser obrigatório (site e servidor; erro "onde"). No Painel do dono continua opcional.
 - 10/12/2026 — Nome de usuário: a janela do 1º acesso ganhou "Escolher depois" (não volta a abrir sozinha); na comunidade, sem nome, aparece "Escolher meu nome" que reabre a mesma janela (com ×). Depois de salvar, segue para aceitar as regras.
 - 10/12/2026 (tarde) — Créditos do chat: voltam a ser vendidos no CARTÃO (Checkout do Mercado Pago, à vista); Pix desligado porque o Pix do MEI mostra o nome pessoal do André. Para religar o Pix: CREDITOS_MEIO=pix no Cloudflare. Termos atualizados.
+- 10/12/2026 — Resenhas (Comunidade e perfis): o filme ganhou um quadro próprio "🎬 RESENHA SOBRE · Título (ano) ›" acima do texto, que leva à página do filme.
