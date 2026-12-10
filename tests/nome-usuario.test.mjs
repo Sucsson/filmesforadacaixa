@@ -73,6 +73,7 @@ if (JSDOM) {
   ok(dn && dn.open && /Escolha seu nome de usuário/.test(d.getElementById('nmTit').textContent) && /servir|aparecer em tudo/.test(dn.textContent) && dn.querySelector('.mdx').hidden, 'conta sem nome: abre "Escolha seu nome de usuário", com a explicação e sem botão de fechar');
   const ev = new w.Event('cancel', { cancelable: true }); dn.dispatchEvent(ev);
   ok(ev.defaultPrevented, 'na primeira vez, Esc não fecha');
+  ok(!d.getElementById('nmDepois').hidden, '1ª vez: tem o botão "Escolher depois" (10/12/2026)');
   d.getElementById('nmIn').value = 'Usado'; d.getElementById('nmForm').dispatchEvent(new w.Event('submit', { cancelable: true })); await sleep(50);
   ok(dn.open && /em uso/.test(d.getElementById('nmMsg').textContent), 'nome em uso: avisa e continua aberta');
   d.getElementById('nmIn').value = 'Cine Novo'; d.getElementById('nmForm').dispatchEvent(new w.Event('submit', { cancelable: true })); await sleep(50);
@@ -81,4 +82,10 @@ if (JSDOM) {
   d.querySelector('#acct [data-trocar-nome]').click(); await sleep(20);
   ok(dn.open && /Trocar nome de usuário/.test(d.getElementById('nmTit').textContent) && d.getElementById('nmIn').value === 'Cine Novo' && !dn.querySelector('.mdx').hidden, '✏️ abre a troca de nome, já preenchida e com botão de fechar');
 } else console.log('(jsdom ausente: parte de tela pulada)');
+// 10/12/2026: "Escolher depois" e pedido de novo ao escrever na comunidade
+{
+  const APP = fs.readFileSync(ROOT + 'public/app.js', 'utf8');
+  ok(/LS\.get\('pcf:nomeDepois', false\)\) pedirNome\(true\)/.test(APP) && /LS\.set\('pcf:nomeDepois', true\)/.test(APP), 'Escolher depois: não pede de novo ao abrir o site');
+  ok(/data-escolher-nome>Escolher meu nome/.test(APP) && /pedirNome\('escrever'\)/.test(APP), 'na comunidade, sem nome: botão que reabre a janela do nome');
+}
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);

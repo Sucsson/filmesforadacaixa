@@ -155,7 +155,8 @@ async function refreshMe() {
   if (ME.loggedIn) await loadUserState();
   if (ME.loggedIn) { bindRef(); voltaCompra(); }
   setMode();
-  if (ME.loggedIn && ME.email && !ME.nick) pedirNome(true); // 10/12/2026: toda conta escolhe um nome de usuário
+  // 10/12/2026: toda conta escolhe um nome de usuário; dá para deixar para depois (aí o pedido volta ao escrever na comunidade)
+  if (ME.loggedIn && ME.email && !ME.nick && !LS.get('pcf:nomeDepois', false)) pedirNome(true);
   // Já entrou: a janela "Entrar" (esperando o link do e-mail) não faz mais sentido nesta aba.
   const dl = document.getElementById('dLogin'); if (ME.loggedIn && dl && dl.open) dl.close();
 }
@@ -606,13 +607,17 @@ const openD = (d) => { try { d.showModal(); } catch (e) { d.setAttribute('open',
 const dNome = $('dNome');
 function pedirNome(obrigatorio) {
   if (!dNome || dNome.open) return;
-  dNome.dataset.obr = obrigatorio ? '1' : ''; dNome.querySelector('.mdx').hidden = !!obrigatorio;
-  $('nmTit').textContent = obrigatorio ? 'Escolha seu nome de usuário' : 'Trocar nome de usuário';
-  $('nmIn').value = obrigatorio ? '' : (ME.nick || ''); $('nmMsg').textContent = ''; $('nmBtn').disabled = false;
+  // obrigatorio: true = 1ª vez (com "Escolher depois"); 'escrever' = pedido ao escrever na comunidade; false = trocar o nome
+  const esc1 = obrigatorio === 'escrever', ini = obrigatorio === true;
+  dNome.dataset.obr = ini ? '1' : ''; dNome.querySelector('.mdx').hidden = ini;
+  $('nmDepois').hidden = !ini; $('nmDepoisTx').hidden = !ini;
+  $('nmTit').textContent = ini || esc1 ? 'Escolha seu nome de usuário' : 'Trocar nome de usuário';
+  $('nmIn').value = ini || esc1 ? '' : (ME.nick || ''); $('nmMsg').textContent = ''; $('nmBtn').disabled = false;
   openD(dNome); setTimeout(() => $('nmIn').focus(), 50);
 }
 if (dNome) {
   dNome.addEventListener('cancel', (e) => { if (dNome.dataset.obr) e.preventDefault(); }); // na 1ª vez, Esc não fecha
+  $('nmDepois').addEventListener('click', () => { LS.set('pcf:nomeDepois', true); dNome.dataset.obr = ''; dNome.close(); });
   $('nmForm').addEventListener('submit', async (e) => {
     e.preventDefault(); const msg = $('nmMsg'), btn = $('nmBtn'), v = $('nmIn').value.trim();
     if (v.length < 3) { msg.textContent = 'Use de 3 a 24 caracteres.'; return; }
@@ -623,6 +628,7 @@ if (dNome) {
   });
 }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-trocar-nome]')) { e.preventDefault(); pedirNome(false); } });
+document.addEventListener('click', (e) => { if (e.target.closest('[data-escolher-nome]')) { e.preventDefault(); pedirNome('escrever'); } });
 document.querySelectorAll('dialog [data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 
 let afterLogin = null;
@@ -1403,7 +1409,8 @@ function onboardHTML(j) {
   if (j.me.banned) return '<div class="cme ban">Sua participação na comunidade está suspensa. Você ainda pode ler. Dúvidas: contato@pipocacomfeijao.com.br.</div>';
   if (j.me.nick && j.me.regras !== false) return '';
   if (j.me.nick) return `<form class="cme onb" id="cNick"><h3>Entre na comunidade</h3><p>Você vai participar como <b>${esc(j.me.nick)}</b>, o seu nome de usuário. Antes, leia as regras de convivência:</p><input type="hidden" name="nick" value="${esc(j.me.nick)}"><ul>${j.rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><label class="optin"><input type="checkbox" name="rules"> <span>Li e aceito as regras de convivência</span></label><button type="submit" class="ok">Entrar na comunidade</button><p class="cmsg" role="status"></p></form>`;
-  return `<form class="cme onb" id="cNick"><h3>Escolha seu apelido público</h3><p>É assim que você vai aparecer nas resenhas e discussões. Seu e-mail nunca é mostrado.</p><input name="nick" maxlength="24" placeholder="Ex.: cinefilo_curioso" aria-label="Apelido público" autocomplete="off"><ul>${j.rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><label class="optin"><input type="checkbox" name="rules"> <span>Li e aceito as regras de convivência</span></label><button type="submit" class="ok">Entrar na comunidade</button><p class="cmsg" role="status"></p></form>`;
+  // 10/12/2026: quem deixou o nome para depois escolhe agora, na mesma janela do início
+  return `<div class="cme onb"><h3>Escolha seu nome de usuário</h3><p>Para escrever resenhas e participar das discussões, escolha primeiro o seu nome de usuário. É com ele que você aparece na comunidade; seu e-mail nunca é mostrado.</p><button type="button" class="ok nmpede" data-escolher-nome>Escolher meu nome</button></div>`;
 }
 function rankBox(title, list, empty, row, note = '') {
   return `<section class="cbox"><h3>${title}</h3>${list ? `<ol class="crank">${list.map(row).join('')}</ol>${note}` : `<p class="cwait">⏳ ${empty}</p>`}</section>`;
