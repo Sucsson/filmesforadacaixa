@@ -1837,6 +1837,7 @@ function setMode() {
   $('acct').closest('.acctbar').classList.toggle('on', !!em);
   $('acct').hidden = !SESSION;
   $('walBtn').hidden = !SESSION; // carteira de créditos, ao lado do e-mail e do Sair
+  { const dm = $('desMini'); if (dm) dm.hidden = !SESSION || !!(ME && ME.desafio); } // 10/12/2026: Desafio do Mês · Em breve
   $('pfBtn').hidden = !SESSION; // Meu Perfil Cinematográfico (6D)
   $('apoiar').hidden = full;
   $('teaser').hidden = full;

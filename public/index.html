@@ -419,6 +419,16 @@ body.guest header>.gx2{margin-bottom:8px}
  body.guest header:not(:has(>.pick:not([hidden]))) .dirb{display:none}
  body.guest header:not(:has(>.pick:not([hidden]))) .dirl{display:inline}
 }
+/* 10/12/2026: aviso "Desafio do Mês · Em breve" no topo (assinantes) */
+.desmini{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:14px 0 0;padding:16px 18px;border-radius:18px;text-decoration:none;color:#2a1216;background:linear-gradient(135deg,#fff3c4,#ffe08a);border:2px solid #f0c43c;box-shadow:0 0 0 4px rgba(240,196,60,.22),0 10px 26px rgba(0,0,0,.25);max-width:640px;box-sizing:border-box}
+.desmini[hidden]{display:none}
+.desmini b{font:800 22px/1.05 var(--cond,'Barlow Condensed'),sans-serif;letter-spacing:1px;text-transform:uppercase;color:#9c0f27}
+.desmini small{font-size:13.5px;line-height:1.4;color:#5a3a2a}
+.desmini .dsbadge{display:inline-block;padding:4px 12px;border-radius:999px;background:#9c0f27;color:#ffd76a;font:800 12px Inter,sans-serif;letter-spacing:1.2px;text-transform:uppercase;animation:dsbr2 1.8s ease-in-out infinite}
+.desmini:hover{transform:translateY(-1px)}
+@keyframes dsbr2{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(156,15,39,.5)}50%{transform:scale(1.07);box-shadow:0 0 0 7px rgba(156,15,39,0)}}
+@media (prefers-reduced-motion:reduce){.desmini .dsbadge{animation:none}}
+@media(max-width:599px){.desmini{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px}.desmini b{font-size:19px}.desmini small{display:none}}
 /* Telas largas: o cartão do filme sorteado vai para a direita, ao lado dos números e botões */
 @media(min-width:1500px){
  body:not(.guest) header{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);column-gap:56px;align-items:start;align-content:start}
@@ -433,6 +443,15 @@ body.guest header>.gx2{margin-bottom:8px}
  body:not(.guest) header>.acctbar{grid-column:2/-1;grid-row:1;justify-self:end;align-self:start;margin-top:0}
  body:not(.guest) header>.hd>.pop{grid-column:3;grid-row:2/span 8;align-self:center;justify-self:center;margin-top:-28px}
  body:not(.guest) header>.pick{grid-column:2;grid-row:2/span 8;justify-self:center;align-self:start;margin-top:0;width:100%;max-width:620px;min-width:min(100%,420px)}
+ /* 10/12/2026: o Desafio do Mês fecha a coluna da esquerda, embaixo do Instagram */
+ body:not(.guest) header>.desmini{order:99;grid-column:1;margin-top:22px;justify-self:start;width:100%}
+}
+/* Telas bem largas: 3 colunas equilibradas: conteúdo | filme sorteado | Desafio do Mês */
+@media(min-width:1800px){
+ body:not(.guest) header{grid-template-columns:minmax(0,680px) minmax(460px,620px) minmax(260px,340px);justify-content:space-between;column-gap:48px}
+ body:not(.guest) header>.pick{justify-self:stretch;max-width:none;min-width:0}
+ body:not(.guest) header>.desmini{order:0;grid-column:3;grid-row:2/span 3;align-self:start;margin:0;max-width:none}
+ body:not(.guest) header:not(:has(>.pick:not([hidden])))>.desmini{grid-column:2/-1;grid-row:2/span 6;align-self:center;justify-self:center;width:min(100%,520px);margin:0}
 }
 }
 .bar .sent{font-weight:600;border-color:#c9a227}
@@ -1428,6 +1447,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
   <p class="sub"><span>Critério na curadoria</span> <span>e caos na combinação</span></p><span class="capa" role="img" aria-label="Os mascotes do Pipoca com Feijão: a pipoca com fone e claquete e o feijão com cachecol segurando um rolo de filme"><i class="csh csh-f" aria-hidden="true"></i><i class="csh csh-p" aria-hidden="true"></i><img class="cpf" src="/cena/feijao.webp?v=1" alt="" width="700" height="560"><img class="cpp" src="/cena/pipoca.webp?v=1" alt="" width="700" height="560"><i class="spk s1" aria-hidden="true">✦</i><i class="spk s2" aria-hidden="true">✦</i><i class="spk s3" aria-hidden="true">✧</i><i class="pk k1" aria-hidden="true"></i><i class="pk k2" aria-hidden="true"></i></span></div></div>
   <div class="acctbar"><span class="acct" id="acct" hidden></span><a class="adm" id="adminLink" href="/admin.html" hidden>Painel de Controle</a><button type="button" class="ent walb pfb" id="pfBtn" data-perfil hidden aria-label="Meu Perfil Cinematográfico">🎞️<span class="wt"> Meu perfil</span></button><button type="button" class="ent walb" id="walBtn" data-wallet hidden aria-label="Carteira de créditos">🪙<span class="wt"> Carteira</span></button><button type="button" class="ent tema" id="tema" aria-label="Mudar para o modo claro" title="Mudar para o modo claro">☀️</button><button type="button" class="ent" id="entrar">Entrar</button></div>
   <div class="stats" id="stats"></div>
+  <a class="desmini" id="desMini" href="#comunidade" hidden aria-label="Desafio do Mês: em breve. Abrir a Comunidade"><span class="dsbadge">Em breve</span><b>🎬 Desafio do Mês</b><small>Filmes escolhidos pela curadoria e um quiz para cada um. Em breve por aqui.</small></a>
   <a class="comub" id="comuBtn" href="#comunidade" hidden><span class="ci" aria-hidden="true">💬</span><span class="ct"><b>Comunidade</b><small>Resenhas, discussões e pontos de vista</small></span><span class="ca" aria-hidden="true">›</span><span class="cvolta" aria-hidden="true"><span class="cva">‹</span><b>VOLTAR AO CATÁLOGO</b></span></a>
   <p class="okmsg" id="okMsg" hidden>⏳ Confirmando sua assinatura…</p>
   <div class="rolls"><button type="button" class="roll" id="roll"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>Sortear um filme</button><button type="button" class="roll rollg" id="rollG" hidden><img class="rgi" src="/cena/fab-poca.webp" alt="" width="34" height="34">Sortear pelo meu gosto<small>1 crédito</small></button><button type="button" class="sgr" data-sugerir><span aria-hidden="true">🫘</span>Sugira um filme com muito feijão</button><p class="rgmsg" id="rollGMsg" role="status" hidden></p></div>
@@ -1580,5 +1600,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261210h"></script>
+<script type="module" src="/app.js?v=20261210i"></script>
 </body></html>
