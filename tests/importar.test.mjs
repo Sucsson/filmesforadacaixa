@@ -167,3 +167,16 @@ if (fail) process.exit(1);
   console.log((okk ? 'ok' : 'FALHOU') + ' - tabela sem cabeçalho: lê as linhas, " / " separa plataformas, "às vezes" não confirma, "não encontrado em assinatura" não grava');
   if (!okk) process.exitCode = 1;
 }
+
+// 10/12/2026: resposta do Copilot (Markdown com negrito, tabela, barras diferentes e tabulação)
+{
+  const { previa, FONTES } = await import('../functions/_importar.js');
+  const CAT = (await import('../functions/_catalog.js')).default; const [a, b2, c2] = CAT.slice(0, 3).map((d) => d[0]);
+  const t1 = `Aqui está:\n\n**PCF-IMPORT v1 ONDE**\n\n| TÍTULO (ANO) | ONDE ASSISTIR NO BRASIL | DATA | PÁGINA | FORA DO BRASIL |\n|---|---|---|---|---|\n| **${a}** | não encontrado | 2026-12-10 | — | EUA: Tubi |\n| ${b2} | *MUBI* | 2026-12-10 | — | |\n| ${c2} │ não encontrado │ 2026-12-10 │ — │ não encontrado |\n\n**FIM**`;
+  const P1 = previa(t1, { fonte: 'Copilot', atual: {} });
+  const ok1 = P1.blocos === 1 && P1.onde.length === 3 && P1.onde.find((l) => l.film === a).fora.EUA[0].s === 'Tubi' && P1.onde.find((l) => l.film === b2).plataformas[0].s === 'MUBI';
+  const P2 = previa('```\nPCF-IMPORT v1 ONDE\n' + a + '\tNetflix\t2026-12-10\t—\n```', { fonte: 'Copilot', atual: {} });
+  const ok2 = P2.onde.length === 1 && P2.onde[0].plataformas[0].s === 'Netflix';
+  console.log((ok1 && ok2 && FONTES.includes('Copilot') ? 'ok' : 'not ok') + ' - Copilot: negrito, tabela, barras │ e tabulação são lidos; Copilot na lista de IAs');
+  if (!(ok1 && ok2 && FONTES.includes('Copilot'))) process.exitCode = 1;
+}

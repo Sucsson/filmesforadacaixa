@@ -11,7 +11,7 @@ import { noCatalogo, nrm } from './_sugestoes.js';
 import { combinarClasse, CI_ATIVA } from './_ci.js';
 import CLASSIND from './_classind.js';
 
-export const FONTES = ['ChatGPT', 'Gemini', 'Grok', 'Outra'];
+export const FONTES = ['ChatGPT', 'Gemini', 'Grok', 'Copilot', 'Outra'];
 // Nomes que as IAs costumam escrever -> nome padrão do site
 const ALIAS = {
   'amazon prime video': 'Prime Video', 'amazon prime': 'Prime Video', 'prime': 'Prime Video', 'amazon': 'Prime Video', 'prime video channels': 'Prime Video', 'amazon video': 'Prime Video',
@@ -91,15 +91,22 @@ export function lerPlataformas(txt) {
 const linhaHeader = (cols) => /^t[ií]tulo/i.test(cols[0]) && cols.length >= 2 && cols.slice(1).some((c) => /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ ()"";/-]{4,}$/.test(c));
 const dataOk = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '');
 // Separa os blocos do texto colado (aceita texto antes/depois, crases de código, marcadores de lista).
+// 10/12/2026: respostas com Markdown (Copilot e outras): **negrito**, _itálico_, `código`, barras de tabela diferentes (│ ｜ ∣),
+// tabulação no lugar da barra e espaços especiais. Tudo vira texto simples antes de ler.
+const limparLinha = (raw) => String(raw || '')
+  .replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/[│｜∣¦]/g, '|').replace(/\t+/g, ' | ')
+  .replace(/^\s*(?:>\s*)+/, '').replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '')
+  .replace(/\*\*|__/g, '').replace(/(^|[\s|])\*(\S)/g, '$1$2').replace(/(\S)\*(?=[\s|]|$)/g, '$1')
+  .replace(/`+/g, '').trim();
 export function lerBlocos(texto) {
   const linhas = String(texto || '').replace(/\r/g, '').split('\n');
   const blocos = []; let cur = null;
   for (let raw of linhas) {
-    const l = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').replace(/^`+|`+$/g, '').trim();
-    const h = /^PCF-IMPORT\s+v1(?:\s+(ONDE|CLASSIFICA[CÇ][AÃ]O|CLASSIND))?\b/i.exec(l);
+    const l = limparLinha(raw);
+    const h = /^(?:#+\s*)?PCF-IMPORT\s+v1(?:\s+(ONDE|CLASSIFICA[CÇ][AÃ]O|CLASSIND))?\b/i.exec(l);
     if (h) { cur = { tipo: !h[1] ? 'filmes' : /^onde$/i.test(h[1]) ? 'onde' : 'classe', linhas: [] }; blocos.push(cur); continue; }
     if (!cur) continue;
-    if (/^FIM\.?$/i.test(l)) { cur = null; continue; } // só a palavra sozinha: "Fim dos Tempos (2008)" é um filme
+    if (/^(?:#+\s*)?FIM\.?$/i.test(l)) { cur = null; continue; } // só a palavra sozinha: "Fim dos Tempos (2008)" é um filme
     if (!l.includes('|')) continue;
     // tabela markdown (| a | b |): tira as barras das pontas; senão, uma barra no fim quer dizer última coluna em branco (ex.: "+18" vazio)
     const cols = (l.startsWith('|') ? l.replace(/^\||\|$/g, '') : l).split('|').map((c) => c.trim());
@@ -110,7 +117,7 @@ export function lerBlocos(texto) {
   if (!blocos.length) {
     const sem = { tipo: 'onde', linhas: [] };
     for (const raw of linhas) {
-      const l = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').replace(/^`+|`+$/g, '').trim();
+      const l = limparLinha(raw);
       if (!l.includes('|')) continue;
       const cols = l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
       if (cols.length >= 2 && /\(\d{4}\)\s*$/.test(cols[0]) && !linhaHeader(cols)) sem.linhas.push(cols);
