@@ -379,7 +379,7 @@ export default {
   "Super Deluxe (2019)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Sauna (2008)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "O Sanatório da Clepsidra (1973)": {"at":"2026-12-10","br":[{"s":"Claro tv+","t":"assinatura","u":"https://www.clarotvmais.com.br/filme/o-sanatorio-da-clepsidra/3542493","src":"ChatGPT (importado pelo Painel em 10/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
-  "Balada Triste de Trompeta (2010)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
+  "Balada Triste de Trompeta (2010)": {"at":"2026-12-10","br":[],"ex":{"Fora do Brasil":[{"s":"plataforma não informada","src":"Conferido pelo dono no Painel (10/12/2026)"}]},"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Rare Exports (2010)": {"at":"2026-12-10","br":[{"s":"Mercado Play","t":"assinatura","src":"Copilot (importado pelo Painel em 10/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "The Innocents (2021)": {"at":"2026-12-07","br":[{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Prime Video","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Reality (2012)": {"at":"2026-12-07","br":[{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
