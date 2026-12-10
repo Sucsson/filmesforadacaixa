@@ -404,3 +404,4 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - 10/12/2026 — Janela de assinatura: no Anual, o destaque é "R$ 8,33/mês" (grande); logo abaixo, "R$ 99,90 por ano, à vista". O botão e a nota continuam com o total cobrado (R$ 99,90).
 - 10/12/2026 — Anual: total à vista ("total R$ 99,90/ano", 15 px em negrito) bem legível ao lado do R$ 8,33/mês (Decreto 5.903/2006); à esquerda, "à vista, 1 vez por ano".
 - 10/12/2026 — Anual: R$ 8,33 de 32 para 28 px (pedido do André).
+- 10/12/2026 — Anual no celular (≤520 px): R$ 8,33 com 23 px e um pouco mais abaixo, sem encostar no selo "20 créditos" (no iPhone do André estava grande demais e por baixo do selo).
