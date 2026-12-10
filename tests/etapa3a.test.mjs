@@ -70,7 +70,8 @@ ok(ASKS_ACCOUNT.test('quantos créditos eu tenho?') && !ASKS_ACCOUNT.test('quem 
 // 2. Ficha técnica
 ok(Object.keys(TEC).every((t) => idx(t) >= 0), 'ficha técnica: todos os títulos existem no catálogo');
 ok(Object.values(TEC).every((f) => !f.cf || ['média', 'baixa'].includes(f.cf)), 'ficha técnica: confiança só média/baixa/alta');
-const sem = CATALOG.findIndex((d) => !TEC[d[0]] && d[11] != null);
+// Sem ficha técnica: um filme que ainda não tem (ou, com o acervo completo, uma série, que fica sem ficha técnica de propósito).
+const sem = [CATALOG.findIndex((d) => !TEC[d[0]] && d[11] != null), CATALOG.findIndex((d) => !TEC[d[0]])].find((i) => i >= 0);
 ok(chat.fichaText(idx('Quero Ser John Malkovich (1999)')).includes('Direção: Spike Jonze') && chat.fichaText(sem).includes('Sem ficha técnica: não afirme elenco'), 'ficha com direção quando existe; aviso para não inventar quando falta');
 ok(/Também no catálogo: .*Yorgos Lanthimos em .*Dente Canino/.test(chat.fichaText(idx('O Lagosta (2015)'))), 'ficha cruza a mesma pessoa em outros filmes do catálogo');
 
