@@ -402,3 +402,4 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - 10/12/2026 — Resenhas (Comunidade e perfis): o filme ganhou um quadro próprio "🎬 RESENHA SOBRE · Título (ano) ›" acima do texto, que leva à página do filme.
 - 10/12/2026 — Painel › Assinaturas › 🔄 Renovação para o CNPJ: botão "✉️ Mandar lembrete por e-mail" (prévia → confirmar). Um e-mail por pessoa (Resend), com link mágico para /?renovar=1 (abre a janela de renovação); não repete em 3 dias; cada envio vira evento lembrete_migracao e aparece na lista. Base LGPD: execução do contrato (só sobre a assinatura).
 - 10/12/2026 — Janela de assinatura: no Anual, o destaque é "R$ 8,33/mês" (grande); logo abaixo, "R$ 99,90 por ano, à vista". O botão e a nota continuam com o total cobrado (R$ 99,90).
+- 10/12/2026 — Anual: total à vista ("total R$ 99,90/ano", 17 px em negrito) bem legível ao lado do R$ 8,33/mês (Decreto 5.903/2006); à esquerda, "à vista, 1 vez por ano".
