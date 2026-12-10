@@ -26,8 +26,8 @@ const nf = (v) => (v == null ? '—' : String(v));
 const dd = (v) => (v ? String(v).slice(0, 10) : '—');
 let clicouSub = false;
 w.document.querySelector('[data-f="sub"]').addEventListener('click', () => { clicouSub = true; });
-new w.Function('document', 'esc', 'brl', 'nf', 'dd', 'mkey', 'GRAV', 'AL_D', 'PLN', 'Node', 'MutationObserver', code)(
-  w.document, esc, brl, nf, dd, (x) => String(x).slice(0, 7), {}, null, { mensal: 'Mensal', anual: 'Anual', fundador: 'Fundador' }, w.Node, w.MutationObserver);
+new w.Function('document', 'esc', 'brl', 'nf', 'dd', 'mkey', 'GRAV', 'AL_D', 'PLN', 'Node', 'MutationObserver', 'window', code)(
+  w.document, esc, brl, nf, dd, (x) => String(x).slice(0, 7), {}, null, { mensal: 'Mensal', anual: 'Anual', fundador: 'Fundador' }, w.Node, w.MutationObserver, w);
 const doc = w.document, tiles = [...doc.querySelectorAll('.tot > div')];
 ok(tiles.every((d) => d.classList.contains('tk') && d.getAttribute('role') === 'button' && d.tabIndex === 0), 'todos os quadradinhos viram botões acessíveis (role, foco pelo teclado)');
 const tile = (t) => tiles.find((d) => d.textContent.includes(t));
@@ -48,6 +48,8 @@ ok(!det('MRR'), 'botão ✕ fecha');
 
 tile('WAU').click();
 ok(/últimos 7 dias/.test(det('WAU').textContent) && det('WAU').querySelector('.tdgo'), 'número sem lista própria: explicação + "ver a lista deste quadro"');
+{ let rolou = null; w.scrollTo = (o) => { rolou = o; }; det('WAU').querySelector('.tdgo').click();
+  ok(rolou && typeof rolou.top === 'number' && doc.querySelector('#uso table.dt').classList.contains('tdflash'), '"Ver a lista deste quadro" rola até a lista e a destaca'); }
 tile('coisa sem explicação').click();
 ok(det('coisa sem explicação').querySelector('.tdgo'), 'sem explicação, ainda leva à lista do quadro');
 tile('assinantes ativos').click();
