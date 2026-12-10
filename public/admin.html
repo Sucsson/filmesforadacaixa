@@ -1092,6 +1092,7 @@ function drawImp() {
     if (typeof renovarPasse === 'function') await Promise.race([renovarPasse(), new Promise((ok) => setTimeout(ok, 5000))]);
     const ac = new AbortController(), tAc = setTimeout(() => ac.abort(), 60000);
     const r = await fetch('/api/admin/importar', { method: 'POST', headers: H, signal: ac.signal, body: JSON.stringify({ acao, texto: document.getElementById('impT').value, fonte: document.getElementById('impF').value, texto2: document.getElementById('impT2').value, fonte2: document.getElementById('impF2').value }) }).then(async (x) => { if (typeof x.text !== 'function') return x.json(); const tx = await x.text(); try { return JSON.parse(tx); } catch (e) { return { msg: `O servidor respondeu com erro (${x.status}): ${tx.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)}` }; } }).catch((e) => { if (e && e.name === 'AbortError') throw e; return { msg: 'Sem conexão.' }; }).finally(() => clearTimeout(tAc));
+    try { (globalThis.PD = globalThis.PD || {}).imp = r; } catch (e) {} // 10/12/2026: os quadros da prévia mostram só os filmes daquele número
     const CIL = { ok: ['ok', 'confirmar'], conferir: ['soon', 'você confere'], nao18: ['off', 'não é +18'], mantido: ['off', 'já confirmado igual'], dono: ['off', 'você já decidiu (não muda)'], incerto: ['off', 'não confirmado (não grava)'], fora: ['pend', 'não está no acervo'] };
     const ciTab = (L) => `<h3 style="font-size:14px;margin:10px 0 4px">🔞 Classificação indicativa: +18 (${L.length})</h3><div class="tot">${[[L.filter((l) => l.st === 'ok').length, '+18 confirmado (2 IAs)'], [L.filter((l) => l.st === 'conferir' && l.uma).length, '+18 só 1 IA (vai para Onde assistir)'], [L.filter((l) => l.st === 'conferir' && !l.uma).length, 'divergentes (vão para Onde assistir)'], [L.filter((l) => l.st === 'nao18').length, 'não é +18'], [L.filter((l) => ['incerto', 'mantido', 'dono', 'fora'].includes(l.st)).length, 'sem mudança']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div><div style="overflow-x:auto"><table class="dt" style="min-width:520px"><tr><th>Filme</th><th>Situação</th><th>Respostas</th></tr>${L.map((l) => `<tr><td>${esc(l.acervo || l.titulo)}${l.acervo ? ` <a href="${ciGoogle(l.acervo)}" target="_blank" rel="noopener" title="Conferir no Google">🔎</a>` : ''}</td><td><span class="chip ${CIL[l.st][0]}">${CIL[l.st][1]}</span></td><td style="text-align:left">${Object.entries(l.respostas || {}).map(([f, v]) => esc(f) + ': ' + (v === 'n18' ? 'não é +18' : ciChip(v))).join(' · ') || '—'}${l.div ? '<br><small class="msg">' + esc(l.div) + '</small>' : ''}</td></tr>`).join('')}</table></div>`;
     if (!r.filmes) { out.innerHTML = `<p class="msg">${esc(r.msg || (r.error === 'proibido' ? 'Sua sessão do Painel venceu. Copie o texto colado, recarregue a página (Ctrl + Shift + R), cole de novo e tente outra vez.' : 'Não consegui ler.'))}</p>`; go.hidden = true; return; }
@@ -1872,6 +1873,27 @@ const tdN = (n, um, varios) => `${nf(n)} ${n === 1 ? um : varios}`;
 const tdClick = (sel, msg) => () => { const b = document.querySelector(sel); if (!b) return null; b.click(); return `<p class="msg">${msg}</p>`; };
 const PLN_K = { 'no Mensal': 'mensal', 'no Anual': 'anual', 'fundadores': 'fundador' };
 const TOTDET = [
+  // 10/12/2026 (André): na prévia/importação, cada quadro mostra só os filmes daquele número
+  ['', /^(com plataforma|não encontrado em nenhuma plataforma|só fora do Brasil|apenas 1 IA identificou \(conferir\)|divergentes \(conferir\)|não confirmados \(não grava\)|ignorados)$/, (c) => {
+    if (!c.d.closest('#impOut')) return null;
+    const O = ((globalThis.PD || {}).imp || {}).onde || [];
+    const F = {
+      'com plataforma': (l) => l.st === 'ok' && l.plataformas.length,
+      'não encontrado em nenhuma plataforma': (l) => l.st === 'ok' && !l.plataformas.length && !l.fora,
+      'só fora do Brasil': (l) => l.st === 'ok' && !l.plataformas.length && !!l.fora,
+      'apenas 1 IA identificou (conferir)': (l) => l.st === 'divergente' && l.uma,
+      'divergentes (conferir)': (l) => l.st === 'divergente' && !l.uma,
+      'não confirmados (não grava)': (l) => ['incerto', 'ressalva'].includes(l.st),
+      ignorados: (l) => ['fora', 'vazio', 'so_desconhecidas'].includes(l.st),
+    }[c.label];
+    const L = O.filter(F);
+    const MOT = { fora: 'não está no acervo com esse nome', vazio: 'sem resposta', so_desconhecidas: 'plataforma não reconhecida' };
+    const info = (l) => l.st === 'divergente' && l.div ? esc(l.div)
+      : l.plataformas.length ? l.plataformas.map((p) => esc(p.s)).join(', ')
+      : l.fora ? Object.entries(l.fora).map(([k, v]) => esc(k) + ': ' + v.map((p) => esc(p.s)).join(', ')).join(' · ')
+      : MOT[l.st] ? MOT[l.st] + ((l.desconhecidas || []).length ? ': ' + l.desconhecidas.map(esc).join(', ') : '') : '—';
+    return L.length ? tdT(['Filme', 'O que veio'], L.map((l) => [esc(l.film || l.titulo), info(l)])) : '<p class="msg">Nenhum filme aqui.</p>';
+  }],
   // 📅 Mensal × Anual
   ['planos', /^(no Mensal|no Anual|fundadores)/, (c) => { const k = PLN_K[Object.keys(PLN_K).find((x) => c.label.startsWith(x))], L = ((PD.planos || {}).hoje || {}).lista || [];
     return tdT(['E-mail', 'Valor', 'Desde', 'Próxima cobrança', 'Renovação no CNPJ'], L.filter((x) => x.plano === k).map((x) => [esc(x.email), brl(x.valor), dd(x.desde), dd(x.agendada && x.agendada.quando ? x.agendada.quando : x.proxima), x.agendada ? `🔄 ${esc(PLN[x.agendada.plano] || x.agendada.plano)} a partir de ${dd(x.agendada.quando)}` : '—'])); }],
