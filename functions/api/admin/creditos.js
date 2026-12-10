@@ -23,6 +23,9 @@ export const onRequestGet = async ({ request, env }) => {
       granted: by, grantedMonth: byM,
       spent: Math.max(0, spent(L)), spentMonth: Math.max(0, spent(L.filter((r) => r.created_at >= month))),
       balance: B.reduce((a, r) => a + r.balance, 0), holders: B.length,
+      // Painel (09/12/2026): por pessoa, para os números clicáveis (quem tem saldo, quem ganhou e quem gastou em 30 dias)
+      saldos: B.filter((r) => r.balance > 0).map((r) => ({ email: r.email, saldo: r.balance })).sort((a, b) => b.saldo - a.saldo),
+      porPessoa30: (() => { const o = {}; for (const r of L) { if (r.created_at < month) continue; const x = (o[r.email] ||= { email: r.email, ganhou: 0, gastou: 0 }); if (r.delta > 0 && r.kind !== 'estorno') x.ganhou += r.delta; else if (r.delta < 0) x.gastou -= r.delta; else if (r.kind === 'estorno') x.gastou -= r.delta; } return Object.values(o); })(),
       referrals: (refs || []).map((r) => ({ friend: r.friend_email, referrer: r.referrer_email, status: r.status, reason: r.reason, at: r.done_at || r.created_at })),
     });
   } catch (e) {

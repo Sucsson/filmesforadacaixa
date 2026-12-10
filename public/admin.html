@@ -98,6 +98,8 @@ li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 0;bo
 .msg{font-size:12.8px;color:var(--soft);min-height:18px;line-height:1.5}
 .tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px;margin:2px 0 12px}
 .tot div,.dtot div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.tot>div.tk,.dtot>div.tk{cursor:pointer;transition:border-color .15s}.tot>div.tk:hover,.dtot>div.tk:hover{border-color:var(--gold2)}.tot>div.tk.on,.dtot>div.tk.on{border-color:var(--gold2);box-shadow:0 0 0 2px color-mix(in oklab,var(--gold2) 45%,transparent)}.tot>div.tk:focus-visible,.dtot>div.tk:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.totdet{grid-column:1/-1;background:var(--card2);border:1px solid var(--gold2);border-radius:12px;padding:12px 14px;margin:-4px 0 12px;text-align:left}.totdet .tdh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.totdet .tdh b{font-size:15px}.totdet .tdx{background:none;border:0;color:var(--soft);font-size:18px;cursor:pointer;min-height:0;padding:2px 6px;margin:0}.totdet table{margin-top:6px}.totdet ul{margin:6px 0 0 18px;padding:0}
 .tot button.tb{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;color:inherit;font:inherit;cursor:pointer;margin:0}.tot button.tb:hover{border-color:var(--gold2)}.tot button.tb.on{border-color:var(--gold2);box-shadow:0 0 0 2px color-mix(in oklab,var(--gold2) 45%,transparent)}.tot button.tb:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}.tot button.tb b{pointer-events:none}
 .tot b,.dtot b{display:block;font:700 23px/1.1 var(--cond);color:var(--gold2)}.tot span,.dtot span{font-size:11.5px;color:var(--soft)}
 .dtot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.dtot b{font-size:21px}
@@ -346,7 +348,7 @@ function drawPix(px, sel) {
   const months = [...new Set([mkey(new Date().toISOString()), ...px.map((o) => mkey(o.paid_at || o.created_at))])].sort().reverse();
   const m = sel || months[0];
   const inM = px.filter((o) => mkey(o.paid_at || o.created_at) === m);
-  const ok = inM.filter(paid);
+  const ok = inM.filter(paid); (globalThis.PD ||= {}).pix = { ok, m };
   const isC = (o) => o.kind === 'chat';
   const qty = ok.filter((o) => !isC(o)).reduce((a, o) => a + (o.qty || 0), 0), qtyC = ok.filter(isC).reduce((a, o) => a + (o.qty || 0), 0), val = ok.reduce((a, o) => a + Number(o.amount || 0), 0);
   const hasNet = ok.length && ok.every((o) => o.net != null), net = ok.reduce((a, o) => a + Number(o.net != null ? o.net : o.amount || 0), 0);
@@ -366,7 +368,7 @@ function drawCharges(cx, sel, liveEmails = new Set()) {
   const months = [...new Set([mkey(new Date().toISOString()), ...cx.map((o) => mkey(o.date))])].sort().reverse();
   const m = sel || months[0];
   const inM = cx.filter((o) => mkey(o.date) === m);
-  const ok = inM.filter(paid);
+  const ok = inM.filter(paid); (globalThis.PD ||= {}).cobr = { ok, m };
   const people = new Set(ok.map((o) => o.email)).size, val = ok.reduce((a, o) => a + Number(o.amount || 0), 0);
   const hasNet = ok.length && ok.every((o) => o.net != null), net = ok.reduce((a, o) => a + Number(o.net != null ? o.net : o.amount || 0), 0);
   const latest = new Set(); const seen = new Set();
@@ -447,6 +449,7 @@ function drawDash(px, cx, st = {}, ai = st.ai || []) {
 }
 function drawLeads(L, st = {}) {
   const el = document.getElementById('leadsCard'); if (!el) return;
+  if (Array.isArray(L)) (globalThis.PD ||= {}).leads = L;
   if (!Array.isArray(L)) { el.innerHTML = '<h2>Leads</h2><p class="msg">Não consegui carregar os cadastros agora.</p>'; return; }
   const f = st.f || 'all', q = (st.q || '').toLowerCase(), lim = st.lim || 50, now = Date.now();
   const kind = (x) => (x.sub && x.sub.active ? (x.sub.status === 'manual' ? 'gift' : 'sub') : 'free'); // cortesia = acesso liberado sem pagamento
@@ -562,6 +565,7 @@ function aiShare(rows, act) {
 async function drawCred(ai) {
   const el = document.getElementById('credCard'); if (!el) return;
   const j = await fetch('/api/admin/creditos', { headers: H }).then((x) => x.json()).catch(() => ({ missing: true }));
+  (globalThis.PD ||= {}).cred = j;
   if (j.missing) { el.innerHTML = '<h2>Créditos</h2><p class="msg">Rode o etapa3.sql no Supabase para ligar a carteira de créditos.</p>'; return; }
   const rows = ai || [], per = rows.length ? rows.reduce((a, u) => a + aiCost(u), 0) / rows.length : 0;
   const R = j.rewards, Lb = j.labels, n = (v) => (v || 0).toLocaleString('pt-BR');
@@ -844,7 +848,7 @@ async function drawUso() {
   const qs = 'p=' + encodeURIComponent(BIZ.p) + (BIZ.p === 'custom' ? '&from=' + encodeURIComponent(BIZ.from) + '&to=' + encodeURIComponent(BIZ.to) : '');
   const j = await fetch('/api/admin/uso?' + qs, { headers: H }).then((x) => x.json()).catch(() => ({ error: 'rede' }));
   if (j.error) { el.innerHTML = '<div class="card"><p class="msg">Não consegui calcular agora (' + esc(j.msg || j.error) + ').</p></div>'; return; }
-  const U = j.uso, S = j.sorteador, G = j.gratuita, C = j.catalogo, M = j.comunidade, K = j.cortesias;
+  (globalThis.PD ||= {}).uso = j; const U = j.uso, S = j.sorteador, G = j.gratuita, C = j.catalogo, M = j.comunidade, K = j.cortesias;
   const tot = (arr) => `<div class="tot">${arr.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
   const lst = (arr, fmt) => (arr && arr.length ? `<ol class="mnote" style="margin:4px 0 0 18px;padding:0">${arr.map((x) => `<li>${fmt(x)}</li>`).join('')}</ol>` : '<p class="msg">Nada no período.</p>');
   const fl = (x) => `${esc(x.filme)} <small>· ${nf(x.n)}</small>`;
@@ -1378,7 +1382,7 @@ async function drawPlanos() {
   const el = document.getElementById('plnCard'); if (!el) return;
   const j = await fetch('/api/admin/planos', { headers: H }).then((x) => x.json()).catch(() => ({ error: 'rede' }));
   if (!j || j.error) { el.innerHTML = '<p class="msg">Não consegui calcular agora (' + esc((j && (j.msg || j.error)) || 'erro') + ').</p>'; return; }
-  const T = j.hoje, M = j.meses || [], low = j.jaPagaram < 30;
+  (globalThis.PD ||= {}).planos = j; const T = j.hoje, M = j.meses || [], low = j.jaPagaram < 30;
   const chip = { mensal: 'ok', anual: 'soon', fundador: 'pend' };
   const row = (x) => `<tr><td>${esc(x.email)}</td><td><span class="chip ${chip[x.plano] || 'pend'}">${esc(PLN[x.plano] || x.plano)}</span></td><td>${brl(x.valor)}${x.plano === 'anual' ? '<small class="msg"> /ano</small>' : '<small class="msg"> /mês</small>'}</td><td>${dd(x.desde)}</td><td>${x.agendada && x.agendada.quando ? dd(x.agendada.quando) : dd(x.proxima)}${x.atrasada ? ' <small class="msg">(atrasada)</small>' : ''}</td><td>${x.agendada ? `🔄 ${esc(PLN[x.agendada.plano] || x.agendada.plano)} · ${brl(x.agendada.valor)}${x.agendada.quando ? ' a partir de ' + dd(x.agendada.quando) : ''}` : '—'}</td></tr>`;
   el.innerHTML = `<div class="tot">${[[nf(T.n.mensal), 'no Mensal (R$ 12,90)'], [nf(T.n.anual), 'no Anual (R$ 99,90)'], [nf(T.n.fundador), 'fundadores (R$ 9,99)'], [pc(T.pctAnual), 'da base no Anual'], [brl(T.mrrTotal), 'MRR (anual ÷ 12)'], [brl(T.arr), 'ARR']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
@@ -1809,6 +1813,139 @@ document.getElementById('reload').onclick = async (ev) => {
   try { await load(); } finally { b.disabled = false; b.textContent = t; }
 };
 // Atalho do topo: leva ao formulário "Adicionar um filme ao catálogo" (seção Sugestões).
+// Números clicáveis (09/12/2026, pedido do André): todo número no estilo "quadradinho" (.tot / .dtot) vira botão.
+// Ao tocar, abre logo abaixo um quadro com os detalhes: a lista item a item quando o Painel tem os dados (TOTDET),
+// e sempre a explicação de como o número é calculado (TOTEXP). Sem lista própria, oferece ir até a lista do quadro.
+const PD = (globalThis.PD ||= {}); // últimos dados carregados por seção (preenchidos pelas funções draw*)
+const tdT = (cab, linhas) => (linhas.length ? `<div style="overflow-x:auto"><table class="dt"><tr>${cab.map((c) => `<th>${c}</th>`).join('')}</tr>${linhas.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="msg">Ninguém / nada aqui agora.</p>');
+const tdN = (n, um, varios) => `${nf(n)} ${n === 1 ? um : varios}`;
+const tdClick = (sel, msg) => () => { const b = document.querySelector(sel); if (!b) return null; b.click(); return `<p class="msg">${msg}</p>`; };
+const PLN_K = { 'no Mensal': 'mensal', 'no Anual': 'anual', 'fundadores': 'fundador' };
+const TOTDET = [
+  // 📅 Mensal × Anual
+  ['planos', /^(no Mensal|no Anual|fundadores)/, (c) => { const k = PLN_K[Object.keys(PLN_K).find((x) => c.label.startsWith(x))], L = ((PD.planos || {}).hoje || {}).lista || [];
+    return tdT(['E-mail', 'Valor', 'Desde', 'Próxima cobrança', 'Renovação no CNPJ'], L.filter((x) => x.plano === k).map((x) => [esc(x.email), brl(x.valor), dd(x.desde), dd(x.agendada && x.agendada.quando ? x.agendada.quando : x.proxima), x.agendada ? `🔄 ${esc(PLN[x.agendada.plano] || x.agendada.plano)} a partir de ${dd(x.agendada.quando)}` : '—'])); }],
+  ['planos', /^da base no Anual/, (c) => { const T = (PD.planos || {}).hoje || {}; return `<p>${nf(T.n && T.n.anual)} no Anual de ${nf(T.total)} pagantes.</p>` + tdT(['E-mail', 'Próxima cobrança'], (T.lista || []).filter((x) => x.plano === 'anual').map((x) => [esc(x.email), dd(x.proxima)])); }],
+  ['planos|financeiro', /^(MRR|ARR)/, (c) => { const T = (PD.planos || {}).hoje; if (!T) return null; const arr = /^ARR/.test(c.label);
+    return tdT(['E-mail', 'Plano', 'Cobrança', arr ? 'Por ano' : 'Por mês (equivalente)'], T.lista.map((x) => [esc(x.email), esc(PLN[x.plano] || x.plano), brl(x.valor) + (x.plano === 'anual' ? '/ano' : '/mês'), brl(arr ? x.mensalEquiv * 12 : x.mensalEquiv)])) + `<p class="msg">Soma: ${brl(arr ? T.arr : T.mrrTotal)}.</p>`; }],
+  // 💳 Cobranças do cartão (mês escolhido)
+  ['assinaturas', /^cobranças pagas|^(bruto|líquido)/, (c) => { const L = (PD.cobr || {}).ok || []; return tdT(['Data', 'E-mail', 'Bruto', 'Taxa', 'Líquido'], L.map((o) => [dd(o.date), esc(o.email), brl(o.amount), o.net != null ? brl(Number(o.amount) - Number(o.net)) : '—', o.net != null ? brl(o.net) : '—'])); }],
+  ['assinaturas', /^assinantes? pagantes?/, (c) => { const by = {}; for (const o of (PD.cobr || {}).ok || []) { const x = (by[o.email] ||= { n: 0, v: 0 }); x.n++; x.v += Number(o.amount) || 0; } return tdT(['E-mail', 'Cobranças no mês', 'Total'], Object.entries(by).map(([e, x]) => [esc(e), nf(x.n), brl(x.v)])); }],
+  // Pix (compras)
+  [null, /^compras pagas|indicações vendidas|créditos do chat$/, (c) => { if (!c.card.querySelector('#pm')) return null; const L = (PD.pix || {}).ok || []; return tdT(['Data', 'E-mail', 'Item', 'Valor'], L.map((o) => [dd(o.paid_at || o.created_at), esc(o.email), o.kind === 'chat' ? o.qty + ' créditos' : o.qty + ' indicações', brl(o.amount)])); }],
+  // 👥 Leads
+  ['leads', /^cadastrados/, tdClick('#leadsCard .lf button[data-f="all"]', 'Mostrando todos os cadastros na lista abaixo.')],
+  ['leads', /^assinantes ativos/, tdClick('#leadsCard .lf button[data-f="sub"]', 'Filtrei a lista abaixo: só assinantes.')],
+  ['leads', /^contas grátis/, tdClick('#leadsCard .lf button[data-f="free"]', 'Filtrei a lista abaixo: só contas grátis.')],
+  ['leads', /^novos este mês/, () => { const m = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 7); return tdT(['E-mail', 'Cadastro', 'Último acesso'], (PD.leads || []).filter((x) => mkey(x.created_at) === m).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).map((x) => [esc(x.email), dd(x.created_at), dd(x.last_sign_in_at)])); }],
+  // 🪙 Créditos do chat
+  ['creditos', /^saldo somado/, () => tdT(['E-mail', 'Saldo'], ((PD.cred || {}).saldos || []).map((x) => [esc(x.email), nf(x.saldo)]))],
+  ['creditos', /^concedidos em 30 dias/, () => tdT(['E-mail', 'Ganhou em 30 dias'], ((PD.cred || {}).porPessoa30 || []).filter((x) => x.ganhou > 0).sort((a, b) => b.ganhou - a.ganhou).map((x) => [esc(x.email), nf(x.ganhou)]))],
+  ['creditos', /^consumidos em 30 dias/, () => tdT(['E-mail', 'Gastou em 30 dias'], ((PD.cred || {}).porPessoa30 || []).filter((x) => x.gastou > 0).sort((a, b) => b.gastou - a.gastou).map((x) => [esc(x.email), nf(x.gastou)]))],
+  // 🎁 Cortesias (Uso e produto)
+  ['uso', /^(concedidas|ativas|expiradas|usadas|não usadas|viraram assinatura paga)$/, (c) => { const K = (PD.uso || {}).cortesias; if (!K || !c.card.textContent.includes('cortesias')) return null;
+    const f = { concedidas: () => true, ativas: (x) => x.ativa, expiradas: (x) => !x.ativa, usadas: (x) => x.diasUso > 0, 'não usadas': (x) => !(x.diasUso > 0), 'viraram assinatura paga': (x) => x.converteu }[c.label];
+    return tdT(['Pessoa', 'Concedida', 'Até', 'Dias de uso', 'Converteu'], (K.lista || []).filter(f).map((x) => [esc(x.email) + (x.motivo ? `<br><small class="msg">${esc(x.motivo)}</small>` : ''), dd(x.concedida), dd(x.ate), nf(x.diasUso), x.converteu ? '✅' : x.jaPagava ? 'já pagava' : '—'])); }],
+  // 🚨 Alertas em aberto por gravidade
+  ['alertas', /em aberto$/, (c) => { const g = Object.entries(GRAV).find(([, [, n]]) => c.label.includes(n.toLowerCase())); if (!g || !AL_D) return null;
+    return tdT(['Quando', 'Alerta', 'Situação'], (AL_D.alertas || []).filter((a) => a.gravidade === g[0] && ['aberto', 'em_andamento'].includes(a.status)).map((a) => [dd(a.ocorreu_em), esc(a.titulo), esc(a.status.replace('_', ' '))])); }],
+  // 🌶️ Grau de Feijão e 🫘 Sugestões: abrem a aba certa da lista
+  ['grau', /^no site$/, tdClick('#grauCard [data-gt="pub"]', 'Abri a aba "No site" na lista abaixo.')],
+  ['grau', /^sem revisão$/, tdClick('#grauCard [data-gt="rev"]', 'Abri a aba "Para revisar" na lista abaixo.')],
+  ['sugestoes', /^novas$/, tdClick('[data-st="nova"]', 'Abri as sugestões novas na lista abaixo.')],
+  ['sugestoes', /^adicionadas$/, tdClick('[data-st="adicionada"]', 'Abri as sugestões adicionadas na lista abaixo.')],
+  ['sugestoes', /^recusadas$/, tdClick('[data-st="recusada"]', 'Abri as sugestões recusadas na lista abaixo.')],
+];
+// Como cada número é calculado (rótulo → explicação). Vale para qualquer aba onde o rótulo aparecer.
+const TOTEXP = [
+  [/^(no Mensal|no Anual|fundadores)/, 'Pagantes agora em cada plano: assinatura ativa no cartão com acesso válido. O plano vem do valor da última cobrança aprovada (R$ 99,90 = Anual; R$ 9,99 = fundador; o resto = Mensal).'],
+  [/^da base no Anual/, 'Pagantes no Anual ÷ todos os pagantes agora.'],
+  [/^MRR/, 'Receita recorrente mensal: soma do que cada pagante paga por mês. O Anual entra como R$ 99,90 ÷ 12. É o contratado, não o que já caiu na conta.'],
+  [/^ARR/, 'Receita recorrente anual: MRR × 12.'],
+  [/^ARPU/, 'Receita média por assinante no período: valor cobrado ÷ assinantes-mês (uma cobrança anual conta como 12 assinantes-mês).'],
+  [/^LTV/, 'Quanto um assinante deixa, em média, durante toda a assinatura: ARPU ÷ churn mensal. É estimativa e muda muito com poucos assinantes.'],
+  [/^churn de assinantes/, 'Dos pagantes do início do período, quantos % cancelaram dentro dele.'],
+  [/^churn de receita/, 'Quanto % do MRR do início do período foi perdido com os cancelamentos.'],
+  [/^CAC/, 'Custo para conquistar um assinante: custos de marketing lançados no período ÷ novos assinantes do período.'],
+  [/^cobranças pagas/, 'Cobranças de assinatura aprovadas no mês escolhido.'],
+  [/^assinantes? pagantes?/, 'Pessoas diferentes com pelo menos uma cobrança aprovada no mês escolhido.'],
+  [/^bruto/, 'Soma do que os clientes pagaram, antes da taxa do Mercado Pago.'],
+  [/^líquido/, 'O que caiu na sua conta: bruto menos a taxa do Mercado Pago (o MP informa o líquido de cada cobrança).'],
+  [/^compras pagas/, 'Pix (ou cartão) de créditos/indicações pagos no mês escolhido.'],
+  [/^cadastrados/, 'Todas as contas criadas no site (contas do dono fora).'],
+  [/^novos este mês/, 'Contas criadas no mês atual (horário de Brasília).'],
+  [/^assinantes ativos/, 'Contas com assinatura paga ativa agora (cortesias ficam à parte).'],
+  [/^contas grátis/, 'Contas sem assinatura nem cortesia ativa.'],
+  [/^concedidos em 30 dias/, 'Créditos do chat dados nos últimos 30 dias (presente de assinante, indicações, resenhas, compras…).'],
+  [/^consumidos em 30 dias/, 'Créditos gastos no chat nos últimos 30 dias (1 por mensagem).'],
+  [/^saldo somado/, 'Soma dos saldos de créditos de todas as pessoas que ainda têm crédito.'],
+  [/^custo máximo da IA/, 'Quanto a IA custaria se todo o saldo de créditos fosse usado, pelo custo médio de uma mensagem.'],
+  [/^mensagens este mês/, 'Mensagens enviadas ao chat no mês atual (cada uma é uma chamada à IA).'],
+  [/^gasto/, 'Custo da IA (Anthropic) em dólar, estimado pelos tokens de cada uso; entre parênteses, em reais.'],
+  [/^sobra estimada/, 'Crédito informado na Anthropic menos o gasto estimado desde a última recarga.'],
+  [/^teto por dia/, 'Limite de gasto diário com IA: ao chegar nele, o chat pausa até o dia seguinte.'],
+  [/^DAU/, 'Contas ativas por dia (logadas no site), em média, no período.'],
+  [/^WAU/, 'Contas diferentes ativas nos últimos 7 dias.'],
+  [/^MAU/, 'Contas diferentes ativas nos últimos 30 dias.'],
+  [/^aderência/, 'DAU ÷ MAU: quanto da base mensal aparece num dia típico. Quanto maior, mais hábito.'],
+  [/^dias de uso por (conta|pessoa)/, 'Média de dias diferentes em que cada conta ativa usou o site no período.'],
+  [/^voltaram em 2\+ dias/, 'Contas ativas que usaram o site em pelo menos 2 dias diferentes no período.'],
+  [/^membros/, 'Pessoas com apelido na comunidade.'],
+  [/^participaram em (7|30) dias/, 'Membros que escreveram resenha, comentário ou deram HYPAR no intervalo.'],
+  [/^contas que leram/, 'Contas que abriram resenhas ou discussões no período.'],
+  [/^resenhas/, 'Resenhas publicadas.'],
+  [/^(comentários|discussões)/, 'Tópicos de discussão e respostas publicados.'],
+  [/^HYPAR/, 'HYPAR dados em resenhas (cada pessoa só 1 por resenha).'],
+  [/^avaliações/, 'Toques em 👍/👎 nos filmes, contados por navegador.'],
+  [/^concedidas$/, 'Cortesias (acesso sem pagamento) dadas por você no período.'],
+  [/^ativas$/, 'Cortesias ainda dentro do prazo.'],
+  [/^expiradas$/, 'Cortesias que já venceram.'],
+  [/^usadas$/, 'Cortesias em que a pessoa entrou no site pelo menos 1 dia.'],
+  [/^não usadas$/, 'Cortesias em que a pessoa nunca entrou no site.'],
+  [/^dias de uso \(média\)/, 'Média de dias no site de quem recebeu cortesia.'],
+  [/^viraram assin/, 'Pessoas que passaram a pagar depois (da cortesia, do sorteador ou da experiência grátis).'],
+  [/^dias de uso$/, 'Dias diferentes em que o sorteador foi usado (por navegador).'],
+  [/^navegadores que usaram/, 'Navegadores diferentes que usaram o sorteador no período.'],
+  [/^indicações grátis usadas/, 'Indicações grátis reveladas no período (trilha + chat).'],
+  [/^chegaram ao limite/, 'Contas que usaram as 3 indicações grátis.'],
+  [/^do cadastro à assinatura/, 'Tempo do meio (mediana) entre criar a conta e assinar.'],
+  [/^filmes no acervo/, 'Filmes e séries no catálogo.'],
+  [/^completude média/, 'Média de quanto de cada ficha está preenchido (sinopse, curadoria, ficha técnica, bastidores, onde assistir…).'],
+  [/completos$/, 'Filmes com todas as informações preenchidas.'],
+  [/desatualizado/, 'Filmes cuja conferência de onde assistir passou de 30 dias.'],
+  [/duplicados/, 'Títulos parecidos que podem ser o mesmo filme cadastrado duas vezes.'],
+  [/em aberto$/, 'Alertas dessa gravidade ainda não resolvidos nem ignorados.'],
+  [/^no site$/, 'Filmes com Grau de Feijão publicado (aparece no card).'],
+  [/^sem revisão$/, 'Filmes com Grau de Feijão proposto pela IA e ainda não publicado.'],
+  [/^alterações$/, 'Mudanças feitas aqui e ainda não salvas.'],
+  [/^(novas|adicionadas|recusadas)$/, 'Sugestões de filmes nessa situação.'],
+  [/não chegaram à 1ª|usaram só 1|chegaram à 3ª|viram o paywall|abriram o checkout|abandonaram|^assinaram$/, 'Contas criadas no período e até onde cada uma chegou no funil (até hoje).'],
+  [/^cadastro$|^1ª assinatura|^situação|^acesso até|^último/, 'Dado desta pessoa (ficha).'],
+];
+function totArm(root) { (root || document).querySelectorAll('.tot > div:not(.tk), .dtot > div:not(.tk)').forEach((d) => { if (!d.querySelector('b')) return; d.classList.add('tk'); d.tabIndex = 0; d.setAttribute('role', 'button'); d.setAttribute('aria-expanded', 'false'); d.title = 'Ver detalhes'; }); }
+function totAbrir(d) {
+  const row = d.parentElement, ant = row.nextElementSibling && row.nextElementSibling.classList.contains('totdet') ? row.nextElementSibling : null;
+  const era = d.classList.contains('on');
+  row.querySelectorAll('.tk.on').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-expanded', 'false'); });
+  if (ant) ant.remove();
+  if (era) return;
+  const label = ((d.querySelector('span') || {}).textContent || '').trim(), valor = ((d.querySelector('b') || {}).textContent || '').trim();
+  const sec = (d.closest('.sec') || {}).id || '', card = d.closest('.card') || row.parentElement;
+  const c = { d, label, valor, sec, card, row };
+  let corpo = null;
+  for (const [s, re, f] of TOTDET) { if (s && !new RegExp('^(' + s + ')$').test(sec)) continue; if (!re.test(label)) continue; try { corpo = f(c); } catch (e) { corpo = null; } if (corpo != null) break; }
+  const exp = (TOTEXP.find(([re]) => re.test(label)) || [])[1];
+  const temLista = !corpo && [...card.querySelectorAll('ul, table.dt')].some((x) => row.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING && !x.closest('.totdet'));
+  const box = document.createElement('div'); box.className = 'totdet'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Detalhes: ' + label);
+  box.innerHTML = `<div class="tdh"><b>${esc(valor)} · ${esc(label)}</b><button type="button" class="tdx" aria-label="Fechar">✕</button></div>${exp ? `<p class="msg" style="margin:0 0 6px">${esc(exp)}</p>` : ''}${corpo || ''}${temLista ? '<button type="button" class="lnk tdgo">Ver a lista deste quadro ↓</button>' : ''}${!corpo && !exp && !temLista ? '<p class="msg">Este número é um total; não há lista item a item para ele no Painel.</p>' : ''}`;
+  row.after(box); d.classList.add('on'); d.setAttribute('aria-expanded', 'true');
+  box.querySelector('.tdx').onclick = () => { box.remove(); d.classList.remove('on'); d.setAttribute('aria-expanded', 'false'); d.focus(); };
+  const go = box.querySelector('.tdgo'); if (go) go.onclick = () => { const alvo = [...card.querySelectorAll('ul, table.dt')].find((x) => row.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING && !x.closest('.totdet')); if (alvo && alvo.scrollIntoView) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+}
+document.addEventListener('click', (e) => { const d = e.target.closest && e.target.closest('.tot > div.tk, .dtot > div.tk'); if (d) totAbrir(d); });
+document.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; const d = e.target.closest && e.target.closest('.tot > div.tk, .dtot > div.tk'); if (d) { e.preventDefault(); totAbrir(d); } });
+new MutationObserver(() => totArm()).observe(document.body, { childList: true, subtree: true });
+totArm();
 // Guias temáticas (08/12/2026): módulo no topo, seções do módulo como sub-guias; mostra uma seção por vez, na largura toda.
 const NAV = document.getElementById('nav'), TABS = [...NAV.querySelectorAll('.ng')], GRUPOS = [...NAV.querySelectorAll('.subs')], navA = [...NAV.querySelectorAll('.subs a')];
 const ULT = {}; let CUR = '';
