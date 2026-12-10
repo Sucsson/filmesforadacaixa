@@ -421,7 +421,7 @@ export default {
   "Heróis Fora de Órbita (1999)": {"at":"2026-12-07","br":[{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Prime Video","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Todo Mundo Quase Morto (2004)": {"at":"2026-12-09","br":[{"s":"Filmelier Plus","t":"assinatura","src":"Gemini (importado pelo Painel em 10/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Gemini (importado pelo Painel em 10/12/2026)"}]},
   "Heróis de Ressaca (2013)": {"at":"2026-12-07","br":[{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Claro tv+","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Prime Video","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
-  "A Vida de Brian (1979)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
+  "A Vida de Brian (1979)": {"at":"2026-12-10","br":[{"s":"Looke","t":"assinatura","src":"Conferido pelo dono no Painel (10/12/2026)"},{"s":"NetMovies","t":"assinatura","src":"Conferido pelo dono no Painel (10/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Dr. Fantástico (1964)": {"at":"2026-12-08","br":[{"s":"Prime Video","t":"assinatura","src":"Gemini (importado pelo Painel em 08/12/2026)"}]},
   "Four Lions (2010)": {"at":"2026-12-07","br":[{"s":"Prime Video","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Filmelier Plus","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Free Guy: Assumindo o Controle (2021)": {"at":"2026-12-07","br":[{"s":"Disney+","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
