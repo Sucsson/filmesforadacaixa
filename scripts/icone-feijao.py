@@ -4,7 +4,8 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFilter
 import math, sys
-bean = Image.open(ROOT+'/public/cena/feijao.webp').convert('RGBA').crop((330,35,652,513))
+# 10/12/2026: versão em alta definição (ampliada 4x com super-resolução EDSR a partir de feijao.webp)
+_hd = Image.open(ROOT+'/public/cena/feijao-hd.webp').convert('RGBA'); bean = _hd.crop(_hd.split()[-1].getbbox())
 def bg(W,H):
     im = Image.new('RGB',(W,H)); d=ImageDraw.Draw(im)
     cx,cy=W/2,H*0.45; R=math.hypot(W,H)/2
