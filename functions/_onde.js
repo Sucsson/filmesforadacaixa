@@ -202,7 +202,7 @@ export default {
   "eXistenZ (1999)": {"at":"2026-12-07","br":[{"s":"Filmicca","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
   "The Fall (2006)": {"at":"2026-12-07","br":[{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Prime Video","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Gozu (2003)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
-  "Alucinações do Passado (Jacob's Ladder, 1990)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
+  "Alucinações do Passado (Jacob's Ladder, 1990)": {"at":"2026-12-10","br":[{"s":"Looke","t":"assinatura","src":"Conferido pelo dono no Painel (10/12/2026)"},{"s":"Claro tv+","t":"assinatura","src":"Conferido pelo dono no Painel (10/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "O Labirinto do Fauno (2006)": {"at":"2026-12-07","br":[{"s":"Claro tv+","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Ladrão de Sonhos (City of Lost Children, 1995)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "1408 (2007)": {"at":"2026-12-08","br":[{"s":"Prime Video","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"}]},
