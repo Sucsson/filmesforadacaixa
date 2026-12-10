@@ -136,7 +136,7 @@ export default {
   "Little Otik (2000)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "A Pequena Loja dos Horrores (1986)": {"at":"2026-12-08","br":[{"s":"Prime Video","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"}]},
   "Liquid Sky (1982)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
-  "A Estrada Perdida (1997)": {"at":"2026-12-10","br":[]},
+  "A Estrada Perdida (1997)": {"at":"2026-12-10","br":[{"s":"Globoplay","t":"assinatura","src":"Conferido pelo dono no Painel (10/12/2026)"},{"s":"MUBI","t":"assinatura","src":"Conferido pelo dono no Painel (10/12/2026)"}]},
   "Léolo (1992)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Man Bites Dog (1992)": {"at":"2026-12-08","br":[{"s":"Apple TV","t":"assinatura","src":"Gemini (importado pelo Painel em 08/12/2026)"}],"nota":"Claude conferiu em 08/12/2026: Não achado em Prime Video, MUBI e Looke"},
   "Os Homens que Encaravam Cabras (2009)": {"at":"2026-12-08","br":[{"s":"Prime Video","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Grok (importado pelo Painel em 08/12/2026)"}]},
