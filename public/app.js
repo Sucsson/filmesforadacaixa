@@ -1855,6 +1855,8 @@ function setMode() {
   if (!FAV.size && tab === 'fav') tab = 'all';
   showQuota(); showSaved(); showPick(); render();
   if (location.hash.startsWith('#comunidade') || document.body.classList.contains('cmode')) cRoute();
+  // 10/12/2026: link do e-mail de lembrete (/?renovar=1) abre a renovação direto
+  try { const q = new URLSearchParams(location.search); if (q.get('renovar') && ME.migrar && !setMode.renov) { setMode.renov = 1; q.delete('renovar'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); setTimeout(() => openApoio(false, ME.migrar), 300); } } catch (e) {}
 }
 
 // Aviso para quem abre pelo navegador do Instagram/Facebook
