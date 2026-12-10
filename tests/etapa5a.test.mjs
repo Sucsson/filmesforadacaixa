@@ -44,7 +44,7 @@ ok(['B', 'C', 'D', 'Z'].every((t) => vodPublic(t, now, O).p.length === 0), 'venc
 const rep = vodReport(now, O, { Z: { rec: 3, sav: 0 }, C: { rec: 0, sav: 1 } }, ['A', 'B', 'C', 'D', 'E', 'Z']);
 ok(rep.total === 6 && rep.counts.confirmado === 2 && rep.counts.nao_confirmado === 1 && rep.counts.pendente === 1 && rep.counts.vencido === 1 && rep.counts.divergente === 1, 'relatório: contagem por estado');
 ok(rep.coverage === 33.3 && rep.checked === 50, 'relatório: % de cobertura e % conferido em dia');
-ok(rep.queue[0].t === 'Z' && rep.queue[1].t === 'C' && rep.queue.map((x) => x.t).join() === 'Z,C,D', 'fila: mais indicados/salvos primeiro, depois divergentes e vencidos');
+ok(rep.queue[0].t === 'Z' && rep.queue[1].t === 'C' && rep.queue.map((x) => x.t).join() === 'Z,C,D,B', 'fila: mais indicados/salvos primeiro, depois divergentes, vencidos e os não encontrados (todos, 10/12/2026)');
 ok(rep.platforms.map((p) => p.s).join() === 'Netflix,Google Play' || rep.platforms.map((p) => p.s).join() === 'Google Play,Netflix', 'plataformas contam só confirmações em dia');
 
 // ---------- dados reais ----------
