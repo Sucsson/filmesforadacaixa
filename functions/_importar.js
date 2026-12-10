@@ -8,7 +8,7 @@
 import CATALOG from './_catalog.js';
 import { PLATAFORMAS, TIPOS } from './_vod.js';
 import { noCatalogo, nrm } from './_sugestoes.js';
-import { combinarClasse } from './_ci.js';
+import { combinarClasse, CI_ATIVA } from './_ci.js';
 import CLASSIND from './_classind.js';
 
 export const FONTES = ['ChatGPT', 'Gemini', 'Grok', 'Outra'];
@@ -27,6 +27,19 @@ const ALIAS = {
 const LOJA = /^(apple tv store|amazon video|google play( filmes)?|claro video|itunes|youtube filmes)$/;
 const PLAT = Object.fromEntries(PLATAFORMAS.map((p) => [nrm(p), p]));
 const TIPO = { aluguel: 'aluguel', alugar: 'aluguel', rent: 'aluguel', compra: 'compra', comprar: 'compra', buy: 'compra', gratis: 'gratis', gratuito: 'gratis', free: 'gratis', anuncios: 'anuncios', 'com anuncios': 'anuncios', ads: 'anuncios', assinatura: 'assinatura', streaming: 'assinatura' };
+// 10/12/2026: 5ª coluna do pedido de "onde assistir" = onde a IA achou o filme FORA do Brasil (só quando não achou no Brasil).
+// "EUA: Netflix, Hulu; Reino Unido: MUBI" -> { EUA: [{ s: 'Netflix' }, { s: 'Hulu' }], 'Reino Unido': [{ s: 'MUBI' }] }. Registro interno.
+export function lerFora(t) {
+  const x = String(t ?? '').trim();
+  if (!x || x === '—' || x === '-' || /^(\+?18|n[ãa]o encontrad[oa]|nenhum[a]?|n\/a|sem\b)/i.test(x)) return {};
+  const out = {};
+  for (const seg of x.split(/\s*[;·]\s*/).filter(Boolean)) {
+    const m = /^([^:]{2,40}):\s*(.+)$/.exec(seg); const pais = (m ? m[1] : 'Exterior').trim(), lista = (m ? m[2] : seg);
+    const ps = lista.split(/\s*,\s*/).map((s) => s.replace(/\s*\((assinatura|aluguel|compra|gr[aá]tis)\)\s*$/i, '').trim()).filter((s) => s && s.length <= 60 && !/n[ãa]o encontrad/i.test(s));
+    if (ps.length) out[pais] = [...(out[pais] || []), ...ps.map((s) => ({ s }))];
+  }
+  return out;
+}
 const vazio = (v) => { const t = String(v ?? '').trim(); return !t || t === '?' || t === '—' || t === '-' ? '' : t; };
 // Respostas que querem dizer "nenhuma plataforma" (as IAs escrevem de vários jeitos, ex.: "Sem streaming no Brasil")
 const NAO = /^(?:n\/a|nada|nenhum[ao]?\b.*|.*\bn[aã]o encontrad[oa]s?\b.*|.*\bsem (?:streaming|plataformas?|disponibilidade)\b.*|.*\bindispon[ií]ve(?:l|is)\b.*|.*\bn[aã]o (?:est[aá] |h[aá] )?(?:dispon[ií]vel|em (?:nenhuma|streaming))\b.*|.*\bsaiu d[oa]\b.*)$/i;
@@ -188,13 +201,20 @@ export function previa(texto, { sugeridos = [], texto2 = '', fonte = 'Outra', fo
       linhasClasse.push({ fonte: b.fonte, titulo, valorT, ref: vazio(ref), data: dataOk(data) });
     } else {
       const [titulo, ondeT, data, pagina, classeT] = [...c, '', '', '', ''].slice(0, 5).map(vazio);
-      linhasOnde.push({ fonte: b.fonte, titulo, ondeT, data, pagina });
+      linhasOnde.push({ fonte: b.fonte, titulo, ondeT, data, pagina, fora: CI_ATIVA ? {} : lerFora(classeT), foraDito: !CI_ATIVA && c.length >= 5 && !!classeT });
       // 08/12/2026: o pedido de "onde assistir" também traz a classificação indicativa (5ª coluna, opcional)
       // 5ª coluna = "+18" ou em branco (em branco = a IA diz que não é 18). Respostas antigas, com 4 colunas, não contam.
-      if (b.tipo === 'onde' && c.length >= 5) linhasClasse.push({ fonte: b.fonte, titulo, valorT: classeT, ref: '', data: dataOk(data), so18: true });
+      if (CI_ATIVA && b.tipo === 'onde' && c.length >= 5) linhasClasse.push({ fonte: b.fonte, titulo, valorT: classeT, ref: '', data: dataOk(data), so18: true });
     }
   }
   onde.push(...combinarOnde(linhasOnde, { atual, hoje }));
+  // fora do Brasil: junta o que as fontes disseram para o mesmo filme (só vale quando no Brasil não achou nada)
+  for (const l of onde) {
+    const fo = {};
+    for (const x of linhasOnde) if (nrm(x.titulo) === nrm(l.titulo) && x.fora) for (const [k, v] of Object.entries(x.fora)) { const ja = new Set((fo[k] || []).map((p) => p.s)); fo[k] = [...(fo[k] || []), ...v.filter((p) => !ja.has(p.s))]; }
+    if (Object.keys(fo).length && !(l.plataformas || []).length) l.fora = fo;
+    else if (linhasOnde.some((x) => nrm(x.titulo) === nrm(l.titulo) && x.foraDito)) l.foraNada = true; // disse que também não achou fora
+  }
   const classe = combinarClasse(linhasClasse, { achar: acharNoAcervo, atual: atualCi });
   return { blocos: blocos.length, filmes, onde, classe };
 }
@@ -221,7 +241,9 @@ export function aplicarOnde(fileText, linhas, fonte, hoje) {
     const prev = obj[l.film] || {};
     const e = { at, br: l.plataformas.map((p) => ({ s: p.s, t: p.t, ...(p.u ? { u: p.u } : l.pagina && l.plataformas.length === 1 ? { u: l.pagina } : {}), src })) };
     if (l.st === 'divergente') e.div = `Fontes discordam (${quando}): ${l.div || ''}`.slice(0, 400);
-    if (prev.ex) e.ex = prev.ex; if (prev.nota) e.nota = prev.nota;
+    if (l.fora && Object.keys(l.fora).length && !l.plataformas.length) e.ex = l.fora; // achou só fora do Brasil (10/12/2026)
+    else if (prev.ex && !(l.foraNada && !l.plataformas.length)) e.ex = prev.ex;
+    if (prev.nota) e.nota = prev.nota;
     obj[l.film] = e; n++;
   }
   const body = Object.entries(obj).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n');
