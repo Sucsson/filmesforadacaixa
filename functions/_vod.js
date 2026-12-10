@@ -57,9 +57,15 @@ export function vodStatus(title, now = Date.now(), O = ONDE) {
 }
 
 // O que o público recebe: só os nomes das plataformas confirmadas (sem links, preço ou tipo).
+// 10/12/2026 (André): o card mostra "Fora do Brasil (não disponível aqui)" só quando não há plataforma no Brasil.
+// Só país e nome da plataforma: sem links e sem nenhuma menção a VPN.
+const PAIS = { US: 'EUA', USA: 'EUA', 'Estados Unidos': 'EUA', UK: 'Reino Unido', GB: 'Reino Unido', CA: 'Canadá', FR: 'França', DE: 'Alemanha', ES: 'Espanha', IT: 'Itália', JP: 'Japão', MX: 'México', AR: 'Argentina', PT: 'Portugal', AU: 'Austrália', KR: 'Coreia do Sul', Exterior: 'Outros países' };
 export function vodPublic(title, now = Date.now(), O = ONDE) {
   const v = vodStatus(title, now, O);
-  return { p: v.st === 'confirmado' ? v.p : [] };
+  if (v.st === 'confirmado') return { p: v.p };
+  const e = O[title] && O[title].ex, fora = [];
+  if (v.st !== 'divergente' && e && typeof e === 'object') for (const [k, l] of Object.entries(e)) { const ps = [...new Set((l || []).map((x) => x && String(x.s || '').replace(/[\\"']+/g, '').replace(/\s+(?:Amazon|Apple TV|Prime Video)\s+Channels?$/i, '').replace(/^Amazon Prime Video$/i, 'Prime Video').trim()).filter(Boolean))].slice(0, 6); if (ps.length) fora.push({ pais: PAIS[k] || String(k).slice(0, 30), p: ps }); }
+  return fora.length ? { p: [], fora: fora.slice(0, 6) } : { p: [] };
 }
 
 // Relatório de cobertura para o Painel. demand = { título: { rec, sav } } (indicações entregues e listas salvas).

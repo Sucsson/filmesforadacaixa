@@ -389,3 +389,5 @@ Uma fase por conversa, cada uma publicada só depois de testada. Relatório da F
 - 10/12/2026 — Rótulo "YouTube" removido da lista de plataformas: só existe "YouTube Movies". Se uma IA escrever só "YouTube", a prévia mostra como plataforma desconhecida e não importa.
 - 10/12/2026 — Os 14 filmes com YouTube Movies indicados por IA (ChatGPT/Copilot) foram para "Pendentes" para o André conferir à mão; a indicação (e o link) ficou na nota. Alpes (conferido pelo dono) manteve o YouTube Movies.
   Aba "Pendentes (a conferir)" do mapa VOD agora tem o formulário de conferência, mostra a nota (com o link da IA, quando houver) e já oferece YouTube Movies para marcar.
+- 10/12/2026 — Card "Onde assistir": quando não há plataforma no Brasil e há registro de fora, mostra "🌍 Fora do Brasil (não disponível aqui)" com país e nome da plataforma (sem links, sem menção a VPN). /api/onde devolve `fora`.
+  Painel: tirado o aviso "Fica só no registro interno…" do formulário "Achei só fora do Brasil" (pedido do André).
