@@ -908,6 +908,11 @@ body.stuck .fkl{display:none}
 .chero p{margin:0 0 6px;color:var(--soft);max-width:64ch}.chero .cmeL{color:var(--ink)}.chero a,.cby a,.crank a,.cfl{color:var(--red);font-weight:600;text-decoration:none}
 .cbox{margin:18px 0 0;max-width:820px}
 .desf{padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,color-mix(in oklab,#f0c43c 16%,var(--card)),var(--card));border:1.5px solid color-mix(in oklab,#f0c43c 55%,transparent)}
+.desbr{position:relative;overflow:hidden;text-align:center;padding:22px 18px;box-shadow:0 0 0 3px color-mix(in oklab,#f0c43c 28%,transparent),0 8px 24px color-mix(in oklab,#f0c43c 22%,transparent)}
+.desbr h3{font-size:22px}.desbr .dsbadge{display:inline-block;margin-bottom:8px;padding:5px 14px;border-radius:999px;background:#f0c43c;color:#2a1216;font:800 13px Inter,sans-serif;letter-spacing:1px;text-transform:uppercase;animation:dsbr 1.8s ease-in-out infinite}
+.desbr .dsk{display:block}
+@keyframes dsbr{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(240,196,60,.55)}50%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(240,196,60,0)}}
+@media (prefers-reduced-motion:reduce){.desbr .dsbadge{animation:none}}
 .desf .dsk{font:800 12px Inter,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:light-dark(#9c0f27,#f0c43c)}.desf h3{margin:4px 0 6px}
 .desf .dsl{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .desf .dsf{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line,rgba(0,0,0,.1))}
@@ -1575,5 +1580,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261210g"></script>
+<script type="module" src="/app.js?v=20261210h"></script>
 </body></html>
