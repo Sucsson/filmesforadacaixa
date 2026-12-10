@@ -275,6 +275,12 @@ const { data } = await sb.auth.getSession();
 const s = data.session;
 if (!s) { app.innerHTML = '<p>Entre no site com o seu e-mail de dono e volte aqui.</p>'; throw 0; }
 const H = { authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json' };
+// 10/12/2026: o passe de login vence em ~1 h. O Painel passa a usar sempre o passe renovado (antes, depois de 1 h aberto,
+// tudo dava "proibido": ex. "Não consegui ler" ao importar). Renova ao voltar para a aba e a cada 20 min.
+sb.auth.onAuthStateChange((ev, ses) => { if (ses && ses.access_token) H.authorization = 'Bearer ' + ses.access_token; });
+const renovarPasse = async () => { try { const { data: d } = await sb.auth.getSession(); let ss = d && d.session; if (ss && ss.expires_at && ss.expires_at * 1000 - Date.now() < 10 * 60e3) { const { data: r } = await sb.auth.refreshSession(); ss = (r && r.session) || ss; } if (ss && ss.access_token) H.authorization = 'Bearer ' + ss.access_token; } catch (e) {} };
+setInterval(renovarPasse, 20 * 60e3);
+addEventListener('focus', renovarPasse); document.addEventListener('visibilitychange', () => { if (!document.hidden) renovarPasse(); });
 // 🚪 Sair: encerra a sessão neste navegador (Supabase), apaga a liberação da passkey e os dados guardados da conta, e volta ao site.
 document.getElementById('painelSair').onclick = async () => {
   try { ['pcf:painel2fa', 'fdc:me', 'fdc:cat', 'fdc:chat', 'fdc:conv', 'fdc:prev'].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
@@ -1075,10 +1081,11 @@ function drawImp() {
     // 10/12/2026: antes de importar, guarda os números do mapa para saber quando a publicação terminou
     const antes = acao === 'importar' ? await fetch('/api/admin/vod', { headers: H }).then((x) => x.json()).then((v) => JSON.stringify(v.counts)).catch(() => null) : null;
     const out = document.getElementById('impOut'), go = document.getElementById('impGo'); out.innerHTML = '<p class="msg">' + (acao === 'importar' ? 'Importando…' : 'Lendo…') + '</p>';
+    if (typeof renovarPasse === 'function') await renovarPasse();
     const r = await fetch('/api/admin/importar', { method: 'POST', headers: H, body: JSON.stringify({ acao, texto: document.getElementById('impT').value, fonte: document.getElementById('impF').value, texto2: document.getElementById('impT2').value, fonte2: document.getElementById('impF2').value }) }).then((x) => x.json()).catch(() => ({ msg: 'Sem conexão.' }));
     const CIL = { ok: ['ok', 'confirmar'], conferir: ['soon', 'você confere'], nao18: ['off', 'não é +18'], mantido: ['off', 'já confirmado igual'], dono: ['off', 'você já decidiu (não muda)'], incerto: ['off', 'não confirmado (não grava)'], fora: ['pend', 'não está no acervo'] };
     const ciTab = (L) => `<h3 style="font-size:14px;margin:10px 0 4px">🔞 Classificação indicativa: +18 (${L.length})</h3><div class="tot">${[[L.filter((l) => l.st === 'ok').length, '+18 confirmado (2 IAs)'], [L.filter((l) => l.st === 'conferir' && l.uma).length, '+18 só 1 IA (vai para Onde assistir)'], [L.filter((l) => l.st === 'conferir' && !l.uma).length, 'divergentes (vão para Onde assistir)'], [L.filter((l) => l.st === 'nao18').length, 'não é +18'], [L.filter((l) => ['incerto', 'mantido', 'dono', 'fora'].includes(l.st)).length, 'sem mudança']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div><div style="overflow-x:auto"><table class="dt" style="min-width:520px"><tr><th>Filme</th><th>Situação</th><th>Respostas</th></tr>${L.map((l) => `<tr><td>${esc(l.acervo || l.titulo)}${l.acervo ? ` <a href="${ciGoogle(l.acervo)}" target="_blank" rel="noopener" title="Conferir no Google">🔎</a>` : ''}</td><td><span class="chip ${CIL[l.st][0]}">${CIL[l.st][1]}</span></td><td style="text-align:left">${Object.entries(l.respostas || {}).map(([f, v]) => esc(f) + ': ' + (v === 'n18' ? 'não é +18' : ciChip(v))).join(' · ') || '—'}${l.div ? '<br><small class="msg">' + esc(l.div) + '</small>' : ''}</td></tr>`).join('')}</table></div>`;
-    if (!r.filmes) { out.innerHTML = `<p class="msg">${esc(r.msg || 'Não consegui ler.')}</p>`; go.hidden = true; return; }
+    if (!r.filmes) { out.innerHTML = `<p class="msg">${esc(r.msg || (r.error === 'proibido' ? 'Sua sessão do Painel venceu. Copie o texto colado, recarregue a página (Ctrl + Shift + R), cole de novo e tente outra vez.' : 'Não consegui ler.'))}</p>`; go.hidden = true; return; }
     const nNovo = r.filmes.filter((f) => f.st === 'novo').length, nOnde = r.onde.filter((l) => l.st === 'ok' || l.st === 'divergente').length, nCi = (r.classe || []).filter((l) => l.st === 'ok' || l.st === 'conferir' || l.st === 'nao18').length;
     const cnt = (k, f) => r.onde.filter((l) => l.st === k && (!f || f(l))).length;
     let h = '';
