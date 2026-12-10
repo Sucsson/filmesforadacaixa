@@ -1463,7 +1463,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
   <select id="ano" aria-label="Ano de lançamento"></select>
   <select id="gen" aria-label="Gênero"></select>
   <select id="dur" aria-label="Duração"><option value="">Todas as durações</option><option value="c">Curtas (até 40 min)</option><option value="90">Até 1h30</option><option value="120">De 1h30 a 2h</option><option value="121">Mais de 2h</option><option value="s">Séries</option></select>
-  <select id="cind" aria-label="Classificação indicativa" hidden><option value="">Com e sem 18+</option><option value="sem18">Sem filmes 18+</option><option value="18">Só filmes 18+</option></select>
+  <select id="cind" aria-label="Classificação indicativa" hidden><option value=""></option></select>
   <select id="nota" aria-label="Nota IMDb"><option value="">Todas as notas IMDb</option><option value="8">IMDb 8 ou mais</option><option value="7">IMDb 7 ou mais</option><option value="6">IMDb 6 ou mais</option><option value="-6">IMDb abaixo de 6</option><option value="none">Sem nota</option></select>
   <select id="vis" aria-label="Avaliação"><option value="">Todas as avaliações</option><option value="bom">Bons</option><option value="ruim">Ruins</option><option value="nao">Ainda não avaliei</option><option value="fav">⭐ Favoritos do Público</option><option value="novo">🆕 Recém-adicionados</option></select>
   <select id="orig" aria-label="Origem da história"><option value="">Todas as origens</option><option value="lit">📚 Adaptações literárias</option></select>
@@ -1538,7 +1538,6 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p>Viu algo que não bate neste filme? Conte pra gente. A curadoria confere antes de mudar qualquer coisa no site.</p>
 <form id="crForm" novalidate><div class="crk" role="radiogroup" aria-label="O que você quer corrigir">
 <button type="button" role="radio" data-ck="grau" aria-checked="false"><i>🫘</i>Grau de Feijão</button>
-<button type="button" role="radio" data-ck="classind" aria-checked="false"><i>🔞</i>Classificação indicativa</button>
 <button type="button" role="radio" data-ck="onde" aria-checked="false"><i>▶</i>Onde assistir</button></div>
 <div id="crF"></div>
 <label class="lb" for="crNote">Quer contar mais? <small>(opcional)</small></label><textarea id="crNote" maxlength="300" rows="2" placeholder="Ex.: vi ontem no catálogo da MUBI"></textarea>

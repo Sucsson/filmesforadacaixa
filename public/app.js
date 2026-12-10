@@ -36,7 +36,9 @@ const FULL = () => ME.admin || ME.active;
 const GF_FX = { 1: [1, 3], 4: [4, 6], 7: [7, 8], 9: [9, 10] };
 const gfFaixa = (d, v) => { const g = +d[22] || 0, f = GF_FX[v]; return !!f && g >= f[0] && g <= f[1]; };
 // Classificação indicativa: o site mostra SÓ o selo 18 (d[23] = '18' quando confirmado no Brasil). As outras faixas, a pessoa pergunta ao chat.
-const ciOf = (d) => (d && d[23] === '18' ? '18' : '');
+// Classificação desligada (10/12/2026): nada de selo nem filtro 18+, mesmo com catálogo antigo guardado no navegador.
+const CI_SITE = false;
+const ciOf = (d) => (CI_SITE && d && d[23] === '18' ? '18' : '');
 // Aviso de conteúdo pesado (10/12/2026): d[24] = motivos ('' na maioria). Veja functions/_pesado.js.
 const avisoHTML = (d) => (d && d[24] ? `<div class="avp" role="note"><span aria-hidden="true">⚠️</span> <b>Conteúdo pesado:</b> ${esc(d[24])}</div>` : '');
 const ciOk = (d, v) => (!v ? true : v === 'sem18' ? !ciOf(d) : !!ciOf(d));
@@ -268,7 +270,8 @@ function initFilters() {
   for (const o of selV.options) if (o.value === 'novo') { if (!o.dataset.l) o.dataset.l = o.textContent; o.textContent = o.dataset.l + NC(D.filter(isNew).length); }
   { const L = { '': 'Com e sem 18+', sem18: 'Sem filmes 18+', '18': 'Só filmes 18+' };
     for (const o of selCi.options) o.textContent = L[o.value] + NC(D.filter((d) => ciOk(d, o.value)).length);
-    selCi.hidden = !D.some((d) => ciOf(d)) && !selCi.value; } // sem nenhum filme classificado, o filtro não aparece
+    if (!CI_SITE) selCi.value = '';
+    selCi.hidden = !CI_SITE || (!D.some((d) => ciOf(d)) && !selCi.value); } // sem nenhum filme classificado, o filtro não aparece
   { const L = { '': 'Todas as durações', c: 'Curtas (até 40 min)', '90': 'Até 1h30', '120': 'De 1h30 a 2h', '121': 'Mais de 2h', s: 'Séries' };
     for (const o of selDu.options) o.textContent = L[o.value] + NC(D.filter((d) => durOk(d, o.value)).length); }
 }
