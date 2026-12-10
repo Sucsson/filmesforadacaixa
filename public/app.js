@@ -1816,7 +1816,9 @@ let READY_OK; const READY = new Promise((r) => (READY_OK = r));
   const me = hasToken ? LS.get('fdc:me', null) : null;
   if (!me || !me.loggedIn) return;
   ME = me; SESSION = { access_token: '', user: { id: null, email: me.email } };
-  if (FULL()) { const cat = LS.get('fdc:cat', null); if (Array.isArray(cat) && cat.length) { D = cat; CACHED_CAT = true; try { initFilters(); } catch (e) {} } }
+  // Cópia do catálogo guardada no aparelho: só serve se já tiver todos os campos atuais (25, com o aviso de conteúdo pesado);
+  // cópia antiga é descartada e o catálogo vem do servidor (10/12/2026).
+  if (FULL()) { const cat = LS.get('fdc:cat', null); if (Array.isArray(cat) && cat.length && !(Array.isArray(cat[0]) && cat[0].length >= 25)) { try { localStorage.removeItem('fdc:cat'); } catch (e) {} } else if (Array.isArray(cat) && cat.length) { D = cat; CACHED_CAT = true; try { initFilters(); } catch (e) {} } }
 })();
 (async () => {
   setMode();
