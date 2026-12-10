@@ -468,7 +468,7 @@ export default {
   "Mind Game (2004)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Millennium Actress (2001)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "A Noite É Breve, Ande Logo, Garota (2017)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
-  "Akira (1988)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
+  "Akira (1988)": {"at":"2026-12-10","br":[{"s":"Reserva Imovision","t":"assinatura","src":"Conferido pelo dono no Painel (10/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Conferido pelo dono no Painel (10/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "O Fantasma do Futuro (1995)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Angel's Egg (1985)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Porco Rosso (1992)": {"at":"2026-12-07","br":[{"s":"Prime Video","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Apple TV","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
