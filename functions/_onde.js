@@ -486,7 +486,7 @@ export default {
   "Perdi Meu Corpo (2019)": {"at":"2026-12-07","br":[{"s":"Netflix","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
   "A Tartaruga Vermelha (2016)": {"at":"2026-12-09","br":[{"s":"Prime Video","t":"aluguel","src":"Gemini (importado pelo Painel em 10/12/2026)"},{"s":"Apple TV","t":"compra","src":"Gemini (importado pelo Painel em 10/12/2026)"}]},
   "O Congresso Futurista (2013)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
-  "Marcel the Shell (2021)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
+  "Marcel the Shell (2021)": {"at":"2026-12-10","br":[{"s":"Apple TV","t":"aluguel","src":"Conferido pelo dono no Painel (10/12/2026)"},{"s":"Prime Video","t":"aluguel","src":"Conferido pelo dono no Painel (10/12/2026)"},{"s":"Claro video","t":"aluguel","src":"Conferido pelo dono no Painel (10/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Meu Amigo Robô (2023)": {"at":"2026-12-07","br":[{"s":"MUBI","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Reserva Imovision","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Apple TV","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Prime Video","t":"aluguel","src":"Gemini (lista do André, 06/12/2026)"}]},
   "O Menino e o Mundo (2013)": {"at":"2026-12-07","br":[{"s":"Prime Video","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"},{"s":"Claro tv+","t":"assinatura","src":"Gemini (lista do André, 06/12/2026)"}]},
   "Uma História de Amor e Fúria (2013)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
