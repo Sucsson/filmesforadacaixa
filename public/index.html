@@ -1647,6 +1647,14 @@ body.visitor:not(.salespage) footer.site .fig,body.visitor:not(.salespage) foote
 .tkcv span{display:flex!important;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0!important;background:none!important;border:0!important;border-radius:0!important;border-bottom:1px dashed rgba(156,15,39,.22)!important;hyphens:manual!important;-webkit-hyphens:manual!important;overflow-wrap:normal!important;text-align:right;font-size:14px!important}
 .tkcv span:last-child{border-bottom:0!important}
 .tkcv small{margin:0!important;flex:none;text-align:left}
+/* 11/12/2026 (André): pontos ao lado do nome do usuário */
+.acct .apts{flex:none;margin-left:6px;padding:3px 9px;border-radius:999px;background:rgba(255,215,106,.16);border:1px solid rgba(255,215,106,.45);color:#ffd76a;font:700 12px Inter,sans-serif;white-space:nowrap}
+/* 11/12/2026 (André): Sugerir correção com "Onde assistir" primeiro; os 2 botões dividem a largura toda e o Enviar ocupa a linha inteira */
+.corrd .crk{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.corrd .crk button{font-size:14px!important;min-height:78px}
+.corrd textarea{min-height:76px}
+.corrd .bt{display:block!important;margin-top:12px}.corrd .bt .ok{width:100%}
+.corrd .msg:empty{display:none}
 </style>
 </head>
 <body class="guest visitor"><script>/* 10/12/2026: /assinatura mostra só a página de vendas */if(/^\/assinatura\/?$/.test(location.pathname)){document.body.classList.add("salespage");document.title="Assinatura e planos · Pipoca com Feijão";}</script><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><script>/* 11/12/2026 (André): 1ª página de quem nunca resgatou um ingresso (e de quem vem do Instagram): só a marca, o título, o botão e o microtexto. Depois do 1º ingresso, a página completa. */try{var ua=navigator.userAgent||"",B=document.body,ig=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Threads|TikTok|musical_ly|Bytedance/i.test(ua)||/[?&]utm_source=instagram\b/i.test(location.search),ja=!!localStorage.getItem("pcf:resgatou")||/"pv"/.test(localStorage.getItem("fdc:trilha")||"");if(B.classList.contains("visitor")&&!B.classList.contains("salespage")&&!/[?&](trilha|ref|creditos|renovar|v)=|^\/f\//.test(location.search+location.pathname)&&(ig||!ja)){B.classList.add("entrada");if(ig)B.classList.add("igmode");}}catch(e){}</script>
@@ -1812,8 +1820,8 @@ body.visitor:not(.salespage) footer.site .fig,body.visitor:not(.salespage) foote
 <p class="ok1">✏️ Sugerir correção</p><h3 id="crTit"></h3>
 <p>Viu algo que não bate neste filme? Conte pra gente. A curadoria confere antes de mudar qualquer coisa no site.</p>
 <form id="crForm" novalidate><div class="crk" role="radiogroup" aria-label="O que você quer corrigir">
-<button type="button" role="radio" data-ck="grau" aria-checked="false"><i>🫘</i>Grau de feijão</button>
-<button type="button" role="radio" data-ck="onde" aria-checked="false"><i>▶</i>Onde assistir</button></div>
+<button type="button" role="radio" data-ck="onde" aria-checked="false"><i>▶</i>Onde assistir</button>
+<button type="button" role="radio" data-ck="grau" aria-checked="false"><i>🫘</i>Grau de feijão</button></div>
 <div id="crF"></div>
 <label class="lb" for="crNote">Quer contar mais? <small>(opcional)</small></label><textarea id="crNote" maxlength="300" rows="2" placeholder="Ex.: vi ontem no catálogo da MUBI"></textarea>
 <p class="msg" id="crMsg" role="status"></p><div class="bt"><button type="submit" class="ok" id="crBtn">Enviar</button></div></form>
@@ -1846,5 +1854,5 @@ body.visitor:not(.salespage) footer.site .fig,body.visitor:not(.salespage) foote
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261213g"></script>
+<script type="module" src="/app.js?v=20261213i"></script>
 </body></html>
