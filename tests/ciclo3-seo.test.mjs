@@ -1,0 +1,25 @@
+// Ciclo 3 (11/12/2026): Google. Título com o complemento oficial, canonical e dados estruturados (organização e site) na página inicial;
+// em /assinatura, título, canonical e og:url próprios e a oferta com os preços do código. A descrição da prévia do link continua a frase oficial.
+import fs from 'fs';
+const ROOT = new URL('..', import.meta.url).pathname;
+const H = fs.readFileSync(ROOT + 'public/index.html', 'utf8');
+let f = 0; const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) f++; };
+ok(/<title>Pipoca com Feijão · Descubra o cinema que foge do óbvio<\/title>/.test(H), 'título da página inicial com o complemento oficial');
+ok(/<meta name="description" content="Uma curadoria de filmes que dificilmente chegariam até você\. Responda 7 perguntas/.test(H), 'descrição explicativa para o Google (aprovada pelo André)');
+ok(/og:description" content="Critério na curadoria e caos na combinação\."/.test(H), 'prévia do link continua a frase oficial');
+ok(/<link rel="canonical" href="https:\/\/pipocacomfeijao\.com\.br\/">/.test(H), 'canonical da página inicial');
+const ld = JSON.parse(H.match(/<script type="application\/ld\+json" id="ld-site">(.*?)<\/script>/)[1]);
+ok(ld['@graph'].some((x) => x['@type'] === 'Organization' && x.sameAs.includes('https://www.instagram.com/pipocacomfeijao1')) && ld['@graph'].some((x) => x['@type'] === 'WebSite'), 'dados estruturados: organização (com Instagram) e site');
+const mw = await import(ROOT + 'functions/_middleware.js');
+const { PLANOS } = await import(ROOT + 'functions/_lib.js');
+const P = mw.paginaAssinatura(H);
+ok(/<title>Assinatura e planos · Pipoca com Feijão<\/title>/.test(P) && /rel="canonical" href="https:\/\/pipocacomfeijao\.com\.br\/assinatura"/.test(P) && /og:url" content="https:\/\/pipocacomfeijao\.com\.br\/assinatura"/.test(P), '/assinatura: título, canonical e og:url próprios');
+ok(/name="description" content="Planos do Pipoca com Feijão/.test(P) && /og:description" content="Critério na curadoria/.test(P), '/assinatura: descrição própria para o Google, prévia oficial');
+const of = JSON.parse(P.match(/<script type="application\/ld\+json" id="ld-oferta">(.*?)<\/script>/)[1]);
+ok(of['@type'] === 'Product' && of.offers[0].price === PLANOS.anual.valor.toFixed(2) && of.offers[1].price === PLANOS.mensal.valor.toFixed(2) && of.offers.every((o) => o.priceCurrency === 'BRL'), '/assinatura: oferta com os preços do código');
+ok(!/9[.,]99/.test(JSON.stringify(of)), 'oferta pública sem o preço de fundador');
+const env = { ASSETS: { fetch: async () => new Response(H, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'content-length': '1' } }) } };
+const r = await mw.onRequest({ request: new Request('https://pipocacomfeijao.com.br/assinatura'), next: async () => new Response('next'), env });
+const t = await r.text();
+ok(r.status === 200 && /Assinatura e planos/.test(t) && /ld-oferta/.test(t) && !r.headers.get('content-length'), 'servidor devolve /assinatura já com título e oferta');
+console.log(`\n${f ? f + ' falharam' : 'todos ok'}`); process.exit(f ? 1 : 0);
