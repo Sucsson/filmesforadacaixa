@@ -486,7 +486,12 @@ const BENEFITS = ['Acesso ao catálogo e às informações completas dos filmes.
 const SOON = []; // recompensas e créditos entraram na Etapa 3B (estão em BENEFITS)
 // 10/12/2026 (André): mensagem depois das 3 indicações grátis = texto da Ordem de Execução; benefícios antes do preço; CTA "Quero descobrir sem limites".
 const PAY_BEN = ['🎲 Descobertas sem limite', '🎬 Catálogo completo', '💬 Chat com o curador', '🎞️ Seu Perfil Cinematográfico'];
-const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três filmes fora do óbvio. Mas o acervo tem muito mais esperando por você.</b></p><p>Com a assinatura, suas descobertas não têm limite: explore o catálogo completo, converse com nosso curador e encontre seu próximo filme sempre que quiser.</p><ul class="fbben">${PAY_BEN.map((b) => `<li>${esc(b)}</li>`).join('')}</ul><button type="button" class="ok" data-paywall>Quero descobrir sem limites</button><p class="fbpr">Planos a partir de R$ 8,33/mês no Anual (R$ 99,90 por ano, à vista).</p></div>`;
+// 11/12/2026 (Plano do funil, 7.3): bônus de 1º dia (+DIA1 créditos para quem assina até 24 h depois da trilha; o servidor
+// confere pelo horário real da trilha, functions/_creditos.js REWARDS.DIA1). Aqui só o aviso, pelo horário guardado neste aparelho.
+const DIA1 = 5, DIA1_H = 24;
+const dia1Ate = () => { const t = Number(LS.get('pcf:trilhaAt', 0)) || 0, ate = t + DIA1_H * 3600e3; return t && !FULL() && Date.now() < ate ? ate : 0; };
+const dia1HTML = () => { const ate = dia1Ate(); if (!ate) return ''; const d = new Date(ate), hoje = d.toDateString() === new Date().toDateString(); return `<p class="dia1">⚡ Assinando até ${hoje ? 'hoje' : 'amanhã'} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, você ganha <b>+${DIA1} créditos extras</b> para conversar com o curador.</p>`; };
+const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três filmes fora do óbvio. Mas o acervo tem muito mais esperando por você.</b></p><p>Com a assinatura, suas descobertas não têm limite: explore o catálogo completo, converse com nosso curador e encontre seu próximo filme sempre que quiser.</p><ul class="fbben">${PAY_BEN.map((b) => `<li>${esc(b)}</li>`).join('')}</ul><button type="button" class="ok" data-paywall>Quero descobrir sem limites</button><p class="fbpr">Planos a partir de R$ 8,33/mês no Anual (R$ 99,90 por ano, à vista).</p>${dia1HTML()}</div>`;
 function showQuota() {
   quotaEl.classList.remove('fb');
   rollG.hidden = !FULL();
@@ -1007,6 +1012,7 @@ function mostraPlano() { const k = planoEscolhido(), t = PLANO_TXT[k]; $('plNota
 document.querySelectorAll('#dApoio input[name="plano"]').forEach((r) => r.addEventListener('change', mostraPlano));
 $('mpOutro').addEventListener('click', () => { $('subMp').hidden = false; $('mpOutro').hidden = true; $('mpOutro').setAttribute('aria-expanded', 'true'); const me = $('subMpEmail'); if (SESSION && me.value.trim().toLowerCase() === String(SESSION.user.email || '').toLowerCase()) me.select(); me.focus(); });
 function openApoio(paywall, mig) { track('assinar'); $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION;
+  { const n = $('dia1Nota'); if (n) { const h = mig ? '' : dia1HTML(); n.innerHTML = h; n.hidden = !h; } }
   // Migração (fundadores): Anual ou Mensal de fundador (preço de sempre); nada é cobrado agora, a nova começa quando a atual renovaria.
   MIG = mig || null;
   { const fund = !!(MIG && MIG.fundador); document.querySelector('#dApoio .pl-fund').hidden = !fund; document.querySelector('#dApoio .pl-mensal').hidden = fund;
@@ -2052,6 +2058,7 @@ function trDraw() {
     h = `<p class="trk">Ops</p><h3 class="trq">${esc(TR.err || 'Não consegui revelar agora.')}</h3>${TR.pay ? paywallHTML() : '<button type="button" class="trgo" data-retry>Tentar de novo</button>'}`;
   } else if (TR.ph === 'ticket') {
     const fs = TR.films && TR.films.length ? TR.films : [{ ...TR.film, why: TR.why }];
+    if (!TR.full && !LS.get('pcf:trilhaAt', 0)) LS.set('pcf:trilhaAt', Date.now()); // aviso do bônus de 1º dia (o servidor usa o horário real)
     h = (fs.length > 1 ? `<p class="trk">${TR.full ? 'Pelas suas respostas' : 'Suas 3 indicações grátis'} 🎟️</p><h3 class="trq">Três filmes que talvez você nunca encontrasse sozinho</h3>` : '')
       + fs.map((f, i) => ticketHTML(f, f.why, TR.full, false, fs.length > 1 ? i + 1 : 0)).join('') + TRNOTE + trNextHTML(fs.length);
   }

@@ -520,10 +520,13 @@ Documento com diagnóstico, funil em 5 etapas, sprints, banco de textos, direç�
   - Sessão a dois/em grupo (seção 7.2, assinante): no 📤 do celular, "👥 Sugerir para a sessão" manda "🎬 Sugestão para a nossa sessão: Filme (ano) · 🫘 Grau de Feijão X/10 · ▶ Onde ver: plataformas confirmadas + link da página do filme" (métrica `compartilhar` 3). Ponto de partida do chat: "Quero algo para hoje à noite, a dois ou em grupo".
   - Teste: `tests/plano-funil-p3.test.mjs` (banco e Resend simulados). app.js?v=20261212f.
 - Já existia e foi conferido: quiz com progresso, voltar e respostas guardadas; tela de preparação ligada ao pedido real; login sem senha e com Google; opt-in de novidades; paywall com o texto da Ordem; checkout com resumo e volta em 3 estados; FAQ "O Pipoca com Feijão exibe os filmes?"; eventos do funil (correspondência na seção do briefing Simply Piano); medidor do Grau de Feijão.
+- Decisão do André (11/12/2026): **sem Pix enquanto for MEI** (assinatura e créditos só no cartão; o Pix do MEI mostra o nome pessoal dele). Parcelar o Anual não existe na assinatura recorrente do Mercado Pago (cobrança de uma vez a cada 12 meses); fica como está.
+- [x] Parte 4 (11/12/2026, "o restante pode rodar"):
+  - **Bônus de 1º dia** (seção 7.3): quem assina (qualquer plano) até 24 h depois de fazer a trilha ganha +5 créditos, uma vez por pessoa (`REWARDS.DIA1`/`DIA1_H` e `rewardDia1` em `functions/_creditos.js`, chave 'dia1', concedido em `syncPreapproval` na 1ª autorização; o horário vem de `free_picks` da trilha, nunca do navegador). Aviso "⚡ Assinando até hoje/amanhã às HH:MM, você ganha +5 créditos extras" no paywall e na janela de assinatura (horário guardado no aparelho em `pcf:trilhaAt`, só para mostrar). Carteira (regras públicas e histórico "Bônus do 1º dia"), base do chat e Termos atualizados. Sem SQL novo (usa `grant_credits`).
+  - **Teste A/B `cta2` LIGADO** em 11/12/2026 ("Descubra gratuitamente" × "Descobrir meus 3 filmes grátis"); resultado em Painel › Funil › 🧪 Testes A/B (menos de 200 visitantes por versão = inconclusivo).
+  - Teste: `tests/plano-funil-p4.test.mjs`. app.js?v=20261212g.
 - Pendências que dependem do André:
-  - Pix ou parcelamento na assinatura: hoje só cartão, Anual à vista (decisão dele; o documento sugere avaliar).
-  - Bônus de 1º dia (+5 créditos para quem assina hoje, seção 7.3): muda a regra dos créditos; não feito sem aprovação.
   - Prova social: 3–5 depoimentos reais de assinantes (com autorização) e trechos de resenhas na página inicial; não inventar.
   - "Curadoria semanal temática" por e-mail para assinantes: não feita (sem promessa de frequência, D4).
-  - Ligar o teste A/B `cta2` quando houver tráfego (ou trocar o texto do botão de vez, se ele preferir o do documento).
+  - Decidir o botão do topo quando o teste `cta2` tiver resultado.
   - Acompanhar no Painel › Aquisição as visitas com origem e-mail/recuperação e, nos eventos, `recup_email` × assinaturas.

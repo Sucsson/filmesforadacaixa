@@ -408,6 +408,8 @@ export async function syncPreapproval(env, id) {
   const pl = planoDoPreapproval(p);
   // Plano Anual autorizado: +10 créditos, uma vez por pessoa. Import dinâmico: _creditos.js importa este arquivo.
   const bonusAnual = p.status === 'authorized' && pl.plano === 'anual' ? await import('./_creditos.js').then((m) => m.rewardAnnual(env, email)).catch(() => -1) : -1;
+  // 11/12/2026 (Plano do funil, 7.3): assinou até 24 h depois da trilha: +5, uma vez por pessoa (vale nos dois planos)
+  if (p.status === 'authorized' && (!prev || prev.status !== 'authorized')) await import('./_creditos.js').then((m) => m.rewardDia1(env, email)).catch(() => -1);
   // Assinatura nova autorizada enquanto a anterior continuava ativa (ex.: migração para a conta do CNPJ, troca de plano):
   // o site CANCELA a anterior sozinho, para não cobrar duas vezes. O acesso já pago continua (a data nunca encolhe).
   if (p.status === 'authorized' && prev && prev.preapproval_id && prev.preapproval_id !== p.id && prev.status === 'authorized') {

@@ -41,7 +41,7 @@ ok(/<small>🫘<\/small><b>/.test(A), 'canhoto do ingresso só com o feijão');
 // A/B: versão do documento pronta e desligada
 const AB = await import(ROOT + 'functions/_ab.js');
 const t2 = AB.TESTES.find((t) => t.id === 'cta2');
-ok(t2 && !t2.ativo && t2.versoes.B.mudancas[0][1] === 'Descobrir meus 3 filmes grátis', 'teste A/B "Descobrir meus 3 filmes grátis" pronto e desligado');
+ok(t2 && t2.versoes.B.mudancas[0][1] === 'Descobrir meus 3 filmes grátis', 'teste A/B "Descobrir meus 3 filmes grátis" pronto');
 ok(AB.TESTES.filter((t) => t.ativo).length <= 1, 'no máximo um teste ligado');
 
 // Tela da pergunta 2 em jsdom: microtexto aparece
