@@ -453,3 +453,10 @@ Escopo aprovado: onboarding, Perfil Cinematográfico, chat com o curador, favori
 - /assinatura: o servidor já entrega título "Assinatura e planos · Pipoca com Feijão", canonical e og:url próprios e a oferta (Product + Offers) com os preços lidos de PLANOS — nada de preço escrito à mão, nada de preço de fundador.
 - Descrição para o Google explicativa (aprovada pelo André em 11/12): "/" → "Uma curadoria de filmes que dificilmente chegariam até você. Responda 7 perguntas em cerca de 1 minuto e receba 3 indicações grátis."; /assinatura → "Planos do Pipoca com Feijão: acesso ao acervo completo da curadoria e indicações sem limite. Anual ou mensal.". A prévia do link (og:description) continua a frase oficial "Critério na curadoria e caos na combinação."
 - Teste: tests/ciclo3-seo.test.mjs.
+
+### Ciclo 3 · parte 2 — Compartilhar o card (assinante) — 11/12/2026 (aprovado pelo André)
+- Botão 📤 no card do assinante (junto de 🎬 💬 ✏️) e "📤 Compartilhar" no filme sorteado. Conta grátis não tem.
+- Gera no navegador uma imagem 1080×1920 (stories): faixa com as cores e o símbolo da premissa (como o card, sem cartaz), título, ano, país, sinopse, Grau de Feijão e rodapé com "Critério na curadoria e caos na combinação." e o endereço.
+- Celular: abre o compartilhar do sistema com a imagem e o texto. Computador: baixa a imagem e copia o texto.
+- O texto leva o link de indicação da pessoa (/api/carteira?so=ref, que só devolve o link: não marca avisos nem checa recompensas).
+- Métrica compartilhar (0 = pelo celular · 1 = baixou a imagem), com o título. Teste: tests/ciclo3-compartilhar.test.mjs.

@@ -342,7 +342,7 @@ function item(d, muralArg) { const mural = muralArg === true; // mural: o 💬 l
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]);
   const SAVEB = `<button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button>`;
   const rvo = !mural && RV && RV.t === d[0];
-  return `<li class="${x}${rvo ? ' rvopen' : ''}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${dispH(d)}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${tab === 'desc' && DESC.has(d[0]) && !mural ? `<p class="dorig">${DESC_LBL[DESC.get(d[0]).o] || ''}${DESC.get(d[0]).at ? ' · ' + new Date(DESC.get(d[0]).at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : ''}</p>` : ''}${synOrPrem(d, 'div')}${avisoHTML(d)}<div class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a><i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}${rvBtn(d[0], mural)}<button type="button" class="corr" data-corrigir="${k}" aria-label="Sugerir correção" title="Viu algo errado? Sugerir correção">✏️</button></div>${rvo ? `<div class="rvx">${rvInner()}</div>` : ''}</li>`;
+  return `<li class="${x}${rvo ? ' rvopen' : ''}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${dispH(d)}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${tab === 'desc' && DESC.has(d[0]) && !mural ? `<p class="dorig">${DESC_LBL[DESC.get(d[0]).o] || ''}${DESC.get(d[0]).at ? ' · ' + new Date(DESC.get(d[0]).at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : ''}</p>` : ''}${synOrPrem(d, 'div')}${avisoHTML(d)}<div class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a><i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}${rvBtn(d[0], mural)}${FULL() ? `<button type="button" class="shb" data-share="${k}" aria-label="Compartilhar este filme" title="Compartilhar este filme">📤</button>` : ''}<button type="button" class="corr" data-corrigir="${k}" aria-label="Sugerir correção" title="Viu algo errado? Sugerir correção">✏️</button></div>${rvo ? `<div class="rvx">${rvInner()}</div>` : ''}</li>`;
 }
 
 function stats() {
@@ -598,10 +598,77 @@ function showPick() {
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
   const g = PICKG ? 'jao' : ''; // 10/12/2026: o card do sorteio pelo gosto sempre com o feijão
   pickEl.classList.toggle('gosto', !!g); pickEl.classList.toggle('g-jao', g === 'jao');
-  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button>${g ? `<img class="pgm" src="/cena/feijao-solo.webp?v=2" alt="" aria-hidden="true">` : ''}<p class="k">Hoje você vai assistir…</p><h3>${dispH(d)}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</p>${avisoHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
+  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button>${g ? `<img class="pgm" src="/cena/feijao-solo.webp?v=2" alt="" aria-hidden="true">` : ''}<p class="k">Hoje você vai assistir…</p><h3>${dispH(d)}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</p>${avisoHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a><button type="button" class="bs" data-share="${esc(d[0])}">📤 Compartilhar</button></div>`;
   pickEl.hidden = false;
 }
 showPick();
+// ---------- 📤 Compartilhar (11/12/2026, Ciclo 3): o assinante gera uma imagem para stories com o card do filme ----------
+// Arte desenhada no próprio navegador (as cores e o símbolo da premissa, como no card; sem cartaz do filme).
+// O texto leva o link de indicação da pessoa, quando ela tem; sem ele, o endereço do site.
+let SHREF = null;
+async function shLink() {
+  if (SHREF) return SHREF;
+  try { const j = await api('/api/carteira?so=ref').then((r) => r.json()); if (j && j.ref && j.ref.link) SHREF = j.ref.link; } catch (e) {}
+  return SHREF || location.origin + '/';
+}
+function shWrap(c, txt, maxW, maxL) {
+  const w = String(txt || '').split(/\s+/).filter(Boolean), out = []; let l = '';
+  for (const x of w) { const t = l ? l + ' ' + x : x; if (c.measureText(t).width > maxW && l) { out.push(l); l = x; } else l = t; }
+  if (l) out.push(l);
+  if (out.length > maxL) { out.length = maxL; let z = out[maxL - 1]; while (z && c.measureText(z + '…').width > maxW) z = z.replace(/\s*\S+$/, ''); out[maxL - 1] = z + '…'; }
+  return out;
+}
+const shSvg = (ic, c) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null);
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512"><style>.ln{fill:none;stroke:#2a1216;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.fl{fill:${c};opacity:.45}.ac{fill:#2a1216}</style>${ic}</svg>`); });
+async function shImage(d) {
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const ps = premOf(d); if (!ps.length) ps.push('E'); const c1 = PREM[ps[0]][0], c2 = PREM[ps[1] || ps[0]][0];
+  try { await Promise.all(['italic 700 80px Fraunces', '700 40px "Barlow Condensed"', '400 40px Inter', '700 40px Inter'].map((f) => document.fonts.load(f))); } catch (e) {}
+  const SERIF = getComputedStyle(document.documentElement).getPropertyValue('--serif').trim() || 'Georgia,serif';
+  c.fillStyle = '#fdf8ee'; c.fillRect(0, 0, W, H);
+  const g = c.createLinearGradient(0, 0, W, 700); g.addColorStop(0, c1); g.addColorStop(1, c2); c.fillStyle = g; c.fillRect(0, 0, W, 700);
+  c.strokeStyle = 'rgba(42,18,22,.35)'; c.setLineDash([18, 14]); c.lineWidth = 4; c.beginPath(); c.moveTo(0, 700); c.lineTo(W, 700); c.stroke(); c.setLineDash([]);
+  const im = await shSvg(ICON[ps[0]], c1); if (im) { c.save(); c.translate(760, 330); c.rotate(((hsh(d[0]) % 13) - 6) * Math.PI / 180); c.drawImage(im, -210, -210, 420, 420); c.restore(); }
+  c.fillStyle = '#fff'; c.font = '700 40px "Barlow Condensed",sans-serif'; const pl = (c.font = '700 76px "Barlow Condensed",sans-serif', shWrap(c, PREM[ps[0]][1].toUpperCase(), 560, 2));
+  c.font = '700 40px "Barlow Condensed",sans-serif'; c.fillText('POR QUE LEVA FEIJÃO?', 80, 640 - pl.length * 80);
+  c.font = '700 76px "Barlow Condensed",sans-serif'; pl.forEach((l, i) => c.fillText(l, 80, 650 - (pl.length - 1 - i) * 80));
+  let y = 830; c.fillStyle = '#9c0f27'; c.font = '700 40px "Barlow Condensed",sans-serif'; c.fillText('UMA INDICAÇÃO DO PIPOCA COM FEIJÃO', 80, y);
+  y += 100; c.fillStyle = '#2a1216'; c.font = `italic 700 92px ${SERIF}`;
+  const tl = shWrap(c, base(d[0]), W - 160, 3); tl.forEach((l, i) => c.fillText(l, 80, y + i * 104)); y += (tl.length - 1) * 104 + 70;
+  const mt = [d[4], d[5] === 'Não identificado' ? '' : d[5]].filter(Boolean).join(' · ');
+  if (mt) { c.fillStyle = '#6b5d60'; c.font = '600 40px Inter,sans-serif'; c.fillText(mt, 80, y); y += 80; }
+  if (d[7]) { c.fillStyle = '#2a1216'; c.font = '400 42px Inter,sans-serif'; shWrap(c, d[7], W - 160, 8).forEach((l, i) => c.fillText(l, 80, y + i * 60)); y += Math.min(8, shWrap(c, d[7], W - 160, 8).length) * 60 + 30; }
+  const gr = +d[22] || 0;
+  if (gr >= 1 && gr <= 10) { y += 20; c.fillStyle = '#2a1216'; c.font = '700 44px Inter,sans-serif'; c.fillText(`Grau de Feijão ${gr}/10`, 80, y);
+    for (let i = 0; i < 10; i++) { c.beginPath(); c.ellipse(100 + i * 58, y + 52, 20, 25, 0.5, 0, Math.PI * 2); c.fillStyle = i < gr ? '#932328' : '#eadccb'; c.fill(); }
+    c.fillStyle = '#6b5d60'; c.font = '400 32px Inter,sans-serif'; c.fillText('O quanto o filme foge do convencional', 80, y + 130); }
+  c.fillStyle = '#2a1216'; c.fillRect(0, H - 250, W, 250);
+  c.fillStyle = '#fdf8ee'; c.font = 'italic 800 76px "Barlow Condensed",sans-serif'; c.fillText('PIPOCA COM FEIJÃO', 80, H - 150);
+  c.font = '400 34px Inter,sans-serif'; c.fillStyle = 'rgba(253,248,238,.8)'; c.fillText('Critério na curadoria e caos na combinação.', 80, H - 95);
+  c.font = '700 34px Inter,sans-serif'; c.fillStyle = '#f1c27d'; c.fillText('pipocacomfeijao.com.br', 80, H - 45);
+  return new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png'));
+}
+function shAviso(btn, msg) {
+  const el = document.createElement('p'); el.className = 'shav'; el.setAttribute('role', 'status'); el.textContent = msg;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 5000);
+}
+async function shareFilm(t, btn) {
+  const d = D.find((x) => x[0] === t); if (!d || !FULL()) return;
+  const old = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
+  try {
+    const [blob, link] = await Promise.all([shImage(d), shLink()]);
+    const text = `${base(d[0])}${d[4] ? ` (${d[4]})` : ''}: uma indicação do Pipoca com Feijão. Descubra filmes que fogem do óbvio: ${link}`;
+    const file = blob && new File([blob], 'pipoca-com-feijao.png', { type: 'image/png' });
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text }); track('compartilhar', 0, d[0]); } catch (e) {}
+    } else if (blob) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pipoca-com-feijao.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      try { await navigator.clipboard.writeText(text); } catch (e) {}
+      shAviso(btn, 'Imagem baixada. O texto com o link foi copiado: é só colar na legenda.'); track('compartilhar', 1, d[0]);
+    }
+  } finally { if (btn) { btn.disabled = false; btn.textContent = old; } }
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-share]'); if (!b) return; e.preventDefault(); e.stopPropagation(); shareFilm(b.dataset.share, b); }, true);
 pickEl.addEventListener('click', (e) => {
   if (e.target.closest('.x')) { if (FULL()) { PICK = null; PICKG = null; LS.set('fdc:pickg', null); } else PREV = null; showPick(); return; }
   const pb = e.target.closest('.prb'); if (pb) { const box = pickEl.querySelector('.prm'); const open = box.hidden; box.hidden = !open; pb.setAttribute('aria-expanded', open); return; }

@@ -24,13 +24,14 @@ export const KINDS = {
   salvar: 0,          // salvou na lista (ref = título)
   boasvindas: 4,      // 10/12/2026 (Ciclo 2): primeiros passos do assinante: 0 = viu o quadro · 1 sorteou · 2 abriu o Perfil · 3 falou com o curador · 4 salvou
   trilha_aval: 2,     // 10/12/2026: avaliou a indicação da trilha: 1 = combina · 2 = não combina (ref = título)
+  compartilhar: 1,    // 11/12/2026 (Ciclo 3): assinante compartilhou o card de um filme: 0 = pelo celular · 1 = baixou a imagem (ref = título)
 };
 // Gravados só pelo servidor (o navegador não consegue mandar).
 export const SERVER_KINDS = {
   checkout: 1,        // o Mercado Pago foi aberto (/api/subscribe deu certo): 0 = visitante · 1 = logado
 };
 // Eventos que precisam de um objeto (ref).
-export const REF_KINDS = ['bastidores', 'onde', 'busca', 'filtro', 'sorteado', 'avaliar', 'salvar', 'trilha_aval'];
+export const REF_KINDS = ['bastidores', 'onde', 'busca', 'filtro', 'sorteado', 'avaliar', 'salvar', 'trilha_aval', 'compartilhar'];
 export const DEVICES = ['celular', 'tablet', 'computador'];
 // Tipo de aparelho pelo navegador (sem guardar o navegador em si).
 export const deviceOf = (ua = '') => /iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua) ? 'tablet'

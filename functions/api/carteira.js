@@ -10,6 +10,11 @@ export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!user) return json({ error: 'login' }, 401);
   const sub = isAdmin(user, env) || await canSeeCatalog(user, env);
+  // 11/12/2026 (Ciclo 3): ?so=ref devolve só o link de indicação (usado no "Compartilhar"), sem marcar avisos nem checar recompensas.
+  if (new URL(request.url).searchParams.get('so') === 'ref') {
+    if (!sub) return json({ ref: null });
+    try { const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, ''); return json({ ref: { link: `${site}/?ref=${await refCode(env, user.email)}` } }); } catch (e) { return json({ ref: null }); }
+  }
   try {
     if (sub && !isAdmin(user, env)) await checkRewards(env, user.email);
     const w = await wallet(env, user.email);
