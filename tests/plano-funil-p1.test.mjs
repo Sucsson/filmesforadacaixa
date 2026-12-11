@@ -29,7 +29,7 @@ ok(/class="democ tilt" data-demo/.test(H) && (H.match(/data-demo/g) || []).lengt
 // Trilha: microtextos de progresso, preparação e transparência junto dos ingressos
 ok(/const TRMIC = \['', 'Entendendo o clima da sua sessão…'/.test(A) && /Calibrando seu Grau de Feijão…/.test(A) && /Último ajuste antes de emitir seu ingresso…/.test(A), 'microtextos de progresso nas perguntas 2 a 7');
 ok(/Cruzando o seu momento com mais de 500 filmes fora do óbvio\./.test(A), 'tela de preparação com "Cruzando o seu momento…"');
-ok(/ticketHTML\(TR\.film, TR\.why, false, 'previa', 1\)\}\$\{TRNOTE\}/.test(A) && /\.join\(''\) \+ TRNOTE \+ trNextHTML/.test(A), 'aviso de curadoria (não streaming) junto do 1º ingresso e das 3 indicações');
+ok(/Não exibimos os filmes aqui\.<\/span>/.test(A) && /\.join\(''\) \+ TRNOTE \+ trNextHTML/.test(A), 'aviso de curadoria (não streaming) na página da plataforma e junto das 3 indicações');
 
 // Identidade: só o feijão (nada de pipoca em ícones do site, do chat e do e-mail)
 for (const [n, s] of [['site (app.js)', A], ['página (index.html)', H], ['e-mail de boas-vindas', L], ['sugestões do chat', F]]) ok(!s.includes('🍿'), `sem ícone de pipoca: ${n}`);

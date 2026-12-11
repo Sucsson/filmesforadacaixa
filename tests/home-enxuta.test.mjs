@@ -23,8 +23,8 @@ ok(!/gCode|gCopy|gImg|QR Code do Pix|Pix copia e cola/.test(H) && !/gCopy|gCode/
 ok(!/<label class="pl pl-fund"/.test(H), 'sem card de fundador na página');
 ok(/body\.salespage \.vsec\.hdemo/.test(H), 'em /assinatura o ingresso do topo não aparece');
 // 11/12/2026 (André): pelo Instagram, 1ª página só com o título, o botão e "7 perguntas · 1 minuto · Grátis"
-ok(/Instagram\|FBAN\|FBAV/.test(H) && /document\.body\.classList\.add\("igmode"\)/.test(H) && /<p class="hrn hrn-ig">7 perguntas · 1 minuto · Grátis<\/p>/.test(H), 'Instagram: página objetiva com o botão e "7 perguntas · 1 minuto · Grátis"');
-ok(/body\.igmode\.visitor>section,body\.igmode\.visitor>main/.test(H) && /body\.igmode\.visitor header>\.acctbar/.test(H), 'Instagram: o resto da página e o menu ficam escondidos para o visitante');
+ok(/Instagram\|FBAN\|FBAV/.test(H) && /B\.classList\.add\("entrada"\);if\(ig\)B\.classList\.add\("igmode"\)/.test(H) && /<p class="hrn hrn-ig">7 perguntas · 1 minuto · Grátis<\/p>/.test(H), 'Instagram: página objetiva com o botão e "7 perguntas · 1 minuto · Grátis"');
+ok(/body\.entrada\.visitor>section,body\.entrada\.visitor>main/.test(H) && /\(ig\|\|!ja\)/.test(H) && /localStorage\.getItem\("pcf:resgatou"\)/.test(H), '1ª visita (ou Instagram): só a página de resgatar; o resto aparece depois do 1º ingresso');
 ok(/\[\?&\]\(trilha\|ref\|creditos\|renovar\|v\)=/.test(H), 'links com trilha, indicação de amigo, compra ou renovação abrem a página normal');
 console.log(f ? `\n${f} falha(s)` : '\nTudo certo.');
 process.exit(f ? 1 : 0);
