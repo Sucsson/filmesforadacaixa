@@ -1622,22 +1622,21 @@ body.visitor:not(.salespage) .vsec.assin,body.visitor:not(.salespage) .hdemo .hn
  body.visitor:not(.salespage) .logo .l1,body.visitor:not(.salespage) .logo .l2{display:block}
  body.visitor:not(.salespage) .hd>div:has(>.capa)>.sub{align-self:start!important;margin-top:10px!important;font-size:15px!important}
  body.visitor:not(.salespage) .hd .capa{width:80px!important;align-self:start!important;margin-right:4px}
- body.visitor:not(.salespage) header>.hero{margin:auto 0!important;padding:0}
+ body.visitor:not(.salespage) header>.hero{margin:auto 0!important;padding:0 0 56px}
  body.visitor:not(.salespage) header>.hero .hrt{font-size:min(11.4vw,46px)!important;line-height:.95!important;margin:0 0 18px!important}
- body.visitor:not(.salespage) header>.hero .hrb{width:100%;justify-content:center}
+ body.visitor:not(.salespage) header>.hero .hrb{width:100%;justify-content:flex-start}
  body.visitor .chatfab,body.visitor .chatfab img{width:54px!important;height:54px!important}
  body.entrada.visitor:not(.salespage) header{min-height:100svh!important}
  body.visitor:not(.salespage) .vsec.como{padding-top:14px!important}
  /* 11/12/2026 (André): "Entrar" logo abaixo do feijão (feijão: 80 px de largura, alinhado ao topo; 80 × 518/362 ≈ 115 px de altura) */
- body.visitor:not(.salespage) header>.hent{top:calc(44px + 115px + 8px);right:24px;padding:3px 12px;min-height:26px;font-size:12.5px}
+ body.visitor:not(.salespage) header>.hent{top:calc(44px + 115px + 26px);right:24px;padding:3px 12px;min-height:26px;font-size:12.5px}
  body.visitor:not(.salespage) .vsec.como>.vkick{margin-bottom:26px!important}
 }
 /* 11/12/2026 (André): botão discreto "Entrar" no canto do topo do visitante */
 .hent{position:absolute;top:32px;right:max(16px,calc((100vw - 1320px) / 2));z-index:3;min-height:30px;padding:4px 14px;border-radius:999px;border:1px solid rgba(255,233,184,.45);background:rgba(20,6,8,.18);color:#ffe9b8;font:600 13px Inter,sans-serif;letter-spacing:.2px;cursor:pointer;opacity:.85}
 .hent:hover,.hent:focus-visible{opacity:1;background:rgba(20,6,8,.32)}
 body.salespage .hent{display:none!important}
-/* 11/12/2026 (André): botão sem o "7" (texto centralizado) e sem o feijão flutuante do chat para quem não está logado */
-.hrb{justify-content:center;text-align:center;padding:0 28px!important}
+/* 11/12/2026 (André): botão com o "3" e "Resgatar meus ingressos"; sem o feijão flutuante do chat para quem não está logado */
 body.visitor #chatFab,body.visitor #chatShow{display:none!important}
 </style>
 </head>
@@ -1652,7 +1651,7 @@ body.visitor #chatFab,body.visitor #chatShow{display:none!important}
   <a class="comub" id="comuBtn" href="#comunidade" hidden><span class="ci" aria-hidden="true">💬</span><span class="ct"><b>Comunidade</b><small>Resenhas, HYPAR e ranking</small></span><span class="ca" aria-hidden="true">›</span><span class="cvolta" aria-hidden="true"><span class="cva">‹</span><b>VOLTAR AO CATÁLOGO</b></span></a>
   <p class="okmsg" id="okMsg" hidden>⏳ Confirmando sua assinatura…</p>
   <div class="rolls"><button type="button" class="roll" id="roll"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>Sortear um filme</button><button type="button" class="roll rollg" id="rollG" hidden><img class="rgi" src="/cena/fab-jao.webp?v=2" alt="" width="34" height="34">Sortear pelo meu gosto<small>1 crédito</small></button><button type="button" class="sgr" data-sugerir><span aria-hidden="true">🫘</span>Sugira um filme com muito feijão</button><p class="rgmsg" id="rollGMsg" role="status" hidden></p></div>
-  <div class="hero" id="hero"><h2 class="hrt">Descubra sua próxima maratona</h2><button type="button" class="hrb" data-trilha>Resgatar meus 3 ingressos</button><p class="hrn">Grátis · Sem cartão · Resultado na hora</p><p class="hrn hrn-ig">7 perguntas · 1 minuto · Grátis</p></div>
+  <div class="hero" id="hero"><h2 class="hrt">Descubra sua próxima maratona</h2><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">3</span>Resgatar meus ingressos</button><p class="hrn">Grátis · Sem cartão · Resultado na hora</p><p class="hrn hrn-ig">7 perguntas · 1 minuto · Grátis</p></div>
   <div class="quota" id="quota" hidden></div>
   <div class="pick" id="pick" hidden></div>
   <div class="gx2"><p class="benhint">Confira os benefícios de assinar</p><button type="button" class="ap" id="apoiar">⭐ ASSINAR ACERVO COMPLETO · mensal ou anual</button>
@@ -1667,7 +1666,7 @@ body.visitor #chatFab,body.visitor #chatShow{display:none!important}
 <li><span class="pn" aria-hidden="true">3</span><b>Continue descobrindo</b><p>Cada indicação mostra em quais plataformas oficiais o filme está. Assinando, você ganha o catálogo completo, o curador no chat e o seu Perfil Cinematográfico.</p></li>
 </ol>
 </section>
-<section class="vsec hdemo" aria-label="Exemplo de ingresso"><p class="vkick">É isto que você recebe no fim das 7 perguntas</p><div class="hdx"><div class="democ tilt" data-demo></div><div class="hnext"><p>Seu próximo filme está a 7 perguntas daqui.</p><button type="button" class="hrb" data-trilha>Resgatar meus 3 ingressos</button></div></div></section>
+<section class="vsec hdemo" aria-label="Exemplo de ingresso"><p class="vkick">É isto que você recebe no fim das 7 perguntas</p><div class="hdx"><div class="democ tilt" data-demo></div><div class="hnext"><p>Seu próximo filme está a 7 perguntas daqui.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">3</span>Resgatar meus ingressos</button></div></div></section>
 <section class="comu" id="comu" aria-labelledby="comuT"><div class="cmh"><h2 id="comuT">Comunidade PCF</h2><span class="soon">🔒 só assinantes</span></div>
 <p class="cms">Para quem assina: <strong>resenhas sobre os filmes</strong>, HYPAR nas melhores e o ranking do mês.</p>
 <div class="cmg" aria-label="Áreas da Comunidade PCF, bloqueadas para a conta grátis">
@@ -1707,7 +1706,7 @@ body.visitor #chatFab,body.visitor #chatShow{display:none!important}
 <details class="sp-only"><summary>Preciso de senha?</summary><p>Não. Você entra com o seu e-mail (enviamos um link de acesso) ou com a conta Google. O acesso vale em qualquer aparelho.</p></details>
 </div>
 <h3 class="vfim vis-only">Sua próxima grande descoberta no cinema está a 7 perguntas daqui.</h3>
-<div class="vcta vis-only"><button type="button" class="hrb" data-trilha>Resgatar meus 3 ingressos</button><span>Grátis · Sem cartão · Resultado na hora</span></div>
+<div class="vcta vis-only"><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">3</span>Resgatar meus ingressos</button><span>Grátis · Sem cartão · Resultado na hora</span></div>
 <p class="asub" id="asJa" hidden>⭐ Você já é assinante do Acervo Completo. <a href="/">Ir para o catálogo ›</a></p>
 </section>
 <div class="bar" id="bar">
@@ -1838,5 +1837,5 @@ body.visitor #chatFab,body.visitor #chatShow{display:none!important}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261212z"></script>
+<script type="module" src="/app.js?v=20261213a"></script>
 </body></html>
