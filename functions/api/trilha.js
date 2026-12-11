@@ -54,12 +54,15 @@ export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!user) return json({ error: 'login' }, 401);
   const picks = await pickStatus(env, user.email);
+  const rows = await trilhaRows(env, user.email);
+  // 11/12/2026 (André): indicações grátis recebidas pelo chat no modelo antigo também aparecem nos cards da conta grátis.
+  const outras = rows.filter((r) => ['chat', 'chat_credit', 'paid'].includes(r.source) && !String(r.conv_id || '').startsWith('trilha:')).map((r) => byTitle(r.title)).filter(Boolean).map((x) => card(x));
   const d = picks.trilha_title && byTitle(picks.trilha_title);
-  if (!d) return json({ film: null, picks });
+  if (!d) return json({ film: null, picks, outras });
   const ans = await savedAnswers(env, user.email);
-  const st = estadoTrilha(await trilhaRows(env, user.email));
+  const st = estadoTrilha(rows);
   const list = withWhy(st.titles, ans);
-  return list.length ? tickets(list, picks, { pend: st.pend.length }, ans) : ticket(d, ans ? score(d, ans).why : [], picks, {}, ans);
+  return list.length ? tickets(list, picks, { pend: st.pend.length, outras }, ans) : ticket(d, ans ? score(d, ans).why : [], picks, { outras }, ans);
 };
 
 // ---------- 11/12/2026 (André): a 1ª indicação aparece SEM e-mail; o e-mail libera as outras duas ----------
