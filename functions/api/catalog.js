@@ -15,7 +15,7 @@ import { grauPublico } from '../_grau.js';
 import { ciSelo, CI_ATIVA } from '../_ci.js';
 import { avisoDe } from '../_pesado.js';
 // 21: plataformas com confirmação em dia no Brasil (só nomes, veja _vod.js). Calculado a cada pedido, porque a confirmação vence.
-// 22: Grau de Feijão publicado (1 a 10; 0 = ainda não revisado pelo dono, não aparece). Veja _grau.js.
+// 22: Grau de feijão publicado (1 a 10; 0 = ainda não revisado pelo dono, não aparece). Veja _grau.js.
 // 24: aviso de conteúdo pesado ('' na maioria; ex.: 'violência extrema, tortura'). Veja _pesado.js.
 // 23: selo de classificação: '18' quando confirmado 18 anos no Brasil; '' nos demais (decisão do André: só o selo 18). Veja _ci.js.
 // Acervo completo: só para assinantes ativos e para o dono.

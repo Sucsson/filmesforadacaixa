@@ -114,7 +114,7 @@ export const CRITERIOS = [
   ['curadoria', 'Curadoria (premissa, experiências)', (d, x) => !!x.cur[d[0]]],
   ['ficha', 'Ficha técnica', (d, x) => !!x.tec[d[0]]],
   ['bastidores', 'Bastidores', (d, x) => !!x.bast[d[0]]],
-  ['grau', 'Grau de Feijão publicado', (d, x) => x.grau(d[0]) > 0],
+  ['grau', 'Grau de feijão publicado', (d, x) => x.grau(d[0]) > 0],
   ['onde', 'Onde assistir confirmado em dia', (d, x) => x.vod(d[0]).st === 'confirmado'],
   ['classind', 'Classificação indicativa conferida', (d, x) => !!(x.ci && x.ci(d[0]))],
 ];

@@ -27,7 +27,7 @@ export function validarSugestao(b, now = Date.now(), opt = {}) {
   const max = new Date(now).getUTCFullYear() + 1;
   if (title.length < 2) return { error: 'titulo' };
   if (year === null ? !opt.publico : (!Number.isInteger(year) || year < 1888 || year > max)) return { error: 'ano' };
-  // Por que sugere (obrigatório para o usuário) e o Grau de Feijão que a pessoa daria (opcional; fica só no Painel).
+  // Por que sugere (obrigatório para o usuário) e o Grau de feijão que a pessoa daria (opcional; fica só no Painel).
   const motivo = clean(b && b.motivo, 400), g = Number(b && b.grau);
   if (opt.publico && motivo.length < 3) return { error: 'motivo' };
   // 10/12/2026 (André): quem sugere precisa dizer onde encontrou o filme
@@ -182,7 +182,7 @@ export function incluirNosArquivos(files, card, { date, onde, by = 'sugestão de
   out.curadoria = files.curadoria.replace(/\}\s*;\s*$/, ', ' + pj(t) + ': ' + pyRow([card.experiencias, card.premissas, card.etiqueta, card.pergunta, card.premissa]) + '};\n');
   if (!/\n\};?\s*$/.test(files.inclusao || '')) throw new Error('formato inesperado em _inclusao.js');
   out.inclusao = files.inclusao.replace(/\n\};?\s*$/, `\n  ${pj(t)}: ${pj(date)},\n};\n`);
-  // Grau de Feijão: o que o dono conferiu no card sai publicado; a proposta é a nota da IA.
+  // Grau de feijão: o que o dono conferiu no card sai publicado; a proposta é a nota da IA.
   if (files.feijao != null) out.feijao = incluirProposta(files.feijao, t, card.feijao && card.feijao.nota, grauDe(grau));
   const L = listaOnde(onde);
   if (!L) throw new Error('plataforma ou tipo inválido');

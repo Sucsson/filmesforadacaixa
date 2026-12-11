@@ -6,7 +6,7 @@ O card é desenhado pela MESMA função do site (shImage, em public/app.js), num
 numa imagem larga com a marca. Ao final, grava functions/_og.js com a lista de filmes que têm imagem
 (filme sem imagem usa a imagem geral do site).
 
-Uso (rodar de novo quando entrarem filmes novos ou mudar o Grau de Feijão publicado):
+Uso (rodar de novo quando entrarem filmes novos ou mudar o Grau de feijão publicado):
   node scripts/og-linhas.mjs > /tmp/rows.json   # linhas do catálogo como o site recebe
   python3 scripts/og-imagens.py /tmp/rows.json  # precisa de playwright e de um Chrome
 Opcional: SO="Título (ano)" gera só esse filme.

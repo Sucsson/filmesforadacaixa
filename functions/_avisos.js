@@ -31,7 +31,7 @@ const SEGREDOS = [
   ['MP_WEBHOOK_SECRET', 'a conferência de segurança do aviso de pagamento do Mercado Pago (sem ele, o site aceita avisos sem checar a assinatura digital)'],
   ['RESEND_API_KEY', 'envio de e-mails (link de acesso, boas-vindas, alertas)'],
   ['ANTHROPIC_API_KEY', 'chat com IA e cards das sugestões'],
-  ['GITHUB_TOKEN', 'adicionar filmes e salvar o Grau de Feijão pelo Painel'],
+  ['GITHUB_TOKEN', 'adicionar filmes e salvar o Grau de feijão pelo Painel'],
 ];
 // Arquivo SQL que liga cada parte: [chave, arquivo, o que liga, consulta-prova (tabela/coluna que ele cria; se falha, não foi rodado)].
 // Ao criar um SQL novo, acrescente aqui: ele aparece sozinho na aba 🗄️ Supabase do Painel e nos Avisos.
@@ -42,7 +42,7 @@ export const SQLS = [
   ['etapa2b', 'supabase/etapa2b.sql', 'Fórum da comunidade', 'posts?select=title&limit=1'],
   ['etapa3', 'supabase/etapa3.sql', 'Carteira de créditos e indicação de amigos', 'credit_ledger?select=email&limit=1'],
   ['etapa5', 'supabase/etapa5.sql', 'Métricas', 'metrics?select=id&limit=1'],
-  ['etapa6', 'supabase/etapa6.sql', 'Motivo e Grau de Feijão das sugestões', 'suggestions?select=motivo,grau&limit=1'],
+  ['etapa6', 'supabase/etapa6.sql', 'Motivo e Grau de feijão das sugestões', 'suggestions?select=motivo,grau&limit=1'],
   ['etapa6d', 'supabase/etapa6d.sql', 'Meu Perfil Cinematográfico', 'cine_profiles?select=email&limit=1'],
   ['etapa7', 'supabase/etapa7.sql', 'Pautas do Instagram (fluxo editorial)', 'pautas?select=id&limit=1'],
   ['etapa8', 'supabase/etapa8.sql', 'Coleta de dados do painel (histórico de assinatura, pagamentos, origem/UTM, cortesias)', 'metrics?select=ref,dev&limit=1'],
@@ -50,7 +50,7 @@ export const SQLS = [
   ['etapa10', 'supabase/etapa10.sql', 'Inteligência de uso (sorteador, catálogo, frequência)', 'rpc/fdc_uso?p_from=2026-01-01&p_to=2026-01-01'],
   ['etapa11', 'supabase/etapa11.sql', 'Central de alertas com histórico', 'alerts?select=id&limit=1'],
   ['etapa12', 'supabase/etapa12.sql', 'Ano opcional nas sugestões de filmes', 'rpc/fdc_sug_ano_opcional'],
-  ['etapa13', 'supabase/etapa13.sql', 'Sugestões de correção (Grau de Feijão, classificação, onde assistir)', 'corrections?select=id&limit=1'],
+  ['etapa13', 'supabase/etapa13.sql', 'Sugestões de correção (Grau de feijão, classificação, onde assistir)', 'corrections?select=id&limit=1'],
   ['etapa14', 'supabase/etapa14.sql', 'Membros online no Painel', 'presence?select=sid&limit=1'],
   ['etapa15', 'supabase/etapa15.sql', '3 indicações grátis contadas só pela regra nova (boas-vindas antigas não entram)', 'rpc/fdc_picks_sem_legado'],
   ['etapa16', 'supabase/etapa16.sql', 'Segurança do Painel: passkey e códigos de reserva', 'admin_passkeys?select=id&limit=1'],
@@ -76,11 +76,11 @@ export function montarAvisos(d) {
   // ---------- você precisa agir ----------
   for (const [k, uso] of SEGREDOS) if (!env[k]) add('segredo:' + k, 'acao', '🔑', `Falta o segredo ${k} no Cloudflare`, `Ele cuida de: ${uso}. Toque em Abrir no Cloudflare ↗, depois em Add (tipo Secret, nome ${k}), salve e, em Deployments, faça Retry deployment.`, '', null, LINKS.CF_SEGREDOS);
   for (const [k, arq, parte] of SQLS) if (d.sql && d.sql[k] === false) add('sql:' + k, 'acao', '🗄️', `Rode o ${arq} no Supabase`, `${parte} depende dele. Na aba 🗄️ Supabase do Painel, toque em ▶️ Rodar no Supabase (ou 📋 Colar no Supabase). Não apaga nada.`, '#supabase');
-  if (d.sugNovas > 0) add('sug', 'acao', '🫘', pl(d.sugNovas, 'sugestão de filme esperando análise', 'sugestões de filmes esperando análise'), 'Gere o card, confira o Grau de Feijão e adicione ao catálogo, ou recuse.', '#sugestoes', d.sugNovas);
-  if (d.grauPendentes > 0) add('grau', d.grauPublicados ? 'atencao' : 'acao', '🌶️', `${pl(d.grauPendentes, 'filme', 'filmes')} sem Grau de Feijão publicado`, d.grauPublicados ? 'O selo só aparece no card depois da sua revisão.' : 'A IA já propôs as notas. Nenhum selo aparece no site até você revisar e salvar.', '#grau', d.grauPendentes);
+  if (d.sugNovas > 0) add('sug', 'acao', '🫘', pl(d.sugNovas, 'sugestão de filme esperando análise', 'sugestões de filmes esperando análise'), 'Gere o card, confira o Grau de feijão e adicione ao catálogo, ou recuse.', '#sugestoes', d.sugNovas);
+  if (d.grauPendentes > 0) add('grau', d.grauPublicados ? 'atencao' : 'acao', '🌶️', `${pl(d.grauPendentes, 'filme', 'filmes')} sem Grau de feijão publicado`, d.grauPublicados ? 'O selo só aparece no card depois da sua revisão.' : 'A IA já propôs as notas. Nenhum selo aparece no site até você revisar e salvar.', '#grau', d.grauPendentes);
   if (d.ciConferir > 0) add('classind', 'acao', '🔞', `${pl(d.ciConferir, 'filme', 'filmes')} com possível classificação 18 para você conferir`, 'Alguma IA disse 18, mas não houve confirmação: o selo 18 só aparece no card depois que você confirmar.', '#sugestoes', d.ciConferir);
   if (d.tetoIA && d.tetoIA.atingido) add('teto_ia', 'acao', '⏸️', `Teto diário de IA atingido (US$ ${d.tetoIA.teto})`, `Gasto de hoje: US$ ${Number(d.tetoIA.gasto).toFixed(3)}. O chat e o Meu Perfil da conta grátis estão pausados até a meia-noite; assinantes seguem normais.`, '#chat');
-  if (d.correcoes > 0) add('correcoes', 'acao', '✏️', pl(d.correcoes, 'sugestão de correção esperando análise', 'sugestões de correção esperando análise'), 'Grau de Feijão, classificação ou onde assistir: confira, aplique ou recuse.', '#correcoes', d.correcoes);
+  if (d.correcoes > 0) add('correcoes', 'acao', '✏️', pl(d.correcoes, 'sugestão de correção esperando análise', 'sugestões de correção esperando análise'), 'Grau de feijão, classificação ou onde assistir: confira, aplique ou recuse.', '#correcoes', d.correcoes);
   if (d.moderacao > 0) add('mod', 'acao', '🚩', `${pl(d.moderacao, 'publicação', 'publicações')} da comunidade para moderar`, 'Denunciadas ou ocultadas automaticamente: decida se mantém, restaura ou remove.', '#comunidade', d.moderacao);
   if (d.indicacoes > 0) add('ref', 'acao', '🤝', `${pl(d.indicacoes, 'indicação de amigo pendente', 'indicações de amigos pendentes')}`, 'Passaram do teto do mês: aprovar concede os créditos, recusar não concede.', '#creditos', d.indicacoes);
   if (d.saldoIA != null && d.saldoIA < AVISOS.SALDO_IA_MIN_USD) add('saldoia', 'acao', '💳', `Saldo da IA (Anthropic) abaixo de US$ ${AVISOS.SALDO_IA_MIN_USD}`, `Estimativa: US$ ${Math.max(0, d.saldoIA).toFixed(2).replace('.', ',')} restantes. Sem saldo, o chat e os cards param. Recarregue na Anthropic e atualize o crédito em Chat com IA.`, '#chat', null, 'https://platform.claude.com/settings/billing');

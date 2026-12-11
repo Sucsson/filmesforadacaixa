@@ -23,7 +23,7 @@ export function filmeInfo(t) {
   return { t, ano: d[4], pais: d[5], generos: d[8], sinopse: d[7], tag: c[2] || '', ese: c[3] || '', porque: c[4] || '', curiosidade: BAST[t] || '', grau: g[1] || 0 };
 }
 
-// Sugestões de pauta: filmes do catálogo ainda sem pauta, com premissa forte. Ordem: Grau de Feijão publicado,
+// Sugestões de pauta: filmes do catálogo ainda sem pauta, com premissa forte. Ordem: Grau de feijão publicado,
 // ter a pergunta "E se…?" e curiosidade de bastidores (dão gancho e o passo 3 do roteiro).
 export function sugestoes(usados, n = 12) {
   const u = new Set(usados);

@@ -1,4 +1,4 @@
-// Grau de Feijão (1 a 10): o quanto o filme se afasta do cinema convencional. Não é nota de qualidade.
+// Grau de feijão (1 a 10): o quanto o filme se afasta do cinema convencional. Não é nota de qualidade.
 // Dados em functions/_feijao.js: "Título (ano)": [proposta, publicada]. Só a publicada (revisada pelo dono) aparece no site.
 import FEIJAO from './_feijao.js';
 
@@ -10,10 +10,10 @@ export const grauDe = (v) => { const n = Math.round(Number(v)); return Number.is
 export const grauPublico = (t, dados = FEIJAO) => { const g = dados[t]; return g && grauValido(g[1]) ? g[1] : 0; };
 
 // ---------- arquivo _feijao.js (lido e gravado pelo Painel, via commit no GitHub) ----------
-const CAB = '// Grau de Feijão de cada filme (1 a 10): o quanto ele se afasta do cinema convencional. NÃO é nota de qualidade.\n'
+const CAB = '// Grau de feijão de cada filme (1 a 10): o quanto ele se afasta do cinema convencional. NÃO é nota de qualidade.\n'
   + '// Formato: "Título (ano)": [proposta, publicada]. proposta = sugestão da IA (ou de quem sugeriu o filme);\n'
   + '// publicada = nota revisada pelo dono no Painel (0 = ainda não revisada: não aparece no site).\n'
-  + '// Gravado pelo Painel de Controle (seção Grau de Feijão); veja functions/_grau.js.\n';
+  + '// Gravado pelo Painel de Controle (seção Grau de feijão); veja functions/_grau.js.\n';
 export function lerFeijao(text) {
   const s = String(text || ''), a = s.indexOf('export default {');
   if (a < 0) throw new Error('formato inesperado em _feijao.js');
@@ -36,7 +36,7 @@ export function aplicarRevisoes(text, itens, validos = null) {
   return { text: escreverFeijao(obj), n };
 }
 // Filme novo no acervo (Painel > Sugestões > Adicionar): o dono confere o grau no próprio card, então ele já sai publicado.
-// Sem grau conferido, entra só a proposta e o filme aparece para revisão na seção Grau de Feijão.
+// Sem grau conferido, entra só a proposta e o filme aparece para revisão na seção Grau de feijão.
 export function incluirProposta(text, t, proposta, publicada = 0) {
   const obj = lerFeijao(text);
   if (!obj[t]) obj[t] = [grauDe(proposta) || grauDe(publicada) || 5, grauDe(publicada)];

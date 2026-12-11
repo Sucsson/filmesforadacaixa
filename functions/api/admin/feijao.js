@@ -3,7 +3,7 @@ import CATALOG from '../../_catalog.js';
 import FEIJAO from '../../_feijao.js';
 import { commitGitHub } from '../../_sugestoes.js';
 import { aplicarRevisoes } from '../../_grau.js';
-// Painel > Grau de Feijão. A IA propôs uma nota para cada filme; o dono revisa e publica.
+// Painel > Grau de feijão. A IA propôs uma nota para cada filme; o dono revisa e publica.
 // GET: lista do acervo com proposta e nota publicada.
 // POST { itens: [{ t, n }] } -> n = 1..10 publica, 0 tira do site. Um commit no GitHub (functions/_feijao.js); o site publica em 1–2 min.
 
@@ -22,7 +22,7 @@ export const onRequestPost = async ({ request, env }) => {
   const validos = new Set(CATALOG.map((d) => d[0]));
   let n = 0;
   try {
-    const res = await commitGitHub(env, (files) => { const r = aplicarRevisoes(files.feijao, itens, validos); n = r.n; return { out: { feijao: r.text } }; }, `Grau de Feijão: ${itens.length} revisão(ões) pelo Painel`, fetch, ['feijao']);
+    const res = await commitGitHub(env, (files) => { const r = aplicarRevisoes(files.feijao, itens, validos); n = r.n; return { out: { feijao: r.text } }; }, `Grau de feijão: ${itens.length} revisão(ões) pelo Painel`, fetch, ['feijao']);
     return json({ ok: true, n, sha: res.sha });
   } catch (e) { return json({ error: String(e.message || e).slice(0, 220) }, 502); }
 };

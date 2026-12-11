@@ -16,7 +16,7 @@ export const onRequestPost = async ({ request, env }) => {
     if (mine.length >= CORR.LIMITE_DIA) return json({ error: 'limite', limite: CORR.LIMITE_DIA }, 429);
     await db(env, 'corrections', { method: 'POST', body: [{ email: user.email, ...v }] });
   } catch (e) { return json({ error: 'indisponivel' }, 503); }
-  const L = { grau: 'Grau de Feijão sugerido: ' + v.value + '/10', classind: 'Classificação sugerida: ' + (v.value === 'NC' ? 'não classificado no Brasil' : v.value), onde: 'Disponível em: ' + v.value + ' (' + v.tipo + ')' };
+  const L = { grau: 'Grau de feijão sugerido: ' + v.value + '/10', classind: 'Classificação sugerida: ' + (v.value === 'NC' ? 'não classificado no Brasil' : v.value), onde: 'Disponível em: ' + v.value + ' (' + v.tipo + ')' };
   await notify(env, 'correcao', 'Nova sugestão de correção', [v.film, L[v.kind], ...(v.note ? ['Comentário: ' + v.note] : [])]).catch(() => {});
   return json({ ok: true });
 };

@@ -1,5 +1,5 @@
 // "Sugerir correção" (pedido do André, 08/12/2026): quem está logado avisa que um filme do catálogo
-//   grau     -> merece outro Grau de Feijão (1 a 10)
+//   grau     -> merece outro Grau de feijão (1 a 10)
 //   classind -> tem a classificação indicativa errada (L, 10, 12, 14, 16, 18 ou NC = não classificado no Brasil)
 //   onde     -> está num streaming que o catálogo não mostra (nome da plataforma + tipo de acesso)
 // Nada muda sozinho: o dono confere no Painel (Catálogo › Correções) e aplica ou recusa. Tabela: supabase/etapa13.sql.
