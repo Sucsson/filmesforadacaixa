@@ -50,5 +50,7 @@ const TRMIC = eval(A.match(/const TRMIC = (\[[^\]]+\]);/)[1]);
 ok(TRMIC.length === 7 && TRMIC[0] === '' && TRMIC.slice(1).every(Boolean), 'um microtexto por pergunta (a 1ª já tem a frase da sétima arte)');
 dom.window.close();
 
+// 11/12/2026 (André): o site mostra só se está disponível na plataforma, sem tipo de acesso
+ok(!/aluguel|compra digital/.test(H) && !/aluguel|compra digital/.test(fs.readFileSync(ROOT + 'public/termos.html', 'utf8')), 'sem "assinatura, aluguel ou compra digital" no site e nos Termos');
 console.log(f ? `\n${f} falha(s)` : '\nTudo certo.');
 process.exit(f ? 1 : 0);
