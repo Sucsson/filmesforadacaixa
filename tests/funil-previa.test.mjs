@@ -95,12 +95,18 @@ if (process.env.SNAP) fs.writeFileSync(process.env.SNAP + '-previa.html', dom.se
 const tk = body.querySelectorAll('.tkc');
 ok(tk.length === 1 && /Indicação grátis 1 de 3/.test(tk[0].textContent) && /Por que indicamos/.test(tk[0].textContent), 'aparece o ingresso 1 de 3 com o "Por que indicamos"');
 ok(!tk[0].querySelector('.row') && !tk[0].querySelector('.tkfb'), 'sem botões de salvar/avaliar antes da conta');
-ok(/Mais 2 filmes esperando por você/.test(body.textContent) && body.querySelector('#trMail'), 'logo abaixo, o pedido de e-mail para as outras duas');
+// 11/12/2026 (André): ingresso → página explicando a plataforma → como resgatar os outros 2 (com o pedido de e-mail)
+ok(!body.querySelector('#trMail') && body.querySelector('[data-prv="plat"]'), 'depois do ingresso, "Continuar" (sem pedir e-mail ainda)');
+ok(w.localStorage.getItem('pcf:resgatou') && !d.body.classList.contains('entrada'), 'resgatou o 1º: a página atrás volta a ser a completa');
+body.querySelector('[data-prv="plat"]').click(); await sleep(30);
+ok(/Como o Pipoca com Feijão funciona/.test(body.textContent) && /Grau de Feijão/.test(body.textContent) && /Não exibimos os filmes aqui/.test(body.textContent) && body.querySelector('[data-prv="resgate"]'), 'página que explica a plataforma');
+body.querySelector('[data-prv="resgate"]').click(); await sleep(30);
+ok(/Como resgatar os outros 2/.test(body.textContent) && body.querySelector('#trMail') && body.querySelectorAll('.trres3 li').length === 3, 'depois, como resgatar os outros 2: 3 passos e o pedido de e-mail');
 d.getElementById('trEmail').value = 'novo@ex.com'; body.querySelector('#trMail').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true })); await sleep(50);
 ok(otp && /\?trilha=([A-Za-z*]{1,5}-){6}[A-Za-z*]{1,5}&pv=/.test(otp.options.emailRedirectTo), 'o link do e-mail leva as respostas e o filme visto (funciona em outro aparelho)');
 d.getElementById('dTrilha').close();
 d.querySelector('[data-trilha]').click(); await sleep(50);
-ok(d.getElementById('trBody').querySelectorAll('.tkc').length === 1 && /Mais 2 filmes/.test(d.getElementById('trBody').textContent), 'reabrir a trilha mostra o mesmo ingresso, sem nova pergunta');
+ok(d.getElementById('trBody').querySelectorAll('.tkc').length === 1 && d.getElementById('trBody').querySelector('[data-prv="plat"]'), 'reabrir a trilha mostra o mesmo ingresso, sem nova pergunta');
 w.localStorage.removeItem('fdc:trilha'); d.getElementById('dTrilha').close(); LIMITE = true;
 body = await fazer();
 ok(!body.querySelector('.tkc') && body.querySelector('#trMail'), 'limite da rede: a tela pede o e-mail como antes');

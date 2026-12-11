@@ -8,6 +8,7 @@ export const KINDS = {
   trilha_inicio: 0,   // viu a 1ª pergunta da trilha
   trilha_q: 7,        // respondeu a pergunta 1..7
   trilha_previa: 0,   // 11/12/2026: viu a 1ª indicação sem e-mail (visitante)
+  trilha_passo: 2,    // 11/12/2026: depois do 1º ingresso: 1 = viu a página que explica a plataforma · 2 = viu "Como resgatar os outros 2"
   trilha_email: 0,    // pediu o link por e-mail ou tocou em "Continuar com Google" no fim da trilha
   ativo: 0,           // esteve no site logado (guarda o e-mail)
   comunidade: 1,      // abriu a comunidade (0 = vitrine bloqueada, 1 = assinante lendo)

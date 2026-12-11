@@ -16,8 +16,8 @@ ok(!/class="[^"]*\bcfl\b[^"]*" href="\/#como"/.test(H), 'link do cabeçalho não
 
 // Topo: decisão D2 mantida; só acrescenta "sem cartão"
 const hero = H.slice(H.indexOf('<div class="hero" id="hero">'), H.indexOf('</div>', H.indexOf('<div class="hero" id="hero">')));
-ok(txt(hero).includes('Descobrir meus 3 filmes grátis') && txt(hero).includes('Descubra o cinema que foge do óbvio.'), 'topo com o título e o botão do documento (André, 11/12/2026)');
-ok(txt(hero).includes('Grátis · Sem cartão de crédito · Resultado na hora'), 'microtexto do botão: Grátis · Sem cartão de crédito · Resultado na hora');
+ok(txt(hero).includes('Resgatar meus 3 ingressos') && txt(hero).includes('Descubra o cinema que foge do óbvio.'), 'topo com o título e o botão "Resgatar meus 3 ingressos" (André, 11/12/2026)');
+ok(txt(hero).includes('Grátis · Sem cartão · Resultado na hora'), 'microtexto do botão: Grátis · Sem cartão · Resultado na hora');
 
 // Como funciona: 3 passos do documento, ajustados ao fluxo real (1ª na hora; e-mail libera as outras 2)
 const como = H.slice(H.indexOf('<section class="vsec como"'), H.indexOf('</section>', H.indexOf('<section class="vsec como"')));
@@ -29,7 +29,7 @@ ok(/class="democ tilt" data-demo/.test(H) && (H.match(/data-demo/g) || []).lengt
 // Trilha: microtextos de progresso, preparação e transparência junto dos ingressos
 ok(/const TRMIC = \['', 'Entendendo o clima da sua sessão…'/.test(A) && /Calibrando seu Grau de Feijão…/.test(A) && /Último ajuste antes de emitir seu ingresso…/.test(A), 'microtextos de progresso nas perguntas 2 a 7');
 ok(/Cruzando o seu momento com mais de 500 filmes fora do óbvio\./.test(A), 'tela de preparação com "Cruzando o seu momento…"');
-ok(/ticketHTML\(TR\.film, TR\.why, false, 'previa', 1\)\}\$\{TRNOTE\}/.test(A) && /\.join\(''\) \+ TRNOTE \+ trNextHTML/.test(A), 'aviso de curadoria (não streaming) junto do 1º ingresso e das 3 indicações');
+ok(/Não exibimos os filmes aqui\.<\/span>/.test(A) && /\.join\(''\) \+ TRNOTE \+ trNextHTML/.test(A), 'aviso de curadoria (não streaming) na página da plataforma e junto das 3 indicações');
 
 // Identidade: só o feijão (nada de pipoca em ícones do site, do chat e do e-mail)
 for (const [n, s] of [['site (app.js)', A], ['página (index.html)', H], ['e-mail de boas-vindas', L], ['sugestões do chat', F]]) ok(!s.includes('🍿'), `sem ícone de pipoca: ${n}`);

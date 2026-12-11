@@ -2005,10 +2005,10 @@ const trJoin = () => TR.a.join('-');
 let TR = { i: 0, ph: 'q', a: [] };
 const trLabel = (i) => [...(TR.a[i] || '')].map((c) => (TQ[i].o.find((x) => x[0] === c) || [])[2]).filter(Boolean).join(i === 3 ? ', ' : ' e ');
 function trProgress() {
-  const done = TR.ph === 'q' ? TR.i : TR.i + 1, all = ['mail', 'previa', 'sent', 'load', 'open', 'ticket', 'err'].includes(TR.ph);
+  const done = TR.ph === 'q' ? TR.i : TR.i + 1, all = ['mail', 'previa', 'plat', 'resgate', 'sent', 'load', 'open', 'ticket', 'err'].includes(TR.ph);
   if (TR.ph === 'amigo') { $('trProg').innerHTML = ''; $('trBack').classList.add('off'); return; } // filme compartilhado: a trilha ainda não começou
   $('trProg').innerHTML = TQ.map((_, i) => `<i class="${all || i < done ? 'on' : i === TR.i ? 'cur' : ''}"></i>`).join('');
-  const back = (['q', 'b'].includes(TR.ph) && (TR.i > 0 || TR.ph === 'b')) || TR.ph === 'mail';
+  const back = (['q', 'b'].includes(TR.ph) && (TR.i > 0 || TR.ph === 'b')) || ['mail', 'plat', 'resgate'].includes(TR.ph);
   $('trBack').classList.toggle('off', !back); $('trBack').tabIndex = back ? 0 : -1;
 }
 function trDraw() {
@@ -2031,8 +2031,22 @@ function trDraw() {
       + (FULL() ? '<div class="trnext">Ele está no acervo completo: procure pelo nome no catálogo.<button type="button" class="ok" data-close-tr>Explorar o acervo</button></div>'
         : '<div class="trmore"><p class="trk">E o seu próximo filme?</p><h3 class="trq">Responda 7 perguntas e receba 3 indicações grátis</h3><p class="trbr">Cerca de 1 minuto. A primeira aparece na hora, sem cadastro.</p><button type="button" class="trgo gold" data-trstart>Descobrir os meus filmes</button></div>');
   } else if (TR.ph === 'previa') {
-    h = `<p class="trk">Sua 1ª indicação grátis 🎟️</p><h3 class="trq">Escolhemos este filme pelas suas respostas</h3>${ticketHTML(TR.film, TR.why, false, 'previa', 1)}${TRNOTE}`
-      + `<div class="trmore"><p class="trk">Mais 2 filmes esperando por você</p><h3 class="trq">Crie sua conta grátis para receber as outras duas indicações</h3><p class="trbr">Sem senha: enviamos um link de acesso para o seu e-mail. Este filme fica guardado na sua conta.</p>${trMailForm('Receber meus outros 2 filmes')}</div>`;
+    // 11/12/2026 (André): 1º o ingresso; depois uma página explicando a plataforma; depois como resgatar os outros 2.
+    h = `<p class="trk">Ingresso 1 de 3 resgatado 🎟️</p><h3 class="trq">Escolhemos este filme pelas suas respostas</h3>${ticketHTML(TR.film, TR.why, false, 'previa', 1)}`
+      + '<button type="button" class="trgo gold" data-prv="plat">Continuar ›</button>';
+  } else if (TR.ph === 'plat') {
+    h = '<p class="trk">Antes dos outros 2 ingressos</p><h3 class="trq">Como o Pipoca com Feijão funciona</h3><ul class="trplat">'
+      + '<li><i aria-hidden="true">🎬</i><span><b>Curadoria fora do óbvio</b>Mais de 500 filmes de mais de 40 países, escolhidos a dedo. Não é lista de populares.</span></li>'
+      + '<li><i aria-hidden="true">🫘</i><span><b>Grau de Feijão</b>De 1 a 10, o quanto cada filme foge do convencional. Não é nota de qualidade.</span></li>'
+      + '<li><i aria-hidden="true">▶️</i><span><b>Onde assistir</b>Mostramos em quais plataformas oficiais o filme está. Não exibimos os filmes aqui.</span></li>'
+      + '<li><i aria-hidden="true">⭐</i><span><b>E para quem assina</b>O catálogo completo, um curador no chat e o seu Perfil Cinematográfico.</span></li></ul>'
+      + '<button type="button" class="trgo gold" data-prv="resgate">Resgatar os outros 2 ingressos ›</button>';
+  } else if (TR.ph === 'resgate') {
+    h = '<p class="trk">Faltam 2 ingressos 🎟️🎟️</p><h3 class="trq">Como resgatar os outros 2</h3><ol class="trres3">'
+      + `<li><b>${GOOGLE ? 'Entre com o Google ou informe seu e-mail' : 'Informe seu e-mail'}</b>É assim que criamos a sua conta grátis.</li>`
+      + '<li><b>Abra o link que enviamos</b>Sem senha. Ele já leva você de volta para cá.</li>'
+      + '<li><b>Pronto: seus 3 ingressos</b>O primeiro e mais 2 filmes escolhidos pelas suas respostas, guardados na sua conta.</li></ol>'
+      + trMailForm('Resgatar meus outros 2 ingressos');
   } else if (TR.ph === 'sent') {
     h = `<p class="trk">Quase lá ✉️</p><h3 class="trq">Abra o link que enviamos para ${esc(TR.email || 'o seu e-mail')}</h3><p class="trbr">Toque no link do e-mail (veja também o spam) e seu filme será revelado. Pode fechar esta janela: suas respostas ficam guardadas.</p><button type="button" class="trgo" data-close-tr>Entendi</button>`;
   } else if (TR.ph === 'load') {
@@ -2050,6 +2064,7 @@ function trDraw() {
   trBody.innerHTML = `<div class="trfade">${h}</div>`;
   if (TR.ph === 'load') trPrepRun();
   if (TR.ph === 'mail') setTimeout(() => $('trEmail') && $('trEmail').focus(), 60);
+  if (TR.ph === 'previa') { LS.set('pcf:resgatou', Date.now()); document.body.classList.remove('entrada', 'igmode'); } // depois do 1º ingresso, a página atrás volta a ser a completa
 }
 // 10/12/2026 (André): avaliação da indicação da trilha, para medir se as 3 indicações grátis acertam o gosto.
 // Grava como as avaliações do catálogo (MK: entra no perfil de gosto do chat) + evento trilha_aval (1 combina · 2 não combina).
@@ -2105,6 +2120,7 @@ async function trPrepDone() {
   await new Promise((r) => setTimeout(r, 350));
 }
 const trMailForm = (btn) => `<div class="gsi" data-gsi${GOOGLE ? '' : ' hidden'}><button type="button" class="gbtn" data-google="trilha">${GSVG}<span>Continuar com Google</span></button><p class="gor"><span>ou receba um link no seu e-mail</span></p></div>`
+  + (IN_APP ? '<p class="inapp">📱 O link de acesso abre no seu navegador (Safari ou Chrome). Suas respostas e o filme que você já viu ficam guardados.</p>' : '')
   + `<form class="trmail" id="trMail"><input id="trEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" aria-label="Seu e-mail" required><label class="optin"><input type="checkbox" id="trNews"><span>Quero receber novidades e indicações por e-mail</span></label><button type="submit" class="trgo gold">${btn}</button></form>`
   + '<p class="legal">Ao criar a conta, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>. Já tem conta? Use o mesmo e-mail.</p><p class="trmsg" id="trMsg" role="status"></p>';
 // Endereço de volta do login: respostas + filme já visto (assinado pelo servidor), para funcionar em outro aparelho.
@@ -2166,6 +2182,7 @@ async function openTrilha() {
 }
 trBody.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.prv) { TR.ph = b.dataset.prv; track('trilha_passo', b.dataset.prv === 'plat' ? 1 : 2); trDraw(); trBody.scrollTop = 0; return; }
   if (b.dataset.a) {
     const Q = TQ[TR.i], c = b.dataset.a;
     if (Q.multi) { // várias respostas: marca/desmarca; "Topo tudo" sozinho; no máximo Q.multi (a mais antiga sai)
@@ -2210,7 +2227,7 @@ trBody.addEventListener('submit', async (e) => {
   TR.email = email; TR.ph = 'sent'; trDraw(); track('trilha_email');
 });
 $('trBack').addEventListener('click', () => {
-  if (TR.ph === 'mail') { TR.i = 6; TR.ph = 'b'; } else if (TR.ph === 'b') TR.ph = 'q'; else if (TR.ph === 'q' && TR.i > 0) { TR.i--; TR.ph = 'q'; }
+  if (TR.ph === 'resgate') TR.ph = 'plat'; else if (TR.ph === 'plat') TR.ph = 'previa'; else if (TR.ph === 'mail') { TR.i = 6; TR.ph = 'b'; } else if (TR.ph === 'b') TR.ph = 'q'; else if (TR.ph === 'q' && TR.i > 0) { TR.i--; TR.ph = 'q'; }
   trDraw();
 });
 
@@ -2249,16 +2266,10 @@ function setMode() {
   try { const q = new URLSearchParams(location.search); if (q.get('renovar') && ME.migrar && !setMode.renov) { setMode.renov = 1; q.delete('renovar'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); setTimeout(() => openApoio(false, ME.migrar), 300); } } catch (e) {}
 }
 
-// Aviso para quem abre pelo navegador do Instagram/Facebook
-if (/Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(UA)) {
-  $('igb').classList.add('on');
-  const BRW = /Android/i.test(UA) ? 'Chrome' : 'Safari';
-  document.querySelectorAll('[data-steps]').forEach((p) => (p.textContent = `1. Toque em Copiar link · 2. Abra o ${BRW} e cole na barra de endereço`));
-}
-document.querySelectorAll('[data-cplink]').forEach((b) => b.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(location.origin); b.textContent = 'Link copiado!'; } catch (e) { b.textContent = location.origin; }
-  setTimeout(() => (b.textContent = 'Copiar link'), 2500);
-}));
+// 11/12/2026 (André): sem botões no topo do visitante; "Entrar" fica no rodapé.
+document.addEventListener('click', (e) => { if (e.target.closest('[data-entrar]')) { e.preventDefault(); $('entrar').click(); } });
+// 11/12/2026 (André): sem a faixa "abra no Safari ou no Chrome" na entrada. Dentro do Instagram/Facebook, o aviso aparece só na hora do cadastro.
+if (IN_APP) document.querySelectorAll('[data-inapp]').forEach((p) => { p.hidden = false; });
 
 // ---------- início ----------
 // Mostra na hora o último estado de login salvo neste aparelho, enquanto confere com o servidor.

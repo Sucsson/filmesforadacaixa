@@ -22,6 +22,7 @@ SEM_MOV = '*,*::before,*::after{animation:none!important;transition:none!importa
 
 TELAS = [
     # nome, largura, altura, página inteira?, ação antes da foto
+    ('entrada-celular', 390, 844, True, 'novo'),  # 1ª visita: só marca, título, botão e microtexto
     ('home-celular', 390, 844, True, None),
     ('home-computador', 1366, 860, True, None),
     ('trilha-pergunta1', 390, 844, False, 'trilha'),
@@ -49,7 +50,8 @@ async def fotos(porta):
                 if u.startswith(f'http://127.0.0.1:{porta}/'): return await r.continue_()
                 return await r.abort()
             await pg.route('**/*', rota)
-            await pg.add_init_script("try{localStorage.clear()}catch(e){}")
+            # quem já resgatou o 1º ingresso vê a página completa; 'novo' = 1ª visita
+            await pg.add_init_script("try{localStorage.clear()}catch(e){}" if acao == 'novo' else "try{localStorage.clear();localStorage.setItem('pcf:resgatou','1')}catch(e){}")
             await pg.goto(f'http://127.0.0.1:{porta}/'); await pg.add_style_tag(content=SEM_MOV); await pg.wait_for_timeout(1200)
             if acao == 'trilha': await pg.click('#hero .hrb'); await pg.wait_for_timeout(500)
             if acao == 'planos': await pg.evaluate("document.querySelector('[data-plano=\"anual\"]').click()"); await pg.wait_for_timeout(500)
