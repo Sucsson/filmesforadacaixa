@@ -1433,6 +1433,10 @@ dialog.md.chatd{overscroll-behavior:contain}
 
 /* enquanto o app.js não confirma o login salvo: esconde "Entrar" e o herói de visitante */
 body.pre #entrar,body.pre #hero{visibility:hidden}
+/* 10/12/2026 (Ciclo 2): origem de cada filme na aba "descobertas" */
+/* com a 4ª pílula (descobertas), a faixa rola para o lado no celular em vez de ocupar 2 linhas */
+@media(max-width:600px){body .sstats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}body .sstats::-webkit-scrollbar{display:none}body .sstats .sst{flex:0 0 auto;padding:0 10px;gap:4px;font-size:12.5px}body .sstats{gap:5px}}
+.dorig{margin:2px 0 4px;font-size:12.5px;font-weight:600;color:light-dark(#8a5a00,#ffd76a)}
 
 /* ===== Ciclo 2 (10/12/2026): primeiros passos do assinante + topo mais enxuto ===== */
 .pp{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:rgba(40,6,8,.35);border:1.5px solid #e0a526;color:#fff6e6;max-width:560px}
@@ -1706,5 +1710,5 @@ body.salespage .demo.sp-only{display:block!important;margin:0 0 22px}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261211d"></script>
+<script type="module" src="/app.js?v=20261211f"></script>
 </body></html>
