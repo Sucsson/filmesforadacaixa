@@ -11,7 +11,7 @@ const sec = (id) => { const i = H.indexOf(`id="${id}"`); return H.slice(i, H.ind
 const como = sec('como'), alem = sec('alem'), as = sec('assinatura');
 ok(/Como funciona/.test(como) && (como.match(/<li>/g) || []).length === 3 && !/data-trilha/.test(como), '"Como funciona" em 3 passos (o botão fica só no topo, depois do ingresso e no fim; 11/12/2026)');
 // 11/12/2026 (André, home enxuta): a seção "além da experiência gratuita" virou 4 cartões curtos junto dos planos
-ok(!/id="alem"/.test(H) && !/id="pilares"/.test(H) && /Assinando, você ganha o catálogo completo, o curador no chat e o seu Perfil Cinematográfico/.test(como), 'o que a assinatura inclui fica no passo 3 (pilares juntados ao Como funciona, 11/12/2026)');
+ok(!/id="alem"/.test(H) && !/id="pilares"/.test(H) && /Com a assinatura, você desbloqueia o catálogo completo, acesso ao curador pelo chat e seu Perfil Cinematográfico/.test(como), 'o que a assinatura inclui fica no passo 3 (pilares juntados ao Como funciona, 11/12/2026)');
 ok(!/class="fa\b|<li class=""><div class="fa/.test(como + alem), 'sem vitrine de filmes na página inicial (D1)');
 ok(/Você nunca mais precisa depender de sorte para encontrar um bom filme\./.test(as), 'promessa comercial como título da assinatura');
 ok(as.includes(`R$ ${brl(PLANOS.anual.valor)}`) && as.includes(`R$ ${brl(PLANOS.mensal.valor)}`) && as.includes('R$ 8,33') && as.includes('35%'), 'preços dos planos iguais ao código (Anual, Mensal, R$ 8,33, 35%)');
