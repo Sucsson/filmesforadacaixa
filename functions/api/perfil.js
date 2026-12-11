@@ -1,6 +1,6 @@
 import { json, getUser, db, canSeeCatalog, isAdmin } from '../_lib.js';
 import { TETO, tetoDoDia } from '../_teto_ia.js';
-import { PERFIL, INSTR, evidencia, limpar, paraTela, anotar, nuance, baseOf, temBase, deveGerar } from '../_perfil.js';
+import { PERFIL, INSTR, evidencia, limpar, paraTela, anotar, nuance, baseOf, temBase, deveGerar, falta } from '../_perfil.js';
 // Etapa 6D: Meu Perfil Cinematográfico (área privada; nunca gasta créditos).
 // Decisão do André (08/12/2026): fica disponível na CONTA GRÁTIS também. Não exigir assinatura aqui (teste em tests/etapa6d-perfil.test.mjs).
 // GET  (?force=1): devolve o perfil; gera/atualiza com a IA quando há histórico novo (processamento interno, sem cobrança).
@@ -46,7 +46,7 @@ export const onRequestGet = async ({ request, env }) => {
   if (!user) return json({ error: 'login' }, 401);
   let row; try { row = await getRow(env, user.email); } catch (e) { return json({ ready: false }); }
   const ev = await loadEv(env, user), base = baseOf(ev);
-  if (!temBase(base)) return out(row, { pouco: true });
+  if (!temBase(base)) return out(row, { pouco: true, falta: falta(base) });
   const force = new URL(request.url).searchParams.get('force') === '1';
   // 08/12/2026: conta grátis gera no máximo 1 vez por dia e pausa quando o site passa do teto diário de gasto com IA
   const gratis = !isAdmin(user, env) && !(await canSeeCatalog(user, env).catch(() => false));
