@@ -22,8 +22,7 @@ ok(/const DIA1 = 5, DIA1_H = 24;/.test(A) && /\$\{dia1HTML\(\)\}<\/div>`;/.test(
 ok(/Bônus de 1º dia:<\/b> quem assina \(qualquer plano\) até 24 horas depois de fazer a trilha/.test(T), 'Termos explicam o bônus');
 ok(/Bônus de 1º dia: \+\$\{REWARDS\.DIA1\}/.test(fs.readFileSync(ROOT + 'functions/_fdc.js', 'utf8')), 'o chat conhece a regra');
 const AB = await import(ROOT + 'functions/_ab.js');
-const t = AB.testeAtivo();
-ok(t && t.id === 'cta2' && t.inicio === '2026-12-11' && AB.TESTES.filter((x) => x.ativo).length === 1, 'teste A/B "Descobrir meus 3 filmes grátis" ligado (um só)');
+ok(!AB.testeAtivo() && AB.TESTES.find((x) => x.id === 'cta2').inicio === '2026-12-11', 'teste A/B cta2 encerrado: "Descobrir meus 3 filmes grátis" virou o texto do site (11/12/2026)');
 ok(!/\bPix\b/i.test(H.slice(H.indexOf('<section class="vsec assin"'), H.indexOf('</section>', H.indexOf('<section class="vsec assin"')))), 'sem Pix na página de planos (MEI)');
 console.log(f ? `\n${f} falha(s)` : '\nTudo certo.');
 process.exit(f ? 1 : 0);
