@@ -384,7 +384,7 @@ function rate(t, v) {
   pushState(); render();
 }
 function toggleSave(t, row) {
-  if (SV.has(t)) { SV.delete(t); delete SVD[t]; } else { SV.add(t); if (row && !FULL()) SVD[t] = row; track('salvar', 0, t); }
+  if (SV.has(t)) { SV.delete(t); delete SVD[t]; } else { SV.add(t); if (row && !FULL()) SVD[t] = row; track('salvar', 0, t); ppMark('lista'); }
   pushState();
 }
 list.addEventListener('click', (e) => {
@@ -452,7 +452,7 @@ function showQuota() {
     if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`
       + (ME.migrar ? '<button type="button" class="qmig" id="qMig"><span class="qmsh" aria-hidden="true"></span><span class="qmi" aria-hidden="true">🔄</span><span class="qmt"><b>Renove sua assinatura</b><small>Sem cobrança agora · leva 1 minuto</small></span><span class="qmg">🎁 +10 créditos<small>no plano Anual</small></span><span class="qma" aria-hidden="true">›</span></button>' : '');
     if (ME.migrar && $('qMig')) $('qMig').onclick = () => openApoio(false, ME.migrar);
-    return; }
+    try { ppDraw(); } catch (e) {} return; }
   rollB.disabled = false;
   if (!SESSION) { quotaEl.hidden = true; quotaEl.innerHTML = ''; return; } // visitante: só a chamada da trilha
   const P = PK(), used = Math.min(3, P.used || 0), left = P.left || 0, extra = extraPicks();
@@ -476,12 +476,51 @@ quotaEl.addEventListener('click', (e) => {
   if (e.target.closest('[data-chat]')) openChat();
   if (e.target.closest('[data-ticket]')) openTrilha();
 });
+// ---------- Ciclo 2 (10/12/2026): primeiros passos do assinante ----------
+// Um passo de cada vez, sem tudo de uma vez: sortear, ver o Perfil Cinematográfico, falar com o curador e salvar um filme.
+// Depois dos 4, um último convite (Comunidade e créditos) e o quadro some. "Ocultar" fecha para sempre neste aparelho.
+// Detecta o que já foi feito: conversa com o curador (histórico do chat) e lista (sincronizada) valem em qualquer aparelho.
+const PP_KEY = () => 'pcf:pp:' + (SESSION && SESSION.user ? SESSION.user.id : '');
+const ppGet = () => LS.get(PP_KEY(), {}) || {};
+const ppMark = (k) => { if (!FULL() || ME.admin || !SESSION) return; const p = ppGet(); if (p[k]) return; p[k] = Date.now(); LS.set(PP_KEY(), p); track('boasvindas', { sorteio: 1, perfil: 2, curador: 3, lista: 4 }[k] || 0); ppDraw(); };
+const PP_STEPS = [
+  ['sorteio', '🎲', 'Sorteie seu primeiro filme do acervo', 'Sortear agora', 'data-pp-roll'],
+  ['perfil', '🎞️', 'Conheça o seu Perfil Cinematográfico', 'Ver meu perfil', 'data-perfil'],
+  ['curador', '💬', 'Faça a primeira pergunta ao curador', 'Perguntar', 'data-pp-chat'],
+  ['lista', '⭐', 'Salve um filme na sua lista', 'Ver o catálogo', 'data-pp-cat'],
+];
+function ppDone() {
+  const p = ppGet(), d = {};
+  for (const [k] of PP_STEPS) d[k] = !!p[k];
+  if (CHM.some((m) => m.role === 'user')) d.curador = true;
+  if (SV.size) d.lista = true;
+  return d;
+}
+function ppDraw() {
+  let el = $('pp'); if (!el) { el = document.createElement('div'); el.id = 'pp'; el.className = 'pp'; pickEl.after(el); } // depois do filme sorteado, para o sorteio aparecer logo abaixo do botão
+  const p = ppGet();
+  if (!FULL() || ME.admin || !SESSION || p.fim) { el.hidden = true; el.innerHTML = ''; return; }
+  const d = ppDone(), n = PP_STEPS.filter(([k]) => d[k]).length;
+  if (!p.visto) { p.visto = Date.now(); LS.set(PP_KEY(), p); track('boasvindas', 0); }
+  const prox = PP_STEPS.find(([k]) => !d[k]);
+  el.hidden = false;
+  el.innerHTML = `<div class="pph"><b>${n < 4 ? 'Primeiros passos no Acervo Completo' : 'Tudo pronto! 🎉'}</b><span class="ppn">${n} de 4</span><button type="button" class="ppx" data-pp-fim aria-label="Ocultar os primeiros passos">Ocultar</button></div>`
+    + `<ol class="ppl">${PP_STEPS.map(([k, i, t, b, a]) => `<li class="${d[k] ? 'ok' : prox && prox[0] === k ? 'cur' : ''}"><span class="ppi" aria-hidden="true">${d[k] ? '✓' : i}</span><span class="ppt">${esc(t)}</span>${!d[k] && prox && prox[0] === k ? `<button type="button" class="ppb" ${a}>${esc(b)}</button>` : ''}</li>`).join('')}</ol>`
+    + (n === 4 ? '<p class="ppf">Próximos passos: escreva uma resenha na <a href="#comunidade">Comunidade</a> e veja <button type="button" class="lnk" data-wallet>como ganhar créditos</button> para conversar mais com o curador.</p>' : '');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pp-fim],[data-pp-roll],[data-pp-chat],[data-pp-cat]'); if (!b) return;
+  if (b.hasAttribute('data-pp-fim')) { const p = ppGet(); p.fim = Date.now(); LS.set(PP_KEY(), p); ppDraw(); return; }
+  if (b.hasAttribute('data-pp-roll')) { roll(); return; }
+  if (b.hasAttribute('data-pp-chat')) { openChat().then(() => { if (!chIn.value) chIn.value = 'Quero um filme para hoje: '; chIn.focus({ preventScroll: true }); }); return; }
+  if (b.hasAttribute('data-pp-cat')) { const bar = $('bar'); if (bar) bar.scrollIntoView({ behavior: 'smooth' }); }
+});
 async function roll() {
   if (SESSION && !SESSION.access_token) await READY; // ainda confirmando o login salvo
   if (!FULL() && !SESSION) { openTrilha(); return; }
   rollB.disabled = true; track('sorteio', FULL() ? 1 : 0);
   try {
-    if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); PICK = pool[Math.floor(Math.random() * pool.length)]; PICKG = null; LS.set('fdc:pickg', null); if (PICK) track('sorteado', 0, PICK[0]); }
+    if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); PICK = pool[Math.floor(Math.random() * pool.length)]; PICKG = null; LS.set('fdc:pickg', null); if (PICK) { track('sorteado', 0, PICK[0]); ppMark('sorteio'); } }
     else { const j = await fetch('/api/roll').then((r) => r.json()); if (!j.prev) throw new Error('prev'); PREV = j.prev; }
     rollB.classList.remove('spin'); void rollB.offsetWidth; rollB.classList.add('spin');
     showPick();
@@ -1181,7 +1220,7 @@ $('chForm').addEventListener('submit', async (e) => {
   if (!(CH.chat > 0) && !(FREECHAT() && convFilm())) { chDraw(); return; }
   if (chFresh()) chDrawLog();
   const conv = CONV;
-  CHM.push({ role: 'user', content: t, conv, at: new Date().toISOString() }); chIn.value = ''; $('chSug').hidden = true; chLog.querySelectorAll('.chnext').forEach((x) => x.remove()); chSay('u', esc(t));
+  CHM.push({ role: 'user', content: t, conv, at: new Date().toISOString() }); ppMark('curador'); chIn.value = ''; $('chSug').hidden = true; chLog.querySelectorAll('.chnext').forEach((x) => x.remove()); chSay('u', esc(t));
   const wait = chSay('a', 'O curador está pensando…', 'w'); $('chSend').disabled = true; $('chMsg').textContent = '';
   try {
     const hist = CHM.filter((m) => m.conv === conv); // só a conversa atual (Nova indicação ou 3 h parado começam outra)
@@ -1328,7 +1367,7 @@ async function pfLoad(force = false) {
 async function openPerfil() {
   if (!SESSION) { askLogin(); return; }
   if (SESSION && !SESSION.access_token) await READY;
-  PFEDIT = null; $('pfBody').innerHTML = '<p class="msg">Montando o seu perfil… (pode levar alguns segundos)</p>'; openD(dPerf);
+  PFEDIT = null; $('pfBody').innerHTML = '<p class="msg">Montando o seu perfil… (pode levar alguns segundos)</p>'; openD(dPerf); ppMark('perfil');
   await pfLoad(); pfDraw();
 }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-perfil]')) { e.preventDefault(); openPerfil(); } });

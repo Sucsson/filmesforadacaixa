@@ -22,6 +22,7 @@ export const KINDS = {
   sorteado: 0,        // assinante: filme que saiu no sorteio (ref = título)
   avaliar: 2,         // 1 = 👍 · 2 = 👎 (ref = título)
   salvar: 0,          // salvou na lista (ref = título)
+  boasvindas: 4,      // 10/12/2026 (Ciclo 2): primeiros passos do assinante: 0 = viu o quadro · 1 sorteou · 2 abriu o Perfil · 3 falou com o curador · 4 salvou
   trilha_aval: 2,     // 10/12/2026: avaliou a indicação da trilha: 1 = combina · 2 = não combina (ref = título)
 };
 // Gravados só pelo servidor (o navegador não consegue mandar).
