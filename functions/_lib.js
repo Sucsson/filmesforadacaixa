@@ -278,7 +278,8 @@ export async function chatStatus(env, user) {
 }
 
 // ---------- as 3 indicações grátis (contagem central, veja supabase/etapa1.sql) ----------
-// 1 pela trilha de 7 perguntas + 2 pelo chat. Indicações e créditos do chat comprados antes continuam valendo.
+// 11/12/2026: as 3 saem juntas no fim da trilha (supabase/etapa18.sql); contas antigas seguem com as do chat.
+// Indicações e créditos do chat comprados antes continuam valendo.
 export const FREE_PICKS = 3;
 const NO_PICKS = { used: 0, left: 0, trilha_done: false, trilha_title: null, trilha_left: 0, chat_left: 0, paid: 0, chat_credits: 0, ready: false };
 export async function pickStatus(env, email) {

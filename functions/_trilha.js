@@ -60,3 +60,28 @@ export function choose(ans, rnd = Math.random) {
   const top = ranked[Math.floor(rnd() * ranked.length)];
   return { d: CATALOG[top.i], why: top.why };
 }
+
+// 11/12/2026 (André, briefing do funil): as 3 indicações grátis saem juntas no fim da trilha.
+// A 1ª é a mesma escolha de sempre (choose); as outras duas vêm dos mais bem pontuados, sem repetir filme,
+// variando o tipo de premissa e a direção quando der, para mostrar o alcance da curadoria.
+// Restrições declaradas: com "Leve, por favor" ou "Em família", filmes com aviso de conteúdo pesado ficam de fora.
+export function choose3(ans, rnd = Math.random, opts = {}) {
+  const pes = opts.pesado || {}, dir = opts.direcao || (() => '');
+  const evita = ans[2] === 'l' || ans[3] === 'f';
+  const ok = (d) => !(evita && pes[d[0]]);
+  const first = choose(ans, rnd);
+  const out = [first];
+  if (!ok(first.d)) out.length = 0;
+  const ranked = CATALOG.map((d, i) => ({ i, ...score(d, ans) })).filter((x) => x.s > -50 && ok(CATALOG[x.i])).sort((a, b) => b.s - a.s).slice(0, 15);
+  const prem = (d) => (CUR[d[0]] || ['', 'E'])[1][0];
+  for (const pass of [0, 1]) {
+    for (const x of ranked) {
+      if (out.length >= 3) break;
+      const d = CATALOG[x.i];
+      if (out.some((o) => o.d[0] === d[0])) continue;
+      if (pass === 0 && out.some((o) => prem(o.d) === prem(d) || (dir(d[0]) && dir(o.d[0]) === dir(d[0])))) continue;
+      out.push({ d, why: x.why });
+    }
+  }
+  return out.slice(0, 3);
+}
