@@ -322,7 +322,7 @@ export default {
   "O Duplo (The Double, 2013)": {"at":"2026-12-10","br":[{"s":"Apple TV","t":"aluguel","u":"https://www.justwatch.com/br/filme/o-duplo","src":"ChatGPT (importado pelo Painel em 10/12/2026)"}],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "A Mulher das Dunas (1964)": {"at":"2026-12-10","br":[],"ex":{"Estados Unidos":[{"s":"Criterion Channel"},{"s":"Darkroom"},{"s":"Amazon Video"},{"s":"Apple TV Store"}],"Reino Unido":[{"s":"BFI Player"}],"Canadá":[{"s":"Criterion Channel"}],"Espanha":[{"s":"Filmin\\"}]},"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "O Rosto de Outro (1966)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
-  "Air Doll (2009)": {"br":[],"nota":"YouTube Movies a conferir à mão (indicado por Copilot)"},
+  "Air Doll (2009)": {"at":"2026-12-10","br":[],"ex":{"Fora do Brasil":[{"s":"plataforma não informada","src":"Conferido pelo dono no Painel (10/12/2026)"}]},"nota":"YouTube Movies a conferir à mão (indicado por Copilot)"},
   "Fish Story (2009)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Summer Time Machine Blues (2005)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
   "Key of Life (2012)": {"at":"2026-12-10","br":[],"nota":"Gemini não encontrou no Brasil (lista de 06/12/2026)"},
