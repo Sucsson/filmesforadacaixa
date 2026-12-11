@@ -628,6 +628,7 @@ const shImg = (svg) => new Promise((ok) => { const im = new Image(); im.onload =
 const shMix = (a, b, t) => { const h = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b); return 'rgb(' + A.map((v, i) => Math.round(v * t + B[i] * (1 - t))).join(',') + ')'; };
 function shRound(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
 // 11/12/2026: a imagem reproduz o card do filme sorteado (tema escuro), sem os botões, centralizado num fundo para stories.
+let SH_LAST = null;
 async function shImage(d) {
   const W = 1080, H = 1920, S = 2.55, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
   const CARD = '#221915', INK = '#f3e6cc', SOFT = '#b9a68f', SERIF = 'Fraunces,Georgia,serif', COND = '"Barlow Condensed","Arial Narrow",sans-serif';
@@ -643,7 +644,8 @@ async function shImage(d) {
   const gr = +d[22] || 0, hasG = gr >= 1 && gr <= 10;
   const FA = 110 * S, LH = 30 * S;
   const CH = FA + 14 * S + 16 * S + 6 * S + tl.length * LH + (orig ? 20 * S : 0) + (sl.length ? 10 * S + sl.length * 21.75 * S + 6 * S : 0) + (hasG ? 4 * S + 38 * S + 10 * S : 0) + ml.length * 19.5 * S + 18 * S;
-  const FOOT = 230, Y = Math.max(60, (H - FOOT - CH) / 2);
+  const FOOT = 180, Y = Math.max(60, (H - FOOT - CH) / 2 - 40); // 11/12/2026 (André): card e assinatura juntos, centralizados, longe da barra de resposta do Instagram
+  SH_LAST = { X, Y, CW, CH }; // posição do card (usada por scripts/og-imagens.py para a prévia do link)
   // fundo
   const bg = c.createRadialGradient(W / 2, Y + CH / 2, 100, W / 2, Y + CH / 2, 1300); bg.addColorStop(0, '#2a1d18'); bg.addColorStop(1, '#120b09'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
   // card
@@ -668,7 +670,7 @@ async function shImage(d) {
   tl.forEach((l) => { y += LH; const m = d[4] ? l.lastIndexOf(` (${d[4]})`) : -1;
     if (m >= 0 && m + (` (${d[4]})`).length === l.length) { c.font = `600 ${26 * S}px ${SERIF}`; c.fillStyle = INK; const a = l.slice(0, m); c.fillText(a, X + P, y); const w = c.measureText(a + ' ').width; c.font = `500 ${26 * S}px ${SERIF}`; c.globalAlpha = 0.75; c.fillText(`(${d[4]})`, X + P + w, y); c.globalAlpha = 1; }
     else { c.font = `600 ${26 * S}px ${SERIF}`; c.fillStyle = INK; c.fillText(l, X + P, y); } });
-  if (orig) { y += 20 * S; c.font = `italic 500 ${14.5 * S}px Inter,sans-serif`; c.fillStyle = SOFT; c.fillText(orig, X + P, y); }
+  if (orig) { y += 20 * S; c.font = `italic 500 ${14.5 * S}px Inter,sans-serif`; c.fillStyle = SOFT; let o = orig; while (o.length > 4 && c.measureText(o).width > TW) o = o.slice(0, -2).trimEnd() + '…'; c.fillText(o, X + P, y); } // título original longo termina em reticências
   y += 6 * S;
   if (sl.length) { y += 10 * S; c.font = `400 ${15 * S}px Inter,sans-serif`; c.fillStyle = INK; sl.forEach((l) => { y += 21.75 * S; c.fillText(l, X + P, y - 5 * S); }); y += 6 * S; }
   if (hasG) { y += 4 * S; const gx = X + P, gh = 38 * S; c.font = `700 ${22 * S}px ${COND}`; const gw = 40 * S + c.measureText(String(gr)).width + 26 * S + 9 * 9 * S + 7 * S + 12 * S;
@@ -681,24 +683,52 @@ async function shImage(d) {
     y += gh + 10 * S; }
   c.font = `400 ${13 * S}px Inter,sans-serif`; c.fillStyle = SOFT; ml.forEach((l) => { y += 19.5 * S; c.fillText(l, X + P, y - 4 * S); });
   // assinatura do site
-  c.textAlign = 'center'; c.fillStyle = INK; c.font = `italic 800 76px ${COND}`; c.fillText('PIPOCA COM FEIJÃO', W / 2, H - 150);
-  c.font = '400 34px Inter,sans-serif'; c.fillStyle = SOFT; c.fillText('Critério na curadoria e caos na combinação', W / 2, H - 95);
-  c.font = '700 34px Inter,sans-serif'; c.fillStyle = '#f1c27d'; c.fillText('pipocacomfeijao.com.br', W / 2, H - 45); c.textAlign = 'left';
+  // 11/12/2026 (André): a assinatura fica logo abaixo do card (antes, colada no pé da tela)
+  // sem o título da marca nem a frase (o card já diz "Uma indicação do Pipoca com Feijão"; pedido do André)
+  const FY = Y + CH - 40;
+  c.textAlign = 'center';
+  // 11/12/2026 (André): o Instagram em destaque ("Siga @pipocacomfeijao1", em selo dourado); o site vem depois, menor.
+  // selo discreto no estilo das etiquetas do card (Barlow Condensed, contorno dourado), sem competir com o card
+  c.font = `700 36px ${COND}`; ls('1.5px'); const sg = 'SIGA @PIPOCACOMFEIJAO1', sw = c.measureText(sg).width + 64, sh = 62, sx = (W - sw) / 2, sy = FY + 88;
+  shRound(c, sx, sy, sw, sh, sh / 2); c.fillStyle = 'rgba(241,194,125,.10)'; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(241,194,125,.75)'; c.stroke();
+  c.fillStyle = '#f1c27d'; c.fillText(sg, W / 2, sy + 43); ls('0px');
+  c.font = '500 28px Inter,sans-serif'; c.fillStyle = SOFT; c.fillText('pipocacomfeijao.com.br', W / 2, sy + sh + 48); c.textAlign = 'left';
   return new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png'));
 }
 function shAviso(btn, msg) {
   const el = document.createElement('p'); el.className = 'shav'; el.setAttribute('role', 'status'); el.textContent = msg;
   document.body.appendChild(el); setTimeout(() => el.remove(), 5000);
 }
+// 11/12/2026 (André): o WhatsApp do iPhone descarta o texto (e o link) quando recebe uma imagem junto. Agora o link
+// leva à página do filme (/f/<código>, com prévia própria) e, no celular, a pessoa escolhe: enviar o link ou a imagem.
+async function shFilmLink(t) {
+  try { const j = await api('/api/carteira?so=ref&t=' + encodeURIComponent(t)).then((r) => r.json()); if (j && j.ref) { REFI = j.ref; SHREF = j.ref.link; } if (j && j.filme) return j.filme; } catch (e) {}
+  return shLink();
+}
+function shEscolha(d, link, text, file, btn) {
+  let dlg = $('dShare');
+  if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'dShare'; dlg.className = 'md shd'; dlg.setAttribute('aria-label', 'Compartilhar filme'); document.body.appendChild(dlg); }
+  dlg.innerHTML = `<button type="button" class="mdx" data-close aria-label="Fechar">×</button><p class="trk">Compartilhar</p><h3 class="trq">${esc(base(d[0]))}</h3>`
+    + '<button type="button" class="shop" data-sh="link"><b>🔗 Enviar o link</b><small>WhatsApp e mensagens: abre a página do filme</small></button>'
+    + (file ? '<button type="button" class="shop" data-sh="img"><b>🖼️ Enviar a imagem</b><small>Stories e redes sociais</small></button>' : '');
+  dlg.onclick = async (e) => {
+    const b = e.target.closest('[data-sh],[data-close]'); if (!b) return;
+    dlg.close(); if (b.hasAttribute('data-close')) return;
+    const ind = REFI ? `Seu link de indicação foi junto. Se um amigo assinar por ele, você ganha +${REFI.reward} créditos.` : '';
+    if (b.dataset.sh === 'link') { try { await navigator.share({ title: `${base(d[0])} · Pipoca com Feijão`, text: `${base(d[0])}${d[4] ? ` (${d[4]})` : ''}: uma indicação do Pipoca com Feijão.`, url: link }); track('compartilhar', 2, d[0]); if (ind) shAviso(btn, ind); } catch (er) {} return; }
+    try { await navigator.share({ files: [file], text }); track('compartilhar', 0, d[0]); } catch (er) {}
+  };
+  openD(dlg);
+}
 async function shareFilm(t, btn) {
   const d = D.find((x) => x[0] === t); if (!d || !FULL()) return;
   const old = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
   try {
-    const [blob, link] = await Promise.all([shImage(d), shLink()]);
-    const text = `${base(d[0])}${d[4] ? ` (${d[4]})` : ''}: uma indicação do Pipoca com Feijão. Descubra filmes que fogem do óbvio: ${link}`;
+    const [blob, link] = await Promise.all([shImage(d), shFilmLink(d[0])]);
+    const text = `${base(d[0])}${d[4] ? ` (${d[4]})` : ''}: uma indicação do Pipoca com Feijão. Veja o filme e descubra os seus: ${link}`;
     const file = blob && new File([blob], 'pipoca-com-feijao.png', { type: 'image/png' });
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], text }); track('compartilhar', 0, d[0]); if (REFI) shAviso(btn, `Seu link de indicação foi junto. Se um amigo assinar por ele, você ganha +${REFI.reward} créditos.`); } catch (e) {}
+    if (navigator.share) {
+      shEscolha(d, link, text, file && navigator.canShare && navigator.canShare({ files: [file] }) ? file : null, btn);
     } else if (blob) {
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pipoca-com-feijao.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       try { await navigator.clipboard.writeText(text); } catch (e) {}
@@ -1927,6 +1957,7 @@ let TR = { i: 0, ph: 'q', a: [] };
 const trLabel = (i) => { const o = TQ[i].o.find((x) => x[0] === TR.a[i]); return o ? o[2] : ''; };
 function trProgress() {
   const done = TR.ph === 'q' ? TR.i : TR.i + 1, all = ['mail', 'previa', 'sent', 'load', 'open', 'ticket', 'err'].includes(TR.ph);
+  if (TR.ph === 'amigo') { $('trProg').innerHTML = ''; $('trBack').classList.add('off'); return; } // filme compartilhado: a trilha ainda não começou
   $('trProg').innerHTML = TQ.map((_, i) => `<i class="${all || i < done ? 'on' : i === TR.i ? 'cur' : ''}"></i>`).join('');
   const back = (['q', 'b'].includes(TR.ph) && (TR.i > 0 || TR.ph === 'b')) || TR.ph === 'mail';
   $('trBack').classList.toggle('off', !back); $('trBack').tabIndex = back ? 0 : -1;
@@ -1945,6 +1976,10 @@ function trDraw() {
   } else if (TR.ph === 'mail') {
     h = `<p class="trk">Seu gosto vai além do que você já conhece 🎟️</p><h3 class="trq">Crie sua conta grátis para receber suas 3 indicações</h3>${trResumo()}<p class="trbr">As indicações não saem de listas de populares: a curadoria escolhe no acervo a partir das suas respostas e explica por que cada filme combina com você. Sem senha: enviamos um link de acesso para o seu e-mail.</p>`
       + trMailForm('Criar conta e receber meus filmes');
+  } else if (TR.ph === 'amigo') {
+    h = `<p class="trk">Te mandaram uma indicação 🎟️</p><h3 class="trq">Um filme que foge do óbvio</h3>${ticketHTML(TR.film, [], false, 'amigo')}`
+      + (FULL() ? '<div class="trnext">Ele está no acervo completo: procure pelo nome no catálogo.<button type="button" class="ok" data-close-tr>Explorar o acervo</button></div>'
+        : '<div class="trmore"><p class="trk">E o seu próximo filme?</p><h3 class="trq">Responda 7 perguntas e receba 3 indicações grátis</h3><p class="trbr">Cerca de 1 minuto. A primeira aparece na hora, sem cadastro.</p><button type="button" class="trgo gold" data-trstart>Descobrir os meus filmes</button></div>');
   } else if (TR.ph === 'previa') {
     h = `<p class="trk">Sua 1ª indicação grátis 🎟️</p><h3 class="trq">Escolhemos este filme pelas suas respostas</h3>${ticketHTML(TR.film, TR.why, false, 'previa', 1)}`
       + `<div class="trmore"><p class="trk">Mais 2 filmes esperando por você</p><h3 class="trq">Crie sua conta grátis para receber as outras duas indicações</h3><p class="trbr">Sem senha: enviamos um link de acesso para o seu e-mail. Este filme fica guardado na sua conta.</p>${trMailForm('Receber meus outros 2 filmes')}</div>`;
@@ -1974,12 +2009,17 @@ const DEMO = { f: {"t": "O Anjo Exterminador (1962)", "o": "El ángel exterminad
 function ticketHTML(f, why, full, demo, k) {
   const d = [f.t, '', 0, '', f.y], n = String(hsh(f.t) % 900000 + 100000);
   const m = [f.c, f.g, f.m ? durTxt([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, f.m]) : '', f.r != null ? 'IMDb ' + Number(f.r).toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
-  const pre = demo === 'previa'; if (pre) demo = false;
-  const kk = pre ? 'Indicação grátis 1 de 3' : demo ? 'Exemplo de ingresso' : k ? (full ? `Indicação ${k}` : `Indicação grátis ${k} de 3`) : full ? 'Sua indicação' : 'Sua 1ª indicação grátis';
+  const amigo = demo === 'amigo', pre = demo === 'previa' || amigo; if (pre) demo = false;
+  const kk = amigo ? 'Uma indicação do Pipoca com Feijão' : pre ? 'Indicação grátis 1 de 3' : demo ? 'Exemplo de ingresso' : k ? (full ? `Indicação ${k}` : `Indicação grátis ${k} de 3`) : full ? 'Sua indicação' : 'Sua 1ª indicação grátis';
   return `<div class="tkc pop-in"${k ? ` style="animation-delay:${(k - 1) * 0.12}s"` : ''}><div class="tkm">${filmArt(f.t, f.p, f.y, f.l, false, false)}<p class="tkk">${kk}</p><h4>${esc(base(f.t))}${f.y ? ` <small>(${f.y})</small>` : ''}</h4><p class="m">${esc(m)}</p>${f.di ? `<p class="m tkdi">Direção: ${esc(f.di)}</p>` : ''}${(() => { const gd = []; gd[22] = f.fe; return grauHTML(gd); })()}`
     + (why && why.length ? `<div class="why">${why.map((w) => `<span>✓ ${esc(w)}</span>`).join('')}</div>` : '')
     + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.cu ? `<div class="tkcu"><b>Por que indicamos</b><p>${esc(f.cu)}</p></div>` : ''}${f.b ? bastHTML(f.t, f.b) : ''}${demo || pre ? '' : `<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${tkfbHTML(f.t)}`}</div>`
-    + `<div class="tks" aria-hidden="true"><small>🍿🫘</small><b>${full ? 'Admit one' : `Indicação ${k || 1} de 3`}</b><small>Nº ${n}</small></div></div>`;
+    + `<div class="tks" aria-hidden="true"><small>🍿🫘</small><b>${full || amigo ? 'Admit one' : `Indicação ${k || 1} de 3`}</b><small>Nº ${n}</small></div></div>`;
+}
+// 11/12/2026: página /f/<código> (filme compartilhado por um assinante): abre o card com o convite para a trilha.
+if (window.__FILME && window.__FILME.t) {
+  setTimeout(() => { try { TR = { i: 0, ph: 'amigo', a: [], film: window.__FILME }; openD(dTrilha); trDraw(); track('filme_link', 0, window.__FILME.t); } catch (e) {} }, 0);
+  try { history.replaceState(null, '', '/' + location.search + location.hash); } catch (e) {}
 }
 document.querySelectorAll('[data-demo]').forEach((el) => { try { el.innerHTML = ticketHTML(DEMO.f, DEMO.why, false, true); } catch (e) {} });
 // 11/12/2026 (briefing do funil): resumo das respostas e preparação ligada ao pedido real ao servidor (sem barra falsa).
@@ -2072,6 +2112,7 @@ trBody.addEventListener('click', (e) => {
     return;
   }
   if (b.hasAttribute('data-retry')) { trSubmit(); return; }
+  if (b.hasAttribute('data-trstart')) { TR = { i: 0, ph: 'q', a: [] }; trDraw(); track('trilha_inicio'); return; }
   if (b.hasAttribute('data-close-tr')) { dTrilha.close(); return; }
   if (b.hasAttribute('data-tr-chat')) { dTrilha.close(); CONV = newConv(); openChat(); return; }
   if (b.dataset.tkfb && TR.film) { const t = b.closest('.tkfb').dataset.t, v = b.dataset.tkfb === '1' ? 'bom' : 'ruim'; if (MK[t] !== v) { rate(t, v); track('trilha_aval', v === 'bom' ? 1 : 2, t); } const box = b.closest('.tkfb'); if (box) box.outerHTML = tkfbHTML(t); return; }

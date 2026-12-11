@@ -26,7 +26,8 @@ export const KINDS = {
   boasvindas: 4,      // 10/12/2026 (Ciclo 2): primeiros passos do assinante: 0 = viu o quadro · 1 sorteou · 2 abriu o Perfil · 3 falou com o curador · 4 salvou
   trilha_aval: 2,     // 10/12/2026: avaliou a indicação da trilha: 1 = combina · 2 = não combina (ref = título)
   uso: 0,            // 11/12/2026 (Ciclo 3): assinante usou um recurso (sorteio, salvar, avaliar, onde assistir, bastidores, chat, compartilhar). Guarda o e-mail, para o funil saber o 1º uso depois de assinar
-  compartilhar: 1,    // 11/12/2026 (Ciclo 3): assinante compartilhou o card de um filme: 0 = pelo celular · 1 = baixou a imagem (ref = título)
+  compartilhar: 2,    // 11/12/2026 (Ciclo 3): assinante compartilhou o card de um filme: 0 = imagem pelo celular · 1 = baixou a imagem · 2 = mandou o link da página do filme (ref = título)
+  filme_link: 0,      // 11/12/2026: alguém abriu a página de um filme compartilhado (/f/…; ref = título)
 };
 // Gravados só pelo servidor (o navegador não consegue mandar).
 export const SERVER_KINDS = {
@@ -37,7 +38,7 @@ export const SERVER_KINDS = {
 export const EMAIL_KINDS = ['ativo', 'uso', 'assinar'];
 export const LOGIN_KINDS = ['ativo', 'uso'];
 // Eventos que precisam de um objeto (ref).
-export const REF_KINDS = ['bastidores', 'onde', 'busca', 'filtro', 'sorteado', 'avaliar', 'salvar', 'trilha_aval', 'compartilhar'];
+export const REF_KINDS = ['bastidores', 'onde', 'busca', 'filtro', 'sorteado', 'avaliar', 'salvar', 'trilha_aval', 'compartilhar', 'filme_link'];
 export const DEVICES = ['celular', 'tablet', 'computador'];
 // Tipo de aparelho pelo navegador (sem guardar o navegador em si).
 export const deviceOf = (ua = '') => /iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua) ? 'tablet'

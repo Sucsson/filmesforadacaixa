@@ -9,11 +9,11 @@ ok(/data-share="\$\{esc\(d\[0\]\)\}">📤 Compartilhar/.test(A), 'botão também
 ok(/if \(!d \|\| !FULL\(\)\) return;/.test(A), 'compartilhar recusa conta sem assinatura');
 const sh = A.slice(A.indexOf('async function shImage'), A.indexOf('function shAviso'));
 ok(!/<img|poster|tmdb|image\.tmdb/i.test(sh), 'imagem sem cartaz real do filme');
-ok(/'Critério na curadoria e caos na combinação'/.test(sh) && /pipocacomfeijao\.com\.br/.test(sh), 'imagem leva a assinatura e o endereço');
+ok(/SIGA @PIPOCACOMFEIJAO1/.test(sh) && /pipocacomfeijao\.com\.br/.test(sh) && !/'Critério na curadoria e caos na combinação'/.test(sh), 'imagem leva o Instagram e o endereço, sem a frase (11/12, André)');
 ok(/api\('\/api\/carteira\?so=ref'\)/.test(A), 'texto usa o link de indicação');
 ok(!/[Mm]odo (Pipoca|Feijão)/.test(sh), 'sem modo Pipoca/Feijão');
 const { KINDS, REF_KINDS } = await import(ROOT + 'functions/_metricas.js');
-ok(KINDS.compartilhar === 1 && REF_KINDS.includes('compartilhar'), 'métrica compartilhar registrada');
+ok(KINDS.compartilhar === 2 && REF_KINDS.includes('compartilhar'), 'métrica compartilhar registrada');
 // carteira ?so=ref
 const C = fs.readFileSync(ROOT + 'functions/api/carteira.js', 'utf8');
 const so = C.slice(C.indexOf("get('so') === 'ref'"), C.indexOf('  try {\n    if (sub && !isAdmin'));

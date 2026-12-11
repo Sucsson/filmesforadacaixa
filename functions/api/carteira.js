@@ -1,5 +1,6 @@
 import { json, getUser, db, isAdmin, canSeeCatalog } from '../_lib.js';
 import { desafioAtivo } from '../_desafio.js';
+import { codigoFilme } from '../_filme_link.js';
 import { REWARDS, PUBLIC_RULES, DESAFIO_RULES, checkRewards, refCode, bindReferral, wallet, maskEmail, PACOTES, vendaAtiva, meioCreditos } from '../_creditos.js';
 // Carteira de créditos (Etapa 3B). Só mostra dados da própria pessoa.
 // GET: saldo, ganhos, consumidos, histórico, avisos novos (marcados como vistos), link e amigos indicados.
@@ -13,12 +14,14 @@ export const onRequestGet = async ({ request, env }) => {
   // 11/12/2026 (Ciclo 3): ?so=ref devolve só o link de indicação, a recompensa e quantos amigos já assinaram (usado no "Compartilhar" e no Perfil), sem marcar avisos nem checar recompensas.
   if (new URL(request.url).searchParams.get('so') === 'ref') {
     if (!sub) return json({ ref: null });
+    // 11/12/2026: &t=<título> devolve também o link da página do filme compartilhado (/f/<código>?ref=<indicação>).
+    const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
+    const t = new URL(request.url).searchParams.get('t'), cod = t ? await codigoFilme(env, t) : null;
     try {
-      const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
       const code = await refCode(env, user.email);
       const fr = (await db(env, `referrals?referrer_email=eq.${E(user.email)}&status=eq.recompensada&select=status&limit=200`).catch(() => [])) || [];
-      return json({ ref: { link: `${site}/?ref=${code}`, reward: REWARDS.REFERRAL, amigos: fr.length } });
-    } catch (e) { return json({ ref: null }); }
+      return json({ ref: { link: `${site}/?ref=${code}`, reward: REWARDS.REFERRAL, amigos: fr.length }, ...(cod ? { filme: `${site}/f/${cod}?ref=${code}` } : {}) });
+    } catch (e) { return json({ ref: null, ...(cod ? { filme: `${site}/f/${cod}` } : {}) }); }
   }
   try {
     if (sub && !isAdmin(user, env)) await checkRewards(env, user.email);
