@@ -2,6 +2,7 @@ import CATALOG from '../_catalog.js';
 import CUR from '../_curadoria.js';
 import { json, getUser, db, canSeeCatalog, pickStatus, usePick, filmCard } from '../_lib.js';
 import { validAnswers, choose, score } from '../_trilha.js';
+import { grauPublico } from '../_grau.js';
 
 // Trilha de 7 perguntas -> 1ª indicação grátis (ingresso).
 // POST { answers: '7 letras' }: guarda as respostas, escolhe o filme e registra a indicação (uma única vez por pessoa).
@@ -13,7 +14,8 @@ async function savedAnswers(env, email) {
   const rows = await db(env, `trail_answers?email=eq.${encodeURIComponent(email)}&select=answers`).catch(() => null);
   return rows && rows[0] ? validAnswers(rows[0].answers) : null;
 }
-const ticket = (d, why, picks, extra = {}) => json({ film: filmCard(d, cur(d[0])), why, picks, ...extra });
+// 10/12/2026 (André): o ingresso mostra também o selo do Grau de Feijão publicado (fe; 0 = ainda sem revisão, não aparece).
+const ticket = (d, why, picks, extra = {}) => json({ film: { ...filmCard(d, cur(d[0])), fe: grauPublico(d[0]) }, why, picks, ...extra });
 
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
