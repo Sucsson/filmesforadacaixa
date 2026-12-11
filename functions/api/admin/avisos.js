@@ -7,11 +7,12 @@ import { vodReport } from '../../_vod.js';
 import { PREFIXO_CHARS } from '../chat.js';
 import { montarAvisos, custoMedio, sqlStatus } from '../../_avisos.js';
 import { checarSaldoIA, lerCredito, salvarCredito } from '../../_saldo_ia.js';
+import { rodarRecuperacao } from '../../_recupera.js';
 // Painel > 🔔 Avisos: o que precisa da ação do dono e as novidades desde a última visita.
 // GET ?since=ISO (última visita, guardada no navegador do dono) &put=US$ colocados na Anthropic (campo de Chat com IA).
 // Cada consulta falha sozinha: se uma tabela não existe, vira aviso de "rode o SQL", nunca derruba a lista.
 const enc = encodeURIComponent;
-export const onRequestGet = async ({ request, env }) => {
+export const onRequestGet = async ({ request, env, waitUntil }) => {
   if (!isAdmin(await getUser(request, env), env)) return json({ error: 'proibido' }, 403);
   const u = new URL(request.url), now = Date.now();
   const sinceRaw = Date.parse(u.searchParams.get('since') || '');
@@ -38,6 +39,7 @@ export const onRequestGet = async ({ request, env }) => {
   // Saldo da IA: o crédito informado fica no banco (site_config). Primeira vez: usa o valor que estava só no navegador.
   if (Number.isFinite(put) && put > 0 && !(await lerCredito(env).catch(() => null))) await salvarCredito(env, put).catch(() => {});
   const saldo = await checarSaldoIA(env, Number.isFinite(put) && put > 0 ? put : null); // também manda o e-mail de US$ 20 / US$ 5, uma vez por recarga
+  if (typeof waitUntil === 'function') waitUntil(rodarRecuperacao(env).catch(() => {})); // 11/12/2026: e-mails da trilha (no máximo 1 rodada a cada 20 min)
     const E = evs || [], ev = (k, desde) => E.filter((e) => (Array.isArray(k) ? k.includes(e.kind) : e.kind === k) && e.created_at > desde);
   const notMe = (r) => !isAdminEmail(r.email, env);
   const S = (subs || []).filter(notMe);

@@ -47,5 +47,5 @@ ok(!d.getElementById('pp') || d.getElementById('pp').hidden, 'o dono não vê os
 const H = fs.readFileSync(ROOT + '/public/index.html', 'utf8');
 ok(/body:not\(\.guest\) \.rolls \.sgr\{/.test(H), '"Sugira um filme" vira link discreto no topo do assinante');
 const M = await import(ROOT + '/functions/_metricas.js');
-ok(M.cleanEvent({ k: 'boasvindas', s: 3, sid: 'a'.repeat(20) }) && !M.cleanEvent({ k: 'boasvindas', s: 5, sid: 'a'.repeat(20) }), 'evento boasvindas (0 a 4) aceito');
+ok(M.cleanEvent({ k: 'boasvindas', s: 3, sid: 'a'.repeat(20) }) && !M.cleanEvent({ k: 'boasvindas', s: 6, sid: 'a'.repeat(20) }), 'evento boasvindas (0 a 5) aceito');
 console.log(`\n${f ? f + ' falharam' : 'todos ok'}`); process.exit(f ? 1 : 0);

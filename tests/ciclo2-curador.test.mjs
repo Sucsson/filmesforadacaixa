@@ -37,7 +37,7 @@ d.getElementById('chatFab').click(); await sleep(150);
 const intro = d.querySelector('#chLog .chm.intro');
 ok(intro && /Seu curador está pronto/.test(intro.textContent) && /Cada mensagem usa 1 crédito \(você tem 5\)/.test(intro.textContent) && /não gastam/.test(intro.textContent), 'assinante sem conversas: apresentação do curador com o custo e o saldo');
 const qs = [...d.querySelectorAll('#chQs button')].map((b) => b.textContent);
-ok(qs.includes('Um filme parecido com um que eu amei: …') && qs.includes('Quero algo para hoje à noite, a dois'), 'pontos de partida novos');
+ok(qs.includes('Um filme parecido com um que eu amei: …') && qs.includes('Quero algo para hoje à noite, a dois ou em grupo'), 'pontos de partida novos');
 [...d.querySelectorAll('#chQs button')].find((b) => /amei/.test(b.textContent)).click(); await sleep(20);
 ok(d.getElementById('chIn').value === 'Um filme parecido com um que eu amei: ', 'o ponto de partida com "…" só preenche a caixa');
 HIST = [{ role: 'user', content: 'oi', at: '2026-12-01T10:00:00Z' }, { role: 'assistant', content: 'Olá', at: '2026-12-01T10:00:05Z' }];

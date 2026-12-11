@@ -408,6 +408,22 @@ function rate(t, v) {
   if (nx) MK[t] = nx; else delete MK[t];
   if (nx) track('avaliar', nx === 'bom' ? 1 : 2, t);
   pushState(); render();
+  if (nx === 'bom') refNudge(t);
+}
+// 11/12/2026 (Plano de execução do funil, etapa 5): depois de um 👍, convite discreto para indicar o filme a um amigo.
+// Só assinante (é quem tem link de indicação), no máximo 1 vez a cada 3 dias neste aparelho, com o valor real da recompensa.
+const NUDGE_DIAS = 3;
+async function refNudge(t) {
+  if (!FULL() || ME.admin || !SESSION) return;
+  const last = Number(LS.get('pcf:refnudge', 0)) || 0;
+  if (Date.now() - last < NUDGE_DIAS * 864e5 || $('refNudge')) return;
+  const r = await refInfo(); if (!r || !r.link || !r.reward) return;
+  LS.set('pcf:refnudge', Date.now());
+  const el = document.createElement('div'); el.id = 'refNudge'; el.className = 'rnudge'; el.setAttribute('role', 'status');
+  el.innerHTML = `<p><b>Gostou?</b> Indique este achado a um amigo cinéfilo. Se ele assinar pelo seu link, você ganha <b>+${r.reward} créditos</b> no chat.</p><div><button type="button" class="ok" data-share="${esc(t)}">📤 Compartilhar este filme</button><button type="button" class="lnk" data-rnx>Agora não</button></div>`;
+  el.addEventListener('click', (e) => { if (e.target.closest('[data-rnx],[data-share]')) setTimeout(() => el.remove(), 0); });
+  document.body.appendChild(el); track('indique_convite', 0, t);
+  setTimeout(() => el.remove(), 15000);
 }
 function toggleSave(t, row) {
   if (SV.has(t)) { SV.delete(t); delete SVD[t]; } else { SV.add(t); if (row && !FULL()) SVD[t] = row; track('salvar', 0, t); ppMark('lista'); }
@@ -508,34 +524,40 @@ quotaEl.addEventListener('click', (e) => {
 // Detecta o que já foi feito: conversa com o curador (histórico do chat) e lista (sincronizada) valem em qualquer aparelho.
 const PP_KEY = () => 'pcf:pp:' + (SESSION && SESSION.user ? SESSION.user.id : '');
 const ppGet = () => LS.get(PP_KEY(), {}) || {};
-const ppMark = (k) => { if (!FULL() || ME.admin || !SESSION) return; const p = ppGet(); if (p[k]) return; p[k] = Date.now(); LS.set(PP_KEY(), p); track('boasvindas', { sorteio: 1, perfil: 2, curador: 3, lista: 4 }[k] || 0); ppDraw(); };
+const ppMark = (k) => { if (!FULL() || ME.admin || !SESSION) return; const p = ppGet(); if (p[k]) return; p[k] = Date.now(); LS.set(PP_KEY(), p); track('boasvindas', { sorteio: 1, perfil: 2, curador: 3, lista: 4, nome: 5 }[k] || 0); ppDraw(); };
 const PP_STEPS = [
   ['sorteio', '🎲', 'Sorteie seu primeiro filme do acervo', 'Sortear agora', 'data-pp-roll'],
   ['perfil', '🎞️', 'Conheça o seu Perfil Cinematográfico', 'Ver meu perfil', 'data-perfil'],
   ['curador', '💬', 'Faça a primeira pergunta ao curador', 'Perguntar', 'data-pp-chat'],
   ['lista', '⭐', 'Salve um filme na sua lista', 'Ver o catálogo', 'data-pp-cat'],
+  // 11/12/2026 (Plano de execução do funil, etapa 5): nome de usuário para a Comunidade
+  ['nome', '✍️', 'Escolha seu nome de usuário para a Comunidade', 'Escolher nome', 'data-pp-nome'],
 ];
+// O passo do nome só aparece para quem ainda não tem nome (ou escolheu pelo quadro).
+const ppSteps = () => PP_STEPS.filter(([k]) => k !== 'nome' || !ME.nick || ppGet().nome);
 function ppDone() {
   const p = ppGet(), d = {};
   for (const [k] of PP_STEPS) d[k] = !!p[k];
   if (CHM.some((m) => m.role === 'user')) d.curador = true;
   if (SV.size) d.lista = true;
+  if (ME.nick) d.nome = true;
   return d;
 }
 function ppDraw() {
   let el = $('pp'); if (!el) { el = document.createElement('div'); el.id = 'pp'; el.className = 'pp'; pickEl.after(el); } // depois do filme sorteado, para o sorteio aparecer logo abaixo do botão
   const p = ppGet();
   if (!FULL() || ME.admin || !SESSION || p.fim) { el.hidden = true; el.innerHTML = ''; return; }
-  const d = ppDone(), n = PP_STEPS.filter(([k]) => d[k]).length;
+  const ST = ppSteps(), d = ppDone(), n = ST.filter(([k]) => d[k]).length;
   if (!p.visto) { p.visto = Date.now(); LS.set(PP_KEY(), p); track('boasvindas', 0); }
-  const prox = PP_STEPS.find(([k]) => !d[k]);
+  const prox = ST.find(([k]) => !d[k]);
   el.hidden = false;
-  el.innerHTML = `<div class="pph"><b>${n < 4 ? 'Primeiros passos no Acervo Completo' : 'Tudo pronto! 🎉'}</b><span class="ppn">${n} de 4</span><button type="button" class="ppx" data-pp-fim aria-label="Ocultar os primeiros passos">Ocultar</button></div>`
-    + `<ol class="ppl">${PP_STEPS.map(([k, i, t, b, a]) => `<li class="${d[k] ? 'ok' : prox && prox[0] === k ? 'cur' : ''}"><span class="ppi" aria-hidden="true">${d[k] ? '✓' : i}</span><span class="ppt">${esc(t)}</span>${!d[k] && prox && prox[0] === k ? `<button type="button" class="ppb" ${a}>${esc(b)}</button>` : ''}</li>`).join('')}</ol>`
-    + (n === 4 ? '<p class="ppf">Próximos passos: escreva uma resenha na <a href="#comunidade">Comunidade</a> e veja <button type="button" class="lnk" data-wallet>como ganhar créditos</button> para conversar mais com o curador.</p>' : '');
+  el.innerHTML = `<div class="pph"><b>${n < ST.length ? 'Primeiros passos no Acervo Completo' : 'Tudo pronto! 🎉'}</b><span class="ppn">${n} de ${ST.length}</span><button type="button" class="ppx" data-pp-fim aria-label="Ocultar os primeiros passos">Ocultar</button></div>`
+    + `<ol class="ppl">${ST.map(([k, i, t, b, a]) => `<li class="${d[k] ? 'ok' : prox && prox[0] === k ? 'cur' : ''}"><span class="ppi" aria-hidden="true">${d[k] ? '✓' : i}</span><span class="ppt">${esc(t)}</span>${!d[k] && prox && prox[0] === k ? `<button type="button" class="ppb" ${a}>${esc(b)}</button>` : ''}</li>`).join('')}</ol>`
+    + (n === ST.length ? '<p class="ppf">Próximos passos: escreva uma resenha na <a href="#comunidade">Comunidade</a> e veja <button type="button" class="lnk" data-wallet>como ganhar créditos</button> para conversar mais com o curador.</p>' : '');
 }
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-pp-fim],[data-pp-roll],[data-pp-chat],[data-pp-cat]'); if (!b) return;
+  const b = e.target.closest('[data-pp-fim],[data-pp-roll],[data-pp-chat],[data-pp-cat],[data-pp-nome]'); if (!b) return;
+  if (b.hasAttribute('data-pp-nome')) { pedirNome(ME.nick ? false : 'escrever'); return; }
   if (b.hasAttribute('data-pp-fim')) { const p = ppGet(); p.fim = Date.now(); LS.set(PP_KEY(), p); ppDraw(); return; }
   if (b.hasAttribute('data-pp-roll')) { roll(); return; }
   if (b.hasAttribute('data-pp-chat')) { openChat().then(() => { if (!chIn.value) chIn.value = 'Quero um filme para hoje: '; chIn.focus({ preventScroll: true }); }); return; }
@@ -720,15 +742,23 @@ function shEscolha(d, link, text, file, btn) {
   if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'dShare'; dlg.className = 'md shd'; dlg.setAttribute('aria-label', 'Compartilhar filme'); document.body.appendChild(dlg); }
   dlg.innerHTML = `<button type="button" class="mdx" data-close aria-label="Fechar">×</button><p class="trk">Compartilhar</p><h3 class="trq">${esc(base(d[0]))}</h3>`
     + '<button type="button" class="shop" data-sh="link"><b>🔗 Enviar o link</b><small>WhatsApp e mensagens: abre a página do filme</small></button>'
-    + (file ? '<button type="button" class="shop" data-sh="img"><b>🖼️ Enviar a imagem</b><small>Stories e redes sociais</small></button>' : '');
+    + (file ? '<button type="button" class="shop" data-sh="img"><b>🖼️ Enviar a imagem</b><small>Stories e redes sociais</small></button>' : '')
+    + '<button type="button" class="shop" data-sh="sessao"><b>👥 Sugerir para a sessão</b><small>Para combinar o filme com quem vai assistir junto</small></button>';
   dlg.onclick = async (e) => {
     const b = e.target.closest('[data-sh],[data-close]'); if (!b) return;
     dlg.close(); if (b.hasAttribute('data-close')) return;
     const ind = REFI ? `Seu link de indicação foi junto. Se um amigo assinar por ele, você ganha +${REFI.reward} créditos.` : '';
+    if (b.dataset.sh === 'sessao') { const tx = await sessaoTexto(d, link); try { await navigator.share({ text: tx }); track('compartilhar', 3, d[0]); } catch (er) {} return; }
     if (b.dataset.sh === 'link') { try { await navigator.share({ title: `${base(d[0])} · Pipoca com Feijão`, url: link }); /* 11/12/2026 (André): só o link; título e sinopse já vêm na prévia */ track('compartilhar', 2, d[0]); if (ind) shAviso(btn, ind); } catch (er) {} return; }
     try { await navigator.share({ files: [file] }); track('compartilhar', 0, d[0]); } catch (er) {} // 11/12/2026 (André): a imagem vai sozinha, sem texto nem link (o link é a outra opção)
   };
   openD(dlg);
+}
+// 11/12/2026 (Plano de execução do funil, 7.2): sessão a dois ou em grupo. Texto curto para o WhatsApp, com o Grau de Feijão
+// publicado e as plataformas com confirmação em dia (as mesmas do "Onde assistir"; sem plataforma, o texto não inventa).
+async function sessaoTexto(d, link) {
+  let p = []; try { const j = await fetch('/api/onde?t=' + encodeURIComponent(d[0])).then((r) => r.json()); if (j && Array.isArray(j.p)) p = j.p; } catch (e) {}
+  return [`🎬 Sugestão para a nossa sessão: ${base(d[0])}${d[4] ? ` (${d[4]})` : ''}`, d[22] ? `🫘 Grau de Feijão ${d[22]}/10` : '', p.length ? `▶ Onde ver: ${p.join(', ')}` : '', link].filter(Boolean).join('\n');
 }
 async function shareFilm(t, btn) {
   const d = D.find((x) => x[0] === t); if (!d || !FULL()) return;
@@ -823,7 +853,7 @@ if (dNome) {
     if (v.length < 3) { msg.textContent = 'Use de 3 a 24 caracteres.'; return; }
     btn.disabled = true; msg.textContent = 'Salvando…';
     let j = {}; try { const r = await api('/api/nome', { method: 'POST', body: JSON.stringify({ nick: v }) }); j = await r.json().catch(() => ({})); if (!r.ok) throw 0; } catch (er) { btn.disabled = false; msg.textContent = j.msg || 'Não consegui salvar agora. Tente de novo.'; return; }
-    ME.nick = j.nick; LS.set('fdc:me', ME); dNome.dataset.obr = ''; dNome.close(); setMode();
+    ME.nick = j.nick; LS.set('fdc:me', ME); dNome.dataset.obr = ''; dNome.close(); setMode(); try { ppMark('nome'); } catch (er) {}
     if (document.body.classList.contains('cmode')) { try { cRoute(); } catch (er) {} }
   });
 }
@@ -1321,7 +1351,7 @@ $('chClr').addEventListener('click', async () => {
 // Pontos de partida enxutos (6C): o 1º assunto da lista do servidor (functions/_fdc.js) + "Me surpreenda!".
 // Os outros assuntos (dúvidas sobre o PCF) ficam recolhidos em "Dúvidas sobre o Pipoca com Feijão".
 // Tocar numa pergunta já envia; as que terminam em "…" só preenchem a caixa para a pessoa completar.
-const SUGF = [['🎬 Encontre seu próximo filme', ['Um filme parecido com um que eu amei: …', 'Quero algo para hoje à noite, a dois', 'Quero algo diferente de tudo que já vi']]];
+const SUGF = [['🎬 Encontre seu próximo filme', ['Um filme parecido com um que eu amei: …', 'Quero algo para hoje à noite, a dois ou em grupo', 'Quero algo diferente de tudo que já vi']]];
 let CHCAT = 1;
 const sugBtn = (q) => `<button type="button" data-q${/…$/.test(q) ? ' class="fill"' : ''}>${esc(q)}</button>`;
 function chSugDraw() {
@@ -2209,6 +2239,8 @@ function setMode() {
   if (!FAV.size && tab === 'fav') tab = 'all';
   showQuota(); showSaved(); showPick(); render();
   if (location.hash.startsWith('#comunidade') || document.body.classList.contains('cmode')) cRoute();
+  // 11/12/2026: link dos e-mails (/assinatura?plano=anual) abre a janela de assinatura com o plano marcado
+  try { const q = new URLSearchParams(location.search), pl = q.get('plano'); if (pl && /^(anual|mensal)$/.test(pl) && SESSION !== undefined && !setMode.plano) { setMode.plano = 1; q.delete('plano'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); if (!FULL()) setTimeout(() => abrirPlano(pl), 300); } } catch (e) {}
   // 10/12/2026: link do e-mail de lembrete (/?renovar=1) abre a renovação direto
   try { const q = new URLSearchParams(location.search); if (q.get('renovar') && ME.migrar && !setMode.renov) { setMode.renov = 1; q.delete('renovar'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); setTimeout(() => openApoio(false, ME.migrar), 300); } } catch (e) {}
 }

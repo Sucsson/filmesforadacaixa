@@ -336,8 +336,9 @@ export async function sendWelcome(env, email, opts = {}) {
 <p style="margin:0 0 6px">🎬 Mais de 500 filmes inusitados de mais de 40 países</p>
 <p style="margin:0 0 6px">🎞️ Curiosidades de bastidores dos filmes</p>
 <p style="margin:0 0 6px">🔎 Busca personalizada e filtros exclusivos</p>
-<p style="margin:0 0 6px">💬 Comunidade com resenhas, discussões e HYPAR</p>
-<p style="margin:0 0 18px">🆕 Novos títulos e curiosidades toda semana</p>
+<p style="margin:0 0 6px">💬 Curador no chat, com créditos de presente para conversar</p>
+<p style="margin:0 0 6px">✍️ Comunidade com resenhas e HYPAR</p>
+<p style="margin:0 0 18px">🆕 Um acervo em constante descoberta</p>
 </td></tr>
 <tr><td align="center" style="padding:4px 28px 10px">
 <a href="${link}" style="display:inline-block;background:#f2b41f;background-image:linear-gradient(180deg,#ffd76a,#e0a526);color:#3b1a05;text-decoration:none;font-weight:bold;font-size:17px;padding:15px 30px;border-radius:999px">Entrar no acervo</a></td></tr>
@@ -355,7 +356,7 @@ Você pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder 
         subject: 'Sua assinatura está ativa · Pipoca com Feijão',
         html,
         // Versão em texto simples: provedores de e-mail confiam mais em mensagens que trazem as duas versões.
-        text: `Bem-vindo ao acervo completo do Pipoca com Feijão!\n\nSua assinatura está ativa. A partir de agora você tem:\n- Indicações ilimitadas para sortear filmes\n- Mais de 500 filmes inusitados de mais de 40 países\n- Curiosidades de bastidores dos filmes\n- Busca personalizada e filtros exclusivos\n- Comunidade com resenhas, discussões e HYPAR\n- Novos títulos e curiosidades toda semana\n\nEntrar no acervo: ${link}\n\nO link já entra na sua conta e vale por 1 hora. Depois, é só abrir ${site} e entrar com este e-mail (${email}).\n\nVocê pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder este e-mail.`,
+        text: `Bem-vindo ao acervo completo do Pipoca com Feijão!\n\nSua assinatura está ativa. A partir de agora você tem:\n- Indicações ilimitadas para sortear filmes\n- Mais de 500 filmes inusitados de mais de 40 países\n- Curiosidades de bastidores dos filmes\n- Busca personalizada e filtros exclusivos\n- Curador no chat, com créditos de presente para conversar\n- Comunidade com resenhas e HYPAR\n- Um acervo em constante descoberta\n\nEntrar no acervo: ${link}\n\nO link já entra na sua conta e vale por 1 hora. Depois, é só abrir ${site} e entrar com este e-mail (${email}).\n\nVocê pode cancelar quando quiser pelo Mercado Pago. Dúvidas? É só responder este e-mail.`,
       }),
     });
     if (!r.ok) { const t = (await r.text()).slice(0, 200); console.log('resend', r.status, t); await mailError(env, 'HTTP ' + r.status + ': ' + t); }
