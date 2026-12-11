@@ -97,11 +97,13 @@ ok(S.sent.length === 1 && S.sent[0].k === 'visita' && S.sent[0].src === 'instagr
 S.d.querySelector('#hero [data-trilha]').click(); await new Promise((r) => setTimeout(r, 30));
 ok(S.sent.some((e) => e.k === 'cta') && S.sent.some((e) => e.k === 'trilha_inicio'), 'chamada principal e início da trilha contados');
 S.d.querySelector('#trBody [data-a]').click(); await new Promise((r) => setTimeout(r, 20));
+S.d.querySelector('#trBody [data-cont]').click(); await new Promise((r) => setTimeout(r, 20)); // pergunta 1 aceita até 2 respostas: confirma com Continuar
 ok(S.sent.some((e) => e.k === 'trilha_q' && e.s === 1), 'resposta da pergunta 1 contada');
 S.d.querySelector('#trBody [data-next]').click(); await new Promise((r) => setTimeout(r, 20));
 S.d.querySelector('#trBack').click(); await new Promise((r) => setTimeout(r, 20));
 S.d.querySelector('#trBack').click(); await new Promise((r) => setTimeout(r, 20));
 S.d.querySelector('#trBody [data-a]').click(); await new Promise((r) => setTimeout(r, 20));
+if (S.d.querySelector('#trBody [data-cont]:not([disabled])')) S.d.querySelector('#trBody [data-cont]').click(); await new Promise((r) => setTimeout(r, 20));
 ok(S.sent.filter((e) => e.k === 'trilha_q' && e.s === 1).length === 1, 'voltar e responder de novo não conta duas vezes');
 const sid1 = S.sent[0].sid;
 S = await site('https://pipocacomfeijao.com.br/', null, 'Mozilla/5.0 (iPhone) Instagram 300.0');

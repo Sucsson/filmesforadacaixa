@@ -82,7 +82,7 @@ for (const k of ['instaIphone', 'instaAndroid', 'facebook', 'webviewAndroid']) {
   const b = d.querySelector('#trBody [data-google="trilha"]');
   ok(!!b && !b.closest('[data-gsi]').hidden, 'trilha: "Continuar com Google" no passo de criar a conta');
   b.click(); await sleep(20);
-  ok(calls.oauth[0] && calls.oauth[0].options.redirectTo.endsWith('/?trilha=abcdefg') && JSON.parse(w.localStorage.getItem('fdc:trilha')).a === 'abcdefg', 'trilha: volta do Google com as respostas e revela o ingresso'); }
+  ok(calls.oauth[0] && calls.oauth[0].options.redirectTo.endsWith('/?trilha=a-b-c-d-e-f-g') && JSON.parse(w.localStorage.getItem('fdc:trilha')).a === 'a-b-c-d-e-f-g', 'trilha: volta do Google com as respostas e revela o ingresso'); }
 { const { w, d } = await page(UAS.instaAndroid);
   w.__tr({ i: 6, ph: 'mail', a: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] });
   ok(d.querySelector('#trBody [data-gsi]').hidden && !!d.getElementById('trMail'), 'trilha no Instagram: só o e-mail'); }

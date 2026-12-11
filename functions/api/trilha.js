@@ -1,7 +1,7 @@
 import CATALOG from '../_catalog.js';
 import CUR from '../_curadoria.js';
 import { json, getUser, db, rpc, canSeeCatalog, pickStatus, usePick, filmCard } from '../_lib.js';
-import { validAnswers, choose, choose3, score } from '../_trilha.js';
+import { validAnswers, answersText, choose, choose3, score } from '../_trilha.js';
 import { grauPublico } from '../_grau.js';
 import TEC from '../_tecnica.js';
 import { PESADO } from '../_pesado.js';
@@ -104,7 +104,7 @@ export const onRequestPost = async ({ request, env }) => {
 
   // As respostas ficam guardadas (perfil de gostos), mesmo que a pessoa refaça a trilha depois.
   await db(env, 'trail_answers?on_conflict=email', {
-    method: 'POST', body: [{ email: user.email, answers: ans, updated_at: new Date().toISOString() }], prefer: 'resolution=merge-duplicates',
+    method: 'POST', body: [{ email: user.email, answers: answersText(ans), updated_at: new Date().toISOString() }], prefer: 'resolution=merge-duplicates',
   }).catch((e) => console.log('trail_answers', String(e).slice(0, 200)));
 
   // Assinante e dono: a trilha só indica, não mexe em contagem nenhuma.

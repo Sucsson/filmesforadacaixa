@@ -87,17 +87,17 @@ w.navigator.sendBeacon = () => true;
 try { w.eval(app); } catch (e) { console.log('erro ao carregar:', e.message); }
 await sleep(500);
 const fazer = async () => { d.querySelector('[data-trilha]').click(); await sleep(50); const b = d.getElementById('trBody');
-  for (let i = 0; i < 7; i++) { b.querySelector('[data-a]').click(); await sleep(10); b.querySelector('[data-next]').click(); await sleep(10); }
+  for (let i = 0; i < 7; i++) { b.querySelector('[data-a]').click(); await sleep(10); if (b.querySelector('[data-cont]')) { b.querySelector('[data-cont]').click(); await sleep(10); } b.querySelector('[data-next]').click(); await sleep(10); }
   await sleep(1700); return b; };
 let body = await fazer();
-ok(sent && sent.previa === true && /^[A-Za-z0-9]{16,40}$/.test(sent.vid) && sent.answers.length === 7, 'visitante: as respostas vão ao servidor com o identificador do navegador, sem login');
+ok(sent && sent.previa === true && /^[A-Za-z0-9]{16,40}$/.test(sent.vid) && sent.answers.split('-').length === 7, 'visitante: as respostas vão ao servidor com o identificador do navegador, sem login');
 if (process.env.SNAP) fs.writeFileSync(process.env.SNAP + '-previa.html', dom.serialize());
 const tk = body.querySelectorAll('.tkc');
 ok(tk.length === 1 && /Indicação grátis 1 de 3/.test(tk[0].textContent) && /Por que indicamos/.test(tk[0].textContent), 'aparece o ingresso 1 de 3 com o "Por que indicamos"');
 ok(!tk[0].querySelector('.row') && !tk[0].querySelector('.tkfb'), 'sem botões de salvar/avaliar antes da conta');
 ok(/Mais 2 filmes esperando por você/.test(body.textContent) && body.querySelector('#trMail'), 'logo abaixo, o pedido de e-mail para as outras duas');
 d.getElementById('trEmail').value = 'novo@ex.com'; body.querySelector('#trMail').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true })); await sleep(50);
-ok(otp && /\?trilha=[A-Za-z*]{7}&pv=/.test(otp.options.emailRedirectTo), 'o link do e-mail leva as respostas e o filme visto (funciona em outro aparelho)');
+ok(otp && /\?trilha=([A-Za-z*]{1,5}-){6}[A-Za-z*]{1,5}&pv=/.test(otp.options.emailRedirectTo), 'o link do e-mail leva as respostas e o filme visto (funciona em outro aparelho)');
 d.getElementById('dTrilha').close();
 d.querySelector('[data-trilha]').click(); await sleep(50);
 ok(d.getElementById('trBody').querySelectorAll('.tkc').length === 1 && /Mais 2 filmes/.test(d.getElementById('trBody').textContent), 'reabrir a trilha mostra o mesmo ingresso, sem nova pergunta');

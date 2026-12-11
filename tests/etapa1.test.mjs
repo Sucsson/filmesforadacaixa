@@ -77,7 +77,7 @@ r = await call(trl, { answers: 'xxx' }, 'tA'); ok(r.s === 400, 'respostas invál
 r = await call(trl, { answers: 'eTldxoc' }, 'tA');
 const t1 = r.j.film && r.j.film.t;
 ok(r.s === 200 && idx(t1) >= 0 && r.j.picks.used === 1 && r.j.picks.trilha_done, '1ª indicação: filme do catálogo, registrada como 1 de 3');
-ok(T.trail_answers.some((x) => x.email === 'ana@ex.com' && x.answers === 'eTldxoc'), 'respostas da trilha guardadas');
+ok(T.trail_answers.some((x) => x.email === 'ana@ex.com' && x.answers === 'e-T-l-n-x-o-c'), 'respostas da trilha guardadas (formato novo; a resposta antiga "a dois" vira "topo tudo")');
 r = await call(trl, { answers: 'rElfxxm' }, 'tA');
 ok(r.s === 200 && r.j.film.t === t1 && r.j.again && T.free_picks.filter((x) => x.source === 'trilha').length === 1, 'refazer/atualizar a trilha devolve o mesmo ingresso sem gastar de novo');
 r = await call(trl, null, 'tA', 'GET'); ok(r.j.film && r.j.film.t === t1, 'ingresso pode ser reaberto (outro aparelho)');
