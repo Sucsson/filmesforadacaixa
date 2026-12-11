@@ -32,6 +32,6 @@ export const onRequestPost = async ({ request, env }) => {
     try { await db(env, 'suggestions', { method: 'POST', body: [{ ...base, motivo: v.motivo || null, grau: v.grau }] }); }
     catch (e) { try { await db(env, 'suggestions', { method: 'POST', body: [base] }); } catch (e2) { if (v.year === null) return json({ error: 'ano_obrigatorio' }, 400); throw e2; } }
   } catch (e) { return json({ error: 'indisponivel' }, 503); }
-  await notify(env, 'sugestao', 'Nova sugestão de filme', [`${v.title}${v.year ? ` (${v.year})` : ' (ano não informado)'}`, v.onde ? 'Onde assistir: ' + v.onde : 'Onde assistir: não informado', ...(v.motivo ? ['Por que sugere: ' + v.motivo] : []), ...(v.grau ? [`Grau de Feijão sugerido: ${v.grau}/10`] : []), 'De: ' + user.email]);
+  await notify(env, 'sugestao', 'Nova sugestão de filme', [`${v.title}${v.year ? ` (${v.year})` : ' (ano não informado)'}`, v.onde ? 'Onde assistir: ' + v.onde : 'Onde assistir: não informado', ...(v.motivo ? ['Por que sugere: ' + v.motivo] : []), ...(v.grau ? [`Grau de feijão sugerido: ${v.grau}/10`] : []), 'De: ' + user.email]);
   return json({ ok: true });
 };

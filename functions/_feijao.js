@@ -1,7 +1,7 @@
-// Grau de Feijão de cada filme (1 a 10): o quanto ele se afasta do cinema convencional. NÃO é nota de qualidade.
+// Grau de feijão de cada filme (1 a 10): o quanto ele se afasta do cinema convencional. NÃO é nota de qualidade.
 // Formato: "Título (ano)": [proposta, publicada]. proposta = sugestão da IA (ou de quem sugeriu o filme);
 // publicada = nota revisada pelo dono no Painel (0 = ainda não revisada: não aparece no site).
-// Gravado pelo Painel de Controle (seção Grau de Feijão); veja functions/_grau.js.
+// Gravado pelo Painel de Controle (seção Grau de feijão); veja functions/_grau.js.
 export default {
   "Quero Ser John Malkovich (1999)": [9,9],
   "O Lagosta (2015)": [9,9],

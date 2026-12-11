@@ -32,7 +32,7 @@ const sys = LASTAI.system.map((b) => b.text).join('\n');
 ok(/SORTEIO PELO GOSTO/.test(sys) && sys.includes(CATALOG[7][0]) && /PRIMEIRO o pedido e o gosto/.test(sys) && LASTAI.max_tokens <= 60, 'a IA recebe o gosto da pessoa (avaliações/perfil) e o critério único; resposta curta (só o número)');
 ok(T.events.some((e) => e.kind === 'sorteio_gosto' && e.detail === 'sub@ex.com|' + CATALOG[5][0]) && T.chat_usage.length === 1, 'sorteio registrado (não repete depois) e custo da IA contado');
 r = await call('tS', 'jao'); const sys2 = LASTAI.system.map((b) => b.text).join('\n');
-ok(/Grau de Feijão mais alto/.test(sys2) && /JÁ MOSTRADOS[^\n]*\b5\b/.test(sys2), 'critério com mais feijão vai para a IA; o filme já sorteado entra na lista de não repetir');
+ok(/Grau de feijão mais alto/.test(sys2) && /JÁ MOSTRADOS[^\n]*\b5\b/.test(sys2), 'critério com mais feijão vai para a IA; o filme já sorteado entra na lista de não repetir');
 ok(r.s === 200 && r.j.t !== CATALOG[5][0] && bal() === 2, 'IA repetiu um já sorteado: sai outro filme e o crédito volta');
 AI = { ok: false }; const b0 = bal(); r = await call('tS', 'poca');
 ok(r.s === 502 && bal() === b0 && /devolvido/.test(r.j.msg), 'IA fora do ar: crédito devolvido');

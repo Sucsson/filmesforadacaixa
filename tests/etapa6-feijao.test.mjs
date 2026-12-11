@@ -1,4 +1,4 @@
-// Etapa 6 (atualizações de dez/2026), parte 1: Grau de Feijão e sugestões com motivo e grau.
+// Etapa 6 (atualizações de dez/2026), parte 1: Grau de feijão e sugestões com motivo e grau.
 import fs from 'fs'; import os from 'os'; import path from 'path';
 import { test } from 'node:test'; import assert from 'node:assert';
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
@@ -58,8 +58,8 @@ ok(/grauHTML\(d\)\}(?:\$\{ciHTML\(d\)\})?\$\{esc\(meta\(d\)\)\}<\/div>/.test(app
 ok(/Não é nota de qualidade/.test(app), 'explica que não é nota de qualidade');
 ok(html.includes('Compartilhe com a comunidade um título curioso, insólito, inusitado.') && !html.includes('Conhece um filme que leva feijão?'), 'texto novo do Sugerir um filme');
 ok(/id="sgW"/.test(html) && /id="sgG"/.test(html) && /motivo: \$\('sgW'\)/.test(app), 'campos opcionais: por que e grau');
-ok(/id="grauCard"/.test(adm) && /\/api\/admin\/feijao/.test(adm) && /data-grau/.test(adm), 'Painel: seção Grau de Feijão e grau no card da sugestão');
+ok(/id="grauCard"/.test(adm) && /\/api\/admin\/feijao/.test(adm) && /data-grau/.test(adm), 'Painel: seção Grau de feijão e grau no card da sugestão');
 ok(fs.existsSync(ROOT + '/supabase/etapa6.sql') && /add column if not exists grau/.test(fs.readFileSync(ROOT + '/supabase/etapa6.sql', 'utf8')), 'SQL só acrescenta colunas');
 
 console.log(`\n${pass} ok, ${fail} falha(s)`);
-test('etapa 6 — Grau de Feijão', () => assert.strictEqual(fail, 0));
+test('etapa 6 — Grau de feijão', () => assert.strictEqual(fail, 0));

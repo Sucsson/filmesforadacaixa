@@ -42,7 +42,7 @@ export function etapaDevida(horas, enviados = new Set()) {
   return 0;
 }
 
-// Textos. f = { titulos: [até 3], grau: Grau de Feijão publicado da 1ª (0 = sem), site, sair }
+// Textos. f = { titulos: [até 3], grau: Grau de feijão publicado da 1ª (0 = sem), site, sair }
 export function textoRecup(n, f) {
   const anual = PLANOS.anual.valor, mes = Math.ceil((anual / 12) * 100) / 100, mensal = PLANOS.mensal.valor;
   const t = (f.titulos || []).map(base);
@@ -53,19 +53,19 @@ export function textoRecup(n, f) {
     paras: [
       t.length ? `A curadoria escolheu, pelas suas respostas: ${t.join(' · ')}.` : 'A curadoria escolheu 3 filmes pelas suas respostas.',
       f.pend ? `E você ainda tem ${f.pend === 1 ? '1 ingresso grátis' : f.pend + ' ingressos grátis'} para resgatar: ${f.pend === 2 ? 'o 2º sai numa conversa rápida com o curador, do jeito que você quiser ajustar, e o 3º fecha a sua maratona de fim de semana' : 'o último fecha a sua maratona de fim de semana'}.` : '',
-      t[0] && f.grau ? `${t[0]} tem Grau de Feijão ${f.grau}/10: ${f.grau >= 8 ? 'bem fora do convencional, do jeito que a gente gosta' : f.grau >= 5 ? 'fora do comum na medida certa' : 'uma porta de entrada suave para o cinema fora do óbvio'}.` : '',
-      'A dica: o Grau de Feijão não é nota de qualidade. Ele mostra o quanto o filme foge do convencional. Quer algo leve hoje? Vá de pouco feijão. Quer sair da sessão pensando? Suba o grau.',
+      t[0] && f.grau ? `${t[0]} tem Grau de feijão ${f.grau}/10: ${f.grau >= 8 ? 'bem fora do convencional, do jeito que a gente gosta' : f.grau >= 5 ? 'fora do comum na medida certa' : 'uma porta de entrada suave para o cinema fora do óbvio'}.` : '',
+      'A dica: o Grau de feijão não é nota de qualidade. Ele mostra o quanto o filme foge do convencional. Quer algo leve hoje? Vá de Grau de feijão baixo. Quer sair da sessão pensando? Suba o Grau de feijão.',
       'Seus ingressos ficam na sua conta: é só entrar com este e-mail, sem senha.',
     ].filter(Boolean),
     cta: [f.pend ? 'Resgatar meus ingressos' : 'Ver minhas indicações', `${f.site}/${utm()}`],
   };
-  // Plano V5 (11/12/2026): o e-mail 2 aprofunda a convergência de Premissa, Emoção e Feijão.
+  // Plano V5 (11/12/2026): o e-mail 2 aprofunda a convergência de Premissa, Emoção e Grau de feijão.
   if (n === 2) return {
-    subject: 'Premissa, Emoção e Feijão: como a curadoria foge do óbvio',
+    subject: 'Premissa, Emoção e Grau de feijão: como a curadoria foge do óbvio',
     titulo: '🫘 Três eixos, uma indicação certeira',
     paras: [
-      'Cada indicação do Pipoca com Feijão nasce do cruzamento de três eixos: a Premissa (E se…?, Experimentos sociais, Realidades alternativas…), a Emoção (para ficar intrigado, para dar boas risadas, para ficar de boca aberta…) e o Feijão, de 1 a 10, que mostra o quanto o filme foge do convencional (não é nota de qualidade).',
-      'É esse cruzamento que evita o óbvio sem cair no cansaço: dá para alternar um título de Feijão médio para dar boas risadas com outro de Feijão extremo para ficar de boca aberta, em vez de três filmes com a mesma sensação.',
+      'Cada indicação do Pipoca com Feijão nasce do cruzamento de três eixos: a Premissa (E se…?, Experimentos sociais, Realidades alternativas…), a Emoção (para ficar intrigado, para dar boas risadas, para ficar de boca aberta…) e o Grau de feijão, de 1 a 10, que mostra o quanto o filme foge do convencional (não é nota de qualidade).',
+      'É esse cruzamento que evita o óbvio sem cair no cansaço: dá para alternar um título de Grau de feijão médio para dar boas risadas com outro de Grau de feijão extremo para ficar de boca aberta, em vez de três filmes com a mesma sensação.',
       'No acervo completo, você combina os três do seu jeito, com mais de 500 filmes de mais de 40 países, e ainda conta com o atendimento personalizado com o curador.',
       'Assinando, você tem 7 dias para desistir e receber o valor de volta.',
     ],

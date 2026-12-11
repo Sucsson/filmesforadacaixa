@@ -16,9 +16,9 @@ ok(R.etapaDevida(3, new Set([2])) === 0, 'nunca manda um e-mail anterior depois 
 // ---- textos
 const fx = { titulos: ['O Anjo Exterminador (1962)', 'Coherence (2013)', 'Primer (2004)'], grau: 9, site: 'https://pipocacomfeijao.com.br', sair: 'https://pipocacomfeijao.com.br/api/sair?e=a&s=b' };
 const e1 = R.emailRecup(1, fx), e2 = R.emailRecup(2, fx), e3 = R.emailRecup(3, fx);
-ok(/O Anjo Exterminador · Coherence · Primer/.test(e1.text) && /Grau de Feijão 9\/10/.test(e1.text), 'e-mail 1 lembra as 3 indicações e o Grau de Feijão da 1ª');
+ok(/O Anjo Exterminador · Coherence · Primer/.test(e1.text) && /Grau de feijão 9\/10/.test(e1.text), 'e-mail 1 lembra as 3 indicações e o Grau de feijão da 1ª');
 ok(!/4ª|quarta indicação|dica extra que ficou de fora|bônus/i.test(e1.text + e1.subject), 'e-mail 1 sem 4ª indicação grátis (continuam exatamente 3)');
-ok(/Premissa, Emoção e Feijão/.test(e2.subject) && /Experimentos sociais/.test(e2.text) && /Feijão extremo/.test(e2.text) && /não é nota de qualidade/.test(e2.text) && /7 dias/.test(e2.text), 'e-mail 2 explica a convergência de Premissa, Emoção e Feijão e a garantia de 7 dias (Plano V5)');
+ok(/Premissa, Emoção e Grau de feijão/.test(e2.subject) && /Experimentos sociais/.test(e2.text) && /Grau de feijão extremo/.test(e2.text) && /não é nota de qualidade/.test(e2.text) && /7 dias/.test(e2.text), 'e-mail 2 explica a convergência de Premissa, Emoção e Feijão e a garantia de 7 dias (Plano V5)');
 const brl = (v) => v.toFixed(2).replace('.', ',');
 ok(e3.text.includes(`R$ ${brl(PLANOS.anual.valor)}`) && e3.text.includes(`R$ ${brl(PLANOS.mensal.valor)}`) && /R\$ 8,33 por mês/.test(e3.text) && /20 créditos/.test(e3.text) && /plano=anual/.test(e3.text), 'e-mail 3 com os preços de PLANOS, 20 créditos e link direto para o Anual');
 ok([e1, e2, e3].every((m) => m.html.includes(fx.sair.replace(/&/g, '&amp;')) && m.text.includes(fx.sair) && /Não quero mais receber estes e-mails/.test(m.html)), 'todos com o link para sair da lista');
@@ -112,7 +112,7 @@ ok(/\['nome', '✍️', 'Escolha seu nome de usuário para a Comunidade', 'Escol
 ok(M.cleanEvent({ k: 'boasvindas', s: 5, sid: 'a'.repeat(20) }) && M.cleanEvent({ k: 'compartilhar', s: 3, r: 'Primer (2004)', sid: 'a'.repeat(20) }) && M.cleanEvent({ k: 'indique_convite', s: 0, r: 'Primer (2004)', sid: 'a'.repeat(20) }), 'métricas novas aceitas (nome escolhido, sessão, convite)');
 ok(/if \(nx === 'bom'\) refNudge\(t\);/.test(A) && /NUDGE_DIAS = 3/.test(A) && /\+\$\{r\.reward\} créditos/.test(A), 'depois de um 👍, convite de indicação com o valor real (no máximo a cada 3 dias)');
 ok(/if \(!FULL\(\) \|\| ME\.admin \|\| !SESSION\) return;\n  const last = Number\(LS\.get\('pcf:refnudge'/.test(A), 'convite só para assinante (quem tem link de indicação)');
-ok(/data-sh="sessao"/.test(A) && /Sugestão para a nossa sessão/.test(A) && /Grau de Feijão \$\{d\[22\]\}\/10/.test(A) && /Onde ver: \$\{p\.join/.test(A), 'compartilhar tem "Sugerir para a sessão" com Grau e onde ver (só plataformas confirmadas)');
+ok(/data-sh="sessao"/.test(A) && /Sugestão para a nossa sessão/.test(A) && /Grau de feijão \$\{d\[22\]\}\/10/.test(A) && /Onde ver: \$\{p\.join/.test(A), 'compartilhar tem "Sugerir para a sessão" com Grau e onde ver (só plataformas confirmadas)');
 ok(/'Quero algo para hoje à noite, a dois ou em grupo'/.test(A) && /'Quero algo para hoje à noite, a dois ou em grupo'/.test(fs.readFileSync(ROOT + 'functions/_fdc.js', 'utf8')), 'ponto de partida do chat para sessão a dois ou em grupo');
 
 console.log(f ? `\n${f} falha(s)` : '\nTudo certo.');

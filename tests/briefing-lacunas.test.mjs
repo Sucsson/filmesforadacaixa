@@ -13,10 +13,10 @@ ok(T.Q[2] === 'cex', 'pergunta 3 = quanto feijão (pouco · na medida · muito)'
 const media = (fe) => { let s = 0, n = 0; for (let i = 0; i < 120; i++) for (const x of T.choose3(['e', '*', fe, 'n', 'x', 'x', 'm'].join('-'))) { const g = grauPublico(x.d[0]); if (g) { s += g; n++; } } return s / n; };
 const mc = media('c'), mx = media('x');
 ok(mx - mc >= 2, `"Muito feijão" traz filmes bem mais fora do comum que "Pouco feijão" (grau médio ${mx.toFixed(1)} × ${mc.toFixed(1)})`);
-ok(T.choose3('r-*-x-n-x-x-m').some((x) => x.why.includes('muito feijão')), 'ingresso diz "muito feijão" quando é o caso');
+ok(T.choose3('r-*-x-n-x-x-m').some((x) => x.why.includes('Grau de feijão alto')), 'ingresso diz "Grau de feijão alto" quando é o caso');
 ok(T.validAnswers('eTlsxoc')[2] === 'e' && T.validAnswers('eTlsxoc')[3] === 't' && T.validAnswers('r-T-f-n-c-x-m')[2] === 'e', 'respostas antigas de tensão continuam valendo');
 const APP = fs.readFileSync(ROOT + '/public/app.js', 'utf8');
-ok(/q: 'Quanto feijão você quer hoje\?'/.test(APP) && !/q: 'Quanta tensão você topa hoje\?'/.test(APP), 'tela com a pergunta nova');
+ok(/q: 'Qual Grau de feijão você quer hoje\?'/.test(APP) && !/q: 'Quanta tensão você topa hoje\?'/.test(APP), 'tela com a pergunta nova');
 
 // 2. Plataforma confirmada
 const comP = (d) => (vodPublic(d[0]).p || []).length > 0;

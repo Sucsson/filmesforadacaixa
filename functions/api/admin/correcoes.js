@@ -6,7 +6,7 @@ import { aplicarRevisoes } from '../../_grau.js';
 import { ciStatus, aplicarRevisaoCi, CI_TODOS } from '../../_ci.js';
 import { vodPublic, PLATAFORMAS, TIPOS } from '../../_vod.js';
 import { adicionarOnde } from '../../_correcoes.js';
-// Painel > Catálogo > Correções: avisos dos usuários (Grau de Feijão, classificação indicativa, onde assistir).
+// Painel > Catálogo > Correções: avisos dos usuários (Grau de feijão, classificação indicativa, onde assistir).
 // GET: as novas (e as últimas resolvidas), com o valor atual de cada filme. POST { id, acao: 'aplicar'|'recusar', valor?, tipo? }
 // Aplicar grava no arquivo certo por commit no GitHub (o dono pode ajustar o valor antes) e marca a correção como aplicada.
 const enc = encodeURIComponent;
@@ -38,7 +38,7 @@ export const onRequestPost = async ({ request, env }) => {
   let mut, msg;
   if (row.kind === 'grau') {
     const n = Math.round(Number(b.valor ?? row.value)); if (!(n >= 1 && n <= 10)) return json({ error: 'valor' }, 400);
-    mut = (files) => ({ out: { feijao: aplicarRevisoes(files.feijao, [{ t, n }], new Set([t])).text } }); msg = `Grau de Feijão de ${t}: ${n}/10 (correção de usuário aplicada no Painel)`;
+    mut = (files) => ({ out: { feijao: aplicarRevisoes(files.feijao, [{ t, n }], new Set([t])).text } }); msg = `Grau de feijão de ${t}: ${n}/10 (correção de usuário aplicada no Painel)`;
   } else if (row.kind === 'classind') {
     const c = String(b.valor ?? row.value); if (!CI_TODOS.includes(c)) return json({ error: 'valor' }, 400);
     mut = (files) => ({ out: { classind: aplicarRevisaoCi(files.classind, [{ t, c }], new Set([t]), hoje).text } }); msg = `Classificação de ${t}: ${c} (correção de usuário aplicada no Painel)`;

@@ -47,7 +47,7 @@ if (JSDOM) {
   ok(b && b.textContent === '✏️', 'botão ✏️ em cada card do catálogo');
   b.click(); await sleep(30);
   ok(d.getElementById('dCorr').open && d.getElementById('crTit').textContent.length > 0 && !d.getElementById('crV'), 'abre a janela com o filme e pede para escolher o que corrigir');
-  ok(!d.querySelector('#dCorr [data-ck="classind"]') && d.querySelectorAll('#dCorr [data-ck]').length === 2, 'sem a opção de classificação indicativa (desligada em 10/12/2026): só Grau de Feijão e Onde assistir');
+  ok(!d.querySelector('#dCorr [data-ck="classind"]') && d.querySelectorAll('#dCorr [data-ck]').length === 2, 'sem a opção de classificação indicativa (desligada em 10/12/2026): só Grau de feijão e Onde assistir');
   d.querySelector('#dCorr [data-ck="onde"]').click(); await sleep(10);
   d.getElementById('crV').value = 'MUBI'; d.getElementById('crTp').value = 'aluguel'; d.getElementById('crNote').value = 'vi ontem';
   d.getElementById('crForm').dispatchEvent(new w.Event('submit', { cancelable: true })); await sleep(50);

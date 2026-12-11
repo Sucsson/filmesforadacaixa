@@ -6,7 +6,7 @@ const H = fs.readFileSync(ROOT + 'public/index.html', 'utf8'), A = fs.readFileSy
 let f = 0; const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) f++; };
 const txt = (s) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const hero = H.slice(H.indexOf('<div class="hero" id="hero">'), H.indexOf('</div>', H.indexOf('<div class="hero" id="hero">')));
-ok((hero.match(/<button/g) || []).length === 1 && /Resgatar meus 3 ingressos/.test(hero) && /Grátis · Sem cartão · Resultado na hora/.test(hero), 'herói com um único botão e o microtexto');
+ok((hero.match(/<button/g) || []).length === 1 && /Resgatar meus ingressos/.test(hero) && /Grátis · Sem cartão · Resultado na hora/.test(hero), 'herói com um único botão e o microtexto');
 ok(!/class="hrs"/.test(hero) && !/class="hkick"/.test(hero), 'topo sem subtítulo nem selo (só título, botão e microtexto)');
 ok(/body\.visitor \.gx2,body\.visitor header>\.follow,body\.visitor #comu\{display:none!important\}/.test(H), 'visitante não vê "Assinar acervo completo", "Siga @…" nem a Comunidade no topo da página');
 ok(!/id="alem"/.test(H), 'saiu "O que existe além da experiência gratuita"');
@@ -15,7 +15,7 @@ const ordem = ['id="como"', 'vsec hdemo', 'class="transp"', 'id="planos"', 'id="
 ok(ordem.every((p) => p > 0) && ordem.every((p, i) => !i || p > ordem[i - 1]), 'ordem: Como funciona → ingresso → transparência → planos → FAQ → fechamento');
 const faq = H.slice(H.indexOf('id="faqT"'), H.indexOf('</div>', H.indexOf('id="faqT"')));
 ok((faq.match(/<details>/g) || []).length === 5, 'FAQ da página inicial com 5 perguntas');
-ok((H.match(/<button[^>]*data-trilha>[\s\S]{0,80}Resgatar meus 3 ingressos<\/button>/g) || []).length === 3 && !/Descubra gratuitamente<\/button>/.test(H), 'o mesmo CTA só 3 vezes: topo, depois do ingresso e no fim');
+ok((H.match(/<button[^>]*data-trilha>[\s\S]{0,80}Resgatar meus ingressos<\/button>/g) || []).length === 3 && !/Descubra gratuitamente<\/button>/.test(H), 'o mesmo CTA só 3 vezes: topo, depois do ingresso e no fim');
 ok(!/data-provas/.test(H), 'resenhas fora da página por enquanto (André, 11/12/2026)');
 ok(!/Mariana R\.|Lucas T\.|Camila S\.|Rafael M\./.test(H), 'nenhum depoimento inventado');
 ok(/@pipocacomfeijao1/.test(H.slice(H.indexOf('<footer class="site">'))) && /Já tem conta\? <button type="button" class="lnk" data-entrar>Entrar<\/button>/.test(H) && /data-entrar/.test(fs.readFileSync(ROOT + 'public/app.js', 'utf8')), 'Instagram e "Já tem conta? Entrar" no rodapé');

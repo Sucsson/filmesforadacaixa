@@ -27,7 +27,7 @@ const cat = await import(F + '/api/catalog.js');
 const call = (tok) => cat.onRequestGet({ request: new Request('https://site.test/api/catalog', { headers: tok ? { authorization: 'Bearer ' + tok } : {} }), env });
 ok((await call('tFree')).status === 403, 'conta grátis não recebe bastidores nem ficha do acervo');
 const rows = await (await call('tSub')).json();
-ok(rows.every((r) => r.length === 25), 'assinante: campos 19 (bastidores), 20 (ficha técnica), 21 (onde assistir), 22 (Grau de Feijão), 23 (classificação indicativa) e 24 (aviso de conteúdo pesado)');
+ok(rows.every((r) => r.length === 25), 'assinante: campos 19 (bastidores), 20 (ficha técnica), 21 (onde assistir), 22 (Grau de feijão), 23 (classificação indicativa) e 24 (aviso de conteúdo pesado)');
 const r0 = rows[0];
 ok(r0[19] === BAST[r0[0]] && r0[20].di === TEC[r0[0]].di, 'bastidores e ficha técnica chegam no filme certo');
 ok(rows.filter((r) => r[20]).length === Object.keys(TEC).length, 'ficha técnica só onde existe (nada inventado)');

@@ -14,7 +14,7 @@ const { KINDS } = await import(R + '/_metricas.js');
 const { PESADO } = await import(R + '/_pesado.js');
 
 // 1. Regras da escolha (servidor, sem IA)
-ok(FAIXA(2) === 'Pouco feijão' && FAIXA(5) === 'Feijão médio' && FAIXA(7) === 'Muito feijão' && FAIXA(9) === 'Feijão extremo' && FAIXA(0) === '', 'faixas do Grau de Feijão: 1–3 · 4–6 · 7–8 · 9–10');
+ok(FAIXA(2) === 'Grau de feijão baixo' && FAIXA(5) === 'Grau de feijão médio' && FAIXA(7) === 'Grau de feijão alto' && FAIXA(9) === 'Grau de feijão extremo' && FAIXA(0) === '', 'faixas do Grau de feijão: 1–3 · 4–6 · 7–8 · 9–10');
 const r1 = lerTexto('quero algo bem estranho pra dar risada, sem terror e curtinho');
 ok(r1.aj.s === 'r' && r1.aj.f === '+' && r1.aj.ev === 't' && r1.aj.tm === 'c' && r1.entendi.length === 4, 'texto livre: entende emoção, feijão, o que evitar e tempo');
 ok(lerTexto('pouco tempo hoje').aj.p === undefined, '"pouco tempo" não vira premissa de tempo');
@@ -70,7 +70,7 @@ w.fetch = async (url, init = {}) => { const p = String(url);
   if (p.startsWith('/api/catalog')) return RR(CATALOG.slice(0, 5));
   if (p.startsWith('/api/trilha') && init.method === 'POST') {
     const b = JSON.parse(init.body); posts.push(b);
-    if (b.resgate === 2) return RR({ film: F[0], films: [F[0], { ...F[1], aj: { k: 'livre', entendi: ['para ficar intrigado', 'mais feijão'] } }], pend: 1, novo: F[1].t, picks: pk(1) });
+    if (b.resgate === 2) return RR({ film: F[0], films: [F[0], { ...F[1], aj: { k: 'livre', entendi: ['para ficar intrigado', 'Grau de feijão mais alto'] } }], pend: 1, novo: F[1].t, picks: pk(1) });
     if (b.resgate === 3) return RR({ film: F[0], films: [F[0], F[1], { ...F[2], aj: { k: 'contraste', entendi: [] } }], pend: 0, novo: F[2].t, picks: pk(0) });
     return RR({ film: F[0], why: F[0].why, films: [F[0]], pend: 2, picks: pk(2) });
   }
@@ -89,18 +89,18 @@ for (let i = 0; i < 7; i++) {
   body.querySelector('[data-a]').click(); await sleep(10);
   if (body.querySelector('[data-cont]')) { body.querySelector('[data-cont]').click(); await sleep(10); }
   body.querySelector('[data-next]').click(); await sleep(10);
-  if (i === 2) ok(body.querySelectorAll('.trax span.on').length === 3 && /Calibrando seu Grau de Feijão/.test(body.textContent), 'depois da 3ª pergunta, os 3 eixos acesos e o microtexto do Feijão');
+  if (i === 2) ok(body.querySelectorAll('.trax span.on').length === 3 && /Calibrando seu Grau de feijão/.test(body.textContent), 'depois da 3ª pergunta, os 3 eixos acesos e o microtexto do Feijão');
 }
 await sleep(1600);
 if (process.env.SNAP) fs.writeFileSync(process.env.SNAP + '-1.html', dom.serialize());
-ok(body.querySelectorAll('.tkc').length === 1 && body.querySelector('.tkcv') && /Feijão médio · 5/.test(body.querySelector('.tkcv').textContent) && /Para dar boas risadas/.test(body.querySelector('.tkcv').textContent) && /E se…\?/.test(body.querySelector('.tkcv').textContent), 'conta nova: só o 1º ingresso, com o bloco Premissa · Emoção · Feijão');
+ok(body.querySelectorAll('.tkc').length === 1 && body.querySelector('.tkcv') && /Grau de feijãoMédio · 5/.test(body.querySelector('.tkcv').textContent) && /Para dar boas risadas/.test(body.querySelector('.tkcv').textContent) && /E se…\?/.test(body.querySelector('.tkcv').textContent), 'conta nova: só o 1º ingresso, com o bloco Premissa · Emoção · Grau de feijão');
 ok(/2 ingressos gratuitos/.test(body.textContent) && body.querySelector('[data-conv]') && /Resgatar meu 2º ingresso no chat/.test(body.querySelector('[data-conv]').textContent), 'ponte para o 2º ingresso no chat');
 body.querySelector('[data-conv]').click(); await sleep(20);
 const chips = [...body.querySelectorAll('[data-cv]')].map((b) => b.textContent.trim());
 if (process.env.SNAP) fs.writeFileSync(process.env.SNAP + '-conv.html', dom.serialize());
-ok(chips.length === 4 && /Manter a mesma vibe/.test(chips[0]) && /Ajustar o Grau de Feijão/.test(chips[1]) && /Mudar a Emoção e a Premissa/.test(chips[2]) && /Escrever do meu jeito/.test(chips[3]), 'conversa do 2º: pergunta do curador e os 4 atalhos');
+ok(chips.length === 4 && /Manter a mesma vibe/.test(chips[0]) && /Ajustar o Grau de feijão/.test(chips[1]) && /Mudar a Emoção e a Premissa/.test(chips[2]) && /Escrever do meu jeito/.test(chips[3]), 'conversa do 2º: pergunta do curador e os 4 atalhos');
 body.querySelector('[data-cv="feijao"]').click(); await sleep(10);
-ok(/Grau de Feijão 5/.test(body.textContent) && body.querySelector('[data-cv="f+"]') && body.querySelector('[data-cv="f-"]'), 'ajustar o feijão: mostra o grau do 1º e pergunta mais ou menos');
+ok(/Grau de feijão 5/.test(body.textContent) && body.querySelector('[data-cv="f+"]') && body.querySelector('[data-cv="f-"]'), 'ajustar o feijão: mostra o grau do 1º e pergunta mais ou menos');
 d.getElementById('trBack').click(); await sleep(10);
 ok(body.querySelectorAll('[data-cv]').length === 4, 'voltar retorna aos 4 atalhos');
 body.querySelector('[data-cv="livre"]').click(); await sleep(10);
@@ -109,7 +109,7 @@ body.querySelector('#trLivreF').dispatchEvent(new w.Event('submit', { cancelable
 ok(body.querySelector('.cvb.typing'), 'enquanto escolhe, o curador aparece "digitando"');
 await sleep(1400);
 ok(posts.some((p) => p.resgate === 2 && p.ajuste.k === 'livre' && /intrigante/.test(p.ajuste.txt)), 'o texto vai ao servidor como ajuste do 2º');
-ok(/Entendi: para ficar intrigado · mais feijão/.test(body.textContent) && body.querySelectorAll('.tkc').length === 1 && body.querySelectorAll('.trmini').length === 1, '2º ingresso: o curador diz o que entendeu; o 1º fica resumido acima');
+ok(/Entendi: para ficar intrigado · Grau de feijão mais alto/.test(body.textContent) && body.querySelectorAll('.tkc').length === 1 && body.querySelectorAll('.trmini').length === 1, '2º ingresso: o curador diz o que entendeu; o 1º fica resumido acima');
 if (process.env.SNAP) fs.writeFileSync(process.env.SNAP + '-2.html', dom.serialize());
 ok(/Falta 1 ingresso gratuito/.test(body.textContent) && body.querySelector('[data-res3]') && /3º e último ingresso grátis/.test(body.querySelector('[data-res3]').textContent), 'ponte para o 3º e último');
 body.querySelector('[data-res3]').click(); await sleep(1500);
@@ -117,7 +117,7 @@ ok(posts.some((p) => p.resgate === 3), '3º pedido ao servidor');
 const txt = body.textContent;
 if (process.env.SNAP) fs.writeFileSync(process.env.SNAP + '-maratona.html', dom.serialize());
 ok(body.querySelectorAll('.trmini').length === 3 && /seleção de 3 títulos para maratonar o fim de semana/.test(txt), 'consolidado dos 3 para maratonar o fim de semana');
-ok(/cada um carrega um nível de Feijão, uma Emoção e uma Premissa diferentes/.test(txt) && /um título de Feijão médio para dar boas risadas com E se…\?/.test(txt) && /outro de Muito feijão para ficar intrigado com Experimentos sociais/.test(txt) && /outro de Feijão extremo para ficar de boca aberta com Realidades alternativas/.test(txt), 'o texto do consolidado usa as combinações reais dos 3 ingressos');
+ok(/cada um carrega um Grau de feijão, uma Emoção e uma Premissa diferentes/.test(txt) && /um título de Grau de feijão médio para dar boas risadas com E se…\?/.test(txt) && /outro de Grau de feijão alto para ficar intrigado com Experimentos sociais/.test(txt) && /outro de Grau de feijão extremo para ficar de boca aberta com Realidades alternativas/.test(txt), 'o texto do consolidado usa as combinações reais dos 3 ingressos');
 ok(/tempo livre da semana é curto/.test(body.querySelector('.trtempo').textContent) && /atendimento personalizado com o curador/.test(body.querySelector('.trtempo').textContent), 'virada: gancho do tempo livre e atendimento com o curador');
 ok(body.querySelector('.trpay [data-paywall]'), 'planos logo depois');
 body.querySelector('[data-trall]').click(); await sleep(10);
@@ -128,7 +128,7 @@ const fns = [/const PREM = \{[\s\S]*?\n\};/, /const EXPN = \{.*\};/, /const FAIX
 const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const maratonaTxt = new Function('esc', fns + '\nreturn trMaratonaTxt;')(esc);
 const rep = maratonaTxt([{ ...F[0] }, { ...F[1], ex: 'r' }, { ...F[2] }]).replace(/<[^>]+>/g, '');
-ok(!/cada um carrega um nível de Feijão, uma Emoção e uma Premissa diferentes/.test(rep) && /cada um entra com a sua própria combinação/.test(rep), 'quando algum eixo se repete, o texto não diz que tudo é diferente');
+ok(!/cada um carrega um Grau de feijão, uma Emoção e uma Premissa diferentes/.test(rep) && /cada um entra com a sua própria combinação/.test(rep), 'quando algum eixo se repete, o texto não diz que tudo é diferente');
 // Quota: ingressos guardados aparecem no topo da conta grátis
 const dom2 = new JSDOM(html, { url: 'https://pipocacomfeijao.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
 const w2 = dom2.window;

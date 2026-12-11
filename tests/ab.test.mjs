@@ -59,7 +59,7 @@ for (const want of ['A', 'B']) {
   try { w.eval(app); } catch (e) { console.log('erro ao carregar:', e.message); }
   await new Promise((r) => setTimeout(r, 500));
   const btn = d.querySelector('#hero .hrb[data-trilha]');
-  ok(btn && btn.textContent.includes(want === 'B' ? 'Descubra seu próximo filme' : 'Resgatar meus 3 ingressos') && btn.querySelector('.hr7'), `versão ${want}: botão com o texto certo (o "7" continua)`);
+  ok(btn && btn.textContent.includes(want === 'B' ? 'Descubra seu próximo filme' : 'Resgatar meus ingressos') && btn.querySelector('.hr7') && btn.querySelector('.hr7').textContent === '3', `versão ${want}: botão com o texto certo e o "3" (André 11/12/2026)`);
   ok(TR.some((e) => e.k === 'ab' && e.r === 'cta1:' + want), `versão ${want}: o navegador registra a versão que viu`);
 }
 

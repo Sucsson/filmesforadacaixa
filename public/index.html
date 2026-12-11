@@ -8,7 +8,7 @@
 <title>Pipoca com Feijão · Descubra o cinema que foge do óbvio</title>
 <link rel="canonical" href="https://pipocacomfeijao.com.br/">
 <!-- 11/12/2026 (Ciclo 3): dados estruturados para o Google (organização e site). Em /assinatura, o functions/_middleware.js troca título, canonical e acrescenta a oferta. -->
-<script type="application/ld+json" id="ld-site">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://pipocacomfeijao.com.br/#org","name":"Pipoca com Feijão","url":"https://pipocacomfeijao.com.br/","logo":"https://pipocacomfeijao.com.br/icons/icon-512.png","sameAs":["https://www.instagram.com/pipocacomfeijao1"],"email":"contato@pipocacomfeijao.com.br"},{"@type":"WebSite","@id":"https://pipocacomfeijao.com.br/#site","name":"Pipoca com Feijão","url":"https://pipocacomfeijao.com.br/","inLanguage":"pt-BR","description":"Curadoria de filmes que fogem do óbvio: indicações personalizadas, Grau de Feijão e onde assistir cada filme.","publisher":{"@id":"https://pipocacomfeijao.com.br/#org"}}]}</script>
+<script type="application/ld+json" id="ld-site">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://pipocacomfeijao.com.br/#org","name":"Pipoca com Feijão","url":"https://pipocacomfeijao.com.br/","logo":"https://pipocacomfeijao.com.br/icons/icon-512.png","sameAs":["https://www.instagram.com/pipocacomfeijao1"],"email":"contato@pipocacomfeijao.com.br"},{"@type":"WebSite","@id":"https://pipocacomfeijao.com.br/#site","name":"Pipoca com Feijão","url":"https://pipocacomfeijao.com.br/","inLanguage":"pt-BR","description":"Curadoria de filmes que fogem do óbvio: indicações personalizadas, Grau de feijão e onde assistir cada filme.","publisher":{"@id":"https://pipocacomfeijao.com.br/#org"}}]}</script>
 <meta name="description" content="Uma curadoria de filmes que dificilmente chegariam até você. Responda 7 perguntas em cerca de 1 minuto e receba 3 indicações grátis.">
 <!-- Ícone da tela inicial (Etapa 4): gerado por scripts/icones.py a partir de public/icons/fonte.png. A imagem de compartilhamento (og:image) é /compartilhar.jpg -->
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -1615,25 +1615,29 @@ body.visitor:not(.salespage) .vsec.assin,body.visitor:not(.salespage) .hdemo .hn
 /* 11/12/2026 (André): topo do visitante no celular ocupa quase a tela toda (só o título "Como funciona" aparece no fim, antes de rolar);
    marca maior em 2 linhas, frase logo abaixo, feijão do tamanho do bloco da marca, título maior e tudo alinhado na mesma margem. */
 @media(max-width:699px){
- body.visitor:not(.salespage) header{min-height:calc(100svh - 46px)!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:72px 20px 40px!important;box-sizing:border-box}
+ body.visitor:not(.salespage) header{min-height:calc(100svh - 46px)!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:44px 20px 40px!important;box-sizing:border-box}
  body.visitor:not(.salespage) header>.hd{margin:0}
  body.visitor:not(.salespage) .hd>div:has(>.capa){grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"t m" "s m"!important;column-gap:12px!important;align-items:center!important}
  body.visitor:not(.salespage) .hd>div:has(>.capa)>.logo{font-size:min(11.6vw,48px)!important;line-height:.95!important;margin:0 0 4px!important;align-self:end}
  body.visitor:not(.salespage) .logo .l1,body.visitor:not(.salespage) .logo .l2{display:block}
  body.visitor:not(.salespage) .hd>div:has(>.capa)>.sub{align-self:start!important;margin-top:10px!important;font-size:15px!important}
- body.visitor:not(.salespage) .hd .capa{width:min(24vw,96px)!important;align-self:center!important}
- body.visitor:not(.salespage) header>.hero{margin:auto 0!important;padding:0}
+ body.visitor:not(.salespage) .hd .capa{width:80px!important;align-self:start!important;margin-right:4px}
+ body.visitor:not(.salespage) header>.hero{margin:auto 0!important;padding:0 0 56px}
  body.visitor:not(.salespage) header>.hero .hrt{font-size:min(11.4vw,46px)!important;line-height:.95!important;margin:0 0 18px!important}
  body.visitor:not(.salespage) header>.hero .hrb{width:100%;justify-content:flex-start}
  body.visitor .chatfab,body.visitor .chatfab img{width:54px!important;height:54px!important}
  body.entrada.visitor:not(.salespage) header{min-height:100svh!important}
  body.visitor:not(.salespage) .vsec.como{padding-top:14px!important}
+ /* 11/12/2026 (André): "Entrar" logo abaixo do feijão (feijão: 80 px de largura, alinhado ao topo; 80 × 518/362 ≈ 115 px de altura) */
+ body.visitor:not(.salespage) header>.hent{top:calc(44px + 115px + 26px);right:24px;padding:3px 12px;min-height:26px;font-size:12.5px}
  body.visitor:not(.salespage) .vsec.como>.vkick{margin-bottom:26px!important}
 }
 /* 11/12/2026 (André): botão discreto "Entrar" no canto do topo do visitante */
 .hent{position:absolute;top:32px;right:max(16px,calc((100vw - 1320px) / 2));z-index:3;min-height:30px;padding:4px 14px;border-radius:999px;border:1px solid rgba(255,233,184,.45);background:rgba(20,6,8,.18);color:#ffe9b8;font:600 13px Inter,sans-serif;letter-spacing:.2px;cursor:pointer;opacity:.85}
 .hent:hover,.hent:focus-visible{opacity:1;background:rgba(20,6,8,.32)}
 body.salespage .hent{display:none!important}
+/* 11/12/2026 (André): botão com o "3" e "Resgatar meus ingressos"; sem o feijão flutuante do chat para quem não está logado */
+body.visitor #chatFab,body.visitor #chatShow{display:none!important}
 </style>
 </head>
 <body class="guest visitor"><script>/* 10/12/2026: /assinatura mostra só a página de vendas */if(/^\/assinatura\/?$/.test(location.pathname)){document.body.classList.add("salespage");document.title="Assinatura e planos · Pipoca com Feijão";}</script><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><script>/* 11/12/2026 (André): 1ª página de quem nunca resgatou um ingresso (e de quem vem do Instagram): só a marca, o título, o botão e o microtexto. Depois do 1º ingresso, a página completa. */try{var ua=navigator.userAgent||"",B=document.body,ig=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Threads|TikTok|musical_ly|Bytedance/i.test(ua)||/[?&]utm_source=instagram\b/i.test(location.search),ja=!!localStorage.getItem("pcf:resgatou")||/"pv"/.test(localStorage.getItem("fdc:trilha")||"");if(B.classList.contains("visitor")&&!B.classList.contains("salespage")&&!/[?&](trilha|ref|creditos|renovar|v)=|^\/f\//.test(location.search+location.pathname)&&(ig||!ja)){B.classList.add("entrada");if(ig)B.classList.add("igmode");}}catch(e){}</script>
@@ -1647,7 +1651,7 @@ body.salespage .hent{display:none!important}
   <a class="comub" id="comuBtn" href="#comunidade" hidden><span class="ci" aria-hidden="true">💬</span><span class="ct"><b>Comunidade</b><small>Resenhas, HYPAR e ranking</small></span><span class="ca" aria-hidden="true">›</span><span class="cvolta" aria-hidden="true"><span class="cva">‹</span><b>VOLTAR AO CATÁLOGO</b></span></a>
   <p class="okmsg" id="okMsg" hidden>⏳ Confirmando sua assinatura…</p>
   <div class="rolls"><button type="button" class="roll" id="roll"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>Sortear um filme</button><button type="button" class="roll rollg" id="rollG" hidden><img class="rgi" src="/cena/fab-jao.webp?v=2" alt="" width="34" height="34">Sortear pelo meu gosto<small>1 crédito</small></button><button type="button" class="sgr" data-sugerir><span aria-hidden="true">🫘</span>Sugira um filme com muito feijão</button><p class="rgmsg" id="rollGMsg" role="status" hidden></p></div>
-  <div class="hero" id="hero"><h2 class="hrt">Descubra sua próxima maratona</h2><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Resgatar meus 3 ingressos</button><p class="hrn">Grátis · Sem cartão · Resultado na hora</p><p class="hrn hrn-ig">7 perguntas · 1 minuto · Grátis</p></div>
+  <div class="hero" id="hero"><h2 class="hrt">Descubra sua próxima maratona</h2><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">3</span>Resgatar meus ingressos</button><p class="hrn">Grátis · Sem cartão · Resultado na hora</p><p class="hrn hrn-ig">7 perguntas · 1 minuto · Grátis</p></div>
   <div class="quota" id="quota" hidden></div>
   <div class="pick" id="pick" hidden></div>
   <div class="gx2"><p class="benhint">Confira os benefícios de assinar</p><button type="button" class="ap" id="apoiar">⭐ ASSINAR ACERVO COMPLETO · mensal ou anual</button>
@@ -1657,12 +1661,12 @@ body.salespage .hent{display:none!important}
 </header>
 <section class="vsec como" id="como" aria-labelledby="comoT"><p class="vkick">Como funciona</p><h2 id="comoT">Do seu humor atual ao filme certo em 1 minuto</h2>
 <ol class="passos">
-<li><span class="pn" aria-hidden="true">1</span><b>Conte o que você quer sentir</b><p>Sete perguntas rápidas, incluindo quanto feijão você quer: o Grau de Feijão (1 a 10) mostra o quanto cada filme foge do convencional.</p></li>
+<li><span class="pn" aria-hidden="true">1</span><b>Conte o que você quer sentir</b><p>Sete perguntas rápidas, incluindo quanto feijão você quer: o Grau de feijão (1 a 10) mostra o quanto cada filme foge do convencional.</p></li>
 <li><span class="pn" aria-hidden="true">2</span><b>Receba 3 indicações com contexto</b><p>Escolhidas entre mais de 500 filmes de mais de 40 países, cada uma com o porquê da escolha. Com o seu e-mail, a primeira aparece na hora; as outras duas saem numa conversa com o curador.</p></li>
 <li><span class="pn" aria-hidden="true">3</span><b>Continue descobrindo</b><p>Cada indicação mostra em quais plataformas oficiais o filme está. Assinando, você ganha o catálogo completo, o curador no chat e o seu Perfil Cinematográfico.</p></li>
 </ol>
 </section>
-<section class="vsec hdemo" aria-label="Exemplo de ingresso"><p class="vkick">É isto que você recebe no fim das 7 perguntas</p><div class="hdx"><div class="democ tilt" data-demo></div><div class="hnext"><p>Seu próximo filme está a 7 perguntas daqui.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Resgatar meus 3 ingressos</button></div></div></section>
+<section class="vsec hdemo" aria-label="Exemplo de ingresso"><p class="vkick">É isto que você recebe no fim das 7 perguntas</p><div class="hdx"><div class="democ tilt" data-demo></div><div class="hnext"><p>Seu próximo filme está a 7 perguntas daqui.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">3</span>Resgatar meus ingressos</button></div></div></section>
 <section class="comu" id="comu" aria-labelledby="comuT"><div class="cmh"><h2 id="comuT">Comunidade PCF</h2><span class="soon">🔒 só assinantes</span></div>
 <p class="cms">Para quem assina: <strong>resenhas sobre os filmes</strong>, HYPAR nas melhores e o ranking do mês.</p>
 <div class="cmg" aria-label="Áreas da Comunidade PCF, bloqueadas para a conta grátis">
@@ -1679,7 +1683,7 @@ body.salespage .hent{display:none!important}
 <p class="vlead">Com a assinatura, as descobertas não terminam nas três indicações grátis: o acervo completo, o curador e um retrato do seu gosto ficam à sua disposição sempre que você quiser.</p>
 
 <div class="agrp sp-only">
-<div><h3>🎲 Descubra sem limites</h3><ul><li>Indicações ilimitadas</li><li>Catálogo completo, com mais de 500 títulos</li><li>Filtros por premissa, emoção e Grau de Feijão</li><li>Onde assistir cada filme</li><li>Um acervo em constante descoberta</li></ul></div>
+<div><h3>🎲 Descubra sem limites</h3><ul><li>Indicações ilimitadas</li><li>Catálogo completo, com mais de 500 títulos</li><li>Filtros por premissa, emoção e Grau de feijão</li><li>Onde assistir cada filme</li><li>Um acervo em constante descoberta</li></ul></div>
 <div><h3>💬 Tenha um curador à disposição</h3><ul><li>Converse sobre filmes</li><li>Conte o que você gosta e o que procura</li><li>Receba indicações explicadas</li></ul><p class="anote">Atendimento personalizado com o curador: você começa com <b>20 créditos de presente no Anual</b> (10 no Mensal) e ganha <b>mais 10 todo mês</b> de assinatura. Também ganha créditos de graça ao publicar resenhas e indicar amigos, ou recarrega quando quiser. O chat usa créditos: 1 por mensagem (dúvidas sobre o site não gastam).</p></div>
 <div><h3>🎞️ Construa seu repertório</h3><ul><li>Perfil Cinematográfico</li><li>Avaliações 👍/👎 que ensinam o seu gosto</li><li>Sua lista de filmes</li><li>Bastidores e ficha técnica</li></ul></div>
 <div><h3>✍️ Faça parte da comunidade</h3><ul><li>Resenhas sobre os filmes</li><li>HYPAR nas melhores resenhas</li><li>Ranking mensal</li><li>Créditos por participar</li></ul></div>
@@ -1698,11 +1702,11 @@ body.salespage .hent{display:none!important}
 <details><summary>Como funcionam a cobrança no cartão e o cancelamento?</summary><p>No cartão de crédito, pelo Mercado Pago. Mensal: R$ 12,90 todo mês. Anual: R$ 99,90 cobrados de uma vez e renovados a cada 12 meses (não é parcelado). Cancele quando quiser pelo Mercado Pago: o acesso continua até o fim do período pago, e em até 7 dias depois de assinar você pode desistir e receber o valor de volta.</p></details>
 <details class="sp-only"><summary>Como eu cancelo?</summary><p>Quando quiser, pelo Mercado Pago. O acesso continua até o fim do período já pago. Em até 7 dias depois de assinar, você pode desistir e receber o valor de volta.</p></details>
 <details><summary>Como funcionam os créditos do chat com o curador?</summary><p>São as suas conversas com o curador: cada mensagem enviada usa 1 crédito. Você ganha 10 ao assinar (20 no Anual), mais 10 todo mês de assinatura, 3 na primeira resenha, 1 por resenha publicada e 10 por amigo que assinar pelo seu link. Dúvidas sobre o site não gastam créditos.</p></details>
-<details><summary>O que é o Grau de Feijão?</summary><p>Uma escala de 1 a 10 que mostra o quanto um filme foge do convencional. Não é nota de qualidade: um filme com pouco feijão pode ser ótimo, e um com muito feijão pode não ser para o seu momento.</p></details>
+<details><summary>O que é o Grau de feijão?</summary><p>Uma escala de 1 a 10 que mostra o quanto um filme foge do convencional. Não é nota de qualidade: um filme com pouco feijão pode ser ótimo, e um com muito feijão pode não ser para o seu momento.</p></details>
 <details class="sp-only"><summary>Preciso de senha?</summary><p>Não. Você entra com o seu e-mail (enviamos um link de acesso) ou com a conta Google. O acesso vale em qualquer aparelho.</p></details>
 </div>
 <h3 class="vfim vis-only">Sua próxima grande descoberta no cinema está a 7 perguntas daqui.</h3>
-<div class="vcta vis-only"><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Resgatar meus 3 ingressos</button><span>Grátis · Sem cartão · Resultado na hora</span></div>
+<div class="vcta vis-only"><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">3</span>Resgatar meus ingressos</button><span>Grátis · Sem cartão · Resultado na hora</span></div>
 <p class="asub" id="asJa" hidden>⭐ Você já é assinante do Acervo Completo. <a href="/">Ir para o catálogo ›</a></p>
 </section>
 <div class="bar" id="bar">
@@ -1713,7 +1717,7 @@ body.salespage .hent{display:none!important}
   <div class="fkey" role="group" aria-label="Os filtros da curadoria Pipoca com Feijão"><span class="fkl">✨ Escolha pela curadoria</span>
   <select id="prem" class="sent" aria-label="Que tipo de premissa"><option value="">📦 Premissa</option><option value="E">📦 E se…?</option><option value="T">⏳ Tempo fora de ordem</option><option value="R">🚪 Realidades alternativas</option><option value="A">💗 Amores incomuns</option><option value="I">🎭 Jogos de identidade</option><option value="X">🎈 O impossível acontece</option><option value="S">🧪 Experimentos sociais</option><option value="D">🧭 Destinos improváveis</option><option value="M">⛵ Mundos imaginários</option></select>
   <select id="sent" class="sent" aria-label="O que você quer sentir"><option value="">🎭 Emoção</option><option value="r">😂 Para dar boas risadas</option><option value="a">💘 Para se apaixonar</option><option value="i">✨ Para sair inspirado</option><option value="p">🧠 Para pensar na vida</option><option value="s">😮 Para se surpreender</option><option value="g">🔎 Para ficar intrigado</option><option value="e">🥹 Para se emocionar</option><option value="v">🎈 Para viajar sem sair do lugar</option><option value="b">🤯 Para ficar de boca aberta</option><option value="c">🛋️ Para assistir acompanhado</option></select>
-  <select id="feij" class="sent" aria-label="Grau de Feijão: o quanto o filme foge do convencional"><option value="">🫘 Feijão</option><option value="1">🫘 Pouco feijão · 1 a 3</option><option value="4">🫘🫘 Feijão médio · 4 a 6</option><option value="7">🫘🫘🫘 Muito feijão · 7 a 8</option><option value="9">🔥 Feijão extremo · 9 a 10</option></select>
+  <select id="feij" class="sent" aria-label="Grau de feijão: o quanto o filme foge do convencional"><option value="">🫘 Grau de feijão</option><option value="1">🫘 Grau de feijão baixo · 1 a 3</option><option value="4">🫘🫘 Grau de feijão médio · 4 a 6</option><option value="7">🫘🫘🫘 Grau de feijão alto · 7 a 8</option><option value="9">🔥 Grau de feijão extremo · 9 a 10</option></select>
   </div>
   <select id="onde" aria-label="Onde assistir"></select>
   <button type="button" id="more" class="more" aria-expanded="false" aria-controls="fmore">＋ Filtros avançados <span id="moreN" class="moren" hidden></span></button>
@@ -1791,15 +1795,15 @@ body.salespage .hent{display:none!important}
 <label class="lb" for="sgY">Ano de lançamento <small>(opcional)</small></label><input id="sgY" type="number" inputmode="numeric" min="1888" max="2100" placeholder="Ex.: 2013">
 <label class="lb" for="sgO">Onde você encontrou o filme?</label><input id="sgO" maxlength="160" autocomplete="off" placeholder="Ex.: MUBI, Claro tv+, Netflix" required>
 <label class="lb" for="sgW">Por que você está sugerindo?</label><textarea id="sgW" maxlength="400" rows="3" placeholder="O que esse filme tem de inesperado?" required></textarea>
-<label class="lb" for="sgG">Que Grau de Feijão você daria? <small>(opcional)</small></label><select id="sgG"><option value="">Não sei dizer</option><option value="1">1/10 · mais perto do convencional</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option value="10">10/10 · extremamente inesperado</option></select>
-<p class="gfh">O Grau de Feijão mede o quanto o filme foge do convencional, não se ele é bom. Sua nota fica só com a curadoria.</p>
+<label class="lb" for="sgG">Que Grau de feijão você daria? <small>(opcional)</small></label><select id="sgG"><option value="">Não sei dizer</option><option value="1">1/10 · mais perto do convencional</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option value="10">10/10 · extremamente inesperado</option></select>
+<p class="gfh">O Grau de feijão mede o quanto o filme foge do convencional, não se ele é bom. Sua nota fica só com a curadoria.</p>
 <p class="msg" id="sgMsg" role="status"></p><div class="bt"><button type="submit" class="ok" id="sgBtn">Enviar sugestão</button></div></form>
 <div id="sgMine"></div></dialog>
 <dialog class="md sugd corrd" id="dCorr" aria-labelledby="crTit"><button type="button" class="mdx" data-close aria-label="Fechar">×</button>
 <p class="ok1">✏️ Sugerir correção</p><h3 id="crTit"></h3>
 <p>Viu algo que não bate neste filme? Conte pra gente. A curadoria confere antes de mudar qualquer coisa no site.</p>
 <form id="crForm" novalidate><div class="crk" role="radiogroup" aria-label="O que você quer corrigir">
-<button type="button" role="radio" data-ck="grau" aria-checked="false"><i>🫘</i>Grau de Feijão</button>
+<button type="button" role="radio" data-ck="grau" aria-checked="false"><i>🫘</i>Grau de feijão</button>
 <button type="button" role="radio" data-ck="onde" aria-checked="false"><i>▶</i>Onde assistir</button></div>
 <div id="crF"></div>
 <label class="lb" for="crNote">Quer contar mais? <small>(opcional)</small></label><textarea id="crNote" maxlength="300" rows="2" placeholder="Ex.: vi ontem no catálogo da MUBI"></textarea>
@@ -1833,5 +1837,5 @@ body.salespage .hent{display:none!important}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261212x"></script>
+<script type="module" src="/app.js?v=20261213b"></script>
 </body></html>
