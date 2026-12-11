@@ -21,5 +21,6 @@ const dlg = H.slice(H.indexOf('<dialog class="md apoio"'), H.indexOf('</dialog>'
 ok((dlg.match(/<li><i aria-hidden="true">/g) || []).length >= 4 && /Cancele quando<br>quiser/.test(dlg) && /repeat\(4,1fr\)/.test(H), 'janela de assinatura com os 4 selos (seguro, na hora, 7 dias, cancele quando quiser)');
 ok(/Dica rápida:<\/b> use o mesmo e-mail da sua conta do Mercado Pago/.test(dlg) && /💡 Sua conta do Mercado Pago usa outro e-mail\? Informe aqui/.test(dlg), 'dica do e-mail do Mercado Pago em tom amigável');
 
+ok(!/ingresso de cinema por mês/.test(as), 'sem a comparação com o ingresso de cinema (André, 11/12/2026)');
 console.log(f ? `\n${f} falha(s)` : '\nTudo certo.');
 process.exit(f ? 1 : 0);

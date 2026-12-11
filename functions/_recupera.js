@@ -73,7 +73,7 @@ export function textoRecup(n, f) {
     titulo: '⭐ Seu próximo filme sem depender de sorte',
     paras: [
       `No plano Anual, o Acervo Completo sai por R$ ${brl(mes)} por mês (R$ ${brl(anual)} cobrados uma vez por ano, no cartão). No Mensal, R$ ${brl(mensal)} por mês.`,
-      'É menos do que um ingresso de cinema por mês, e acaba o tempo perdido rolando catálogo sem escolher nada: indicações sem limite, mais de 500 filmes, onde assistir cada um e um curador no chat.',
+      'Acaba o tempo perdido rolando catálogo sem escolher nada: indicações sem limite, mais de 500 filmes, onde assistir cada um e um curador no chat.',
       'O Anual já vem com 20 créditos de presente para conversar com o curador (10 no Mensal). E você tem 7 dias para desistir e receber o valor de volta.',
     ],
     cta: ['Assinar o Anual', `${f.site}/assinatura${utm()}&plano=anual`],
