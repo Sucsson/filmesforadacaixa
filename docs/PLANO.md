@@ -463,3 +463,11 @@ Escopo aprovado: onboarding, Perfil Cinematográfico, chat com o curador, favori
 - 11/12: a frase "Por que leva feijão?" saiu do card do filme sorteado e da imagem de compartilhar (pedido do André). A faixa mostra só o tipo de premissa.
 - 11/12: a imagem de compartilhar passou a reproduzir o card do filme sorteado (tema escuro: faixa da premissa, recortes de ingresso, título com ano, título original, sinopse, selo do Grau de Feijão com o feijãozinho, linha de dados), sem os botões, centralizado num fundo escuro para stories, com a assinatura do site embaixo. Pedido do André: o mesmo desenho do card.
 - 11/12: na imagem de compartilhar, a frase vai sem ponto final (pedido do André).
+
+### Ciclo 3 · parte 3 — Funil: tela da assinatura e 1º uso — 11/12/2026 (aprovado pelo André)
+- Funil do Painel passou de 10 para 12 etapas: entrou "Tela da assinatura aberta" (entre paywall e checkout) e "Primeiro uso como assinante" (no fim).
+- Evento novo "uso" (só com login): o assinante usou um recurso (sorteio, sorteio pelo gosto, salvar, avaliar, onde assistir, bastidores, compartilhar, mensagem ao chat). Uma vez por dia por navegador.
+- "assinar" passa a guardar o e-mail quando a pessoa está logada (o e-mail vem do servidor). Sem login continua contando por navegador.
+- Sem SQL novo: usa a coluna email da tabela metrics. Dados por conta só a partir de 11/12; antes disso, a tela da assinatura é preenchida por quem chegou ao checkout.
+- 1º uso = 1º "uso" no dia da ativação ou depois. Gargalo continua medido até a assinatura; quem assinou e não usou aparece em separado.
+- Teste: tests/ciclo3-funil.test.mjs. tests/etapa8-fase3 agora fixa o relógio (não quebra mais com a data).

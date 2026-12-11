@@ -110,7 +110,11 @@ const MATTR = (() => {
   LS.set('fdc:attr', a); return a;
 })();
 // r = objeto do evento (filme, busca, filtro). Cada combinação conta uma vez por dia neste navegador.
+// 11/12/2026 (Ciclo 3): ações de assinante que contam como uso (para o funil saber o 1º uso depois de assinar)
+const USO_K = new Set(['sorteio', 'sorteio_gosto', 'salvar', 'avaliar', 'onde', 'bastidores', 'compartilhar']);
+const TRACK_AUTH = new Set(['ativo', 'uso', 'assinar']);
 function track(k, s = 0, r = '') {
+  try { if (USO_K.has(k) && !(k === 'sorteio' && s !== 1) && SESSION && FULL()) track('uso'); } catch (e) {}
   try {
     const day = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), key = k + ':' + s + (r ? ':' + r : '');
     let m = LS.get('fdc:mt', null); if (!m || m.d !== day) m = { d: day, k: [] };
@@ -118,7 +122,7 @@ function track(k, s = 0, r = '') {
     const b = { sid: MSID, k, s, src: MSRC, dev: MDEV };
     if (r) b.r = String(r).slice(0, 120);
     if (k === 'visita' || k === 'ativo') b.a = MATTR;
-    fetch('/api/track', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', ...(k === 'ativo' ? authHeaders() : {}) }, body: JSON.stringify(b) }).catch(() => {});
+    fetch('/api/track', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', ...(TRACK_AUTH.has(k) ? authHeaders() : {}) }, body: JSON.stringify(b) }).catch(() => {});
   } catch (e) {}
 }
 async function initSupabase() {
@@ -1339,6 +1343,7 @@ $('chForm').addEventListener('submit', async (e) => {
   const wait = chSay('a', 'O curador está pensando…', 'w'); $('chSend').disabled = true; $('chMsg').textContent = '';
   try {
     const hist = CHM.filter((m) => m.conv === conv); // só a conversa atual (Nova indicação ou 3 h parado começam outra)
+    if (FULL()) track('uso');
     const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: hist.slice(-10).map(({ role, content, k }) => (role === 'assistant' ? { role, content, k: k || '' } : { role, content })), lastClarify: CHQ, conv, modo: getModo() }) });
     const j = await r.json().catch(() => ({}));
     wait.remove();

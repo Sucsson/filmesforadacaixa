@@ -1,10 +1,11 @@
 import { json, getUser, db, isAdmin, adminEmails } from '../_lib.js';
-import { cleanEvent, cleanAttr } from '../_metricas.js';
+import { cleanEvent, cleanAttr, EMAIL_KINDS, LOGIN_KINDS } from '../_metricas.js';
 import { linkOrigin } from '../_analitica.js';
 // Métricas de uso (Etapa 5B + Fase 2 do painel). POST { sid, k, s, src, r?, dev?, a? }. Sempre responde 204: métrica nunca atrapalha o site.
 //   r   = objeto do evento (filme, busca, filtro) · dev = celular/tablet/computador
 //   a   = origem da 1ª visita (UTM completo, domínio de onde veio, página de entrada, aparelho, dia): vai para visitors
 // O evento "ativo" só vale com login (o e-mail vem do servidor, nunca do navegador) e liga a origem do navegador à conta.
+// 11/12/2026 (Ciclo 3): "uso" (assinante usou um recurso) também só com login; "assinar" guarda o e-mail quando há login.
 const BOT = /bot|crawl|spider|slurp|headless|preview|lighthouse/i;
 export const onRequestPost = async ({ request, env }) => {
   const none = () => new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
@@ -16,16 +17,18 @@ export const onRequestPost = async ({ request, env }) => {
     const row = cleanEvent(body);
     if (!row) return none();
     let user = null;
-    if (row.kind === 'ativo') {
-      user = await getUser(request, env);
-      if (!user) return none();
+    if (EMAIL_KINDS.includes(row.kind)) {
+      user = (request.headers.get('authorization') ? await getUser(request, env) : null);
+      if (!user && LOGIN_KINDS.includes(row.kind)) return none();
+    }
+    if (user) {
       // o dono é gravado sempre com o 1º e-mail de ADMIN_EMAIL, para as métricas o deixarem de fora
       row.email = isAdmin(user, env) ? adminEmails(env)[0] : user.email;
     }
     const tasks = [save(env, row)];
     const attr = cleanAttr(body.a, row.sid, row.src);
     if (row.kind === 'visita' && attr) tasks.push(db(env, 'visitors?on_conflict=sid', { method: 'POST', body: [attr], prefer: 'resolution=ignore-duplicates,return=minimal' }).catch(() => {}));
-    if (user && !isAdmin(user, env)) tasks.push(linkOrigin(env, user.email, row.sid, attr, 'login'));
+    if (user && row.kind === 'ativo' && !isAdmin(user, env)) tasks.push(linkOrigin(env, user.email, row.sid, attr, 'login'));
     await Promise.all(tasks);
   } catch (e) {}
   return none();

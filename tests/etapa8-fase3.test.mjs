@@ -79,13 +79,13 @@ B.cancels.pop();
 // ---------- funil ----------
 const per90 = N.period('90', now);
 const FN = N.funil(B, per90, [{ k: 'visita', s: 0, n: 40 }, { k: 'trilha_email', s: 0, n: 9 }, { k: 'paywall', s: 1, n: 3 }, { k: 'paywall', s: 2, n: 5 }, { k: 'checkout', s: 0, n: 2 }], []);
-ok(FN.etapas.length === 10 && FN.etapas[0] === 'Visitante do site' && FN.etapas[9] === 'Assinatura ativada', 'funil com as 10 etapas');
+ok(FN.etapas.length === 12 && FN.etapas[0] === 'Visitante do site' && FN.etapas[7] === 'Tela da assinatura aberta' && FN.etapas[10] === 'Assinatura ativada' && FN.etapas[11] === 'Primeiro uso como assinante', 'funil com as 12 etapas (Ciclo 3: tela da assinatura e 1º uso)');
 ok(FN.contas[0] === 7 && FN.contas[1] === 2 && FN.contas[3] === 1, 'contas do período em cada etapa (cadastro, 1ª, 3ª indicação)');
-ok(FN.contas[6] === 3 && FN.contas[5] === 4 && FN.contas[4] === 5, 'quem assinou sem passar pelas indicações conta nas etapas de pagamento (checkout e paywall)');
+ok(FN.contas[7] === 3 && FN.contas[6] === 4 && FN.contas[5] === 4 && FN.contas[4] === 5, 'quem assinou sem passar pelas indicações conta nas etapas de pagamento (checkout e paywall)');
 ok(FN.navegadores.visitantes === 40 && FN.navegadores.paywall === 8 && FN.navegadores.paywall3 === 3 && FN.navegadores.checkout === 2, 'etapas por navegador (visita, paywall por motivo, checkout)');
 ok(FN.analises.gargalo && FN.analises.gargalo.tx > 0 && FN.analises.semPrimeira === 5, 'análises: quem não chegou à 1ª indicação e maior gargalo');
 ok(FN.grupos.origem.some((g) => g.k === 'instagram') && FN.grupos.mes.length >= 2 && !FN.grupos.dia, 'funil por origem e por mês (por dia só em períodos até 31 dias)');
-ok(FN.tempoHoras.length === 7, 'tempo médio até a próxima etapa');
+ok(FN.tempoHoras.length === 9, 'tempo médio até a próxima etapa');
 const cc = N.cacCanais(B, p30);
 ok(cc.canais[0].canal === 'instagram' && cc.canais[0].cac === 8, 'CAC por canal pela origem de quem assinou');
 
@@ -113,10 +113,11 @@ globalThis.fetch = async (url, init = {}) => {
   throw new Error('fetch não simulado ' + url);
 };
 const get = (mod, path, tok = 'tDono') => mod.onRequestGet({ request: new Request('https://site.test' + path, { headers: { authorization: 'Bearer ' + tok } }), env });
+Date.now = () => now; // os endpoints usam o relógio: fixa no mesmo dia dos dados de teste (o teste quebrava conforme a data passava)
 const neg = await import(F + '/api/admin/negocio.js');
 let r = await get(neg, '/api/admin/negocio?p=30');
 const NJ = await r.json();
-ok(r.status === 200 && NJ.periodo.from && NJ.kpis.mrr && NJ.meses.length && NJ.funil.etapas.length === 10 && NJ.assinantes.lista && NJ.projecoes.out.length === 3 && NJ.receita.bruto != null && NJ.labels.instagram === 'Instagram', 'GET /api/admin/negocio devolve visão geral, meses, funil, assinantes, projeções e receitas');
+ok(r.status === 200 && NJ.periodo.from && NJ.kpis.mrr && NJ.meses.length && NJ.funil.etapas.length === 12 && NJ.assinantes.lista && NJ.projecoes.out.length === 3 && NJ.receita.bruto != null && NJ.labels.instagram === 'Instagram', 'GET /api/admin/negocio devolve visão geral, meses, funil, assinantes, projeções e receitas');
 ok(!NJ.assinantes.lista.some((x) => x.email === 'dono@site.test') && NJ.kpis.cadastros.v === 3 && NJ.receita.bruto === 29.97, 'contas e pagamentos do dono ficam de fora');
 ok(RPCS.some(([fn, a]) => fn === 'fdc_funil' && a.p_skip.includes('dono@site.test')) && RPCS.filter(([fn]) => fn === 'fdc_funil').length === 2, 'funil por navegador do período e do anterior, sem o dono');
 ok((await get(neg, '/api/admin/negocio', 'tAna')).status === 403, 'só o dono vê o negócio');
