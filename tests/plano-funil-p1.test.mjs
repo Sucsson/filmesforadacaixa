@@ -16,8 +16,8 @@ ok(!/class="[^"]*\bcfl\b[^"]*" href="\/#como"/.test(H), 'link do cabeçalho não
 
 // Topo: decisão D2 mantida; só acrescenta "sem cartão"
 const hero = H.slice(H.indexOf('<div class="hero" id="hero">'), H.indexOf('</div>', H.indexOf('<div class="hero" id="hero">')));
-ok(txt(hero).includes('Descobrir meus 3 filmes grátis') && txt(hero).includes('Descubra o cinema que foge do óbvio.'), 'topo com o título e o botão do documento (André, 11/12/2026)');
-ok(txt(hero).includes('Grátis · Sem cartão de crédito · Resultado na hora'), 'microtexto do botão: Grátis · Sem cartão de crédito · Resultado na hora');
+ok(txt(hero).includes('Resgatar meus 3 ingressos') && txt(hero).includes('Descubra o cinema que foge do óbvio.'), 'topo com o título e o botão "Resgatar meus 3 ingressos" (André, 11/12/2026)');
+ok(txt(hero).includes('Grátis · Sem cartão · Resultado na hora'), 'microtexto do botão: Grátis · Sem cartão · Resultado na hora');
 
 // Como funciona: 3 passos do documento, ajustados ao fluxo real (1ª na hora; e-mail libera as outras 2)
 const como = H.slice(H.indexOf('<section class="vsec como"'), H.indexOf('</section>', H.indexOf('<section class="vsec como"')));

@@ -1582,9 +1582,16 @@ body.salespage .vsec.pilares{display:none!important}body.salespage .vsec.provas:
 /* 11/12/2026 (André): 1ª página do Instagram — só a marca, o título, o botão e "7 perguntas · 1 minuto · Grátis" */
 .hrn-ig{display:none}
 body.igmode.visitor .hrn-ig{display:block;font-size:15px;opacity:1}
-body.igmode.visitor .hero .hrn:not(.hrn-ig),body.igmode.visitor .hero .hkick,body.igmode.visitor .hero .hrs,body.igmode.visitor header>.acctbar,body.igmode.visitor header .sub,body.igmode.visitor body>section,body.igmode.visitor>section,body.igmode.visitor>main,body.igmode.visitor>.bar,body.igmode.visitor>footer,body.igmode.visitor #chatFab,body.igmode.visitor #chatShow,body.igmode.visitor #totop{display:none!important}
+body.igmode.visitor .hero .hrn:not(.hrn-ig),body.igmode.visitor header>.acctbar,body.igmode.visitor body>section,body.igmode.visitor>section,body.igmode.visitor>main,body.igmode.visitor>.bar,body.igmode.visitor>footer,body.igmode.visitor #chatFab,body.igmode.visitor #chatShow,body.igmode.visitor #totop{display:none!important}
 body.igmode.visitor header{min-height:100svh!important;box-sizing:border-box}
 body.igmode.visitor .hero{margin-top:clamp(24px,6vh,60px)!important}
+/* 11/12/2026 (André): topo do visitante = marca + "Critério na curadoria e caos na combinação" (menor, logo abaixo) → título → "Resgatar meus 3 ingressos" → "Grátis · Sem cartão · Resultado na hora". Sem botões no topo (Entrar fica no rodapé). */
+body.visitor header>.acctbar{display:none!important}
+body.visitor .hd .sub{display:block!important;font:italic 500 clamp(14px,1.3vw,17px)/1.35 var(--serif)!important;color:#ffe9b8;opacity:.9;margin-top:6px}
+body.visitor .hd .sub>span{display:inline}
+@media(max-width:699px){body.visitor .hd>div:has(>.capa){grid-template-areas:"t m" "s m"}body.visitor .hd>div:has(>.capa)>.sub{align-self:start}}
+@media(min-width:1200px){body.visitor header:has(>.acctbar:not(.on)) .logo{align-self:start}body.visitor header:has(>.acctbar:not(.on)) .sub{grid-row:3!important;align-self:start;margin-top:calc(clamp(56px,4.6vw,84px) * 1.2 + 14px)!important}}
+.site .fsig .lnk{color:inherit;text-decoration:underline;font:inherit;background:none;border:0;padding:0;cursor:pointer}
 </style>
 </head>
 <body class="guest visitor"><script>/* 10/12/2026: /assinatura mostra só a página de vendas */if(/^\/assinatura\/?$/.test(location.pathname)){document.body.classList.add("salespage");document.title="Assinatura e planos · Pipoca com Feijão";}</script><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><script>/* 11/12/2026 (André): quem abre pelo Instagram (ou outro app) sem estar logado vê uma 1ª página só com o botão e "7 perguntas · 1 minuto · Grátis" */try{var ua=navigator.userAgent||"";if((/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Threads|TikTok|musical_ly|Bytedance/i.test(ua)||/[?&]utm_source=instagram\b/i.test(location.search))&&document.body.classList.contains("visitor")&&!document.body.classList.contains("salespage")&&!/[?&](trilha|ref|creditos|renovar|v)=|^\/f\//.test(location.search+location.pathname))document.body.classList.add("igmode");}catch(e){}</script>
@@ -1597,7 +1604,7 @@ body.igmode.visitor .hero{margin-top:clamp(24px,6vh,60px)!important}
   <a class="comub" id="comuBtn" href="#comunidade" hidden><span class="ci" aria-hidden="true">💬</span><span class="ct"><b>Comunidade</b><small>Resenhas, HYPAR e ranking</small></span><span class="ca" aria-hidden="true">›</span><span class="cvolta" aria-hidden="true"><span class="cva">‹</span><b>VOLTAR AO CATÁLOGO</b></span></a>
   <p class="okmsg" id="okMsg" hidden>⏳ Confirmando sua assinatura…</p>
   <div class="rolls"><button type="button" class="roll" id="roll"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>Sortear um filme</button><button type="button" class="roll rollg" id="rollG" hidden><img class="rgi" src="/cena/fab-jao.webp?v=2" alt="" width="34" height="34">Sortear pelo meu gosto<small>1 crédito</small></button><button type="button" class="sgr" data-sugerir><span aria-hidden="true">🫘</span>Sugira um filme com muito feijão</button><p class="rgmsg" id="rollGMsg" role="status" hidden></p></div>
-  <div class="hero" id="hero"><p class="hkick">Critério na curadoria e caos na combinação</p><h2 class="hrt">Descubra o cinema que foge do óbvio.</h2><p class="hrs">7 perguntas, cerca de 1 minuto: receba 3 filmes escolhidos para o seu momento, com o porquê de cada um e onde assistir.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Descobrir meus 3 filmes grátis</button><p class="hrn">Grátis · Sem cartão de crédito · Resultado na hora</p><p class="hrn hrn-ig">7 perguntas · 1 minuto · Grátis</p></div>
+  <div class="hero" id="hero"><h2 class="hrt">Descubra o cinema que foge do óbvio.</h2><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Resgatar meus 3 ingressos</button><p class="hrn">Grátis · Sem cartão · Resultado na hora</p><p class="hrn hrn-ig">7 perguntas · 1 minuto · Grátis</p></div>
   <div class="quota" id="quota" hidden></div>
   <div class="pick" id="pick" hidden></div>
   <div class="gx2"><p class="benhint">Confira os benefícios de assinar</p><button type="button" class="ap" id="apoiar">⭐ ASSINAR ACERVO COMPLETO · mensal ou anual</button>
@@ -1605,7 +1612,7 @@ body.igmode.visitor .hero{margin-top:clamp(24px,6vh,60px)!important}
   <div class="saved" id="saved" hidden></div>
   <a class="follow" href="https://www.instagram.com/pipocacomfeijao1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>Siga @pipocacomfeijao1</a>
 </header>
-<section class="vsec hdemo" aria-label="Exemplo de ingresso"><p class="vkick">É isto que você recebe no fim das 7 perguntas</p><div class="hdx"><div class="democ tilt" data-demo></div><div class="hnext"><p>Seu próximo filme está a 7 perguntas daqui.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Descobrir meus 3 filmes grátis</button></div></div></section>
+<section class="vsec hdemo" aria-label="Exemplo de ingresso"><p class="vkick">É isto que você recebe no fim das 7 perguntas</p><div class="hdx"><div class="democ tilt" data-demo></div><div class="hnext"><p>Seu próximo filme está a 7 perguntas daqui.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Resgatar meus 3 ingressos</button></div></div></section>
 <section class="vsec como" id="como" aria-labelledby="comoT"><p class="vkick">Como funciona</p><h2 id="comoT">Do seu humor atual ao filme certo em 1 minuto</h2>
 <ol class="passos">
 <li><span class="pn" aria-hidden="true">1</span><b>Conte o que você quer sentir</b><p>Sete perguntas rápidas, incluindo quanto feijão você quer: o Grau de Feijão (1 a 10) mostra o quanto cada filme foge do convencional.</p></li>
@@ -1652,7 +1659,7 @@ body.igmode.visitor .hero{margin-top:clamp(24px,6vh,60px)!important}
 <details class="sp-only"><summary>Preciso de senha?</summary><p>Não. Você entra com o seu e-mail (enviamos um link de acesso) ou com a conta Google. O acesso vale em qualquer aparelho.</p></details>
 </div>
 <h3 class="vfim vis-only">Sua próxima grande descoberta no cinema está a 7 perguntas daqui.</h3>
-<div class="vcta vis-only"><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Descobrir meus 3 filmes grátis</button><span>Grátis · Sem cartão de crédito · Resultado na hora</span></div>
+<div class="vcta vis-only"><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Resgatar meus 3 ingressos</button><span>Grátis · Sem cartão · Resultado na hora</span></div>
 <p class="asub" id="asJa" hidden>⭐ Você já é assinante do Acervo Completo. <a href="/">Ir para o catálogo ›</a></p>
 </section>
 <div class="bar" id="bar">
@@ -1684,7 +1691,7 @@ body.igmode.visitor .hero{margin-top:clamp(24px,6vh,60px)!important}
 </div>
 <main id="list"></main>
 <section class="cview" id="cview" hidden aria-live="polite"></section>
-<footer class="site"><p class="fsig">Siga <a href="https://www.instagram.com/pipocacomfeijao1" target="_blank" rel="noopener">@pipocacomfeijao1</a></p><a href="/assinatura">Assinatura e planos</a> · <a href="/termos.html">Termos de Uso e Privacidade</a> · <a href="mailto:contato@pipocacomfeijao.com.br">contato@pipocacomfeijao.com.br</a></footer>
+<footer class="site"><p class="fsig vis-only">Já tem conta? <button type="button" class="lnk" data-entrar>Entrar</button></p><p class="fsig">Siga <a href="https://www.instagram.com/pipocacomfeijao1" target="_blank" rel="noopener">@pipocacomfeijao1</a></p><a href="/assinatura">Assinatura e planos</a> · <a href="/termos.html">Termos de Uso e Privacidade</a> · <a href="mailto:contato@pipocacomfeijao.com.br">contato@pipocacomfeijao.com.br</a></footer>
 <button type="button" id="totop" class="totop" aria-label="Voltar ao topo" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <dialog class="md apoio" id="dApoio"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><p class="curnote curtop">🎬 <b>Somos uma curadoria:</b> indicamos os filmes e mostramos em quais plataformas oficiais eles estão disponíveis. Os filmes não são exibidos no site.</p><div class="payh" id="payHead" hidden><p class="payk">🎟️ 🎟️ 🎟️</p><h3>Você já descobriu três filmes fora do óbvio. Mas o acervo tem muito mais esperando por você.</h3><p>Com a assinatura, suas descobertas não têm limite: explore o catálogo completo, converse com nosso curador e encontre seu próximo filme sempre que quiser.</p></div><div class="apben"><p class="apbt">O que você desbloqueia</p>
@@ -1783,5 +1790,5 @@ body.igmode.visitor .hero{margin-top:clamp(24px,6vh,60px)!important}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261212m"></script>
+<script type="module" src="/app.js?v=20261212n"></script>
 </body></html>

@@ -9,9 +9,10 @@ const hero = H.slice(H.indexOf('<div class="hero" id="hero">'), H.indexOf('</div
 const txt = (s) => s.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 // 10/12/2026 (revisão da D2): título, texto, CTA, informação e assinatura discreta; a frase do Instagram não vai no site
 // 11/12/2026 (André, home enxuta): título, texto das 7 perguntas, CTA "Descobrir meus 3 filmes grátis" e microtexto; a assinatura da marca foi para o rodapé
-const ordem = ['Critério na curadoria e caos na combinação', 'Descubra o cinema que foge do óbvio.', '7 perguntas, cerca de 1 minuto: receba 3 filmes escolhidos para o seu momento, com o porquê de cada um e onde assistir.', 'Descobrir meus 3 filmes grátis', 'Grátis · Sem cartão de crédito · Resultado na hora'];
+// 11/12/2026 (André): topo = marca + frase menor logo abaixo → título → "Resgatar meus 3 ingressos" → "Grátis · Sem cartão · Resultado na hora"
+const ordem = ['Descubra o cinema que foge do óbvio.', 'Resgatar meus 3 ingressos', 'Grátis · Sem cartão · Resultado na hora'];
 const pos = ordem.map((t) => txt(hero).indexOf(t));
-ok(pos.every((p) => p >= 0) && pos.every((p, i) => !i || p > pos[i - 1]), 'topo do visitante: selo, título, texto, CTA e microtexto, nesta ordem');
+ok(pos.every((p) => p >= 0) && pos.every((p, i) => !i || p > pos[i - 1]), 'topo do visitante: título, CTA e microtexto, nesta ordem');
 ok(!/já enjoou/.test(hero), 'frase do Instagram fora do topo do site');
 ok(/data-trilha/.test(hero), 'CTA "Descubra gratuitamente" abre a trilha');
 ok(!/Descubra seu filme fora do óbvio/.test(H), 'saiu o título "Descubra seu filme fora do óbvio"');
@@ -28,4 +29,5 @@ ok(/overflow-x:clip/.test(H), 'continua cortando a sobra lateral (overflow-x:cli
 ok(!/Melhores escritores/.test(H), 'sem o quadro "Melhores escritores"');
 ok(/dm\.hidden = true;/.test(A) && !/Em breve por aqui\. Fique de olho!/.test(A), 'sem "Desafio do Mês · Em breve" (só aparece com desafio no ar)');
 ok(/og:image:alt" content="O feijão/.test(H), 'texto alternativo da imagem de compartilhamento fala do feijão');
+ok(/<p class="sub"><span>Critério na curadoria<\/span> <span>e caos na combinação<\/span><\/p>/.test(H) && /body\.visitor \.hd \.sub\{display:block!important/.test(H) && /body\.visitor header>\.acctbar\{display:none!important\}/.test(H), 'frase da marca menor logo abaixo do logo; sem botões no topo do visitante');
 console.log(`\n${f ? f + ' falharam' : 'todos ok'}`); process.exit(f ? 1 : 0);

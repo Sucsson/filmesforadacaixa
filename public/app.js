@@ -2250,6 +2250,8 @@ function setMode() {
   try { const q = new URLSearchParams(location.search); if (q.get('renovar') && ME.migrar && !setMode.renov) { setMode.renov = 1; q.delete('renovar'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); setTimeout(() => openApoio(false, ME.migrar), 300); } } catch (e) {}
 }
 
+// 11/12/2026 (André): sem botões no topo do visitante; "Entrar" fica no rodapé.
+document.addEventListener('click', (e) => { if (e.target.closest('[data-entrar]')) { e.preventDefault(); $('entrar').click(); } });
 // 11/12/2026 (André): sem a faixa "abra no Safari ou no Chrome" na entrada. Dentro do Instagram/Facebook, o aviso aparece só na hora do cadastro.
 if (IN_APP) document.querySelectorAll('[data-inapp]').forEach((p) => { p.hidden = false; });
 
