@@ -37,8 +37,8 @@ COMPOE = """async (row) => {
   const img = await createImageBitmap(blob);
   const W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
   const g = c.createRadialGradient(W * 0.72, H / 2, 40, W * 0.72, H / 2, 900); g.addColorStop(0, '#2a1d18'); g.addColorStop(1, '#120b09'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  const pad = 40, s = Math.min((H - 2 * pad) / r.CH, 540 / r.CW);
-  const cw = r.CW * s, hh = r.CH * s, x = W - cw - 44, y = (H - hh) / 2;
+  const pad = 34, s = Math.min((H - 2 * pad - 44) / r.CH, 540 / r.CW);
+  const cw = r.CW * s, hh = r.CH * s, x = W - cw - 44, y = (H - hh - 44) / 2;
   c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 40; c.shadowOffsetY = 14; c.fillStyle = '#221915';
   c.beginPath(); c.roundRect(x, y, cw, hh, 10 * 2.55 * s); c.fill(); c.restore();
   c.save(); c.beginPath(); c.roundRect(x, y, cw, hh, 10 * 2.55 * s); c.clip(); c.drawImage(img, r.X, r.Y, r.CW, r.CH, x, y, cw, hh); c.restore();
@@ -48,9 +48,9 @@ COMPOE = """async (row) => {
   c.fillStyle = '#b9a68f'; c.font = '400 25px Inter'; c.fillText('Critério na curadoria', L, 312); c.fillText('e caos na combinação', L, 344);
   c.fillStyle = '#f3e6cc'; c.font = '600 27px Inter';
   const w = ['Toque para ver o filme', 'e descobrir os seus'];
-  w.forEach((l, i) => c.fillText(l, L, 432 + i * 36));
-  c.fillStyle = '#f1c27d'; c.font = '700 24px Inter'; c.fillText('pipocacomfeijao.com.br', L, 528);
-  c.fillStyle = '#b9a68f'; c.font = '500 22px Inter'; c.fillText('Instagram @pipocacomfeijao1', L, 562);
+  w.forEach((l, i) => c.fillText(l, L, 440 + i * 36));
+  // 11/12/2026 (André): o site fica logo abaixo do card, como assinatura dele; sem o @ (a prévia já leva ao site)
+  c.fillStyle = '#f1c27d'; c.font = '700 24px Inter'; c.textAlign = 'right'; c.fillText('pipocacomfeijao.com.br', x + cw, y + hh + 36); c.textAlign = 'left';
   return cv.toDataURL('image/jpeg', 0.84);
 }"""
 
