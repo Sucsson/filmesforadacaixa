@@ -32,11 +32,14 @@ export const REWARDS = {
   REVIEW_DESAFIO: 2,  // resenha de filme do Desafio do mês, escrita durante o desafio: crédito dobrado
   QUIZ_HIT: 1, QUIZ_MISS: 1, // quiz do Desafio do mês: +1 por acerto, -1 por erro (saldo nunca negativo)
   ANUAL: 10,          // escolheu o plano ANUAL: +10 além do presente de assinante (uma vez por pessoa; André, 09/12/2026)
+  DIA1: 5,            // assinou até DIA1_H horas depois da trilha: +5 (uma vez por pessoa; Plano do funil 7.3, aprovado pelo André em 11/12/2026)
+  DIA1_H: 24,
 };
 
 // O que a plataforma divulga (a recompensa por HYPAR fica de fora de propósito).
 export const PUBLIC_RULES = [
   { k: 'presente', i: '🎁', v: REWARDS.GIFT, s: 'Ao assinar', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` },
+  { k: 'dia1', i: '⚡', v: REWARDS.DIA1, s: `Assinou até ${REWARDS.DIA1_H} h depois da trilha`, t: `⚡ Assinou até ${REWARDS.DIA1_H} horas depois de fazer a trilha: +${REWARDS.DIA1} créditos extras (uma vez)` },
   { k: 'anual', i: '📅', v: REWARDS.ANUAL, s: 'Extras no plano Anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos extras ao assinar (${REWARDS.GIFT + REWARDS.ANUAL} no total com o presente)` },
   { k: 'resenha', i: '✍️', v: REWARDS.FIRST_REVIEW, s: 'Sua 1ª resenha', t: `✍️ Sua primeira resenha na comunidade: +${REWARDS.FIRST_REVIEW} créditos` },
   { k: 'resenhas', i: '📝', v: REWARDS.REVIEW, s: 'Cada resenha publicada', t: `📝 Cada resenha publicada (uma por filme): +${REWARDS.REVIEW} crédito, além do bônus da primeira` },
@@ -50,7 +53,7 @@ export const DESAFIO_RULES = [
 ];
 
 export const LABELS = {
-  saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
+  saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', dia1: 'Bônus do 1º dia', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
   indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', discussao: 'Discussão movimentada', quiz: 'Quiz do Desafio do mês', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix', cartao: 'Compra no cartão', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
 };
 
@@ -183,6 +186,14 @@ export async function wallet(env, email) {
 // Plano Anual: +REWARDS.ANUAL créditos, uma vez por pessoa (chave 'anual'), quando a assinatura anual é autorizada.
 // Vale para novos assinantes (somam com o presente de assinante: 20 no total) e para os fundadores que renovam no Anual
 // pelo botão da migração (esses já tinham recebido o presente antes: ganham os +10).
+// 11/12/2026 (Plano do funil, 7.3): bônus de 1º dia. Quem assina até DIA1_H horas depois de fazer a trilha ganha +DIA1,
+// uma vez por pessoa (chave 'dia1'). O horário vem do servidor (free_picks da trilha), nunca do navegador.
+export const dentroDia1 = (trilhaAt, agora = Date.now()) => !!trilhaAt && agora - new Date(trilhaAt).getTime() >= 0 && agora - new Date(trilhaAt).getTime() <= REWARDS.DIA1_H * 3600e3;
+export async function rewardDia1(env, email, agora = Date.now()) {
+  const r = await db(env, `free_picks?email=eq.${E(email)}&source=eq.trilha&select=created_at&limit=1`).catch(() => null);
+  if (!r || !r[0] || !dentroDia1(r[0].created_at, agora)) return -1;
+  return rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.DIA1, p_kind: 'dia1', p_key: 'dia1', p_note: `Bônus por assinar até ${REWARDS.DIA1_H} h depois da trilha`, p_seen: false }).catch(() => -1);
+}
 export async function rewardAnnual(env, email) {
   return rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.ANUAL, p_kind: 'anual', p_key: 'anual', p_note: 'Bônus por escolher o plano Anual', p_seen: false }).catch(() => -1);
 }

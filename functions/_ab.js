@@ -15,6 +15,17 @@ export const TESTES = [
       B: { nome: 'Descubra seu próximo filme', mudancas: [['.hrb[data-trilha]', 'Descubra seu próximo filme']] },
     },
   },
+  // 11/12/2026 (Plano de execução do funil, 5.1): o botão do documento como versão B. DESLIGADO (ligar um teste por vez).
+  {
+    id: 'cta2',
+    nome: 'Botão principal: "Descobrir meus 3 filmes grátis"',
+    ativo: true, // ligado pelo André em 11/12/2026
+    inicio: '2026-12-11',
+    versoes: {
+      A: { nome: 'Descubra gratuitamente', mudancas: [] },
+      B: { nome: 'Descobrir meus 3 filmes grátis', mudancas: [['.hrb[data-trilha]', 'Descobrir meus 3 filmes grátis']] },
+    },
+  },
 ];
 
 export const testeAtivo = () => TESTES.find((t) => t.ativo) || null;

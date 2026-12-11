@@ -1,13 +1,14 @@
 import { json, getUser, db, isAdmin, adminEmails } from '../_lib.js';
 import { cleanEvent, cleanAttr, EMAIL_KINDS, LOGIN_KINDS } from '../_metricas.js';
 import { linkOrigin } from '../_analitica.js';
+import { rodarRecuperacao } from '../_recupera.js';
 // Métricas de uso (Etapa 5B + Fase 2 do painel). POST { sid, k, s, src, r?, dev?, a? }. Sempre responde 204: métrica nunca atrapalha o site.
 //   r   = objeto do evento (filme, busca, filtro) · dev = celular/tablet/computador
 //   a   = origem da 1ª visita (UTM completo, domínio de onde veio, página de entrada, aparelho, dia): vai para visitors
 // O evento "ativo" só vale com login (o e-mail vem do servidor, nunca do navegador) e liga a origem do navegador à conta.
 // 11/12/2026 (Ciclo 3): "uso" (assinante usou um recurso) também só com login; "assinar" guarda o e-mail quando há login.
 const BOT = /bot|crawl|spider|slurp|headless|preview|lighthouse/i;
-export const onRequestPost = async ({ request, env }) => {
+export const onRequestPost = async ({ request, env, waitUntil }) => {
   const none = () => new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
   try {
     if (BOT.test(request.headers.get('user-agent') || '')) return none();
@@ -30,6 +31,8 @@ export const onRequestPost = async ({ request, env }) => {
     if (row.kind === 'visita' && attr) tasks.push(db(env, 'visitors?on_conflict=sid', { method: 'POST', body: [attr], prefer: 'resolution=ignore-duplicates,return=minimal' }).catch(() => {}));
     if (user && row.kind === 'ativo' && !isAdmin(user, env)) tasks.push(linkOrigin(env, user.email, row.sid, attr, 'login'));
     await Promise.all(tasks);
+    // 11/12/2026: as visitas puxam a sequência de e-mails para quem fez a trilha e não assinou (no máximo 1 rodada a cada 20 min)
+    if (row.kind === 'visita' && typeof waitUntil === 'function') waitUntil(rodarRecuperacao(env).catch(() => {}));
   } catch (e) {}
   return none();
 };

@@ -45,6 +45,7 @@ CRÉDITOS E CARTEIRA (só assinantes ganham créditos)
 - "Seus créditos são conquistados aqui dentro": o caminho principal é ganhar participando da comunidade, compartilhando descobertas e indicando amigos. Para quem tem pressa, ASSINANTES também podem comprar pacotes na carteira (botão "🪙 Carteira", seção "Quer agilizar?"): 10 créditos por R$ 9,90 ou 40 créditos por R$ 19,90. O pagamento é no Pix, pelo Mercado Pago (QR Code ou Pix copia e cola, válido por 30 minutos). Os créditos comprados entram assim que o pagamento é aprovado e não expiram. Conta grátis não compra créditos.
 - Formas de ganhar créditos hoje (são todas as formas divulgadas; não invente outras):
   1) Presente de assinante: +${REWARDS.GIFT} créditos, uma vez, ao assinar.
+  1a) Bônus de 1º dia: +${REWARDS.DIA1} créditos extras, uma vez, para quem assina (qualquer plano) até ${REWARDS.DIA1_H} horas depois de fazer a trilha de 7 perguntas.
   1b) Plano Anual: +${REWARDS.ANUAL} créditos extras, uma vez, para quem assina o Anual (com o presente, ${REWARDS.GIFT + REWARDS.ANUAL} créditos no total). Quem já tinha recebido o presente antes e passa para o Anual ganha os +${REWARDS.ANUAL}.
   2) Primeira resenha publicada na comunidade: +${REWARDS.FIRST_REVIEW} créditos, uma vez. O crédito entra depois que a resenha fica ${REWARDS.REVIEW_HOLD_H} horas publicada dentro das regras.
   2a) Cada resenha publicada (uma por filme): +${REWARDS.REVIEW} crédito, além do bônus da primeira, depois de ${REWARDS.REVIEW_HOLD_H} horas no ar. Se o filme for do Desafio do mês e a resenha for escrita durante o desafio: +${REWARDS.REVIEW_DESAFIO} créditos (dobrado).
@@ -74,8 +75,8 @@ PRIVACIDADE
 // Perguntas sugeridas na tela do chat, por categoria (a interface usa esta lista).
 export const SUGGESTIONS = [
   // 1º assunto: pontos de partida (no chat aparecem só estes; os outros ficam em "Dúvidas sobre o PCF"). Terminando em "…", só preenche a caixa.
-  ['🎬 Encontre seu próximo filme', ['Um filme parecido com um que eu amei: …', 'Quero algo para hoje à noite, a dois', 'Quero algo diferente de tudo que já vi']], // 11/12/2026 (Ciclo 2): pontos de partida que já levam a uma boa indicação
-  ['🍿 Conheça o Pipoca com Feijão', ['O que é o Pipoca com Feijão?', 'Como funciona a plataforma?', 'Posso assistir aos filmes pelo site?', 'O que torna a curadoria diferente?']],
+  ['🎬 Encontre seu próximo filme', ['Um filme parecido com um que eu amei: …', 'Quero algo para hoje à noite, a dois ou em grupo', 'Quero algo diferente de tudo que já vi']], // 11/12/2026 (Ciclo 2): pontos de partida que já levam a uma boa indicação
+  ['🫘 Conheça o Pipoca com Feijão', ['O que é o Pipoca com Feijão?', 'Como funciona a plataforma?', 'Posso assistir aos filmes pelo site?', 'O que torna a curadoria diferente?']],
   ['✍️ Comunidade', ['Como publicar minha primeira resenha?', 'Como funciona o HYPAR?', 'Como funciona o ranking?', ...(CONVERSA ? ['Como participar das discussões?'] : [])]],
   ['🪙 Créditos e recompensas', ['Como ganhar créditos?', 'Como funciona minha carteira?', 'Como indicar um amigo?', 'Quantos créditos ganho por indicação?', 'Como utilizo meus créditos?']],
   ['⭐ Assinatura e acesso', ['Como funciona o acesso gratuito?', 'O que está incluído na assinatura?', 'Como funcionam as três indicações gratuitas?']],
