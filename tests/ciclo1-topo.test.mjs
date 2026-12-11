@@ -9,7 +9,7 @@ const hero = H.slice(H.indexOf('<div class="hero" id="hero">'), H.indexOf('</div
 const txt = (s) => s.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 // 10/12/2026 (revisão da D2): título, texto, CTA, informação e assinatura discreta; a frase do Instagram não vai no site
 // 11/12/2026 (André, home enxuta): título, texto das 7 perguntas, CTA "Descobrir meus 3 filmes grátis" e microtexto; a assinatura da marca foi para o rodapé
-const ordem = ['Critério na curadoria e caos na combinação', 'Descubra o cinema que foge do óbvio.', 'Responda 7 perguntas rápidas (cerca de 1 minuto) e receba 3 indicações feitas sob medida para o seu momento, com o motivo de cada escolha, o Grau de Feijão e onde assistir.', 'Descobrir meus 3 filmes grátis', 'Grátis · Sem cartão de crédito · Resultado na hora'];
+const ordem = ['Critério na curadoria e caos na combinação', 'Descubra o cinema que foge do óbvio.', '7 perguntas, cerca de 1 minuto: receba 3 filmes escolhidos para o seu momento, com o porquê de cada um e onde assistir.', 'Descobrir meus 3 filmes grátis', 'Grátis · Sem cartão de crédito · Resultado na hora'];
 const pos = ordem.map((t) => txt(hero).indexOf(t));
 ok(pos.every((p) => p >= 0) && pos.every((p, i) => !i || p > pos[i - 1]), 'topo do visitante: selo, título, texto, CTA e microtexto, nesta ordem');
 ok(!/já enjoou/.test(hero), 'frase do Instagram fora do topo do site');

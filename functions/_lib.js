@@ -50,6 +50,10 @@ export async function isFundador(env, email) {
 // Presente de créditos do chat para assinantes. A venda de pacotes de créditos foi encerrada na Etapa 3B
 // (os saldos e o histórico continuam; valores de recompensa em functions/_creditos.js).
 export const CHAT_GIFT = 10;
+// 11/12/2026 (André): cota mensal do assinante: +CHAT_MENSAL créditos do chat a cada mês de assinatura ativa (chave 'mensal:AAAA-MM',
+// uma vez por mês, no horário de Brasília). Concedida na primeira vez que a pessoa abre o chat ou a carteira no mês.
+export const CHAT_MENSAL = 10;
+export const mesSP = (t = Date.now()) => new Date(t - 3 * 3600e3).toISOString().slice(0, 7);
 
 export function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
@@ -269,7 +273,10 @@ export async function creditPixPayment(env, pay) {
 export async function chatStatus(env, user) {
   let gift = false;
   try {
-    if (await canSeeCatalog(user, env)) gift = !!(await rpc(env, 'give_chat_gift', { p_email: user.email, p_qty: CHAT_GIFT }));
+    if (await canSeeCatalog(user, env)) {
+      gift = !!(await rpc(env, 'give_chat_gift', { p_email: user.email, p_qty: CHAT_GIFT }));
+      if (!isAdmin(user, env)) await rpc(env, 'grant_credits', { p_email: user.email, p_qty: CHAT_MENSAL, p_kind: 'mensal', p_key: 'mensal:' + mesSP(), p_note: `Créditos do mês (${mesSP()})`, p_seen: false }).catch(() => -1);
+    }
     const rows = await db(env, `chat_credits?email=eq.${encodeURIComponent(user.email)}&select=balance`);
     return { chat: rows && rows[0] ? rows[0].balance : 0, gift, ready: true };
   } catch (e) {

@@ -5,7 +5,7 @@
 const R = new URL('../functions', import.meta.url).pathname;
 const env = { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_KEY: 'svc', ANTHROPIC_API_KEY: 'ak', MP_ACCESS_TOKEN: 'mp', ADMIN_EMAIL: 'dono@site.test', SITE_URL: 'https://site.test' };
 const T = { subscriptions: [], chat_credits: [], credit_ledger: [], ref_codes: [], referrals: [], posts: [], events: [], chat_messages: [], chat_usage: [], chat_feedback: [], profiles: [], sub_claims: [] };
-const NOW = Date.now(), DAY = 864e5, iso = (ms) => new Date(ms).toISOString();
+const MENSAL = []; const NOW = Date.now(), DAY = 864e5, iso = (ms) => new Date(ms).toISOString();
 const users = { tS: { email: 'sub@ex.com', created_at: iso(NOW - 90 * DAY) }, tF: { email: 'free@ex.com', created_at: iso(NOW - 3600e3) }, tO: { email: 'velho@ex.com', created_at: iso(NOW - 60 * DAY) }, tD: { email: 'dono@site.test', created_at: iso(NOW - 400 * DAY) }, tN: { email: 'novo@ex.com', created_at: iso(NOW - 600e3) } };
 const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
 const parse = (q) => { const f = []; for (const [k, v] of new URLSearchParams(q)) { if (['select', 'on_conflict', 'order', 'limit'].includes(k)) continue; const i = v.indexOf('.'); f.push([k, v.slice(0, i), v.slice(i + 1)]); } return f; };
@@ -21,6 +21,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.host === 'sb.test' && u.pathname === '/auth/v1/user') { const x = users[(init.headers.authorization || '').slice(7)]; return x ? J({ id: 'id-' + x.email, ...x }) : J({}, 401); }
   if (u.host === 'sb.test' && u.pathname.startsWith('/rest/v1/rpc/')) {
     const fn = u.pathname.split('/').pop(), e = body.p_email;
+    if (fn === 'grant_credits' && body.p_kind === 'mensal') { MENSAL.push(body); return J(-1); } // créditos do mês: conferidos à parte (teste em plano-funil-p6)
     if (fn === 'grant_credits') { if (T.credit_ledger.some((r) => r.email === e && r.key === body.p_key)) return J(-1); ledger(e, body.p_qty, body.p_kind, body.p_key, body.p_note, body.p_seen); return J(addBal(e, body.p_qty)); }
     if (fn === 'add_chat_credits') { ledger(e, body.p_qty, body.p_kind || 'estorno', null, body.p_note || null); return J(addBal(e, body.p_qty)); }
     if (fn === 'use_chat_credit') { if (bal(e) <= 0) return J(-1); ledger(e, -1, 'chat'); return J(addBal(e, -1)); }
