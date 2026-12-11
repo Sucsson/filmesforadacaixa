@@ -26,7 +26,7 @@ export async function loadBase(env, now = Date.now()) {
   const skip = ownerSkip(env);
   const own = (e) => isAdminEmail(e, env) || skip.includes(lower(e));
   const since = spDate(now - 400 * DAY);
-  const [users, subs, hist, pays, courts, origins, picks, costs, active] = await Promise.all([
+  const [users, subs, hist, pays, courts, origins, picks, costs, active, marcas] = await Promise.all([
     authUsers(env).catch(() => { missing.push('auth'); return []; }),
     safe('subscriptions', all(env, 'subscriptions?select=email,status,until,preapproval_id,note,updated_at')),
     safe('sub_history', all(env, 'sub_history?select=email,status_from,status_to,until_to,preapproval_id,source,reason,actor,created_at&order=created_at.asc')),
@@ -36,10 +36,12 @@ export async function loadBase(env, now = Date.now()) {
     safe('free_picks', all(env, 'free_picks?select=email,source,created_at')),
     safe('mkt_costs', all(env, 'mkt_costs?select=*&order=month.desc')),
     rpc(env, 'fdc_ativos', { p_since: since, p_skip: skip }).catch(() => { missing.push('fdc_ativos'); return {}; }),
+    // 11/12/2026 (Ciclo 3): tela da assinatura aberta e uso de assinante, por conta (eventos com e-mail)
+    all(env, `metrics?select=email,kind,created_at&kind=in.(assinar,uso)&email=not.is.null&day=gte.${since}&order=created_at.asc`).catch(() => []),
   ]);
   const ok = (r) => !own(r.email);
   const B = base({ now, users: users.filter((u) => u.email && ok(u)), subs: subs.filter(ok), hist: hist.filter(ok),
-    pays: pays.filter((p) => !p.email || ok(p)), courts: courts.filter(ok), origins: origins.filter(ok), picks: picks.filter(ok), costs, active });
+    pays: pays.filter((p) => !p.email || ok(p)), courts: courts.filter(ok), origins: origins.filter(ok), picks: picks.filter(ok), costs, active, marcas: marcas.filter(ok) });
   // pagamento cujo e-mail é do dono (pela assinatura) fica de fora
   B.P = B.P.filter((p) => !own(p.email));
   for (const e of Object.keys(B.first)) if (own(e)) delete B.first[e];

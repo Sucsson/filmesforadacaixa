@@ -49,7 +49,7 @@ export function period(p, now = Date.now(), from, to) {
 }
 
 // ---------- base: normaliza as linhas ----------
-export function base({ users = [], subs = [], hist = [], pays = [], courts = [], origins = [], picks = [], costs = [], active = {}, now = Date.now() }) {
+export function base({ users = [], subs = [], hist = [], pays = [], courts = [], origins = [], picks = [], costs = [], active = {}, marcas = [], now = Date.now() }) {
   const pre = {}; // preapproval -> e-mail da assinatura (o pagador do MP pode ter outro e-mail)
   for (const s of subs) if (s.preapproval_id) pre[s.preapproval_id] = lower(s.email);
   for (const h of hist) if (h.preapproval_id && !pre[h.preapproval_id]) pre[h.preapproval_id] = lower(h.email);
@@ -69,7 +69,11 @@ export function base({ users = [], subs = [], hist = [], pays = [], courts = [],
   const FP = {}; for (const f of picks) if (f.source === 'trilha' || f.source === 'chat') (FP[lower(f.email)] ||= []).push(ts(f.created_at));
   for (const k in FP) FP[k].sort((a, b) => a - b);
   const A = {}; for (const [e, ds] of Object.entries(active || {})) A[lower(e)] = (ds || []).map(String);
-  return { now, P, X, H, U, first, approvedBy, covers, lastAny, cancels, O, FP, A, subs: subs.map((s) => ({ ...s, email: lower(s.email) })), courts, costs, pre, FPraw: picks };
+  // 11/12/2026 (Ciclo 3): 1ª vez que a conta abriu a tela da assinatura (AS) e momentos de uso como assinante (US)
+  const AS = {}, US = {};
+  for (const m of marcas) { const e = lower(m.email), t = ts(m.created_at); if (!e || isNaN(t)) continue; if (m.kind === 'assinar') { if (!(e in AS) || t < AS[e]) AS[e] = t; } else if (m.kind === 'uso') (US[e] ||= []).push(t); }
+  for (const k in US) US[k].sort((a, b) => a - b);
+  return { now, P, X, H, U, first, approvedBy, covers, lastAny, cancels, O, FP, A, AS, US, subs: subs.map((s) => ({ ...s, email: lower(s.email) })), courts, costs, pre, FPraw: picks };
 }
 
 // Pagantes numa data (reconstruído pelos pagamentos aprovados).
@@ -299,9 +303,10 @@ export function coortes(B) {
   });
 }
 
-// ---------- funil de conversão (10 etapas) ----------
-export const FUNIL = ['Visitante do site', 'Cadastro iniciado', 'Cadastro concluído', '1ª indicação recebida', '2ª indicação recebida', '3ª indicação recebida', 'Paywall visualizado', 'Checkout iniciado', 'Pagamento aprovado', 'Assinatura ativada'];
-// Momento em que cada conta chegou a cada etapa (3 a 10); null = não chegou.
+// ---------- funil de conversão (12 etapas) ----------
+// 11/12/2026 (Ciclo 3): entraram "Tela da assinatura aberta" (entre o paywall e o checkout) e "Primeiro uso como assinante" (no fim).
+export const FUNIL = ['Visitante do site', 'Cadastro iniciado', 'Cadastro concluído', '1ª indicação recebida', '2ª indicação recebida', '3ª indicação recebida', 'Paywall visualizado', 'Tela da assinatura aberta', 'Checkout iniciado', 'Pagamento aprovado', 'Assinatura ativada', 'Primeiro uso como assinante'];
+// Momento em que cada conta chegou a cada etapa (3 a 12); null = não chegou.
 export function marcos(B, e, created) {
   const fp = B.FP[e] || [];
   const hp = B.H.find((h) => h.email === e && h.status_to === 'pending');
@@ -313,12 +318,17 @@ export function marcos(B, e, created) {
   const act = ha ? ha.t : apr != null ? apr : sub && ['authorized', 'cancelled', 'paused'].includes(sub.status) && sub.until ? ts(sub.updated_at) || created : null;
   const m = [created, fp[0] ?? null, fp[1] ?? null, fp[2] ?? null];
   m.push(fp[2] ?? (isFinite(chk) ? chk : null)); // paywall: aparece depois da 3ª indicação (ou a pessoa foi direto à assinatura)
+  m.push((B.AS || {})[e] ?? null); // tela da assinatura aberta (com login; coleta desde 11/12/2026)
   m.push(isFinite(chk) ? chk : sub && sub.preapproval_id ? (ts(sub.updated_at) || null) : null);
   m.push(apr); m.push(act);
+  // 1º uso como assinante: 1º uso no dia da ativação ou depois
+  const ini = act != null ? dayStart(spDate(act)) : null; // começo do dia (Brasília) da ativação
+  m.push(ini == null ? null : ((B.US || {})[e] || []).find((t) => t >= ini) ?? null);
   // uma etapa posterior implica as anteriores de pagamento (quem assinou sem passar pelas indicações)
-  // (o pagamento aprovado preenche checkout e paywall; a ativação sozinha não inventa pagamento)
-  for (let i = 5; i >= 4; i--) if (m[i] == null && m[i + 1] != null) m[i] = m[i + 1];
-  return m; // índices 0..7 = etapas 3..10
+  // (o pagamento aprovado preenche checkout, tela da assinatura e paywall; a ativação sozinha não inventa pagamento)
+  for (let i = 6; i >= 4; i--) if (m[i] == null && m[i + 1] != null) m[i] = m[i + 1];
+  if (m[4] != null && m[5] != null && m[5] < m[4]) m[5] = m[4]; // a tela pode ter sido aberta antes das indicações: conta a partir do paywall
+  return m; // índices 0..9 = etapas 3..12
 }
 export function funil(B, per, browsers = [], prevBrowsers = []) {
   const contas = B.U.filter((u) => inP(u.t, per.t0, per.t1));
@@ -327,9 +337,9 @@ export function funil(B, per, browsers = [], prevBrowsers = []) {
     mes: (e, t) => spDate(t).slice(0, 7), semana: (e, t) => { const d = new Date(t + SP); const w = (d.getUTCDay() + 6) % 7; return spDate(t - w * DAY); }, dia: (e, t) => spDate(t) };
   const conta = (list) => {
     const M = list.map((u) => marcos(B, u.email, u.t));
-    const n = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => M.filter((m) => m[i] != null).length);
-    const tempo = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = M.filter((m) => m[i] != null && m[i + 1] != null).map((m) => Math.max(0, m[i + 1] - m[i])); return d.length ? Math.round(d.reduce((a, b) => a + b, 0) / d.length / 36e5 * 10) / 10 : null; });
-    const final = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => pct(M.filter((m) => m[i] != null && m[7] != null).length, n[i]));
+    const n = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => M.filter((m) => m[i] != null).length);
+    const tempo = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const d = M.filter((m) => m[i] != null && m[i + 1] != null).map((m) => Math.max(0, m[i + 1] - m[i])); return d.length ? Math.round(d.reduce((a, b) => a + b, 0) / d.length / 36e5 * 10) / 10 : null; });
+    const final = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => pct(M.filter((m) => m[i] != null && m[8] != null).length, i === 9 ? n[8] : n[i])); // quantos viraram assinantes (na última etapa: quantos assinantes já usaram)
     return { n, tempo, final };
   };
   const all = conta(contas);
@@ -345,8 +355,8 @@ export function funil(B, per, browsers = [], prevBrowsers = []) {
     etapas: FUNIL, contas: N, tempoHoras: all.tempo, conversaoFinal: all.final,
     navegadores: navs(browsers), navegadoresAnt: navs(prevBrowsers),
     analises: {
-      semPrimeira: N[0] - N[1], soUma: N[1] - N[2], chegaramTerceira: N[3], paywall: N[4], checkout: N[5], abandonoCheckout: N[5] - N[6], assinaram: N[7],
-      gargalo: (() => { let best = null; for (let i = 0; i < 7; i++) { if (!N[i]) continue; const perda = N[i] - N[i + 1]; const tx = perda / N[i]; if (!best || tx > best.tx) best = { de: FUNIL[i + 2], para: FUNIL[i + 3], perda, tx: Math.round(tx * 1000) / 10 }; } return best; })(),
+      semPrimeira: N[0] - N[1], soUma: N[1] - N[2], chegaramTerceira: N[3], paywall: N[4], telaAssinatura: N[5], checkout: N[6], abandonoCheckout: N[6] - N[7], assinaram: N[8], usaram: N[9], semUso: N[8] - N[9],
+      gargalo: (() => { let best = null; for (let i = 0; i < 8; i++) { if (!N[i]) continue; const perda = N[i] - N[i + 1]; const tx = perda / N[i]; if (!best || tx > best.tx) best = { de: FUNIL[i + 2], para: FUNIL[i + 3], perda, tx: Math.round(tx * 1000) / 10 }; } return best; })(),
     },
     grupos,
   };
