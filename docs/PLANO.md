@@ -471,3 +471,8 @@ Escopo aprovado: onboarding, Perfil Cinematográfico, chat com o curador, favori
 - Sem SQL novo: usa a coluna email da tabela metrics. Dados por conta só a partir de 11/12; antes disso, a tela da assinatura é preenchida por quem chegou ao checkout.
 - 1º uso = 1º "uso" no dia da ativação ou depois. Gargalo continua medido até a assinatura; quem assinou e não usou aparece em separado.
 - Teste: tests/ciclo3-funil.test.mjs. tests/etapa8-fase3 agora fixa o relógio (não quebra mais com a data).
+
+### Ciclo 3 · parte 4 — Indicação mais visível — 11/12/2026 (aprovado pelo André)
+- Quadro "🤝 Indique um amigo" no fim do Meu Perfil Cinematográfico (só assinante): link, Copiar, Compartilhar e quantos amigos já assinaram. Mesmas regras e valor da carteira (REWARDS.REFERRAL).
+- Depois de compartilhar um filme: aviso de que o link de indicação foi junto e quantos créditos a pessoa ganha se o amigo assinar.
+- /api/carteira?so=ref agora devolve também reward e amigos (status recompensada). Teste: tests/ciclo3-indique.test.mjs.

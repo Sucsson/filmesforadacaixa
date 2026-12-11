@@ -609,12 +609,13 @@ showPick();
 // ---------- 📤 Compartilhar (11/12/2026, Ciclo 3): o assinante gera uma imagem para stories com o card do filme ----------
 // Arte desenhada no próprio navegador (as cores e o símbolo da premissa, como no card; sem cartaz do filme).
 // O texto leva o link de indicação da pessoa, quando ela tem; sem ele, o endereço do site.
-let SHREF = null;
-async function shLink() {
-  if (SHREF) return SHREF;
-  try { const j = await api('/api/carteira?so=ref').then((r) => r.json()); if (j && j.ref && j.ref.link) SHREF = j.ref.link; } catch (e) {}
-  return SHREF || location.origin + '/';
+let SHREF = null, REFI = null;
+async function refInfo() {
+  if (REFI) return REFI;
+  try { const j = await api('/api/carteira?so=ref').then((r) => r.json()); if (j && j.ref && j.ref.link) { REFI = j.ref; SHREF = j.ref.link; } } catch (e) {}
+  return REFI;
 }
+async function shLink() { if (!SHREF) await refInfo(); return SHREF || location.origin + '/'; }
 function shWrap(c, txt, maxW, maxL) {
   const w = String(txt || '').split(/\s+/).filter(Boolean), out = []; let l = '';
   for (const x of w) { const t = l ? l + ' ' + x : x; if (c.measureText(t).width > maxW && l) { out.push(l); l = x; } else l = t; }
@@ -697,11 +698,11 @@ async function shareFilm(t, btn) {
     const text = `${base(d[0])}${d[4] ? ` (${d[4]})` : ''}: uma indicação do Pipoca com Feijão. Descubra filmes que fogem do óbvio: ${link}`;
     const file = blob && new File([blob], 'pipoca-com-feijao.png', { type: 'image/png' });
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], text }); track('compartilhar', 0, d[0]); } catch (e) {}
+      try { await navigator.share({ files: [file], text }); track('compartilhar', 0, d[0]); if (REFI) shAviso(btn, `Seu link de indicação foi junto. Se um amigo assinar por ele, você ganha +${REFI.reward} créditos.`); } catch (e) {}
     } else if (blob) {
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pipoca-com-feijao.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       try { await navigator.clipboard.writeText(text); } catch (e) {}
-      shAviso(btn, 'Imagem baixada. O texto com o link foi copiado: é só colar na legenda.'); track('compartilhar', 1, d[0]);
+      shAviso(btn, 'Imagem baixada. O texto com o seu link de indicação foi copiado: é só colar na legenda.' + (REFI ? ` Se um amigo assinar por ele, você ganha +${REFI.reward} créditos.` : '')); track('compartilhar', 1, d[0]);
     }
   } finally { if (btn) { btn.disabled = false; btn.textContent = old; } }
 }
@@ -1479,7 +1480,7 @@ function pfDraw(msg = '') {
   if (!P) {
     b.innerHTML = `<p class="pfint">Aqui vai aparecer um retrato do seu gosto cinematográfico, construído a partir das suas conversas com o <b>Pergunte ao PCF</b>, das suas avaliações e da sua lista.</p>`
       + (j.pouco ? pfFalta(j.falta) : `<p class="msg">${j.motivo === 'limite' ? 'Seu perfil já foi atualizado hoje. Amanhã ele se atualiza de novo com as suas conversas.' : 'Não consegui montar o seu perfil agora. Tente de novo em instantes.'}</p>`
-      + `<div class="pfa"><button type="button" data-pfchat>💬 Conversar com o curador</button><button type="button" data-pfup>🔄 Tentar de novo</button></div>`); return;
+      + `<div class="pfa"><button type="button" data-pfchat>💬 Conversar com o curador</button><button type="button" data-pfup>🔄 Tentar de novo</button></div>`) + PFIND(); pfIndFill(); return;
   }
   let h = `<p class="pfint">Um retrato em evolução do seu gosto, feito a partir das suas conversas com o Pergunte ao PCF, avaliações, lista e resenhas. São hipóteses: confirme, corrija ou descarte o que não for você. Quanto mais você conversa, mais preciso ele fica.</p>`;
   if (P.resumo) h += `<p class="pfres">${esc(P.resumo)}</p>`;
@@ -1489,7 +1490,16 @@ function pfDraw(msg = '') {
   if (P.rejeitados.length) h += `<p class="pfx">Você descartou: ${P.rejeitados.map((r) => `${esc(r.t)} <button type="button" data-pf="" data-id="${esc(r.id)}">desfazer</button>`).join(' · ')}</p>`;
   h += `<div class="pfft"><span>Atualizado em ${pfWhen(j.updated_at)}. ${j.pendente ? 'Suas respostas entram na próxima atualização.' : 'Ele se atualiza sozinho conforme você conversa.'}</span><button type="button" class="ok" data-pfup>🔄 Atualizar agora</button><button type="button" class="pfdel" data-pfdel>Apagar meu perfil</button></div>`;
   if (msg) h += `<p class="msg" role="status">${esc(msg)}</p>`;
-  b.innerHTML = h;
+  b.innerHTML = h + PFIND(); pfIndFill();
+}
+// 11/12/2026 (Ciclo 3): "Indique um amigo" no fim do Perfil do assinante (mesmas regras e valor da carteira).
+const PFIND = () => (FULL() && !ME.admin ? '<div class="pfind" id="pfInd"><h4>🤝 Indique um amigo</h4><p class="msg">Carregando seu link…</p></div>' : '');
+async function pfIndFill() {
+  const el = $('pfInd'); if (!el) return;
+  const r = await refInfo(); const box = $('pfInd'); if (!box) return;
+  if (!r) { box.remove(); return; }
+  box.innerHTML = `<h4>🤝 Indique um amigo</h4><p>Quando um amigo assinar pelo seu link e o 1º pagamento for confirmado, você ganha <b>+${r.reward} créditos</b>.${r.amigos ? ` Até agora, ${r.amigos} ${r.amigos === 1 ? 'amigo assinou' : 'amigos assinaram'} pelo seu link.` : ''}</p>`
+    + `<div class="wlink"><input readonly value="${esc(r.link)}" aria-label="Seu link de indicação" id="pfIndL"><button type="button" class="ok" data-pfindc>Copiar</button>${navigator.share ? '<button type="button" class="ok" data-pfinds>Compartilhar</button>' : ''}</div>`;
 }
 async function pfLoad(force = false) {
   try { const r = await api('/api/perfil' + (force ? '?force=1' : '')); PF = r.ok ? await r.json() : null; } catch (e) { PF = null; }
@@ -1505,6 +1515,8 @@ const pfPost = async (body) => { try { const r = await api('/api/perfil', { meth
 $('pfBody').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.hasAttribute('data-pfchat')) { dPerf.close(); openChat(); return; }
+  if (b.hasAttribute('data-pfindc')) { try { await navigator.clipboard.writeText(REFI.link); b.textContent = 'Copiado!'; } catch (er) { $('pfIndL').select(); } return; }
+  if (b.hasAttribute('data-pfinds')) { navigator.share({ title: 'Pipoca com Feijão', text: 'Descubra filmes que fogem do óbvio. Entra pelo meu link:', url: REFI.link }).catch(() => {}); return; }
   if (b.hasAttribute('data-pfcat')) { dPerf.close(); const bar = $('bar'); if (bar) bar.scrollIntoView({ behavior: 'smooth' }); return; }
   if (b.hasAttribute('data-pfticket')) { dPerf.close(); openTrilha(); return; }
   if (b.hasAttribute('data-trilha')) { dPerf.close(); return; } // a trilha abre pelo atalho geral
