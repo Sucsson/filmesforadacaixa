@@ -1469,6 +1469,8 @@ body:not(.visitor) .vis-only{display:none!important}
 body.salespage .vsec.assin{display:block}
 body.salespage .hero,body.salespage .follow,body.salespage .comu,body.salespage .vsec.como,body.salespage .vsec.alem,body.salespage .bar,body.salespage #list,body.salespage .rolls,body.salespage .quota,body.salespage .pick,body.salespage .gx2,body.salespage .saved,body.salespage .stats,body.salespage .desmini,body.salespage .comub,body.salespage .capa{display:none!important}
 body.salespage header{min-height:0!important}
+.demo{margin:24px 0 0}.democ{max-width:440px}.democ .tkc{animation:none}
+body.salespage .demo.sp-only{display:block!important;margin:0 0 22px}
 </style>
 </head>
 <body class="guest visitor"><script>/* 10/12/2026: /assinatura mostra só a página de vendas */if(/^\/assinatura\/?$/.test(location.pathname)){document.body.classList.add("salespage");document.title="Assinatura · Pipoca com Feijão";}</script><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -1495,6 +1497,7 @@ body.salespage header{min-height:0!important}
 <li><span class="pn" aria-hidden="true">2</span><b>Receba três indicações personalizadas</b><p>A primeira chega num ingresso, com o porquê da escolha. As outras duas, numa conversa com o curador.</p></li>
 <li><span class="pn" aria-hidden="true">3</span><b>Descubra filmes que talvez nunca encontrasse sozinho</b><p>Premissas incomuns, cinema de mais de 40 países e o Grau de Feijão, que mostra o quanto cada filme foge do convencional.</p></li>
 </ol>
+<div class="demo"><p class="vkick">Veja o que você recebe no fim das 7 perguntas</p><div class="democ" data-demo></div></div>
 <div class="vcta"><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Descubra gratuitamente</button></div>
 </section>
 <section class="vsec alem" id="alem" aria-labelledby="alemT"><h2 id="alemT">Seu próximo filme favorito pode estar onde você menos espera.</h2>
@@ -1523,6 +1526,7 @@ body.salespage header{min-height:0!important}
 <p class="vkick">Assinatura · Acervo Completo</p>
 <h2 id="asT">Você nunca mais precisa depender de sorte para encontrar um bom filme.</h2>
 <p class="vlead">Com a assinatura, as descobertas não terminam nas três indicações grátis: o acervo completo, o curador e um retrato do seu gosto ficam à sua disposição sempre que você quiser.</p>
+<div class="demo sp-only"><p class="vkick">Um exemplo de ingresso da curadoria</p><div class="democ" data-demo></div></div>
 <div class="agrp sp-only">
 <div><h3>🎲 Descubra sem limites</h3><ul><li>Indicações ilimitadas</li><li>Catálogo completo, com mais de 500 títulos</li><li>Filtros por premissa, emoção e Grau de Feijão</li><li>Onde assistir cada filme</li><li>Um acervo em constante descoberta</li></ul></div>
 <div><h3>💬 Tenha um curador à disposição</h3><ul><li>Converse sobre filmes</li><li>Conte o que você gosta e o que procura</li><li>Receba indicações explicadas</li></ul><p class="anote">O chat usa créditos: 1 por mensagem. Você ganha 10 ao assinar (20 no Anual) e mais ao escrever resenhas e indicar amigos. Dúvidas sobre o funcionamento do site não gastam créditos.</p></div>
@@ -1677,5 +1681,5 @@ body.salespage header{min-height:0!important}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261210y"></script>
+<script type="module" src="/app.js?v=20261210z"></script>
 </body></html>
