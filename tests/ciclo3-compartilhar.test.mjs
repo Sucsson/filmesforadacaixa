@@ -13,7 +13,7 @@ ok(/'Critério na curadoria e caos na combinação'/.test(sh) && /pipocacomfeija
 ok(/api\('\/api\/carteira\?so=ref'\)/.test(A), 'texto usa o link de indicação');
 ok(!/[Mm]odo (Pipoca|Feijão)/.test(sh), 'sem modo Pipoca/Feijão');
 const { KINDS, REF_KINDS } = await import(ROOT + 'functions/_metricas.js');
-ok(KINDS.compartilhar === 1 && REF_KINDS.includes('compartilhar'), 'métrica compartilhar registrada');
+ok(KINDS.compartilhar === 2 && REF_KINDS.includes('compartilhar'), 'métrica compartilhar registrada');
 // carteira ?so=ref
 const C = fs.readFileSync(ROOT + 'functions/api/carteira.js', 'utf8');
 const so = C.slice(C.indexOf("get('so') === 'ref'"), C.indexOf('  try {\n    if (sub && !isAdmin'));
