@@ -587,3 +587,4 @@ Versão nova do plano do funil: resgate progressivo dos 3 ingressos, maratona de
 - 11/12/2026 (André): botão discreto "Entrar" no canto superior direito do topo do visitante (classe `hent`, só visitante; some em /assinatura); o "Já tem conta? Entrar" do rodapé continua. No celular, o topo desceu um pouco para o botão não encostar no feijão. app.js?v=20261212x.
 - 11/12/2026 (André): na 1ª tela do celular, só o título "Como funciona" aparece (a frase de baixo fica escondida; topo = 100svh − 50px) e o feijão do topo ficou menor (até 96 px de largura).
 - 11/12/2026 (André): "Como funciona" logo abaixo da moldura (seção com 14 px no topo; 26 px entre o título e a frase) e topo = 100svh − 46px: o título aparece colado na moldura e a frase continua fora da tela.
+- 11/12/2026 (André): feijão do topo no celular menor (80 px de largura, alinhado ao topo da marca) e o botão "Entrar" logo abaixo dele. app.js?v=20261212y.
