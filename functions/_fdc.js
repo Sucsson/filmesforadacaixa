@@ -3,7 +3,7 @@
 // regras da comunidade). Mudou uma regra no código? O chat passa a explicar a regra nova sozinho.
 // Nada aqui é sigiloso: só regras públicas. Mecanismos internos contra fraude e manipulação ficam de fora.
 import CATALOG from './_catalog.js';
-import { PLANOS, PRECO_FUNDADOR, CHAT_GIFT, FREE_PICKS } from './_lib.js';
+import { PLANOS, CHAT_GIFT, FREE_PICKS } from './_lib.js';
 import { REWARDS } from './_creditos.js';
 import { CFG, RULES, CONVERSA } from './_comunidade.js';
 
@@ -30,7 +30,7 @@ ASSINATURA
   • Mensal: ${brl(PLANOS.mensal.valor)} por mês, cobrado todo mês.
   • Anual: ${brl(PLANOS.anual.valor)} por ano, cobrado DE UMA VEZ na contratação e depois a cada 12 meses (equivale a uns ${brl(PLANOS.anual.valor / 12)} por mês; economia de ${brl(PLANOS.mensal.valor * 12 - PLANOS.anual.valor)} em relação a 12 mensalidades). NÃO é parcelado nem cobrado mês a mês.
 - Dá para cancelar quando quiser pelo Mercado Pago: a próxima renovação não é cobrada e o acesso continua até o fim do período já pago (no anual, até o fim dos 12 meses). Para trocar de plano: cancelar a atual e assinar a outra quando o acesso terminar.
-- Assinantes fundadores (as primeiras assinaturas, feitas antes desta tabela) continuam pagando ${brl(PRECO_FUNDADOR)} por mês enquanto a assinatura estiver ativa.
+- Os planos oficiais são só o Mensal e o Anual. Não fale de planos, preços ou ofertas de fundador; se perguntarem, diga que é tratado diretamente pelo e-mail contato@pipocacomfeijao.com.br.
 - Inclui: sorteio de indicações ilimitado; acervo completo com todas as informações dos filmes; busca e filtros (em destaque premissa e sentimento; continente; onde assistir, que filtra pelas plataformas confirmadas no Brasil; e, em "Filtros avançados", país, década/ano, gênero, duração, nota IMDb, avaliação, recém-adicionados e adaptações literárias); mural "Recém Adicionados do Mês" (filmes que entraram nos últimos 30 dias; aparece só quando entram filmes novos); etiqueta "📚 Adaptação literária" nos filmes baseados em livro, com o livro e o autor (só quando confirmado); salvar filmes na sua lista; avaliar com 👍/👎; Favoritos do Público; onde assistir; bastidores e curiosidades; a comunidade completa; e ${CHAT_GIFT} créditos de presente para o chat (uma vez, ao assinar; no plano Anual, mais ${REWARDS.ANUAL}, ${CHAT_GIFT + REWARDS.ANUAL} no total).
 
 CHAT ("Pergunte ao PCF")

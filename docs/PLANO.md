@@ -530,3 +530,10 @@ Documento com diagnóstico, funil em 5 etapas, sprints, banco de textos, direç�
   - "Curadoria semanal temática" por e-mail para assinantes: não feita (sem promessa de frequência, D4).
   - Decidir o botão do topo quando o teste `cta2` tiver resultado.
   - Acompanhar no Painel › Aquisição as visitas com origem e-mail/recuperação e, nos eventos, `recup_email` × assinaturas.
+- Versão atualizada do documento (11/12/2026, 12:48; mesmo arquivo `docs/plano-funil-vendas.md`), feita no PR seguinte:
+  - [x] **Fundador fora do público**: só os 2 planos oficiais na página, no paywall e na janela de assinatura. A opção "Mensal de fundador" saiu do HTML; o `FUND_HTML` só é criado na renovação do próprio fundador (`MIG.fundador`, tratado à parte). A base do chat não fala mais de preço de fundador (manda para o e-mail se perguntarem). Ouvinte dos planos delegado em `.planos`.
+  - [x] **Prova social real** (seção 8): `functions/_provas.js` + `/api/provas` (cache 10 min) com trechos de resenhas da Comunidade PCF: só no ar, sem spoiler, com 60+ caracteres, de quem tem nome de usuário e não está suspenso; dono fora; uma por pessoa; mais HYPAR primeiro; nome do filme trocado por "o filme" (D1); até 5. Seção "O que diz quem já está descobrindo com a gente" antes dos planos (página inicial e /assinatura) e bloco "Quem assina diz" na janela de assinatura. Com menos de 3 resenhas válidas, nada aparece (sem inventar). Assinante não vê. Termos avisam e explicam como pedir para não aparecer.
+  - Regra visual revista pelo André: o feijão é o único personagem/mascote; referências discretas de pipoca (ícones de apoio, detalhes de cinema) podem voltar com parcimônia, nunca como personagem. Nada a mudar agora.
+  - Já estava feito: home sem itens de área logada para o visitante, ingresso de exemplo uma vez só, aviso do e-mail do Mercado Pago suave.
+  - Correção ao documento: a seção 8 diz que há Pix na assinatura; NÃO há (decisão do André: sem Pix enquanto MEI).
+  - Teste: `tests/plano-funil-p5.test.mjs` (+ `planos` e `migracao-mp` ajustados). app.js?v=20261212i.

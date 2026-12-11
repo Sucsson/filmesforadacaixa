@@ -1002,6 +1002,7 @@ const PLANO_TXT = {
   anual: { nota: 'No cartão · R$ 99,90 cobrados de uma vez agora e renovados a cada 12 meses · não é parcelado · cancele quando quiser', btn: 'Anual · R$ 99,90 por ano no cartão' },
   fundador: { nota: 'No cartão · R$ 9,99 cobrados todo mês, o seu preço de fundador · cancele quando quiser', btn: 'Fundador · R$ 9,99 por mês no cartão' },
 };
+const FUND_HTML = () => '<label class="pl pl-fund"><input type="radio" name="plano" value="fundador"><i class="plr" aria-hidden="true"></i><span class="pli"><span class="plk">Mensal de fundador <em class="plt">Seu preço de sempre</em></span><span class="pls">cobrado todo mês</span></span><span class="plp"><span class="plv"><b>R$ 9,99</b>/mês</span></span></label>';
 const planoEscolhido = () => { const r = document.querySelector('#dApoio input[name="plano"]:checked'); return r && ['mensal', 'fundador'].includes(r.value) ? r.value : 'anual'; };
 let MIG = null; // migração para a conta do CNPJ: { fundador, ate } (vem do /api/me)
 // 10/12/2026 (Ciclo 1, checkout): resumo com o que é cobrado hoje e a data da renovação.
@@ -1009,13 +1010,16 @@ const dataBR = (d) => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-
 const maisMeses = (n) => { const d = new Date(); d.setMonth(d.getMonth() + n); return d; };
 const RESUMO = { mensal: () => `No cartão · R$ 12,90 cobrados hoje · renova todo mês (a próxima em ${dataBR(maisMeses(1))}) · cancele quando quiser`, anual: () => `No cartão · R$ 99,90 cobrados hoje, de uma vez · renova em ${dataBR(maisMeses(12))} · não é parcelado · cancele quando quiser` };
 function mostraPlano() { const k = planoEscolhido(), t = PLANO_TXT[k]; $('plNota').textContent = MIG ? t.nota.replace(' cobrados de uma vez agora e renovados', ' cobrados de uma vez na data acima e renovados').replace(' cobrados todo mês', ' cobrados todo mês a partir da data acima') : RESUMO[k] ? RESUMO[k]() : t.nota; $('subSmall').textContent = t.btn; $('subMsg').textContent = ''; }
-document.querySelectorAll('#dApoio input[name="plano"]').forEach((r) => r.addEventListener('change', mostraPlano));
+document.querySelector('#dApoio .planos').addEventListener('change', (e) => { if (e.target.name === 'plano') mostraPlano(); }); // delegado: a opção de fundador é criada depois
 $('mpOutro').addEventListener('click', () => { $('subMp').hidden = false; $('mpOutro').hidden = true; $('mpOutro').setAttribute('aria-expanded', 'true'); const me = $('subMpEmail'); if (SESSION && me.value.trim().toLowerCase() === String(SESSION.user.email || '').toLowerCase()) me.select(); me.focus(); });
 function openApoio(paywall, mig) { track('assinar'); $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION;
   { const n = $('dia1Nota'); if (n) { const h = mig ? '' : dia1HTML(); n.innerHTML = h; n.hidden = !h; } }
   // Migração (fundadores): Anual ou Mensal de fundador (preço de sempre); nada é cobrado agora, a nova começa quando a atual renovaria.
   MIG = mig || null;
-  { const fund = !!(MIG && MIG.fundador); document.querySelector('#dApoio .pl-fund').hidden = !fund; document.querySelector('#dApoio .pl-mensal').hidden = fund;
+  // 11/12/2026 (Plano do funil, seção 8): nada de fundador na página nem no código da janela; a opção só é criada
+  // para o próprio fundador, na renovação dele (tratado de forma pessoal e à parte).
+  if (MIG && MIG.fundador && !document.querySelector('#dApoio .pl-fund')) document.querySelector('#dApoio .pl-mensal').insertAdjacentHTML('beforebegin', FUND_HTML());
+  { const fund = !!(MIG && MIG.fundador), pf = document.querySelector('#dApoio .pl-fund'); if (pf) pf.hidden = !fund; document.querySelector('#dApoio .pl-mensal').hidden = fund;
     const n = $('migNota'); n.hidden = !MIG;
     if (MIG) { const d = MIG.ate ? new Date(new Date(MIG.ate).getTime() - 3 * 864e5) : null; const quando = d && d > Date.now() ? d.toLocaleDateString('pt-BR') : 'hoje';
       n.innerHTML = `🔄 <b>Renovação da sua assinatura</b> (o Pipoca com Feijão agora recebe pela conta da empresa). <b>Nada é cobrado agora:</b> a nova assinatura começa em <b>${esc(quando)}</b>, quando a atual renovaria, e a atual é cancelada sozinha. Seu acesso continua igual.<br>🎁 <b>Escolhendo o Anual, você ganha +10 créditos no chat.</b>`; }
@@ -2088,6 +2092,17 @@ if (window.__FILME && window.__FILME.t) {
   try { history.replaceState(null, '', '/' + location.search + location.hash); } catch (e) {}
 }
 document.querySelectorAll('[data-demo]').forEach((el) => { try { el.innerHTML = ticketHTML(DEMO.f, DEMO.why, false, true); } catch (e) {} });
+// 11/12/2026 (Plano do funil, seção 8): prova social REAL (trechos de resenhas da comunidade, functions/_provas.js).
+// Sem resenhas suficientes, a seção continua escondida. Assinantes não veem (CSS: body:not(.guest)).
+(async () => {
+  try {
+    const j = await fetch('/api/provas').then((r) => r.json()); const P = j && Array.isArray(j.provas) ? j.provas : [];
+    if (P.length < 3) return;
+    const h = P.map((x) => `<blockquote class="pvq"><p>“${esc(x.texto)}”</p><cite>${esc(x.nick)}${x.hypes ? `<span>🔥 ${x.hypes} HYPAR</span>` : ''}</cite></blockquote>`).join('');
+    document.querySelectorAll('[data-provas]').forEach((el) => { el.innerHTML = h; });
+    ['provas', 'provasAp'].forEach((id) => { const el = $(id); if (el) el.hidden = false; });
+  } catch (e) {}
+})();
 // 11/12/2026 (briefing do funil): resumo das respostas e preparação ligada ao pedido real ao servidor (sem barra falsa).
 const trResumo = () => `<div class="trres">${TQ.map((Q, i) => trLabel(i) ? `<span><small>${esc(Q.k)}</small>${esc(trLabel(i))}</span>` : '').join('')}</div>`;
 const PREP = ['Interpretando suas preferências', 'Identificando estilos cinematográficos', 'Selecionando filmes compatíveis no acervo', 'Preparando seus ingressos'];
