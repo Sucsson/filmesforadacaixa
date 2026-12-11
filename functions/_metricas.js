@@ -27,6 +27,7 @@ export const KINDS = {
   trilha_aval: 2,     // 10/12/2026: avaliou a indicação da trilha: 1 = combina · 2 = não combina (ref = título)
   uso: 0,            // 11/12/2026 (Ciclo 3): assinante usou um recurso (sorteio, salvar, avaliar, onde assistir, bastidores, chat, compartilhar). Guarda o e-mail, para o funil saber o 1º uso depois de assinar
   compartilhar: 2,    // 11/12/2026 (Ciclo 3): assinante compartilhou o card de um filme: 0 = imagem pelo celular · 1 = baixou a imagem · 2 = mandou o link da página do filme (ref = título)
+  ab: 0,              // 11/12/2026: versão do teste A/B que o navegador viu (ref = "teste:A" ou "teste:B"; functions/_ab.js)
   filme_link: 0,      // 11/12/2026: alguém abriu a página de um filme compartilhado (/f/…; ref = título)
 };
 // Gravados só pelo servidor (o navegador não consegue mandar).
@@ -38,7 +39,7 @@ export const SERVER_KINDS = {
 export const EMAIL_KINDS = ['ativo', 'uso', 'assinar'];
 export const LOGIN_KINDS = ['ativo', 'uso'];
 // Eventos que precisam de um objeto (ref).
-export const REF_KINDS = ['bastidores', 'onde', 'busca', 'filtro', 'sorteado', 'avaliar', 'salvar', 'trilha_aval', 'compartilhar', 'filme_link'];
+export const REF_KINDS = ['bastidores', 'onde', 'busca', 'filtro', 'sorteado', 'avaliar', 'salvar', 'trilha_aval', 'compartilhar', 'filme_link', 'ab'];
 export const DEVICES = ['celular', 'tablet', 'computador'];
 // Tipo de aparelho pelo navegador (sem guardar o navegador em si).
 export const deviceOf = (ua = '') => /iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua) ? 'tablet'

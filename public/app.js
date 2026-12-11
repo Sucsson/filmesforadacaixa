@@ -125,9 +125,19 @@ function track(k, s = 0, r = '') {
     fetch('/api/track', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', ...(TRACK_AUTH.has(k) ? authHeaders() : {}) }, body: JSON.stringify(b) }).catch(() => {});
   } catch (e) {}
 }
+// 11/12/2026 (briefing, seção 14): teste A/B. Cada navegador cai sempre na mesma versão (mesma conta de functions/_ab.js).
+function abVersao(id, sid) { let h = 0x811c9dc5; const s = id + ':' + sid; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h % 2 ? 'B' : 'A'; }
+let AB = null;
+function abAplicar(t) {
+  if (!t || !t.id || !t.versoes) return;
+  const v = abVersao(t.id, MSID); AB = { id: t.id, v };
+  for (const [sel, txt] of t.versoes[v] || []) document.querySelectorAll(sel).forEach((el) => { const n = [...el.childNodes].reverse().find((x) => x.nodeType === 3 && x.textContent.trim()); if (n) n.textContent = txt; else el.append(txt); });
+  track('ab', 0, t.id + ':' + v);
+}
 async function initSupabase() {
   const [cfg, createClient] = await Promise.all([fetch('/api/config').then((r) => r.json()), SB_LIB()]);
   CH.on = cfg.chat !== false; $('chatFab').hidden = !CH.on; if (cfg.rewards) RWD = cfg.rewards;
+  try { abAplicar(cfg.ab); } catch (e) {}
   GCID = cfg.googleClientId || '';
   GOOGLE = !!cfg.google && !IN_APP; document.querySelectorAll('[data-gsi]').forEach((x) => { x.hidden = !GOOGLE; });
   sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });

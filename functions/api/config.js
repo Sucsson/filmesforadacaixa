@@ -1,6 +1,7 @@
 import { json } from '../_lib.js';
 import { REWARDS } from '../_creditos.js';
 import { CONVERSA } from '../_comunidade.js';
+import { configPublica } from '../_ab.js';
 // Dados públicos que o site precisa. Nada aqui é secreto.
 // chat: se o chat com IA está ligado (existe a chave ANTHROPIC_API_KEY no Cloudflare).
 // google: se o login com Google está ligado no Supabase (Authentication > Providers > Google). O botão só aparece
@@ -23,6 +24,7 @@ export const onRequestGet = async ({ env }) => json({
   supabaseAnonKey: env.SUPABASE_ANON_KEY,
   chat: !!env.ANTHROPIC_API_KEY,
   google: await googleOn(env),
+  ab: configPublica(), // teste A/B ligado (functions/_ab.js) ou null
   // ID do cliente Google (é público; o segredo fica só no Supabase). Com ele, a tela do Google mostra pipocacomfeijao.com.br.
   googleClientId: String(env.GOOGLE_CLIENT_ID || '').replace(/\s+/g, ''),
   // Recompensas públicas (a de HYPAR é sigilosa e não sai daqui).
