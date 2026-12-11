@@ -496,3 +496,4 @@ Briefing de implementação "Funil de aquisição, personalização e conversão
 - 11/12/2026 (André): imagem de stories com "Siga @pipocacomfeijao1" em destaque (selo dourado logo abaixo da frase); o site vem depois, menor. app.js?v=20261211u.
 - 11/12/2026 (André): selo do Instagram nos stories menor e no estilo das etiquetas do card ("SIGA @PIPOCACOMFEIJAO1" em Barlow Condensed, contorno dourado discreto). app.js?v=20261211v.
 - 11/12/2026 (André): stories sem o título "PIPOCA COM FEIJÃO" no rodapé (o card já diz "Uma indicação do Pipoca com Feijão"): frase, selo do Instagram e site logo abaixo do card. app.js?v=20261211w.
+- 11/12/2026 (André): stories também sem a frase "Critério na curadoria e caos na combinação": abaixo do card só o selo do Instagram e o site. app.js?v=20261211x.
