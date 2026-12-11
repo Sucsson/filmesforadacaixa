@@ -462,3 +462,4 @@ Escopo aprovado: onboarding, Perfil Cinematográfico, chat com o curador, favori
 - Métrica compartilhar (0 = pelo celular · 1 = baixou a imagem), com o título. Teste: tests/ciclo3-compartilhar.test.mjs.
 - 11/12: a frase "Por que leva feijão?" saiu do card do filme sorteado e da imagem de compartilhar (pedido do André). A faixa mostra só o tipo de premissa.
 - 11/12: a imagem de compartilhar passou a reproduzir o card do filme sorteado (tema escuro: faixa da premissa, recortes de ingresso, título com ano, título original, sinopse, selo do Grau de Feijão com o feijãozinho, linha de dados), sem os botões, centralizado num fundo escuro para stories, com a assinatura do site embaixo. Pedido do André: o mesmo desenho do card.
+- 11/12: na imagem de compartilhar, a frase vai sem ponto final (pedido do André).

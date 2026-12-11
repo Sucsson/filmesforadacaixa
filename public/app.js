@@ -677,7 +677,7 @@ async function shImage(d) {
   c.font = `400 ${13 * S}px Inter,sans-serif`; c.fillStyle = SOFT; ml.forEach((l) => { y += 19.5 * S; c.fillText(l, X + P, y - 4 * S); });
   // assinatura do site
   c.textAlign = 'center'; c.fillStyle = INK; c.font = `italic 800 76px ${COND}`; c.fillText('PIPOCA COM FEIJÃO', W / 2, H - 150);
-  c.font = '400 34px Inter,sans-serif'; c.fillStyle = SOFT; c.fillText('Critério na curadoria e caos na combinação.', W / 2, H - 95);
+  c.font = '400 34px Inter,sans-serif'; c.fillStyle = SOFT; c.fillText('Critério na curadoria e caos na combinação', W / 2, H - 95);
   c.font = '700 34px Inter,sans-serif'; c.fillStyle = '#f1c27d'; c.fillText('pipocacomfeijao.com.br', W / 2, H - 45); c.textAlign = 'left';
   return new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png'));
 }
