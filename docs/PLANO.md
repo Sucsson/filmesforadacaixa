@@ -498,3 +498,5 @@ Briefing de implementação "Funil de aquisição, personalização e conversão
 - 11/12/2026 (André): stories sem o título "PIPOCA COM FEIJÃO" no rodapé (o card já diz "Uma indicação do Pipoca com Feijão"): frase, selo do Instagram e site logo abaixo do card. app.js?v=20261211w.
 - 11/12/2026 (André): stories também sem a frase "Critério na curadoria e caos na combinação": abaixo do card só o selo do Instagram e o site. app.js?v=20261211x.
 - 11/12/2026 (André): "Enviar a imagem" manda só a imagem (antes ia junto o texto com o link).
+- 11/12/2026: card de série não repete "Série" (gênero + duração); prévias das 8 séries refeitas. app.js?v=20261211z.
+- 11/12/2026 (André): "Enviar o link" manda só o link (sem a frase com o título; a prévia já mostra título e sinopse).

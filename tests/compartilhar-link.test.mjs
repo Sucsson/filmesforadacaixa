@@ -76,4 +76,5 @@ ok(/Pergunta 1 de 7/.test(tb.textContent), '"Descobrir os meus filmes" começa a
 const A = fs.readFileSync(ROOT + '/public/app.js', 'utf8');
 ok(/data-sh="link"/.test(A) && /url: link/.test(A) && /data-sh="img"/.test(A), 'no celular, o assinante escolhe: enviar o link (com url) ou a imagem');
 ok(/navigator\.share\(\{ files: \[file\] \}\)/.test(A) && !/navigator\.share\(\{ files: \[file\], text \}\)/.test(A), 'a opção da imagem manda só a imagem, sem texto nem link');
+ok(/navigator\.share\(\{ title: `\$\{base\(d\[0\]\)\} · Pipoca com Feijão`, url: link \}\)/.test(A), 'opção do link manda só o link (sem repetir o título na mensagem)');
 console.log(f ? `${f} falharam` : 'todos ok'); process.exit(f ? 1 : 0);

@@ -251,7 +251,7 @@ const disp = (d) => { const b = base(d[0]), o = d[10] || ''; const parts = [d[4]
 const durTxt = (d) => { const m = d[11]; if (m == null) return 'Série'; const h = Math.floor(m / 60), mm = m % 60; return h ? h + 'h' + (mm ? ' ' + String(mm).padStart(2, '0') + 'min' : '') : mm + ' min'; };
 // 10/12/2026 (refino C2): título + (ano) e, quando existe, o título original numa linha pequena abaixo (antes ia no mesmo parêntese do ano).
 const dispH = (d) => { const b = base(d[0]), o = d[10] || ''; return esc(b) + (d[4] ? ` <span class="ty">(${d[4]})</span>` : '') + (o && !sameT(b, o) ? `<span class="tor">${esc(o)}</span>` : ''); };
-const meta = (d) => [d[5] === 'Não identificado' ? '' : d[5], d[8] === 'Indefinido' ? '' : d[8], durTxt(d).replace(/ /g, '\u00a0'), d[9] != null ? 'IMDb\u00a0' + d[9].toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · '); // 10/12/2026 (refino C3): "1h 32min" e "IMDb 6,9" não quebram no meio
+const meta = (d) => [d[5] === 'Não identificado' ? '' : d[5], d[8] === 'Indefinido' ? '' : d[8], (durTxt(d) === 'Série' && /Série/.test(d[8] || '') ? '' : durTxt(d)).replace(/ /g, '\u00a0'), /* 11/12/2026: não repete "Série" (já está no gênero) */ d[9] != null ? 'IMDb\u00a0' + d[9].toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · '); // 10/12/2026 (refino C3): "1h 32min" e "IMDb 6,9" não quebram no meio
 // ---------- Etapa 4: novidades e adaptações literárias ----------
 // d[17] = data de inclusão ('' = acervo inicial, que nunca conta como novidade); d[18] = [tipo, obra, autor] da adaptação confirmada.
 const DAY = 864e5, NOVO_DIAS = 30; // mesma janela de functions/_inclusao.js (JANELA_DIAS)
@@ -715,7 +715,7 @@ function shEscolha(d, link, text, file, btn) {
     const b = e.target.closest('[data-sh],[data-close]'); if (!b) return;
     dlg.close(); if (b.hasAttribute('data-close')) return;
     const ind = REFI ? `Seu link de indicação foi junto. Se um amigo assinar por ele, você ganha +${REFI.reward} créditos.` : '';
-    if (b.dataset.sh === 'link') { try { await navigator.share({ title: `${base(d[0])} · Pipoca com Feijão`, text: `${base(d[0])}${d[4] ? ` (${d[4]})` : ''}: uma indicação do Pipoca com Feijão.`, url: link }); track('compartilhar', 2, d[0]); if (ind) shAviso(btn, ind); } catch (er) {} return; }
+    if (b.dataset.sh === 'link') { try { await navigator.share({ title: `${base(d[0])} · Pipoca com Feijão`, url: link }); /* 11/12/2026 (André): só o link; título e sinopse já vêm na prévia */ track('compartilhar', 2, d[0]); if (ind) shAviso(btn, ind); } catch (er) {} return; }
     try { await navigator.share({ files: [file] }); track('compartilhar', 0, d[0]); } catch (er) {} // 11/12/2026 (André): a imagem vai sozinha, sem texto nem link (o link é a outra opção)
   };
   openD(dlg);
