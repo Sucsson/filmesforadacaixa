@@ -69,9 +69,10 @@ export function choose3(ans, rnd = Math.random, opts = {}) {
   const pes = opts.pesado || {}, dir = opts.direcao || (() => '');
   const evita = ans[2] === 'l' || ans[3] === 'f';
   const ok = (d) => !(evita && pes[d[0]]);
-  const first = choose(ans, rnd);
+  // opts.first: o filme que o visitante já viu antes de criar a conta (vira a indicação 1 de 3).
+  const first = opts.first ? { d: opts.first, why: score(opts.first, ans).why } : choose(ans, rnd);
   const out = [first];
-  if (!ok(first.d)) out.length = 0;
+  if (!opts.first && !ok(first.d)) out.length = 0;
   const ranked = CATALOG.map((d, i) => ({ i, ...score(d, ans) })).filter((x) => x.s > -50 && ok(CATALOG[x.i])).sort((a, b) => b.s - a.s).slice(0, 15);
   const prem = (d) => (CUR[d[0]] || ['', 'E'])[1][0];
   for (const pass of [0, 1]) {

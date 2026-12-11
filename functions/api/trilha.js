@@ -52,13 +52,55 @@ export const onRequestGet = async ({ request, env }) => {
   return list.length ? tickets(list, picks) : ticket(d, ans ? score(d, ans).why : [], picks);
 };
 
+// ---------- 11/12/2026 (André): a 1ª indicação aparece SEM e-mail; o e-mail libera as outras duas ----------
+// Um navegador vê sempre o mesmo filme (refazer a trilha não mostra outro). Uma mesma rede vê no máximo PREVIA_IP_DIA
+// filmes por dia (aba anônima e casas com mais de uma pessoa). Navegador e rede ficam guardados só como resumo (hash),
+// nunca o endereço. O filme volta assinado (pv) e, ao criar a conta, vira a indicação 1 de 3.
+export const PREVIA_IP_DIA = 3;
+const enc8 = new TextEncoder();
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+const chave = (env) => env.PAINEL_2FA_CHAVE || env.SUPABASE_SERVICE_KEY || 'pcf';
+async function resumo(env, txt) { return hex(await crypto.subtle.digest('SHA-256', enc8.encode(chave(env) + '|' + txt))).slice(0, 16); }
+async function hmac(env, txt) {
+  const k = await crypto.subtle.importKey('raw', enc8.encode(chave(env)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', k, enc8.encode('pcf-previa|' + txt))).slice(0, 24);
+}
+const b64u = (t) => btoa(String.fromCharCode(...enc8.encode(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (t) => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
+export async function assinaPrevia(env, title) { return b64u(title) + '.' + await hmac(env, title); }
+export async function lePrevia(env, pv) {
+  const m = /^([A-Za-z0-9_-]{2,400})\.([0-9a-f]{24})$/.exec(String(pv || '')); if (!m) return null;
+  let t; try { t = unb64u(m[1]); } catch (e) { return null; }
+  return (await hmac(env, t)) === m[2] ? byTitle(t) || null : null;
+}
+async function previa(request, env, body, ans) {
+  const vid = /^[A-Za-z0-9]{16,40}$/.test(body.vid || '') ? body.vid : null;
+  if (!vid) return json({ error: 'navegador' }, 400);
+  const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '';
+  const [hi, hv] = await Promise.all([resumo(env, 'ip:' + ip), resumo(env, 'v:' + vid)]);
+  let d = null;
+  try {
+    const mine = await db(env, `events?kind=eq.trilha_previa&detail=like.*${encodeURIComponent('|v:' + hv + '|')}*&select=detail&limit=1`);
+    if (mine && mine[0]) d = byTitle(String(mine[0].detail).split('|t:')[1] || '');
+    if (!d) {
+      const since = new Date(Date.now() - 864e5).toISOString();
+      const rede = await db(env, `events?kind=eq.trilha_previa&created_at=gte.${since}&detail=like.${encodeURIComponent('ip:' + hi + '|')}*&select=detail&limit=${PREVIA_IP_DIA}`);
+      if ((rede || []).length >= PREVIA_IP_DIA) return json({ error: 'previa_limite' }, 429);
+      d = choose3(ans, Math.random, OPTS)[0].d;
+      await db(env, 'events', { method: 'POST', body: [{ kind: 'trilha_previa', level: 'info', detail: `ip:${hi}|v:${hv}|t:${d[0]}` }] });
+    }
+  } catch (e) { console.log('trilha_previa', String(e).slice(0, 200)); return json({ error: 'indisponivel' }, 503); } // sem registro, sem prévia: a tela pede o e-mail
+  return json({ film: card(d), why: score(d, ans).why, pv: await assinaPrevia(env, d[0]), previa: true });
+}
+
 export const onRequestPost = async ({ request, env }) => {
   const user = await getUser(request, env);
-  if (!user) return json({ error: 'login' }, 401);
   let body = {};
   try { body = await request.json(); } catch (e) {}
   const ans = validAnswers(body.answers);
+  if (!user) return body.previa && ans ? previa(request, env, body, ans) : json({ error: 'login' }, 401);
   if (!ans) return json({ error: 'respostas' }, 400);
+  const OPT = { ...OPTS, first: await lePrevia(env, body.previa) };
 
   // As respostas ficam guardadas (perfil de gostos), mesmo que a pessoa refaça a trilha depois.
   await db(env, 'trail_answers?on_conflict=email', {
@@ -66,7 +108,7 @@ export const onRequestPost = async ({ request, env }) => {
   }).catch((e) => console.log('trail_answers', String(e).slice(0, 200)));
 
   // Assinante e dono: a trilha só indica, não mexe em contagem nenhuma.
-  if (await canSeeCatalog(user, env)) return tickets(choose3(ans, Math.random, OPTS), await pickStatus(env, user.email), { full: true });
+  if (await canSeeCatalog(user, env)) return tickets(choose3(ans, Math.random, OPT), await pickStatus(env, user.email), { full: true });
 
   let picks = await pickStatus(env, user.email);
   if (!picks.ready) return json({ error: 'indisponivel' }, 503);
@@ -77,7 +119,7 @@ export const onRequestPost = async ({ request, env }) => {
   if (!picks.trilha_left) return json({ error: 'sem indicações', picks }, 402);
 
   // 11/12/2026: as 3 juntas (supabase/etapa18.sql). Até o SQL rodar, segue o jeito antigo (1 ingresso + 2 pelo chat).
-  const tres = choose3(ans, Math.random, OPTS);
+  const tres = choose3(ans, Math.random, OPT);
   let r3 = null;
   try { r3 = await rpc(env, 'use_trilha_picks', { p_email: user.email, p_titles: tres.map((x) => x.d[0]) }); }
   catch (e) { console.log('use_trilha_picks', String(e).slice(0, 200)); }
