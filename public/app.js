@@ -519,17 +519,17 @@ function showQuota() {
   const note = (extra ? `<p class="fbn">Você também tem <b>${extra}</b> ${pl(extra, 'indicação comprada', 'indicações compradas')} antes, que ${pl(extra, 'vale', 'valem')} no chat.</p>` : '')
     + '<p class="fbn">🎲 Sortear prévias é ilimitado e não gasta suas indicações.</p>';
   // 11/12/2026 (André): sem mais indicações, os 3 filmes aparecem no formato do card do assinante, lado a lado (no lugar dos canhotos e do "Ver minhas indicações").
-  quotaEl.innerHTML = (left || extra) ? `${tk(used)}<p class="fbh">${head}</p><div class="fba">${acts.join('')}</div>${note}` : `${P.trilha_done ? qIndHTML() : tk(used)}${paywallHTML()}`;
+  quotaEl.innerHTML = (left || extra) ? `${tk(used)}<p class="fbh">${head}</p><div class="fba">${acts.join('')}</div>${note}` : `${P.trilha_done || used ? qIndHTML() : tk(used)}${paywallHTML()}`;
   if (!left && !extra) { track('limite'); track('paywall', 1); } // acabaram as 3 indicações grátis: o paywall aparece aqui
 }
 // Os 3 filmes da conta grátis (GET /api/trilha), guardados neste aparelho para a página abrir já com eles.
 const QIND_K = () => 'pcf:qind:' + (SESSION && SESSION.user ? SESSION.user.id : '');
-let QIND_LOAD = false;
+let QIND_LOAD = false, QIND_DONE = false;
 const qRow = (f) => { const d = [f.t, '', 0, '', f.y, f.c, '', f.s, f.g, f.r, f.o, f.m, '', f.p, f.l, '', '', '', f.a, f.b, null, '', f.fe]; d.length = 25; return d; };
 function qIndHTML() {
   const fs = LS.get(QIND_K(), null);
-  if (!QIND_LOAD) { QIND_LOAD = true; api('/api/trilha').then((r) => r.json()).then((j) => { const l = (j.films && j.films.length ? j.films : j.film ? [j.film] : []).slice(0, 3); if (l.length) { LS.set(QIND_K(), l); showQuota(); } }).catch(() => {}); }
-  if (!fs || !fs.length) return '<p class="fbh">Carregando suas indicações grátis…</p>';
+  if (!QIND_LOAD) { QIND_LOAD = true; api('/api/trilha').then((r) => r.json()).then((j) => { const l = (j.films && j.films.length ? j.films : j.film ? [j.film] : []).concat(j.outras || []).filter((x, i, a) => x && a.findIndex((y) => y.t === x.t) === i).slice(0, 3); QIND_DONE = true; if (l.length) LS.set(QIND_K(), l); showQuota(); }).catch(() => { QIND_DONE = true; showQuota(); }); }
+  if (!fs || !fs.length) return QIND_DONE ? '' : '<p class="fbh">Carregando suas indicações grátis…</p>';
   return `<section class="qind"><h3>🎟️ Suas ${fs.length === 3 ? '3 ' : ''}indicações grátis</h3><ul class="qcards">${fs.map((f) => item(qRow(f), true)).join('')}</ul></section>`;
 }
 quotaEl.addEventListener('click', (e) => {
