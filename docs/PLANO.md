@@ -501,3 +501,4 @@ Briefing de implementação "Funil de aquisição, personalização e conversão
 - 11/12/2026: card de série não repete "Série" (gênero + duração); prévias das 8 séries refeitas. app.js?v=20261211z.
 - 11/12/2026 (André): "Enviar o link" manda só o link (sem a frase com o título; a prévia já mostra título e sinopse).
 - 11/12/2026 (André): prévia do link sem "Toque para ver o filme e descobrir os seus" (parecia que o filme ia tocar); no lugar, o selo "SIGA @PIPOCACOMFEIJAO1" (mesmo estilo dos stories). Fica: marca, frase, card, selo do Instagram e site. og:image com ?v=OG_V (functions/_filme_link.js): ao refazer as imagens, subir OG_V.
+- 11/12/2026 (André): canhoto do ingresso dizia "Admit one"; agora "Indicação" (filme compartilhado e trilha do assinante).
