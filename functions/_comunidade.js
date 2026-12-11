@@ -2,6 +2,12 @@
 // Os rankings só aparecem com participação real suficiente (nada de resultados inventados);
 // abaixo do mínimo a função devolve null e o site mostra "ainda reunindo participação".
 
+// 10/12/2026 (decisão do André): por enquanto, NENHUMA função de conversa entre usuários. Saem as Discussões (fórum)
+// e as respostas/comentários nas resenhas. Os dados antigos continuam no banco (nada apagado), só não aparecem nem recebem novos.
+// Para religar: CONVERSA = true (e voltar os textos do site, Termos e base do chat).
+// globalThis.__PCF_CONVERSA só existe nos testes que conferem a função adormecida (no site é sempre false).
+export const CONVERSA = globalThis.__PCF_CONVERSA === true;
+
 export const CFG = {
   REVIEW_MIN: 80, REVIEW_MAX: 4000,     // caracteres de uma resenha
   COMMENT_MIN: 2, COMMENT_MAX: 1500,    // caracteres de um comentário ou resposta

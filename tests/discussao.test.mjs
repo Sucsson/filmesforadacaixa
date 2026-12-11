@@ -13,6 +13,8 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.pathname.startsWith('/rest/v1/')) { const t = u.pathname.slice(9); T[t] ||= []; if (m === 'GET') return J(T[t].filter((r) => match(r, parse(u.search.slice(1))))); return J([]); }
   return J({});
 };
+// 10/12/2026: discussões fora do site (CONVERSA = false). A recompensa fica adormecida; aqui a chave é ligada só para conferir que ela ainda funciona.
+globalThis.__PCF_CONVERSA = true;
 const cr = await import(R + '/_creditos.js');
 let pass = 0, fail = 0; const ok = (c, n) => { c ? pass++ : fail++; console.log(c ? '✅' : '❌', n); };
 const sub = (email, ativo = true) => T.subscriptions.push({ email, status: 'authorized', until: iso(Date.now() + (ativo ? 30 : -30) * D) });
@@ -51,5 +53,6 @@ ok(soma('ana@ex.com') === 10, 'comentários numa RESENHA não contam como discus
 ok(cr.REWARDS.DISCUSSION === 5 && cr.REWARDS.DISCUSSION_PEOPLE === 3 && cr.PUBLIC_RULES.some((r) => r.k === 'discussao' && /3 pessoas diferentes: \+5/.test(r.t)), 'regra pública divulgada na carteira');
 const C = fs.readFileSync(R + '/api/comunidade.js', 'utf8'), H = fs.readFileSync(new URL('../public/index.html', import.meta.url).pathname, 'utf8'), A = fs.readFileSync(new URL('../public/app.js', import.meta.url).pathname, 'utf8'), TM = fs.readFileSync(new URL('../public/termos.html', import.meta.url).pathname, 'utf8');
 ok(/parentRow\.kind === 'topic' && parentRow\.email !== me\) await rewardDiscussions\(env, parentRow\.email, parentRow\.id\)/.test(C), 'ao comentar numa discussão, o site confere na hora a recompensa de quem abriu');
-ok(/\+5<\/span>💬 quando 3 pessoas comentam sua discussão/.test(H) && /kind === 'topic' && !o\.id \?/.test(A) && /5 por discussão aberta por você que receber comentários de 3 pessoas diferentes/.test(TM), 'anunciado na Comunidade, ao abrir discussão e nos Termos');
+// 10/12/2026: com as discussões fora do ar, a recompensa NÃO é anunciada no site nem nos Termos (o aviso no editor de discussão fica, porque o editor só aparece com CONVERSA ligado)
+ok(!/comentam sua discussão/.test(H) && /kind === 'topic' && !o\.id \?/.test(A) && !/por discussão aberta por você/.test(TM), 'sem discussões no ar: recompensa não anunciada na Comunidade nem nos Termos');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);

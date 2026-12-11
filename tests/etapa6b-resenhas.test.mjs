@@ -49,7 +49,7 @@ ok(li.querySelector('.cmb').getAttribute('aria-expanded') === 'true', 'botão in
 ok(/⭐ 2 resenhas sobre este filme!/.test(box.querySelector('.rvcount').textContent), 'contagem em destaque ("⭐ 2 resenhas sobre este filme!")');
 const order = [...box.children].map((x) => x.className || x.tagName);
 const iC = order.indexOf('rvcount'), iR = order.findIndex((c) => /cpost/.test(c)), iD = order.findIndex((c, i) => c === 'rvsec' && /Discussões/.test(box.children[i].textContent)), iF = order.indexOf('rvsec rvme');
-ok(iC >= 0 && iC < iR && iR < iD && iD < iF, 'ordem: contagem, resenhas, discussões, "Sua resenha" no fim');
+ok(iC >= 0 && iC < iR && iD === -1 && iR < iF, 'ordem: contagem, resenhas, "Sua resenha" no fim (sem discussões desde 10/12/2026)');
 if (process.env.SNAP) fs.writeFileSync(process.env.SNAP, d.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ''));
 const posts = box.querySelectorAll('.cpost');
 ok(!posts[0].querySelector('details') && /cenas marcantes/.test(posts[0].querySelector('.cb').textContent), 'resenha sem spoiler aparece inteira');
@@ -58,7 +58,7 @@ ok(!!posts[0].querySelector('.crau .cav') && /^@/.test(posts[0].querySelector('.
 ok(!posts[0].classList.contains('cr-spo') && !/Ler completa/.test(posts[0].textContent), 'resenha sem spoiler já aberta, sem "Ler completa"');
 const sp = posts[1];
 ok(sp.classList.contains('cr-spo') && /Contém spoiler/.test(sp.querySelector('.crau .crtags .crtag.spo').textContent) && !sp.querySelector('.crx'), 'spoiler: etiqueta logo abaixo do apelido, texto aberto');
-ok(!!posts[0].querySelector('[data-hype]') && !!posts[0].querySelector('[data-reply]') && !!posts[0].querySelector('[data-rep]'), 'HYPAR, responder e denunciar continuam');
+ok(!!posts[0].querySelector('[data-hype]') && !posts[0].querySelector('[data-reply]') && !!posts[0].querySelector('[data-rep]'), 'HYPAR e denunciar continuam; sem responder (10/12/2026)');
 posts[0].querySelector('[data-hype]').click(); await sleep(30);
 ok(POSTS.some((p) => p.action === 'hype' && p.id === 1), 'HYPAR funciona dentro do card');
 { const hb = posts[0].querySelector('[data-hype]'); ok(hb.classList.contains('on') && hb.querySelector('b').textContent === '3', 'HYPAR responde na hora (acende e soma no toque)'); }
@@ -80,6 +80,6 @@ ok(!card().classList.contains('rvopen') && !card().querySelector('.rvx'), 'fecha
 ok(/rvBtn\(d\[0\], mural\)/.test(app) && /item\(d, true\)/.test(app), 'cards do mural levam à página do filme');
 // servidor
 const C = fs.readFileSync(F + '/api/comunidade.js', 'utf8');
-ok(/q\.get\('counts'\)/.test(C) && /kind=in\.\(review,topic\)/.test(C), 'servidor devolve as contagens por filme');
+ok(/q\.get\('counts'\)/.test(C) && /kind=in\.\(\$\{CONVERSA \? 'review,topic' : 'review'\}\)/.test(C), 'servidor devolve as contagens por filme');
 console.log(`\n${pass} ok, ${fail} falha(s)`);
 test('etapa 6B — resenhas no card', () => assert.strictEqual(fail, 0));
