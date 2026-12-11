@@ -537,3 +537,4 @@ Documento com diagnóstico, funil em 5 etapas, sprints, banco de textos, direç�
   - Já estava feito: home sem itens de área logada para o visitante, ingresso de exemplo uma vez só, aviso do e-mail do Mercado Pago suave.
   - Correção ao documento: a seção 8 diz que há Pix na assinatura; NÃO há (decisão do André: sem Pix enquanto MEI).
   - Teste: `tests/plano-funil-p5.test.mjs` (+ `planos` e `migracao-mp` ajustados). app.js?v=20261212i.
+- 11/12/2026 (André): saiu a comparação "menos que um ingresso de cinema por mês" do plano Anual e do e-mail 3 (não fazia sentido: o ingresso custa bem mais). Fica "Cobrado R$ 99,90 uma vez por ano, à vista (economia de R$ 54,90)".
