@@ -72,7 +72,7 @@ ok(Object.keys(TEC).every((t) => idx(t) >= 0), 'ficha técnica: todos os título
 ok(Object.values(TEC).every((f) => !f.cf || ['média', 'baixa'].includes(f.cf)), 'ficha técnica: confiança só média/baixa/alta');
 // Sem ficha técnica: um filme que ainda não tem (ou, com o acervo completo, uma série, que fica sem ficha técnica de propósito).
 const sem = [CATALOG.findIndex((d) => !TEC[d[0]] && d[11] != null), CATALOG.findIndex((d) => !TEC[d[0]])].find((i) => i >= 0);
-ok(chat.fichaText(idx('Quero Ser John Malkovich (1999)')).includes('Direção: Spike Jonze') && (sem < 0 || chat.fichaText(sem).includes('Sem ficha técnica: não afirme elenco')), 'ficha com direção quando existe; aviso para não inventar quando falta');
+ok(chat.fichaText(idx('Quero Ser John Malkovich (1999)')).includes('Direção: Spike Jonze') && (sem === undefined || chat.fichaText(sem).includes('Sem ficha técnica: não afirme elenco')), 'ficha com direção quando existe; aviso para não inventar quando falta');
 ok(/Também no catálogo: .*Yorgos Lanthimos em .*Dente Canino/.test(chat.fichaText(idx('O Lagosta (2015)'))), 'ficha cruza a mesma pessoa em outros filmes do catálogo');
 
 // 3. Assinante: pergunta sobre o FDC não gasta crédito; resposta limpa e com sugestões
