@@ -1434,6 +1434,22 @@ dialog.md.chatd{overscroll-behavior:contain}
 /* enquanto o app.js não confirma o login salvo: esconde "Entrar" e o herói de visitante */
 body.pre #entrar,body.pre #hero{visibility:hidden}
 
+/* ===== Ciclo 2 (10/12/2026): primeiros passos do assinante + topo mais enxuto ===== */
+.pp{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:rgba(40,6,8,.35);border:1.5px solid #e0a526;color:#fff6e6;max-width:560px}
+.pph{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pph b{font:800 17px/1.2 var(--cond);letter-spacing:.6px;text-transform:uppercase;color:#ffd76a}
+.pph .ppn{font-size:13px;opacity:.85}.pph .ppx{margin-left:auto;background:none;border:0;color:#f6e7cf;text-decoration:underline;font-size:13px;cursor:pointer;min-height:32px}
+.ppl{display:block;list-style:none;margin:10px 0 0;padding:0}
+.ppl li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;background:none;border:0;border-radius:0;box-shadow:none;border-top:1px dashed rgba(255,215,106,.25)}
+.ppl li:first-child{border-top:0}
+.ppl .ppi{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-size:15px}
+.ppl li.ok .ppi{background:#1f7a4d;color:#fff;font-weight:800}.ppl li.ok .ppt{opacity:.65;text-decoration:line-through}
+.ppl li.cur .ppt{font-weight:700}.ppl .ppt{flex:1 1 160px;font-size:14.5px}
+.ppb{min-height:38px;padding:0 14px;border-radius:999px;border:0;background:#ffd76a;color:#3b1a05;font:800 14px var(--cond);letter-spacing:.6px;text-transform:uppercase;cursor:pointer}
+.ppf{margin:10px 0 0;font-size:13.5px}.ppf a,.ppf .lnk{color:#ffd76a}
+/* "Sugira um filme" vira um link discreto no topo do assinante (continua igual, só menos destaque que os sorteios) */
+body:not(.guest) .rolls .sgr{min-height:36px;padding:0 4px;border:0;background:none;font:600 14px Inter,sans-serif;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:3px;color:#ffe9b8}
+body:not(.guest) .rolls .sgr span{font-size:15px}
+
 /* ===== Ciclo 1 · parte 2 (10/12/2026): Como funciona, além da experiência gratuita, assinatura e perguntas frequentes =====
    Só para quem não assina (body.guest). Em /assinatura (body.salespage) a seção da assinatura aparece completa e sozinha. */
 .vsec{display:none;padding:30px max(5vw,16px) 34px;max-width:var(--mw,1240px);margin:0 auto}
@@ -1690,5 +1706,5 @@ body.salespage .demo.sp-only{display:block!important;margin:0 0 22px}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261211c"></script>
+<script type="module" src="/app.js?v=20261211d"></script>
 </body></html>
