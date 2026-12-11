@@ -1403,8 +1403,8 @@ dialog.md.apoio::backdrop{background:radial-gradient(80% 60% at 50% 40%,rgba(90,
 .cmt .cmn{position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#9c0f27;color:#ffd76a;font:italic 800 14px/1 var(--serif,Georgia),serif}
 .cmt .cmi{display:block}
 #subBtn .ct b{white-space:normal;font-size:clamp(17px,5vw,21px)}
-/* 10/12/2026: sem Discussões e sem o quadro dos escritores, os 3 quadros menores ficam lado a lado no computador */
-@media(min-width:760px){.comu .cmg>.cmt:not(.cmt6):not(.cmt7){grid-column:span 2}}
+/* 10/12/2026: vitrine da Comunidade enxuta (Ciclo 1): sem a lista de créditos; os 4 quadros menores ficam 2 por linha no computador */
+@media(min-width:760px){.comu .cmg>.cmt:not(.cmt6):not(.cmt7){grid-column:span 3}}
 @media(min-width:900px){body.guest .comu .cmg{grid-template-columns:repeat(6,minmax(0,1fr));max-width:1100px}}
 .md .ben.bgrid li:last-child{grid-column:1/-1}
 /* 09/12/2026: proporções mais equilibradas (pedido do André): aviso da curadoria maior; cartão do Acervo Completo menos dominante */
@@ -1522,13 +1522,13 @@ body.salespage .demo.sp-only{display:block!important;margin:0 0 22px}
 <p class="vmore"><a href="/assinatura">Conheça os planos ›</a></p>
 </section>
 <section class="comu" id="comu" aria-labelledby="comuT"><div class="cmh"><h2 id="comuT">Comunidade PCF</h2><span class="soon">🔒 só assinantes</span></div>
-<p class="cms">Um atendimento personalizado para encontrar <strong>o filme ideal para o seu momento</strong>, combinando premissas e sentimentos.</p>
+<p class="cms">Para quem assina: <strong>resenhas sobre os filmes</strong>, HYPAR nas melhores e o ranking do mês.</p>
 <div class="cmg" aria-label="Áreas da Comunidade PCF, bloqueadas para a conta grátis">
 <button type="button" class="cmt cmt7" data-perfil><span class="cmn" aria-hidden="true">1</span><span class="cmi" aria-hidden="true">🎞️</span><b>Meu Perfil Cinematográfico</b><p>Um retrato do seu gosto que evolui com as suas conversas, avaliações e resenhas. Liberado para todas as contas.</p><span class="cm7a">Ver meu perfil →</span></button>
-<div class="cmt hy cmt6"><span class="cmn" aria-hidden="true">2</span><span class="cmi" aria-hidden="true">🎖️</span><b>Reconhecimento dos membros</b><p>🔒 Com o 🔥 HYPAR, a comunidade destaca as melhores contribuições. E participar vale <strong>créditos para o chat</strong>:</p><ul class="cmcr"><li><span class="cmcv">+10</span>🤝 por amigo que assinar pelo seu link</li><li><span class="cmcv">+10</span>🎁 de presente ao assinar</li><li><span class="cmcv">+3</span>✍️ na sua primeira resenha</li><li><span class="cmcv">+1</span>📝 por resenha publicada</li><li><span class="cmcv cmcm">🏆</span>Em breve, prêmios a serem divulgados para os primeiros colocados do mês</li></ul><p class="cmmuda">Regras e valores sujeitos a mudança.</p><span class="cmhy" aria-hidden="true">🔥 HYPAR</span></div>
+<div class="cmt hy"><span class="cmn" aria-hidden="true">2</span><span class="cmi" aria-hidden="true">🎖️</span><b>Reconhecimento dos membros</b><p>🔒 Com o 🔥 HYPAR, a comunidade destaca as melhores resenhas. Participar também rende créditos para conversar com o curador.</p><span class="cmhy" aria-hidden="true">🔥 HYPAR</span></div>
 <div class="cmt"><span class="cmn" aria-hidden="true">3</span><span class="cmi" aria-hidden="true">✍️</span><b>Resenha dos usuários</b><p>🔒 Descubra diferentes interpretações e opiniões sobre cada filme.</p><div class="cmx tx" aria-hidden="true"><i></i><i></i><i></i></div></div>
 <div class="cmt"><span class="cmn" aria-hidden="true">4</span><span class="cmi" aria-hidden="true">🏆</span><b>Top 10 Filmes da comunidade</b><p>🔒 Os filmes que mais movimentam a comunidade.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li></ol></div>
-<div class="cmt"><span class="cmn" aria-hidden="true">5</span><span class="cmi" aria-hidden="true">📈</span><b>Ranking da comunidade</b><p>🔒 Quem mais ganha créditos participando (resenhas, indicações) aparece no topo. Créditos comprados não contam.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li></ol></div>
+<div class="cmt"><span class="cmn" aria-hidden="true">5</span><span class="cmi" aria-hidden="true">📈</span><b>Ranking da comunidade</b><p>🔒 Os membros que mais participam no mês aparecem no topo.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li></ol></div>
 </div>
 <p class="cmf">Os rankings só aparecem quando há participação real, sem resultados inventados. <button type="button" class="lnk" data-paywall>Assine para entrar na comunidade</button></p></section>
 <section class="vsec assin" id="assinatura" aria-labelledby="asT">
@@ -1690,5 +1690,5 @@ body.salespage .demo.sp-only{display:block!important;margin:0 0 22px}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261211a"></script>
+<script type="module" src="/app.js?v=20261211b"></script>
 </body></html>
