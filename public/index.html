@@ -3,7 +3,7 @@
 <head>
 
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="color-scheme" content="light dark"><meta name="darkreader-lock">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light dark"><meta name="darkreader-lock">
 <script>/* 10/12/2026: tema escolhido pela pessoa (botão ☀️/🌙), aplicado antes do primeiro desenho; sem escolha, segue o aparelho */try{var tm=localStorage.getItem("pcf:tema");if(tm==="light"||tm==="dark")document.documentElement.dataset.theme=tm;}catch(e){}</script><meta name="theme-color" content="#fdf8ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1a17" media="(prefers-color-scheme: dark)">
 <title>Pipoca com Feijão</title>
 <meta name="description" content="Critério na curadoria e caos na combinação.">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=4">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Pipoca com Feijão"><meta name="application-name" content="Pipoca com Feijão">
-<meta property="og:title" content="Pipoca com Feijão"><meta property="og:description" content="Critério na curadoria e caos na combinação."><meta property="og:image" content="https://pipocacomfeijao.com.br/compartilhar.jpg?v=3"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="1200"><meta property="og:image:alt" content="Pipoca sorridente, mascote do Pipoca com Feijão"><meta property="og:url" content="https://pipocacomfeijao.com.br/"><meta property="og:type" content="website"><meta property="og:site_name" content="Pipoca com Feijão"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Pipoca com Feijão"><meta property="og:description" content="Critério na curadoria e caos na combinação."><meta property="og:image" content="https://pipocacomfeijao.com.br/compartilhar.jpg?v=3"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="1200"><meta property="og:image:alt" content="O feijão de cachecol, personagem do Pipoca com Feijão"><meta property="og:url" content="https://pipocacomfeijao.com.br/"><meta property="og:type" content="website"><meta property="og:site_name" content="Pipoca com Feijão"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
@@ -26,11 +26,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
-/* 08/12/2026 (pedido do André): sem zoom no celular. O viewport trava a escala em 1 (não dá para afastar e ver sobra lateral);
-   touch-action bloqueia o gesto de pinça no iPhone (o Safari ignora user-scalable=no). overflow-x:clip (e NÃO hidden) corta qualquer
-   coisa que passe da largura da tela sem criar área de rolagem, então a barra fixa (sticky) continua funcionando. */
+/* 08/12/2026: o zoom era bloqueado no celular; 10/12/2026 (André, D6): zoom liberado por acessibilidade. overflow-x:clip (e NÃO hidden) corta a sobra lateral sem quebrar a barra fixa. */
 html,body{max-width:100%;overflow-x:clip}
-html{touch-action:pan-x pan-y}
+/* 10/12/2026 (André, D6): zoom LIBERADO por acessibilidade. Fica só o overflow-x:clip contra a sobra lateral. */
 /* 08/12/2026: com o chat aberto, a página de trás não é desenhada (o catálogo inteiro e a animação da capa ficavam rodando
    embaixo da janela do chat; no iPhone isso somado ao toque no chat derrubava o Safari). Volta ao fechar, no mesmo lugar. */
 body.chatopen main,body.chatopen #cview,body.chatopen footer,body.chatopen header .capa{visibility:hidden}
@@ -701,11 +699,19 @@ body.visitor header>.rolls,body.visitor header>.quota,body.visitor header>.gx2,b
 .hrb:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .hr7{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#9c0f27;color:#ffd76a;font:italic 800 24px/1 var(--serif)}
 .hrn{margin:12px 0 0;font-size:13px;color:#ffe9b8;opacity:.9}
+/* 10/12/2026 (André, D2): hierarquia do topo do visitante = frase principal → subtítulo → complemento → texto de apoio → CTA.
+   O subtítulo do cabeçalho (.sub) some para o visitante porque passa a vir dentro do herói, logo abaixo da frase principal. */
+body.visitor .hd .sub{display:none!important}
+.hero .hrt.hlema{font-size:clamp(27px,5.6vw,44px);line-height:1.02;text-transform:none;letter-spacing:.2px;color:#fff4dc;margin:0 0 12px}
+.hero .hlema em{font-style:inherit;color:#ffd76a}
+.hero .hsub{margin:0 0 6px;font:600 clamp(19px,2.4vw,24px)/1.25 var(--serif);color:#f6e7cf;font-optical-sizing:auto}
+.hero .hcomp{margin:0 0 12px;font:800 clamp(17px,2vw,20px)/1.25 var(--cond);letter-spacing:.8px;text-transform:uppercase;color:#ffd76a}
+.hero .hrs{font-size:clamp(15.5px,1.9vw,18px);max-width:44ch}
 .acctbar .cria{background:#ffd76a;border-color:#ffd76a;color:#3b1a05}
 .acctbar.on .cria{display:none}
 @media(max-width:899px){
  body.visitor header:has(>.acctbar:not(.on))>.hero{grid-row:5;margin-top:0}
- body.visitor header:has(>.acctbar:not(.on))>.acctbar{flex-direction:column;align-items:stretch;gap:6px}
+ body.visitor header:has(>.acctbar:not(.on))>.acctbar{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px} /* 10/12/2026: ☀️ e Entrar lado a lado (antes empilhados, pareciam soltos) */
  body.visitor header:has(>.acctbar:not(.on))>.acctbar .ent{justify-content:center;font-size:12.5px;padding:0 10px}
 }
 @media(min-width:1500px){body.visitor header>.hero{grid-row:4/8;align-self:center;margin-top:0}}
@@ -732,8 +738,8 @@ body.visitor header>.rolls,body.visitor header>.quota,body.visitor header>.gx2,b
  body.visitor header:has(>.acctbar:not(.on)) .logo{grid-column:1;grid-row:3;justify-self:start;font-size:clamp(56px,4.6vw,84px);margin:0 0 12px}
  body.visitor header:has(>.acctbar:not(.on)) .sub{grid-column:1;grid-row:4;font-size:clamp(20px,1.45vw,26px);line-height:1.3;margin:0}
  body.visitor header:has(>.acctbar:not(.on))>.hero{grid-column:1;grid-row:5;align-self:start;margin:clamp(28px,4vh,48px) 0 0;max-width:640px}
- body.visitor header:has(>.acctbar:not(.on))>.hero .hrt{font-size:clamp(46px,3.6vw,68px)}
- body.visitor header:has(>.acctbar:not(.on))>.hero .hrs{font-size:clamp(19px,1.35vw,23px)}
+ body.visitor header:has(>.acctbar:not(.on))>.hero .hrt{font-size:clamp(40px,2.9vw,54px)}
+ body.visitor header:has(>.acctbar:not(.on))>.hero .hrs{font-size:clamp(17px,1.2vw,20px)}
  body.visitor header:has(>.acctbar:not(.on)) .capa{grid-column:2;grid-row:3/6;align-self:center;justify-self:center;width:clamp(380px,32vw,600px);margin:0}
  body.visitor header:has(>.acctbar:not(.on))>.follow{grid-row:7;align-self:end;justify-self:start;margin:0}
 }
@@ -1383,8 +1389,8 @@ dialog.md.apoio::backdrop{background:radial-gradient(80% 60% at 50% 40%,rgba(90,
 .cmt .cmn{position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#9c0f27;color:#ffd76a;font:italic 800 14px/1 var(--serif,Georgia),serif}
 .cmt .cmi{display:block}
 #subBtn .ct b{white-space:normal;font-size:clamp(17px,5vw,21px)}
-/* 10/12/2026: sem a área de Discussões, os 4 quadros menores ficam 2 por linha no computador */
-@media(min-width:760px){.comu .cmg>.cmt:not(.cmt6):not(.cmt7){grid-column:span 3}}
+/* 10/12/2026: sem Discussões e sem o quadro dos escritores, os 3 quadros menores ficam lado a lado no computador */
+@media(min-width:760px){.comu .cmg>.cmt:not(.cmt6):not(.cmt7){grid-column:span 2}}
 @media(min-width:900px){body.guest .comu .cmg{grid-template-columns:repeat(6,minmax(0,1fr));max-width:1100px}}
 .md .ben.bgrid li:last-child{grid-column:1/-1}
 /* 09/12/2026: proporções mais equilibradas (pedido do André): aviso da curadoria maior; cartão do Acervo Completo menos dominante */
@@ -1425,7 +1431,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
   <a class="comub" id="comuBtn" href="#comunidade" hidden><span class="ci" aria-hidden="true">💬</span><span class="ct"><b>Comunidade</b><small>Resenhas, HYPAR e ranking</small></span><span class="ca" aria-hidden="true">›</span><span class="cvolta" aria-hidden="true"><span class="cva">‹</span><b>VOLTAR AO CATÁLOGO</b></span></a>
   <p class="okmsg" id="okMsg" hidden>⏳ Confirmando sua assinatura…</p>
   <div class="rolls"><button type="button" class="roll" id="roll"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>Sortear um filme</button><button type="button" class="roll rollg" id="rollG" hidden><img class="rgi" src="/cena/fab-jao.webp?v=2" alt="" width="34" height="34">Sortear pelo meu gosto<small>1 crédito</small></button><button type="button" class="sgr" data-sugerir><span aria-hidden="true">🫘</span>Sugira um filme com muito feijão</button><p class="rgmsg" id="rollGMsg" role="status" hidden></p></div>
-  <div class="hero" id="hero"><h2 class="hrt">Descubra seu filme fora do óbvio</h2><p class="hrs">O cinema é a sétima arte. Sua descoberta começa com <b>sete perguntas</b>.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Começar minha trilha</button><p class="hrn">Grátis · cerca de 1 minuto · seu filme revelado em um ingresso</p></div>
+  <div class="hero" id="hero"><h2 class="hrt hlema">Pra quem <em>já enjoou</em> do feijão com arroz e quer ir além da pipoca com sal&nbsp;👇</h2><p class="hsub">Critério na curadoria e caos na combinação.</p><p class="hcomp">Descubra o cinema que foge do óbvio.</p><p class="hrs">Uma curadoria para quem quer sair das mesmas recomendações, descobrir novos cinemas e encontrar histórias que dificilmente apareceriam nas suas escolhas de sempre.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Descubra gratuitamente</button><p class="hrn">Grátis · 7 perguntas · cerca de 1 minuto · seu filme revelado em um ingresso</p></div>
   <div class="quota" id="quota" hidden></div>
   <div class="pick" id="pick" hidden></div>
   <div class="gx2"><p class="benhint">Confira os benefícios de assinar</p><button type="button" class="ap" id="apoiar">⭐ ASSINAR ACERVO COMPLETO · mensal ou anual</button>
@@ -1440,8 +1446,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <div class="cmt hy cmt6"><span class="cmn" aria-hidden="true">2</span><span class="cmi" aria-hidden="true">🎖️</span><b>Reconhecimento dos membros</b><p>🔒 Com o 🔥 HYPAR, a comunidade destaca as melhores contribuições. E participar vale <strong>créditos para o chat</strong>:</p><ul class="cmcr"><li><span class="cmcv">+10</span>🤝 por amigo que assinar pelo seu link</li><li><span class="cmcv">+10</span>🎁 de presente ao assinar</li><li><span class="cmcv">+3</span>✍️ na sua primeira resenha</li><li><span class="cmcv">+1</span>📝 por resenha publicada</li><li><span class="cmcv cmcm">🏆</span>Em breve, prêmios a serem divulgados para os primeiros colocados do mês</li></ul><p class="cmmuda">Regras e valores sujeitos a mudança.</p><span class="cmhy" aria-hidden="true">🔥 HYPAR</span></div>
 <div class="cmt"><span class="cmn" aria-hidden="true">3</span><span class="cmi" aria-hidden="true">✍️</span><b>Resenha dos usuários</b><p>🔒 Descubra diferentes interpretações e opiniões sobre cada filme.</p><div class="cmx tx" aria-hidden="true"><i></i><i></i><i></i></div></div>
 <div class="cmt"><span class="cmn" aria-hidden="true">4</span><span class="cmi" aria-hidden="true">🏆</span><b>Top 10 Filmes da comunidade</b><p>🔒 Os filmes que mais movimentam a comunidade.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li></ol></div>
-<div class="cmt"><span class="cmn" aria-hidden="true">5</span><span class="cmi" aria-hidden="true">🖋️</span><b>Melhores escritores</b><p>🔒 Conheça os membros que se destacam pelas suas resenhas.</p><div class="cmx av" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
-<div class="cmt"><span class="cmn" aria-hidden="true">6</span><span class="cmi" aria-hidden="true">📈</span><b>Ranking da comunidade</b><p>🔒 Quem mais ganha créditos participando (resenhas, indicações) aparece no topo. Créditos comprados não contam.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li></ol></div>
+<div class="cmt"><span class="cmn" aria-hidden="true">5</span><span class="cmi" aria-hidden="true">📈</span><b>Ranking da comunidade</b><p>🔒 Quem mais ganha créditos participando (resenhas, indicações) aparece no topo. Créditos comprados não contam.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li></ol></div>
 </div>
 <p class="cmf">Os rankings só aparecem quando há participação real, sem resultados inventados. <button type="button" class="lnk" data-paywall>Assine para entrar na comunidade</button></p></section>
 <div class="bar" id="bar">
@@ -1482,7 +1487,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <li class="top"><i aria-hidden="true">💬</i><span><b>Pergunte ao PCF</b>Um curador no chat, com 10 créditos de presente (20 no Anual).</span></li>
 <li class="top"><i aria-hidden="true">▶️</i><span><b>Onde assistir</b>As plataformas de cada filme, a um toque.</span></li>
 <li><i aria-hidden="true">🎬</i><span><b>Catálogo completo</b>500+ títulos de 40+ países.</span></li>
-<li><i aria-hidden="true">🆕</i><span><b>Novidades toda semana</b>Títulos e curiosidades.</span></li>
+<li><i aria-hidden="true">🆕</i><span><b>Um acervo em constante descoberta</b>Novos títulos e curiosidades.</span></li>
 <li><i aria-hidden="true">🎞️</i><span><b>Bastidores</b>Curiosidades de cada filme.</span></li>
 <li><i aria-hidden="true">🗂️</i><span><b>Do seu jeito</b>Avalie, monte sua lista e filtre.</span></li>
 <li><i aria-hidden="true">⭐</i><span><b>Favoritos do Público</b>Os mais bem avaliados.</span></li>
@@ -1573,5 +1578,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261210v"></script>
+<script type="module" src="/app.js?v=20261210w"></script>
 </body></html>

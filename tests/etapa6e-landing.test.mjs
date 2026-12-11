@@ -7,7 +7,7 @@ let pass = 0, fail = 0; const ok = (c, n) => { c ? pass++ : fail++; console.log(
 const comu = IDX.slice(IDX.indexOf('<section class="comu" id="comu"'), IDX.indexOf('<div class="bar" id="bar">'));
 ok(/<h2 id="comuT">Comunidade PCF<\/h2>/.test(comu), 'título "Comunidade PCF"');
 const tit = [...comu.matchAll(/<div class="cmt[^"]*">[\s\S]*?<b>([^<]+)<\/b>/g)].map((m) => m[1]);
-ok(JSON.stringify(tit) === JSON.stringify(['Reconhecimento dos membros', 'Resenha dos usuários', 'Top 10 Filmes da comunidade', 'Melhores escritores', 'Ranking da comunidade']) /* 08/12/2026: Reconhecimento virou o 2º (o 1º é o Meu Perfil, um botão); 10/12/2026: saiu Discussões e pontos de vista */, 'os 5 benefícios, exatamente nesta ordem: ' + tit.join(' · '));
+ok(JSON.stringify(tit) === JSON.stringify(['Reconhecimento dos membros', 'Resenha dos usuários', 'Top 10 Filmes da comunidade', 'Ranking da comunidade']) /* 08/12/2026: Reconhecimento virou o 2º (o 1º é o Meu Perfil, um botão); 10/12/2026: saíram Discussões e Melhores escritores */, 'os 4 benefícios, exatamente nesta ordem: ' + tit.join(' · '));
 ok(/participar vale <strong>créditos para o chat<\/strong>/.test(comu) && /HYPAR/.test(comu), 'reconhecimento: HYPAR e créditos por participar (08/12/2026: créditos saíram do ranking e foram para o item 6)');
 ok(!/class="sugb"/.test(IDX) && /data-sugerir/.test(IDX), 'seção de sugestões do fim da página removida (o botão Sugerir continua para quem entra)');
 ok(/body\.visitor header:has\(>\.acctbar:not\(\.on\)\)\{grid-template-rows:[^}]*28px auto;/.test(IDX), 'celular: vão entre a trilha e a Comunidade PCF diminuído');

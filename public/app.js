@@ -8,8 +8,7 @@ if (location.hostname.endsWith('.pages.dev')) location.replace('https://pipocaco
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
 if (!location.hash) scrollTo(0, 0);
 addEventListener('pageshow', (e) => { if (e.persisted && !location.hash) scrollTo(0, 0); });
-// 08/12/2026: sem zoom de pinça no iPhone (o Safari ignora user-scalable=no; o gesto é cancelado aqui)
-for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+// 10/12/2026 (André, D6): zoom liberado por acessibilidade (antes o gesto de pinça era cancelado aqui).
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -1494,7 +1493,8 @@ async function drawDesafio() {
   let j = null; try { j = await api('/api/desafio').then((r) => (r.ok ? r.json() : null)); } catch (e) {}
   if (!$('cDes')) return;
   // 10/12/2026 (André): sem desafio no ar, aviso em destaque "Desafio do Mês · Em breve"
-  if (!j || !j.desafio) { el.innerHTML = '<section class="cbox desf desbr" aria-label="Desafio do Mês: em breve"><span class="dsbadge">Em breve</span><h3>Desafio do Mês</h3><p class="cnote">Em breve por aqui. Fique de olho!</p></section>'; return; }
+  // 10/12/2026 (André, D7): sem desafio no ar, nada aparece (antes: aviso "Em breve")
+  if (!j || !j.desafio) { el.innerHTML = ''; return; }
   DES = j; const d = j.desafio, fim = new Date(d.fim).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
   const tile = (f) => { const r = j.feitos[f];
     return `<li class="dsf"><a class="dsn" href="${fhash(f)}">${esc(ctitle(f))}</a>${r ? `<span class="dsr">✅ ${r.acertos}/${r.acertos + r.erros} · ${r.creditos >= 0 ? '+' : '−'}${Math.abs(r.creditos)} ${pl(Math.abs(r.creditos), 'crédito', 'créditos')}</span><a class="dsb ghost" href="${fhash(f)}">✍️ Resenha vale 2</a>`
@@ -1834,7 +1834,7 @@ function setMode() {
   $('acct').closest('.acctbar').classList.toggle('on', !!em);
   $('acct').hidden = !SESSION;
   $('walBtn').hidden = !SESSION; // carteira de créditos, ao lado do e-mail e do Sair
-  { const dm = $('desMini'); if (dm) dm.hidden = !SESSION || !!(ME && ME.desafio); } // 10/12/2026: Desafio do Mês · Em breve
+  { const dm = $('desMini'); if (dm) dm.hidden = true; } // 10/12/2026 (André, D7): sem "Desafio do Mês · Em breve"; o desafio só aparece quando estiver no ar
   $('pfBtn').hidden = !SESSION; // Meu Perfil Cinematográfico (6D)
   $('apoiar').hidden = full;
   $('teaser').hidden = full;
