@@ -460,3 +460,4 @@ Escopo aprovado: onboarding, Perfil Cinematográfico, chat com o curador, favori
 - Celular: abre o compartilhar do sistema com a imagem e o texto. Computador: baixa a imagem e copia o texto.
 - O texto leva o link de indicação da pessoa (/api/carteira?so=ref, que só devolve o link: não marca avisos nem checa recompensas).
 - Métrica compartilhar (0 = pelo celular · 1 = baixou a imagem), com o título. Teste: tests/ciclo3-compartilhar.test.mjs.
+- 11/12: a frase "Por que leva feijão?" saiu do card do filme sorteado e da imagem de compartilhar (pedido do André). A faixa mostra só o tipo de premissa.

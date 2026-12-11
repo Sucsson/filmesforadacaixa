@@ -569,7 +569,7 @@ function filmArt(t, prem, y, lab, big, fav) {
   const label = PREM[ps[0]][1]; // sempre o tipo de premissa, para não entregar nada do filme
   const tilt = (h % 13) - 6, dx = ((h >>> 5) % 15) - 7, dy = ((h >>> 9) % 9) - 4, sc = (92 + ((h >>> 13) % 17)) / 100; // 10/12/2026 (refino C5): cada filme com o símbolo num ponto e tamanho um pouco diferentes
   const html = `<div class="fa${fav ? ' fav' : ''}" style="--c1:${c1};--c2:${c2}" title="${esc(ps.map((c) => PREM[c][1]).join(' · '))}">`
-    + `<span class="fwhy">${big ? '<small>Por que leva feijão?</small>' : ''}${esc(label)}</span>`
+    + `<span class="fwhy">${esc(label)}</span>` // 11/12/2026: a faixa mostra só o tipo de premissa, sem a frase de cima (pedido do André)
     + `<svg class="fic" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c1);transform:translate(${dx}px,${dy}px) rotate(${tilt}deg) scale(${sc})">${ICON[ps[0]]}</svg>`
     + (ps[1] && ps[1] !== ps[0] ? `<svg class="fic2" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c2)">${ICON[ps[1]]}</svg>` : '')
     + (fav ? `<span class="fstar" title="Favorito do Público" aria-label="Favorito do Público">${STAR(18)}</span>` : '')
@@ -630,7 +630,6 @@ async function shImage(d) {
   c.strokeStyle = 'rgba(42,18,22,.35)'; c.setLineDash([18, 14]); c.lineWidth = 4; c.beginPath(); c.moveTo(0, 700); c.lineTo(W, 700); c.stroke(); c.setLineDash([]);
   const im = await shSvg(ICON[ps[0]], c1); if (im) { c.save(); c.translate(760, 330); c.rotate(((hsh(d[0]) % 13) - 6) * Math.PI / 180); c.drawImage(im, -210, -210, 420, 420); c.restore(); }
   c.fillStyle = '#fff'; c.font = '700 40px "Barlow Condensed",sans-serif'; const pl = (c.font = '700 76px "Barlow Condensed",sans-serif', shWrap(c, PREM[ps[0]][1].toUpperCase(), 560, 2));
-  c.font = '700 40px "Barlow Condensed",sans-serif'; c.fillText('POR QUE LEVA FEIJÃO?', 80, 640 - pl.length * 80);
   c.font = '700 76px "Barlow Condensed",sans-serif'; pl.forEach((l, i) => c.fillText(l, 80, 650 - (pl.length - 1 - i) * 80));
   let y = 830; c.fillStyle = '#9c0f27'; c.font = '700 40px "Barlow Condensed",sans-serif'; c.fillText('UMA INDICAÇÃO DO PIPOCA COM FEIJÃO', 80, y);
   y += 100; c.fillStyle = '#2a1216'; c.font = `italic 700 92px ${SERIF}`;
