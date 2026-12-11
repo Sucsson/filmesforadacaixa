@@ -2966,5 +2966,45 @@ export default {
 "ro": "Phil Tippett",
 "cu": "Feito em stop-motion ao longo de cerca de 30 anos, com pausas, e concluído com ajuda de financiamento coletivo e de voluntários.",
 "cf": "média"
+},
+"Serial Experiments Lain": {
+"di": "Ryūtarō Nakamura",
+"ro": "Chiaki J. Konaka",
+"el": "Animação: vozes originais de Kaori Shimizu (Lain Iwakura)",
+"cf": "média"
+},
+"Além da Imaginação (1985)": {
+"ba": "Revival da série The Twilight Zone (1959), criada por Rod Serling",
+"cf": "baixa"
+},
+"The Outer Limits": {
+"ro": "Criada por Leslie Stevens",
+"cf": "média"
+},
+"Black Mirror": {
+"ro": "Criada por Charlie Brooker",
+"cu": "Estreou no canal britânico Channel 4 em 2011 e, a partir da terceira temporada, passou a ser produzida pela Netflix.",
+"cf": "média"
+},
+"The Curse": {
+"ro": "Criada por Nathan Fielder e Benny Safdie",
+"el": "Emma Stone; Nathan Fielder; Benny Safdie"
+},
+"Dark": {
+"ro": "Criada por Baran bo Odar e Jantje Friese",
+"el": "Louis Hofmann; Lisa Vicari; Oliver Masucci; Jördis Triebel",
+"cu": "Foi a primeira série alemã original da Netflix e durou três temporadas, de 2017 a 2020.",
+"cf": "média"
+},
+"O Ensaio (2022)": {
+"ro": "Criada por Nathan Fielder",
+"el": "Nathan Fielder",
+"cf": "média"
+},
+"American Vandal (2017)": {
+"ro": "Criada por Tony Yacenda e Dan Perrault",
+"el": "Jimmy Tatro; Tyler Alvarez",
+"cu": "É uma paródia dos documentários policiais de true crime, produzida pela Netflix.",
+"cf": "média"
 }
 };
