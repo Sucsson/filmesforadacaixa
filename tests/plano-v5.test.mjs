@@ -36,7 +36,7 @@ ok(tot > 20 && mais / tot >= 0.85 && menos / tot >= 0.85, `"mais feijão" e "men
 ok(pesado === 0, 'quem pediu para evitar violência não recebe filme pesado no ajuste');
 ok(contraste === 60, 'o 3º (contraste) sempre traz um filme novo');
 const e = eixos('O Anjo Exterminador (1962)', 'g-S-x-n-x-x-m');
-ok(e.ex === 'g' && e.pm === 'S', 'eixos do ingresso: a emoção e a premissa pedidas, quando o filme tem');
+ok(e.ex === 'g' && e.pm === 'E', 'eixos do ingresso: a emoção pedida e a premissa da categoria do filme (a mesma da faixa)');
 ok(JSON.stringify(estadoTrilha([{ source: 'trilha', title: 'A' }, { source: 'chat', conv_id: 'trilha:3:p', title: 'C' }, { source: 'chat', conv_id: 'trilha:2', title: 'B' }])) === JSON.stringify({ titles: ['A', 'B'], pend: [3] }), 'estado: resgatados em ordem e os guardados à parte');
 ok(KINDS.trilha_resgate === 3 && KINDS.trilha_passo === 3, 'métricas trilha_resgate e trilha_passo 3 aceitas');
 

@@ -136,7 +136,8 @@ export const FAIXA = (g) => (!g ? '' : g <= 3 ? 'Pouco feijão' : g <= 6 ? 'Feij
 export function eixos(t, ans) {
   const c = CUR[t] || ['', 'E'], A = Array.isArray(ans) ? ans : validAnswers(ans);
   const ex = (A && [...A[0]].find((x) => c[0].includes(x))) || c[0][0] || '';
-  const pm = (A && A[1] !== '*' && c[1].includes(A[1]) ? A[1] : '') || c[1][0] || 'E';
+  // 11/12/2026 (André): a premissa do bloco é sempre a categoria do filme (a mesma da faixa do ingresso).
+  const pm = c[1][0] || 'E';
   return { ex, pm };
 }
 const ORD_FE = 'cex';
