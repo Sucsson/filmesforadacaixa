@@ -2048,12 +2048,12 @@ function trDraw() {
     h = `<p class="trbr">${esc(Q.br(trLabel(TR.i)))}</p><div class="trben">${B.soon ? '<span class="soon">em breve</span>' : ''}<p class="bk">${TR.i + 1}/7 · ${esc(B.k)}</p><h3>${esc(B.h)}</h3><p>${esc(B.p)}</p>${B.v ? `<div class="bv">${B.v}</div>` : ''}</div>`
       + `<button type="button" class="trgo${TR.i === 6 ? ' gold' : ''}" data-next>${TR.i === 6 ? '🎟️ Revelar meu filme' : 'Próxima pergunta ›'}</button>`;
   } else if (TR.ph === 'mail') {
-    h = `<p class="trk">Seu gosto vai além do que você já conhece 🎟️</p><h3 class="trq">Crie sua conta grátis para receber suas 3 indicações</h3>${trResumo()}<p class="trbr">As indicações não saem de listas de populares: a curadoria escolhe no acervo a partir das suas respostas e explica por que cada filme combina com você. Sem senha: enviamos um link de acesso para o seu e-mail.</p>`
-      + trMailForm('Criar conta e receber meus filmes');
+    h = `<p class="trk">Seu 1º ingresso está pronto 🎟️</p><h3 class="trq">Informe seu e-mail para revelar o seu 1º ingresso</h3>${trResumo()}<p class="trbr">A curadoria já cruzou Premissa, Emoção e Feijão com as suas respostas. Sem senha: enviamos um link de acesso e, ao abrir, você vê o 1º ingresso. Os outros 2 ficam guardados na sua conta para resgatar na conversa com o curador.</p>`
+      + trMailForm('Revelar meu 1º ingresso');
   } else if (TR.ph === 'amigo') {
     h = `<p class="trk">Te mandaram uma indicação 🎟️</p><h3 class="trq">Um filme que foge do óbvio</h3>${ticketHTML(TR.film, [], false, 'amigo')}`
       + (FULL() ? '<div class="trnext">Ele está no acervo completo: procure pelo nome no catálogo.<button type="button" class="ok" data-close-tr>Explorar o acervo</button></div>'
-        : '<div class="trmore"><p class="trk">E o seu próximo filme?</p><h3 class="trq">Responda 7 perguntas e receba 3 indicações grátis</h3><p class="trbr">Cerca de 1 minuto. A primeira aparece na hora, sem cadastro.</p><button type="button" class="trgo gold" data-trstart>Descobrir os meus filmes</button></div>');
+        : '<div class="trmore"><p class="trk">E o seu próximo filme?</p><h3 class="trq">Responda 7 perguntas e receba 3 indicações grátis</h3><p class="trbr">Cerca de 1 minuto. Com o seu e-mail, você revela a primeira na hora.</p><button type="button" class="trgo gold" data-trstart>Descobrir os meus filmes</button></div>');
   } else if (TR.ph === 'previa') {
     // 11/12/2026 (André): 1º o ingresso; depois uma página explicando a plataforma; depois como resgatar os outros 2.
     // Plano V5: depois do 1º, a leitura do critério e a ponte para o 2º (que sai na conversa com o curador, depois do cadastro).
@@ -2074,7 +2074,7 @@ function trDraw() {
       + '<li><b>Converse com o curador</b>O 2º ingresso sai numa conversa rápida, do jeito que você quiser ajustar. O 3º fecha a sua maratona.</li></ol>'
       + trMailForm('Resgatar meus outros 2 ingressos');
   } else if (TR.ph === 'sent') {
-    h = `<p class="trk">Quase lá ✉️</p><h3 class="trq">Abra o link que enviamos para ${esc(TR.email || 'o seu e-mail')}</h3><p class="trbr">Toque no link do e-mail (veja também o spam) e seu filme será revelado. Pode fechar esta janela: suas respostas ficam guardadas.</p><button type="button" class="trgo" data-close-tr>Entendi</button>`;
+    h = `<p class="trk">Quase lá ✉️</p><h3 class="trq">Abra o link que enviamos para ${esc(TR.email || 'o seu e-mail')}</h3><p class="trbr">Toque no link do e-mail (veja também o spam) e o seu 1º ingresso será revelado. Pode fechar esta janela: suas respostas ficam guardadas.</p><button type="button" class="trgo" data-close-tr>Entendi</button>`;
   } else if (TR.ph === 'load') {
     h = trPrepHTML();
   } else if (TR.ph === 'open') {
@@ -2292,7 +2292,7 @@ async function openTrilha() {
     TR.ph = 'err'; TR.err = 'Não consegui abrir seu ingresso agora.'; trDraw(); return;
   }
   const saved = LS.get('fdc:trilha', null);
-  if (!SESSION && saved && saved.pv && saved.film && TRV(saved.a)) { TR = { i: 6, ph: 'previa', a: trParse(saved.a), pv: saved.pv, film: saved.film, why: saved.why || [] }; openD(dTrilha); trDraw(); return; }
+  if (!SESSION && saved && TRV(saved.a)) { TR = { i: 6, ph: 'mail', a: trParse(saved.a), pv: saved.pv || null }; openD(dTrilha); trDraw(); return; } // respondeu e não entrou: volta ao pedido de e-mail
   TR = { i: 0, ph: 'q', a: saved && Array.isArray(saved.p) ? saved.p.slice(0, 7) : [] };
   openD(dTrilha); trDraw(); track('trilha_inicio');
 }
@@ -2316,7 +2316,8 @@ trBody.addEventListener('click', (e) => {
     if (TR.i < 6) { TR.i++; TR.ph = 'q'; trDraw(); return; }
     if (!TRV(trJoin())) { TR.i = TQ.findIndex((_, i) => !trOk(TR.a[i], i)); if (TR.i < 0) TR.i = 0; TR.ph = 'q'; trDraw(); return; }
     LS.set('fdc:trilha', { a: trJoin(), at: Date.now() });
-    if (SESSION) trSubmit(); else trPrevia();
+    // 11/12/2026 (André): o visitante informa o e-mail para revelar o 1º ingresso (sem prévia: a aba anônima burlava as indicações)
+    if (SESSION) trSubmit(); else { TR.ph = 'mail'; trDraw(); }
     return;
   }
   if (b.hasAttribute('data-retry')) { if (TR.nres) trResgata(TR.nres, TR.aj); else trSubmit(); return; }

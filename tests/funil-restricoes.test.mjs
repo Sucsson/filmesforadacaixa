@@ -75,7 +75,8 @@ ok(A('n').getAttribute('aria-pressed') === 'false' && A('v').getAttribute('aria-
 await click(A('o')); if (process.env.SNAP) fs.writeFileSync(process.env.SNAP + '-evitar.html', dom.serialize()); await click(b.querySelector('[data-cont]')); await click(b.querySelector('[data-next]'));
 for (const k of ['x', 'x', 'm']) { await click(A(k)); await click(b.querySelector('[data-next]')); }
 await sleep(1200);
-ok(sent && sent.answers === 'ep-E-e-vo-x-x-m', 'respostas vão no formato novo (' + (sent && sent.answers) + ')');
+const sv = JSON.parse(w.localStorage.getItem('fdc:trilha') || '{}'); // 11/12/2026: sem prévia, as respostas ficam guardadas até o e-mail
+ok(sv.a === 'ep-E-e-vo-x-x-m', 'respostas no formato novo (' + sv.a + ')');
 ok(/Violência pesada, Filmes antigos/.test(b.textContent) && /Me emocionar e Pensar na vida/.test(b.textContent), 'resumo antes do e-mail mostra as duas sensações e as restrições');
 const A2 = fs.readFileSync(ROOT + '/public/app.js', 'utf8');
 ok(!/q: 'Com quem você vai assistir\?'/.test(A2), 'pergunta "Com quem você vai assistir?" saiu');
