@@ -14,6 +14,7 @@ import { ciChat, CI_ATIVA } from '../_ci.js';
 import { avisoDe } from '../_pesado.js';
 import { TETO, tetoDoDia } from '../_teto_ia.js';
 import { stageText, tasteText, alreadyShown, rounds, kindOf } from '../_gosto.js';
+import { trilhaTexto } from '../_trilha.js';
 import { checarSaldoIA } from '../_saldo_ia.js';
 import { json, getUser, rpc, db, chatStatus, notify, isAdmin, canSeeCatalog, pickStatus, usePick, chatPicksLeft, filmCard, getSub, addChatCredits } from '../_lib.js';
 // Chat de indicação personalizada.
@@ -274,16 +275,17 @@ export const onRequestPost = async ({ request, env, waitUntil }) => {
   const asks = rounds(msgs); // rodadas de perguntas de descoberta desde a última indicação
   const e = encodeURIComponent(user.email);
   // Aprendizado: o que a pessoa já recebeu, avaliou, salvou e disse antes (só dela).
-  const [account, past, fb, st, cp] = await Promise.all([
+  const [account, past, fb, st, cp, ta] = await Promise.all([
     ASKS_ACCOUNT.test(lastQ) ? accountText(env, user, { owner, free, picks }).catch(() => '') : '',
     db(env, `chat_messages?email=eq.${e}&select=role,content,films,conv&order=created_at.desc&limit=300`)
       .catch(() => db(env, `chat_messages?email=eq.${e}&select=role,content,films&order=created_at.desc&limit=300`)).catch(() => []),
     db(env, `chat_feedback?email=eq.${e}&select=title,vote`).catch(() => []),
     user.id ? db(env, `user_state?user_id=eq.${encodeURIComponent(user.id)}&select=marks,lista`).catch(() => []) : [],
     db(env, `cine_profiles?email=eq.${e}&select=perfil,notas`).catch(() => []), // Meu Perfil Cinematográfico (6D), se já existir
+    db(env, `trail_answers?email=eq.${e}&select=answers`).catch(() => []), // respostas da trilha (11/12/2026)
   ]);
   const me = (st && st[0]) || {};
-  const tasteIn = { rows: past || [], feedback: Object.fromEntries((fb || []).map((f) => [f.title, f.vote])), marks: me.marks || {}, lista: me.lista || [], conv, current: msgs };
+  const tasteIn = { rows: past || [], feedback: Object.fromEntries((fb || []).map((f) => [f.title, f.vote])), marks: me.marks || {}, lista: me.lista || [], conv, current: msgs, trilha: ta && ta[0] ? trilhaTexto(ta[0].answers) : '' };
   const pft = perfilParaChat(cp && cp[0]);
   const taste = [tasteText(tasteIn) || (pft ? 'PERFIL DE GOSTO (só desta pessoa):' : ''), pft].filter(Boolean).join('\n');
   const shown = alreadyShown(tasteIn);

@@ -729,6 +729,7 @@ function drawBizKpis(j) {
     ${card('📉', 'Churn', pc(K.churn.v), K.churn, `${nf(K.churn.n)} de ${nf(K.churn.base)} pagantes do início ${low}`, { inv: true, c: 'var(--rose)', link: '#assinantes' })}
     ${card('🔁', 'Retenção', pc(K.retencao.v), K.retencao, 'pagantes do início que ficaram', { c: 'var(--teal)', link: '#assinantes' })}
     ${card('💵', 'ARPU', brl2(K.arpu.v), K.arpu, 'líquido por assinante-mês · 30 dias até o fim', { money: true, c: 'var(--teal)', link: '#financeiro' })}
+    ${K.rpv ? card('🚶', 'Receita por visitante', K.rpv.v == null ? '—' : brl2(K.rpv.v), K.rpv, K.rpv.visitantes ? `${brl(K.rpv.liquido || 0)} líquidos ÷ ${nf(K.rpv.visitantes)} visitantes no período` : 'ainda sem visitantes contados no período', { money: true, c: 'var(--teal)', link: '#funil' }) : ''}
     ${card('💎', 'LTV', brl2(K.ltv.v), K.ltv, K.ltv.v == null ? (K.ltv.minimo != null ? `sem cancelamentos suficientes; já gerado em média: ${brl(K.ltv.minimo)}` : 'ainda sem pagamentos') : `líquido por mês ÷ churn mensal <span class="low">estimativa de ${K.ltv.confianca} confiança</span>`, { tag: 'estimativa', noDelta: true, c: 'var(--wine2)', link: '#financeiro' })}
     ${card('🎯', 'CAC', brl2(K.cac.v), K.cac, K.cac.custo ? `${brl(K.cac.custo)} ÷ ${nf(K.cac.novos)} ${K.cac.novos === 1 ? 'novo' : 'novos'}` : 'lance os custos de marketing no Financeiro', { money: true, inv: true, c: 'var(--rose)', link: '#financeiro' })}
     ${card('🟢', 'Ativos 7 dias', nf(K.ativos7.v), K.ativos7, 'pessoas logadas até o fim do período', { c: 'var(--teal)', link: '#metricas' })}
@@ -952,7 +953,7 @@ function drawComparativos(j) {
   const el = document.getElementById('cmpCard'); if (!el) return;
   const K = j.kpis, per = j.periodo, M = j.meses || [];
   const INV = new Set(['churn', 'cancelamentos', 'cac']);
-  const NM = { mrr: ['MRR', 'brl'], arr: ['ARR', 'brl'], pagantes: ['Assinantes pagantes'], novos: ['Novos assinantes'], cancelamentos: ['Cancelamentos'], churn: ['Churn', 'pct'], retencao: ['Retenção', 'pct'], arpu: ['ARPU', 'brl'], cac: ['CAC', 'brl'], ativos7: ['Ativos 7 dias'], ativos30: ['Ativos 30 dias'], cadastros: ['Cadastros'], conversao: ['Conversão', 'pct'], recebido: ['Recebido (bruto)', 'brl'], liquido: ['Líquido', 'brl'] };
+  const NM = { mrr: ['MRR', 'brl'], arr: ['ARR', 'brl'], pagantes: ['Assinantes pagantes'], novos: ['Novos assinantes'], cancelamentos: ['Cancelamentos'], churn: ['Churn', 'pct'], retencao: ['Retenção', 'pct'], arpu: ['ARPU', 'brl'], rpv: ['Receita por visitante', 'brl'], cac: ['CAC', 'brl'], ativos7: ['Ativos 7 dias'], ativos30: ['Ativos 30 dias'], cadastros: ['Cadastros'], conversao: ['Conversão', 'pct'], recebido: ['Recebido (bruto)', 'brl'], liquido: ['Líquido', 'brl'] };
   const fmt = (v, t) => (v == null ? '—' : t === 'brl' ? brl(v) : t === 'pct' ? pc(v) : nf(v, Number.isInteger(v) ? 0 : 1));
   const rows = Object.entries(NM).filter(([k]) => K[k]).map(([k, [n, t]]) => { const x = K[k]; const d = x.delta; const good = d == null || !d ? null : INV.has(k) ? d < 0 : d > 0;
     return { k, n, html: `<tr><td>${n}</td><td>${fmt(x.v, t)}</td><td>${fmt(x.prev, t)}</td><td class="${good == null ? 'flat' : good ? 'up' : 'down'}">${d == null ? '—' : !d ? '=' : (d > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(d), t)}${x.deltaPct != null && d ? ' (' + nf(Math.abs(x.deltaPct), 1) + '%)' : ''}</td></tr>`, good }; });

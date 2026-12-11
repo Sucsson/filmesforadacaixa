@@ -8,9 +8,9 @@ const T = await import(ROOT + '/functions/_trilha.js');
 const { PESADO } = await import(ROOT + '/functions/_pesado.js');
 const FICHAS = (await import(ROOT + '/functions/_fichas.js')).default;
 
-ok(JSON.stringify(T.validAnswers('re-T-l-tv-c-x-m')) === JSON.stringify(['re', 'T', 'l', 'tv', 'c', 'x', 'm']), 'formato novo: uma parte por pergunta');
-ok(JSON.stringify(T.validAnswers('er-T-l-vt-c-x-m')) === JSON.stringify(['re', 'T', 'l', 'tv', 'c', 'x', 'm']), 'ordem das letras não importa');
-ok(T.validAnswers('eTlfxoc')[3] === 'tv' && T.validAnswers('eTldxoc')[3] === 'n', 'resposta antiga: "em família" vira evitar sustos e violência; as outras, "topo tudo"');
+ok(JSON.stringify(T.validAnswers('re-T-e-tv-c-x-m')) === JSON.stringify(['re', 'T', 'e', 'tv', 'c', 'x', 'm']), 'formato novo: uma parte por pergunta');
+ok(JSON.stringify(T.validAnswers('er-T-e-vt-c-x-m')) === JSON.stringify(['re', 'T', 'e', 'tv', 'c', 'x', 'm']), 'ordem das letras não importa');
+ok(T.validAnswers('eTmfxoc')[3] === 'tv' && T.validAnswers('eTmdxoc')[3] === 'n' && T.validAnswers('eTldxoc')[3] === 't' && T.validAnswers('eTldxoc')[2] === 'e', 'resposta antiga: "em família" vira evitar sustos e violência; "leve" vira evitar sustos; tensão vira "na medida"');
 ok(!T.validAnswers('rep-T-l-n-c-x-m'), 'pergunta 1: no máximo 2 sensações');
 ok(!T.validAnswers('r-T-l-nt-c-x-m'), '"Topo tudo" não combina com outras restrições');
 ok(!T.validAnswers('r-TE-l-n-c-x-m'), 'as outras perguntas têm uma resposta só');
@@ -18,7 +18,7 @@ ok(T.validAnswers('r-T-l-tvlho-c-x-m'), 'pode evitar as 5 coisas ao mesmo tempo'
 
 const has = (d, g) => d[8].split(', ').includes(g);
 const quebra = { t: 0, v: 0, h: 0, o: 0 };
-const SEN = 'rebpag', IDE = 'ETRMIXS*', INT = 'lmf', ERA = 'cmnx', ORI = 'buox', TEM = 'cml', EV = ['t', 'v', 'h', 'o', 'tvho', 'tv'];
+const SEN = 'rebpag', IDE = 'ETRMIXS*', INT = 'cex', ERA = 'cmnx', ORI = 'buox', TEM = 'cml', EV = ['t', 'v', 'h', 'o', 'tvho', 'tv'];
 const pick = (s) => s[Math.floor(Math.random() * s.length)];
 for (let i = 0; i < 300; i++) {
   const ev = pick(EV), a = [pick(SEN), pick(IDE), pick(INT), ev, pick(ERA), pick(ORI), pick(TEM)].join('-');
@@ -34,9 +34,9 @@ ok(!quebra.t, 'evitar sustos e terror: nenhum filme de terror ou com sustos');
 ok(!quebra.v, 'evitar violência pesada: nenhum filme com aviso de conteúdo pesado');
 ok(!quebra.h, 'evitar animação: nenhuma animação');
 ok(!quebra.o, 'evitar filmes antigos: nada antes de 1970');
-let lentos = 0, n = 0; for (let i = 0; i < 100; i++) for (const x of T.choose3('p-*-m-l-x-x-l')) { n++; if (/^(muito )?lento/.test((FICHAS[x.d[0]] || {}).ri || '')) lentos++; }
+let lentos = 0, n = 0; for (let i = 0; i < 100; i++) for (const x of T.choose3('p-*-e-l-x-x-l')) { n++; if (/^(muito )?lento/.test((FICHAS[x.d[0]] || {}).ri || '')) lentos++; }
 ok(lentos / n < 0.2, `evitar ritmo lento: filmes lentos quase não aparecem (${lentos} de ${n})`);
-const duas = T.choose3('re-*-m-n-x-x-m');
+const duas = T.choose3('re-*-e-n-x-x-m');
 ok(duas.some((x) => /para dar boas risadas e se emocionar/.test(x.why[0] || '')), 'duas sensações: a curadoria procura filmes que juntam as duas e diz isso no ingresso');
 
 // Tela
@@ -64,7 +64,8 @@ await click(A('p'));
 ok(A('r').getAttribute('aria-pressed') === 'false' && A('p').getAttribute('aria-pressed') === 'true', 'a terceira troca a mais antiga (continua no máximo 2)');
 await click(b.querySelector('[data-cont]')); await click(b.querySelector('[data-next]'));
 await click(A('E')); await click(b.querySelector('[data-next]'));
-await click(A('m')); await click(b.querySelector('[data-next]'));
+if (process.env.SNAP) { await sleep(400); fs.writeFileSync(process.env.SNAP + '-feijao.html', dom.serialize()); }
+await click(A('e')); await click(b.querySelector('[data-next]'));
 ok(/Tem algo que você prefere evitar\?/.test(b.textContent) && /Marque quantas quiser/.test(b.textContent), 'pergunta 4: o que evitar, com várias respostas');
 await click(A('t')); await click(A('h'));
 await click(A('n'));
@@ -74,7 +75,7 @@ ok(A('n').getAttribute('aria-pressed') === 'false' && A('v').getAttribute('aria-
 await click(A('o')); if (process.env.SNAP) fs.writeFileSync(process.env.SNAP + '-evitar.html', dom.serialize()); await click(b.querySelector('[data-cont]')); await click(b.querySelector('[data-next]'));
 for (const k of ['x', 'x', 'm']) { await click(A(k)); await click(b.querySelector('[data-next]')); }
 await sleep(1200);
-ok(sent && sent.answers === 'ep-E-m-vo-x-x-m', 'respostas vão no formato novo (' + (sent && sent.answers) + ')');
+ok(sent && sent.answers === 'ep-E-e-vo-x-x-m', 'respostas vão no formato novo (' + (sent && sent.answers) + ')');
 ok(/Violência pesada, Filmes antigos/.test(b.textContent) && /Me emocionar e Pensar na vida/.test(b.textContent), 'resumo antes do e-mail mostra as duas sensações e as restrições');
 const A2 = fs.readFileSync(ROOT + '/public/app.js', 'utf8');
 ok(!/q: 'Com quem você vai assistir\?'/.test(A2), 'pergunta "Com quem você vai assistir?" saiu');

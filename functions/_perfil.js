@@ -26,12 +26,12 @@ const baseTitle = (t) => String(t || '').replace(/\s*\(\d{4}\)\s*$/, '');
 
 // Tamanho do histórico (para saber se há coisa nova desde a última geração).
 export function baseOf(ev) {
-  return { m: (ev.rows || []).filter((r) => r.role === 'user').length, f: Object.keys(ev.feedback || {}).length, k: Object.keys(ev.marks || {}).length, l: (ev.lista || []).length, r: (ev.reviews || []).length };
+  return { t: ev.trilha ? 1 : 0, m: (ev.rows || []).filter((r) => r.role === 'user').length, f: Object.keys(ev.feedback || {}).length, k: Object.keys(ev.marks || {}).length, l: (ev.lista || []).length, r: (ev.reviews || []).length };
 }
-export const novidade = (a = {}, b = {}) => ['m', 'f', 'k', 'l', 'r'].reduce((s, k) => s + Math.abs((b[k] || 0) - (a[k] || 0)), 0);
+export const novidade = (a = {}, b = {}) => ['t', 'm', 'f', 'k', 'l', 'r'].reduce((s, k) => s + Math.abs((b[k] || 0) - (a[k] || 0)), 0);
 // 11/12/2026 (Ciclo 2): quanto falta para o perfil existir (para a tela mostrar o caminho em vez de ficar vazia).
 export const falta = (b) => ({ m: b.m || 0, msgs: PERFIL.MIN_FALAS, av: (b.k || 0) + (b.r || 0) + (b.f || 0), avs: 3 });
-export const temBase = (b) => (b.m || 0) >= PERFIL.MIN_FALAS || (b.k || 0) + (b.r || 0) + (b.f || 0) >= 3;
+export const temBase = (b) => !!b.t || (b.m || 0) >= PERFIL.MIN_FALAS || (b.k || 0) + (b.r || 0) + (b.f || 0) >= 3; // 11/12: as respostas da trilha já bastam para um primeiro perfil
 
 // Deve gerar agora? auto: ao abrir o perfil; force: botão "Atualizar agora" ou depois de uma resposta da pessoa.
 export function deveGerar(row, base, { force = false, now = Date.now(), notasMudaram = false, maxDia = PERFIL.MAX_DIA } = {}) {
@@ -62,6 +62,8 @@ Responda SÓ com JSON válido, sem texto antes ou depois, neste formato:
 // Texto com o histórico da pessoa (só dela) e as respostas dela ao perfil anterior.
 export function evidencia(ev, notas = {}) {
   const L = [];
+  // 11/12/2026 (briefing, seção 12): o que ela respondeu na trilha de 7 perguntas. Ponto de partida, declarado por ela; conversas e avaliações valem mais.
+  if (ev.trilha) L.push('RESPOSTAS DA TRILHA DE 7 PERGUNTAS (declarado por ela; ponto de partida, vale menos que conversas e avaliações): ' + ev.trilha);
   const rows = [...(ev.rows || [])].reverse().slice(-160); // mais antigas primeiro
   const conv = rows.map((r) => r.role === 'user' ? 'PESSOA: ' + cut(r.content, 300) : 'CURADOR: ' + cut(r.content, 180) + (r.films && r.films.length ? ` [indicou: ${r.films.join('; ')}]` : '')).join('\n');
   if (conv) L.push('CONVERSAS COM O CURADOR (mais antigas primeiro):\n' + conv);

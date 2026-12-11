@@ -35,7 +35,7 @@ export function stageText(msgs, { free = false } = {}) {
 // Perfil de gosto: o que a pessoa já recebeu, avaliou, salvou e disse antes. Nunca entra nada de outra pessoa.
 // rows: chat_messages (mais recentes primeiro); feedback: { título: 'bom'|'ruim' } das indicações do chat;
 // marks/lista: user_state (👍/👎 do catálogo e minha lista); conv e current: conversa atual (fica de fora das "falas antigas").
-export function tasteText({ rows = [], feedback = {}, marks = {}, lista = [], conv = null, current = [] } = {}) {
+export function tasteText({ rows = [], feedback = {}, marks = {}, lista = [], conv = null, current = [], trilha = '' } = {}) {
   const now = new Set(current.map((m) => cut(m.content, 400)));
   const ind = [], seen = new Set();
   for (const r of rows) if (r.role === 'assistant') for (const t of r.films || []) if (!seen.has(t)) { seen.add(t); ind.push(t); }
@@ -52,6 +52,7 @@ export function tasteText({ rows = [], feedback = {}, marks = {}, lista = [], co
   const gl = list([...like], MAX_AVALIADOS); if (gl) L.push('Já avaliados por ela no catálogo, gostou 👍: ' + gl);
   const dl = list([...dislike], MAX_AVALIADOS); if (dl) L.push('Já avaliados por ela no catálogo, não gostou 👎: ' + dl);
   const sv = list((lista || []).filter((t) => typeof t === 'string' && !like.has(t) && !dislike.has(t)), MAX_SALVOS); if (sv) L.push('Na lista dela para ver depois (já conhece, pode citar se ela pedir): ' + sv);
+  if (trilha) L.push('Respostas dela na trilha de 7 perguntas (ponto de partida; o que ela pedir agora vale mais): ' + trilha); // 11/12/2026 (briefing, seção 12)
   if (falas.length) L.push('O que ela disse em conversas anteriores (mais recentes primeiro; só pistas de gosto e restrições): ' + falas.join(' · '));
   return L.length ? 'PERFIL DE GOSTO (só desta pessoa):\n' + L.join('\n') : '';
 }

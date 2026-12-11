@@ -1950,7 +1950,8 @@ const TQ = [
     br: (l) => `${l}. Anotado.`, b: { k: 'Descoberta personalizada', h: 'Começamos pelo que você quer sentir.', p: 'Chega de perder tempo navegando entre catálogos sem conseguir decidir. Aqui, a indicação parte do seu gosto, das suas sensações e do que você espera do filme.' } },
   { k: 'A ideia', q: 'Que tipo de ideia te fisga?', o: [['E', '📦', 'E se…?', 'uma pergunta improvável vira filme'], ['T', '⏳', 'Tempo fora de ordem'], ['R', '🚪', 'Realidades alternativas'], ['M', '⛵', 'Mundos imaginários'], ['I', '🎭', 'Jogos de identidade'], ['X', '🎈', 'O impossível acontece'], ['S', '🧪', 'Experimentos sociais'], ['*', '🎲', 'Me surpreenda']],
     br: (l) => (l === 'Me surpreenda' ? 'Surpresa é com a gente.' : `${l}: ótima escolha.`), b: { k: 'Curadoria fora do óbvio', h: 'É exatamente isso que a gente garimpa.', p: 'Nossa curadoria vai além dos filmes populares para encontrar histórias que talvez nunca aparecessem na sua busca convencional.', v: '<span>📦 mais de 500 filmes</span> · <span>🌍 mais de 40 países</span> · <span>🧭 9 tipos de premissa</span>' } },
-  { k: 'Intensidade', q: 'Quanta tensão você topa hoje?', o: [['l', '🌤️', 'Leve, por favor'], ['m', '🌗', 'Um pouco de tensão'], ['f', '🌑', 'Pode pegar pesado']],
+  // 11/12/2026 (briefing, seção 3): convencional × experimental, pelo Grau de Feijão (antes: "Quanta tensão você topa hoje?")
+  { k: 'Feijão', q: 'Quanto feijão você quer hoje?', dica: 'Quanto mais feijão, mais fora do comum', o: [['c', '🍿', 'Pouco feijão', 'algo mais perto do que você conhece'], ['e', '🫘', 'Na medida', 'um pouco fora do comum'], ['x', '🌶️', 'Muito feijão', 'o mais estranho possível']],
     br: () => 'Cada um tem seu limite, e a gente respeita.', b: { k: 'Atendimento cinematográfico', h: 'Ficou na dúvida? Pergunte.', p: 'Quer saber se um filme tem jump scares, se é perturbador ou se combina com seu estado de espírito? Converse com nosso assistente cinematográfico.', v: '<span class="bub me">Dá para ver sozinho sem medo?</span><span class="bub">Dá sim: é mais tensão do que susto, e nada de cenas pesadas.</span>' } },
   // 11/12/2026 (briefing do funil): no lugar de "Com quem você vai assistir?", as restrições (várias respostas; letras de functions/_trilha.js)
   { k: 'Evitar', q: 'Tem algo que você prefere evitar?', multi: 5, so: 'n', dica: 'Marque quantas quiser', o: [['t', '😱', 'Sustos e terror'], ['v', '🩸', 'Violência pesada'], ['l', '🐢', 'Ritmo lento'], ['h', '🎨', 'Animação'], ['o', '📼', 'Filmes antigos', 'antes de 1970'], ['n', '✅', 'Topo tudo']],
@@ -1965,10 +1966,13 @@ const TQ = [
 const dTrilha = $('dTrilha'), trBody = $('trBody');
 // Respostas: uma parte por pergunta ("re-T-l-tv-c-x-m"); a pergunta 1 aceita até 2 e a 4, várias. As 7 letras antigas continuam valendo.
 const LEG4 = { s: 'n', d: 'n', a: 'n', f: 'tv' };
+// pergunta 3 antiga (tensão: l m f) vira "Na medida"; "Leve, por favor" passa a evitar sustos e terror (mesma regra de functions/_trilha.js)
+const leg3 = (ps) => { if (ps && 'lmf'.includes(ps[2]) && ps[3]) { const leve = ps[2] === 'l'; ps[2] = 'e'; if (leve && !ps[3].includes('t')) ps[3] = ps[3] === 'n' ? 't' : ps[3] + 't'; } return ps; };
 const trOk = (p, i) => { const Q = TQ[i], ks = Q.o.map((o) => o[0]); return !!p && p.length <= (Q.multi || 1) && new Set(p).size === p.length && [...p].every((c) => ks.includes(c)) && !(Q.so && p.includes(Q.so) && p.length > 1); };
 function trParse(a) {
   if (typeof a !== 'string') return null;
   const ps = a.includes('-') ? a.split('-') : a.length === 7 ? [...a].map((c, i) => (i === 3 && LEG4[c] ? LEG4[c] : c)) : null;
+  if (ps && ps.length === 7) leg3(ps);
   return ps && ps.length === 7 && ps.every(trOk) ? ps : null;
 }
 const TRV = (a) => !!trParse(a);

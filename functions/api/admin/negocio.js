@@ -6,6 +6,15 @@ import { loadBase } from '../../_negocio_dados.js';
 // Painel do dono (Fase 3): visão geral, financeiro, assinantes, funil e CAC num período.
 // GET ?p=hoje|7|30|90|mes|mes_ant|ano|custom&from=AAAA-MM-DD&to=AAAA-MM-DD
 // Lê tudo do banco (cópia local dos pagamentos, histórico de assinatura, origem, custos) e calcula em functions/_negocio.js.
+// 11/12/2026 (briefing, seção 13): receita por visitante = receita líquida do período ÷ navegadores que visitaram o site no período.
+const visitantes = (rows) => (rows || []).filter((r) => r.k === 'visita').reduce((a, r) => a + (r.n || 0), 0);
+export function comRpv(K, nav, navPrev) {
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const vi = visitantes(nav), vp = visitantes(navPrev);
+  const v = vi && K.liquido && K.liquido.v != null ? r2(K.liquido.v / vi) : null, prev = vp && K.liquido && K.liquido.prev != null ? r2(K.liquido.prev / vp) : null;
+  K.rpv = { v, prev, delta: v == null || prev == null ? null : r2(v - prev), deltaPct: v == null || !prev ? null : Math.round(((v - prev) / Math.abs(prev)) * 1000) / 10, tipo: 'fluxo', visitantes: vi, liquido: K.liquido ? K.liquido.v : null };
+  return K;
+}
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
   if (!isAdmin(user, env)) return json({ error: 'proibido' }, 403);
@@ -18,7 +27,7 @@ export const onRequestGet = async ({ request, env }) => {
     return json({
       periodo: { key: per.key, label: per.label, from: per.from, to: per.to, days: per.days, prev: { from: per.prev.from, to: per.prev.to } },
       missing, amostra: { contas: B.U.length, jaPagaram: Object.keys(B.first).length, pagamentos: B.P.length },
-      kpis: overview(B, per), meses: months(B, 12), projecoes: projecoes(B), assinantes: assinantes(B, per),
+      kpis: comRpv(overview(B, per), nav, navPrev), meses: months(B, 12), projecoes: projecoes(B), assinantes: assinantes(B, per),
       funil: funil(B, per, nav || [], navPrev || []), cac: cacCanais(B, per),
       receita: (({ novos, canc, pausas, renovEmails, recusEmails, ...r }) => r)(flow(B, per.t0, per.t1)),
       canais: canais(B), navPorOrigem: (() => { const o = {}; for (const r of nav || []) if (r.k === 'visita' || r.k === 'trilha_email') { o[r.src] ||= { visitantes: 0, iniciaram: 0 }; o[r.src][r.k === 'visita' ? 'visitantes' : 'iniciaram'] += r.n; } return o; })(),
