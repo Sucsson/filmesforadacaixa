@@ -163,7 +163,7 @@ ok(/href="#funil"/.test(adm) && /href="#assinantes"/.test(adm) && /id="bizFilt"/
   await X.drawBiz();
   const doc = w.document, t = (id) => doc.getElementById(id).textContent;
   ok(doc.querySelectorAll('#bizFilt [data-bp]').length === 8 && /Últimos 30 dias/.test(t('bizFilt')) && /comparado com/.test(t('bizFilt')), 'filtro com os 8 períodos e o período de comparação');
-  ok(/MRR/.test(t('bizKpis')) && /ARR/.test(t('bizKpis')) && /Churn/.test(t('bizKpis')) && /LTV/.test(t('bizKpis')) && /CAC/.test(t('bizKpis')) && /ARPU/.test(t('bizKpis')) && /Ativos 7 dias/.test(t('bizKpis')) && /vs anterior/.test(t('bizKpis')) && doc.querySelectorAll('#bizKpis .kpi').length === 15, 'indicadores principais com variação e tipo (estoque/fluxo)');
+  ok(/MRR/.test(t('bizKpis')) && /ARR/.test(t('bizKpis')) && /Churn/.test(t('bizKpis')) && /LTV/.test(t('bizKpis')) && /CAC/.test(t('bizKpis')) && /ARPU/.test(t('bizKpis')) && /Ativos 7 dias/.test(t('bizKpis')) && /vs anterior/.test(t('bizKpis')) && doc.querySelectorAll('#bizKpis .kpi').length === 16 && /Receita por visitante/.test(t('bizKpis')), 'indicadores principais com variação e tipo (estoque/fluxo), com receita por visitante (11/12)');
   ok(/amostra pequena/.test(t('bizKpis')) && /estimativa/.test(t('bizKpis')), 'amostra pequena e estimativa sinalizadas');
   ok(doc.querySelectorAll('#bizCharts svg').length === 7 && doc.querySelectorAll('#bizCharts svg rect title').length > 0 && /Previsto/.test(t('bizCharts')), '7 gráficos mensais, com dica por barra e legenda nas comparações');
   ok(/Assinatura ativada/.test(t('funCard')) && /Maior gargalo/.test(t('funCard')) && doc.querySelectorAll('#funCard [data-fg]').length >= 4, 'funil de 10 etapas, gargalo e grupos');
