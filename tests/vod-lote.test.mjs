@@ -38,5 +38,5 @@ t(posts[1] && posts[1].b.fora.length === 1 && posts[1].b.fora[0].pais === '' && 
 const api = fs.readFileSync(new URL('../functions/api/admin/vod.js', import.meta.url), 'utf8');
 t(/pais: f\.pais \|\| 'Fora do Brasil', s: f\.s \|\| 'plataforma não informada'/.test(api) && !/\.filter\(\(f\) => f\.pais && f\.s\)/.test(api), 'servidor aceita país e plataforma em branco');
 const A = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), I = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-t(/Em breve, prêmios a serem divulgados para os primeiros colocados do mês/.test(A) && /Em breve, prêmios a serem divulgados para os primeiros colocados do mês/.test(I), 'aviso de prêmios em breve no ranking e no card da comunidade');
+t(/Em breve, prêmios a serem divulgados para os primeiros colocados do mês/.test(A), 'aviso de prêmios em breve no ranking da comunidade (10/12/2026: saiu da vitrine pública)');
 console.log(`\n${ok} ok, ${bad} falharam`); if (bad) process.exit(1);
