@@ -74,7 +74,7 @@ PRIVACIDADE
 // Perguntas sugeridas na tela do chat, por categoria (a interface usa esta lista).
 export const SUGGESTIONS = [
   // 1º assunto: pontos de partida (no chat aparecem só estes; os outros ficam em "Dúvidas sobre o PCF"). Terminando em "…", só preenche a caixa.
-  ['🎬 Encontre seu próximo filme', ['Quero uma indicação sob medida', 'Quero algo diferente de tudo que já vi', 'Um filme que me marcou foi…']],
+  ['🎬 Encontre seu próximo filme', ['Um filme parecido com um que eu amei: …', 'Quero algo para hoje à noite, a dois', 'Quero algo diferente de tudo que já vi']], // 11/12/2026 (Ciclo 2): pontos de partida que já levam a uma boa indicação
   ['🍿 Conheça o Pipoca com Feijão', ['O que é o Pipoca com Feijão?', 'Como funciona a plataforma?', 'Posso assistir aos filmes pelo site?', 'O que torna a curadoria diferente?']],
   ['✍️ Comunidade', ['Como publicar minha primeira resenha?', 'Como funciona o HYPAR?', 'Como funciona o ranking?', ...(CONVERSA ? ['Como participar das discussões?'] : [])]],
   ['🪙 Créditos e recompensas', ['Como ganhar créditos?', 'Como funciona minha carteira?', 'Como indicar um amigo?', 'Quantos créditos ganho por indicação?', 'Como utilizo meus créditos?']],

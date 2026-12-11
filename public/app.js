@@ -1043,8 +1043,11 @@ const chFilm = (f) => { const el = document.createElement('div'); el.className =
     if (nv) $('chMsg').textContent = nv === 'bom' ? 'Valeu! Vamos indicar mais filmes nessa linha.' : 'Anotado! Vamos acertar mais na próxima.';
   }));
   el.insertAdjacentHTML('afterbegin', filmArt(f.t, f.p, f.y, f.l)); el.dataset.t = f.t; chLog.append(el); };
+// 11/12/2026 (Ciclo 2): primeira conversa do assinante com o curador: como funciona e o custo, em poucas linhas.
+const CH_INTRO = () => `<b>Seu curador está pronto 🎬</b><br>Antes de indicar, ele faz até 2 perguntas para acertar no seu gosto.<br><small>Cada mensagem usa 1 crédito${CH.chat != null ? ` (você tem ${CH.chat})` : ''}. Dúvidas sobre o Pipoca com Feijão não gastam.</small>`;
 function chDrawLog() {
   chLog.innerHTML = ''; $('chClr').hidden = !CHM.length;
+  if (FULL() && !ME.admin && !CHM.some((m) => m.role === 'user')) chSay('a', CH_INTRO(), 'intro');
   let last;
   CHM.forEach((m, i) => {
     if (i && (m.conv || null) !== last && (m.conv || last)) chSay('a', 'Nova conversa', 'sep');
@@ -1173,7 +1176,7 @@ $('chClr').addEventListener('click', async () => {
 // Pontos de partida enxutos (6C): o 1º assunto da lista do servidor (functions/_fdc.js) + "Me surpreenda!".
 // Os outros assuntos (dúvidas sobre o PCF) ficam recolhidos em "Dúvidas sobre o Pipoca com Feijão".
 // Tocar numa pergunta já envia; as que terminam em "…" só preenchem a caixa para a pessoa completar.
-const SUGF = [['🎬 Encontre seu próximo filme', ['Quero uma indicação sob medida', 'Quero algo diferente de tudo que já vi', 'Um filme que me marcou foi…']]];
+const SUGF = [['🎬 Encontre seu próximo filme', ['Um filme parecido com um que eu amei: …', 'Quero algo para hoje à noite, a dois', 'Quero algo diferente de tudo que já vi']]];
 let CHCAT = 1;
 const sugBtn = (q) => `<button type="button" data-q${/…$/.test(q) ? ' class="fill"' : ''}>${esc(q)}</button>`;
 function chSugDraw() {
@@ -1184,7 +1187,7 @@ function chSugDraw() {
   $('chHq').innerHTML = H.length ? S[CHCAT][1].map(sugBtn).join('') : '';
 }
 chSugDraw();
-const chAsk = (q) => { if (!q) return; if (/…$/.test(q)) { chIn.value = q.replace(/…$/, ' '); chIn.focus({ preventScroll: true }); chIn.setSelectionRange(chIn.value.length, chIn.value.length); return; } chIn.value = q; $('chForm').requestSubmit(); };
+const chAsk = (q) => { if (!q) return; if (/…$/.test(q)) { chIn.value = q.replace(/\s*…$/, ' '); chIn.focus({ preventScroll: true }); chIn.setSelectionRange(chIn.value.length, chIn.value.length); return; } chIn.value = q; $('chForm').requestSubmit(); };
 $('chMore').addEventListener('click', () => { const h = $('chHelp'); h.hidden = !h.hidden; $('chMore').setAttribute('aria-expanded', String(!h.hidden)); });
 $('chSug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.id === 'chMore') return;
   if (b.hasAttribute('data-cat')) { CHCAT = +b.dataset.cat; chSugDraw(); return; }
