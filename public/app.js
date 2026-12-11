@@ -251,7 +251,7 @@ const disp = (d) => { const b = base(d[0]), o = d[10] || ''; const parts = [d[4]
 const durTxt = (d) => { const m = d[11]; if (m == null) return 'Série'; const h = Math.floor(m / 60), mm = m % 60; return h ? h + 'h' + (mm ? ' ' + String(mm).padStart(2, '0') + 'min' : '') : mm + ' min'; };
 // 10/12/2026 (refino C2): título + (ano) e, quando existe, o título original numa linha pequena abaixo (antes ia no mesmo parêntese do ano).
 const dispH = (d) => { const b = base(d[0]), o = d[10] || ''; return esc(b) + (d[4] ? ` <span class="ty">(${d[4]})</span>` : '') + (o && !sameT(b, o) ? `<span class="tor">${esc(o)}</span>` : ''); };
-const meta = (d) => [d[5] === 'Não identificado' ? '' : d[5], d[8] === 'Indefinido' ? '' : d[8], durTxt(d).replace(/ /g, '\u00a0'), d[9] != null ? 'IMDb\u00a0' + d[9].toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · '); // 10/12/2026 (refino C3): "1h 32min" e "IMDb 6,9" não quebram no meio
+const meta = (d) => [d[5] === 'Não identificado' ? '' : d[5], d[8] === 'Indefinido' ? '' : d[8], (durTxt(d) === 'Série' && /Série/.test(d[8] || '') ? '' : durTxt(d)).replace(/ /g, '\u00a0'), /* 11/12/2026: não repete "Série" (já está no gênero) */ d[9] != null ? 'IMDb\u00a0' + d[9].toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · '); // 10/12/2026 (refino C3): "1h 32min" e "IMDb 6,9" não quebram no meio
 // ---------- Etapa 4: novidades e adaptações literárias ----------
 // d[17] = data de inclusão ('' = acervo inicial, que nunca conta como novidade); d[18] = [tipo, obra, autor] da adaptação confirmada.
 const DAY = 864e5, NOVO_DIAS = 30; // mesma janela de functions/_inclusao.js (JANELA_DIAS)
