@@ -235,7 +235,9 @@ const base = (t) => t.replace(/\s*\([^()]*\)\s*$/, '').trim();
 const sameT = (a, b) => norm(a).replace(/[^a-z0-9]/g, '') === norm(b).replace(/[^a-z0-9]/g, '');
 const disp = (d) => { const b = base(d[0]), o = d[10] || ''; const parts = [d[4] || '', o && !sameT(b, o) ? o : ''].filter(Boolean); return b + (parts.length ? ' (' + parts.join(' · ') + ')' : ''); };
 const durTxt = (d) => { const m = d[11]; if (m == null) return 'Série'; const h = Math.floor(m / 60), mm = m % 60; return h ? h + 'h' + (mm ? ' ' + String(mm).padStart(2, '0') + 'min' : '') : mm + ' min'; };
-const meta = (d) => [d[5] === 'Não identificado' ? '' : d[5], d[8] === 'Indefinido' ? '' : d[8], durTxt(d), d[9] != null ? 'IMDb ' + d[9].toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
+// 10/12/2026 (refino C2): título + (ano) e, quando existe, o título original numa linha pequena abaixo (antes ia no mesmo parêntese do ano).
+const dispH = (d) => { const b = base(d[0]), o = d[10] || ''; return esc(b) + (d[4] ? ` <span class="ty">(${d[4]})</span>` : '') + (o && !sameT(b, o) ? `<span class="tor">${esc(o)}</span>` : ''); };
+const meta = (d) => [d[5] === 'Não identificado' ? '' : d[5], d[8] === 'Indefinido' ? '' : d[8], durTxt(d).replace(/ /g, '\u00a0'), d[9] != null ? 'IMDb\u00a0' + d[9].toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · '); // 10/12/2026 (refino C3): "1h 32min" e "IMDb 6,9" não quebram no meio
 // ---------- Etapa 4: novidades e adaptações literárias ----------
 // d[17] = data de inclusão ('' = acervo inicial, que nunca conta como novidade); d[18] = [tipo, obra, autor] da adaptação confirmada.
 const DAY = 864e5, NOVO_DIAS = 30; // mesma janela de functions/_inclusao.js (JANELA_DIAS)
@@ -329,7 +331,7 @@ function item(d, muralArg) { const mural = muralArg === true; // mural: o 💬 l
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]);
   const SAVEB = `<button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button>`;
   const rvo = !mural && RV && RV.t === d[0];
-  return `<li class="${x}${rvo ? ' rvopen' : ''}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${esc(disp(d))}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}${avisoHTML(d)}<div class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}${rvBtn(d[0], mural)}<button type="button" class="bsb crb" data-corrigir="${k}" aria-label="Sugerir correção" title="Viu algo errado? Sugerir correção">✏️</button><a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a></div>${rvo ? `<div class="rvx">${rvInner()}</div>` : ''}</li>`;
+  return `<li class="${x}${rvo ? ' rvopen' : ''}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${dispH(d)}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}${avisoHTML(d)}<div class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a><i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}${rvBtn(d[0], mural)}<button type="button" class="corr" data-corrigir="${k}" aria-label="Sugerir correção" title="Viu algo errado? Sugerir correção">✏️</button></div>${rvo ? `<div class="rvx">${rvInner()}</div>` : ''}</li>`;
 }
 
 function stats() {
@@ -514,10 +516,10 @@ function filmArt(t, prem, y, lab, big, fav) {
   const ps = [...(prem || 'E')].filter((c) => PREM[c]); if (!ps.length) ps.push('E');
   const c1 = PREM[ps[0]][0], c2 = PREM[ps[1] || ps[0]][0], h = hsh(t);
   const label = PREM[ps[0]][1]; // sempre o tipo de premissa, para não entregar nada do filme
-  const tilt = (h % 13) - 6;
+  const tilt = (h % 13) - 6, dx = ((h >>> 5) % 15) - 7, dy = ((h >>> 9) % 9) - 4, sc = (92 + ((h >>> 13) % 17)) / 100; // 10/12/2026 (refino C5): cada filme com o símbolo num ponto e tamanho um pouco diferentes
   const html = `<div class="fa${fav ? ' fav' : ''}" style="--c1:${c1};--c2:${c2}" title="${esc(ps.map((c) => PREM[c][1]).join(' · '))}">`
     + `<span class="fwhy">${big ? '<small>Por que leva feijão?</small>' : ''}${esc(label)}</span>`
-    + `<svg class="fic" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c1);transform:rotate(${tilt}deg)">${ICON[ps[0]]}</svg>`
+    + `<svg class="fic" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c1);transform:translate(${dx}px,${dy}px) rotate(${tilt}deg) scale(${sc})">${ICON[ps[0]]}</svg>`
     + (ps[1] && ps[1] !== ps[0] ? `<svg class="fic2" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c2)">${ICON[ps[1]]}</svg>` : '')
     + (fav ? `<span class="fstar" title="Favorito do Público" aria-label="Favorito do Público">${STAR(18)}</span>` : '')
     + '</div>';
@@ -545,7 +547,7 @@ function showPick() {
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
   const g = PICKG ? 'jao' : ''; // 10/12/2026: o card do sorteio pelo gosto sempre com o feijão
   pickEl.classList.toggle('gosto', !!g); pickEl.classList.toggle('g-jao', g === 'jao');
-  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button>${g ? `<img class="pgm" src="/cena/feijao-solo.webp?v=2" alt="" aria-hidden="true">` : ''}<p class="k">Hoje você vai assistir…</p><h3>${esc(disp(d))}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</p>${avisoHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
+  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button>${g ? `<img class="pgm" src="/cena/feijao-solo.webp?v=2" alt="" aria-hidden="true">` : ''}<p class="k">Hoje você vai assistir…</p><h3>${dispH(d)}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</p>${avisoHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a></div>`;
   pickEl.hidden = false;
 }
 showPick();
@@ -1754,14 +1756,18 @@ function trDraw() {
 // 10/12/2026 (André): avaliação da indicação da trilha, para medir se as 3 indicações grátis acertam o gosto.
 // Grava como as avaliações do catálogo (MK: entra no perfil de gosto do chat) + evento trilha_aval (1 combina · 2 não combina).
 const tkfbHTML = (t) => { const v = MK[t]; return `<div class="tkfb" data-t="${esc(t)}"><span>Essa indicação combina com você?</span><button type="button" data-tkfb="1" aria-pressed="${v === 'bom'}">👍 Combina</button><button type="button" data-tkfb="2" aria-pressed="${v === 'ruim'}">👎 Não combina</button>${v ? '<p class="tkok">Obrigado! Isso ajuda a curadoria a acertar o seu gosto.</p>' : ''}</div>`; };
-function ticketHTML(f, why, full) {
+// 10/12/2026 (André, D1/D5): card de demonstração da página inicial e de /assinatura = o ingresso de um filme que a trilha já entrega
+// (O Anjo Exterminador, escolhido por ele). Sem botões nem avaliação; não é outra fonte de indicações grátis.
+const DEMO = { f: {"t": "O Anjo Exterminador (1962)", "o": "El ángel exterminador", "y": 1962, "c": "México", "g": "Drama, Comédia", "m": 95, "r": 8, "s": "Depois de um jantar chique, os convidados simplesmente não conseguem sair da sala, sem nenhum motivo aparente.", "p": "ES", "l": "", "a": null, "b": null, "fe": 9}, why: ["premissa Experimentos sociais", "um clássico", "cinema latino-americano"] };
+function ticketHTML(f, why, full, demo) {
   const d = [f.t, '', 0, '', f.y], n = String(hsh(f.t) % 900000 + 100000);
   const m = [f.c, f.g, f.m ? durTxt([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, f.m]) : '', f.r != null ? 'IMDb ' + Number(f.r).toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
-  return `<div class="tkc pop-in"><div class="tkm">${filmArt(f.t, f.p, f.y, f.l, false, false)}<p class="tkk">${full ? 'Sua indicação' : 'Sua 1ª indicação grátis'}</p><h4>${esc(base(f.t))}${f.y ? ` <small>(${f.y})</small>` : ''}</h4><p class="m">${esc(m)}</p>`
+  return `<div class="tkc pop-in"><div class="tkm">${filmArt(f.t, f.p, f.y, f.l, false, false)}<p class="tkk">${demo ? 'Exemplo de ingresso' : full ? 'Sua indicação' : 'Sua 1ª indicação grátis'}</p><h4>${esc(base(f.t))}${f.y ? ` <small>(${f.y})</small>` : ''}</h4><p class="m">${esc(m)}</p>${(() => { const gd = []; gd[22] = f.fe; return grauHTML(gd); })()}`
     + (why && why.length ? `<div class="why">${why.map((w) => `<span>✓ ${esc(w)}</span>`).join('')}</div>` : '')
-    + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.b ? bastHTML(f.t, f.b) : ''}<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${tkfbHTML(f.t)}</div>`
+    + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.b ? bastHTML(f.t, f.b) : ''}${demo ? '' : `<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${tkfbHTML(f.t)}`}</div>`
     + `<div class="tks" aria-hidden="true"><small>🍿🫘</small><b>${full ? 'Admit one' : 'Indicação 1 de 3'}</b><small>Nº ${n}</small></div></div>`;
 }
+document.querySelectorAll('[data-demo]').forEach((el) => { try { el.innerHTML = ticketHTML(DEMO.f, DEMO.why, false, true); } catch (e) {} });
 function trNextHTML() {
   if (TR.full) return '<div class="trnext">Você tem o acervo completo: sorteie, filtre e converse com o chat à vontade.<button type="button" class="ok" data-close-tr>Explorar o acervo</button></div>';
   const P = PK(), n = (P.chat_left || 0) + extraPicks();

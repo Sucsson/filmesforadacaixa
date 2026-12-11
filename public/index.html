@@ -1216,6 +1216,15 @@ main .novos ul,.novos ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,2
 .corrd .crk button[aria-checked=true]{border-color:#9c0f27;background:#fff3e8;box-shadow:0 0 0 1px #9c0f27 inset}
 .corrd .cnow{margin:0 0 6px;font-size:13px;color:#6b5d60}
 .acts .crb{font-size:17px}
+/* 10/12/2026 · refinos dos cards (Ciclo 1, aprovados pelo André):
+   C1: 1ª linha = 👍 👎 Salvar e Onde assistir; 2ª linha = 🎬 Bastidores, 💬 Resenhas e ✏️ correção, mais discreta.
+   O ✏️ deixa de ter o dourado (antes usava a classe .crb, que também é a do texto das resenhas e herdava aspas e fundo).
+   C2: título original numa linha pequena abaixo do título. Nada de mask/filter aqui (508 cards; ver regra do iPhone). */
+.acts .watch{flex:1 1 120px}
+.acts button.corr{flex:0 0 auto;min-width:44px;min-height:40px;padding:0 10px;font-size:15px;background:transparent;border:1px solid var(--line);color:var(--soft);border-radius:999px}
+li .t .ty,.pick h3 .ty{font-weight:500;opacity:.75}
+li .t .tor,.pick h3 .tor{display:block;margin-top:2px;font:italic 500 13.5px/1.3 Inter,sans-serif;color:var(--soft)}
+.pick h3 .tor{font-size:14.5px}
 .oinfo{margin:14px 0 0;padding-top:10px;border-top:1px solid #e6d3bf;font-size:13.5px}.oinfo button{all:unset;cursor:pointer;color:#9c0f27;font-weight:700;text-decoration:underline}
 .sugd .ok1{margin:0;font:700 12px Inter,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9c0f27}
 .sugd textarea,.sugd select{width:100%;box-sizing:border-box;border-radius:12px;border:1.5px solid #c9b8b0;padding:10px 14px;font:500 16px Inter,sans-serif;margin:4px 0 10px;background:#fff;color:#2a1216;color-scheme:light}.sugd select{min-height:48px;padding:0 12px}.sugd textarea{resize:vertical;min-height:76px}.sugd .gfh{margin:-4px 0 10px;font-size:12.5px;color:#6b5d60}.sugd .lb small{font-weight:400;color:#6b5d60}.sugd .lb{display:block;font-size:14px}
@@ -1469,6 +1478,8 @@ body:not(.visitor) .vis-only{display:none!important}
 body.salespage .vsec.assin{display:block}
 body.salespage .hero,body.salespage .follow,body.salespage .comu,body.salespage .vsec.como,body.salespage .vsec.alem,body.salespage .bar,body.salespage #list,body.salespage .rolls,body.salespage .quota,body.salespage .pick,body.salespage .gx2,body.salespage .saved,body.salespage .stats,body.salespage .desmini,body.salespage .comub,body.salespage .capa{display:none!important}
 body.salespage header{min-height:0!important}
+.demo{margin:24px 0 0}.democ{max-width:440px}.democ .tkc{animation:none}
+body.salespage .demo.sp-only{display:block!important;margin:0 0 22px}
 </style>
 </head>
 <body class="guest visitor"><script>/* 10/12/2026: /assinatura mostra só a página de vendas */if(/^\/assinatura\/?$/.test(location.pathname)){document.body.classList.add("salespage");document.title="Assinatura · Pipoca com Feijão";}</script><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
@@ -1495,6 +1506,7 @@ body.salespage header{min-height:0!important}
 <li><span class="pn" aria-hidden="true">2</span><b>Receba três indicações personalizadas</b><p>A primeira chega num ingresso, com o porquê da escolha. As outras duas, numa conversa com o curador.</p></li>
 <li><span class="pn" aria-hidden="true">3</span><b>Descubra filmes que talvez nunca encontrasse sozinho</b><p>Premissas incomuns, cinema de mais de 40 países e o Grau de Feijão, que mostra o quanto cada filme foge do convencional.</p></li>
 </ol>
+<div class="demo"><p class="vkick">Veja o que você recebe no fim das 7 perguntas</p><div class="democ" data-demo></div></div>
 <div class="vcta"><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Descubra gratuitamente</button></div>
 </section>
 <section class="vsec alem" id="alem" aria-labelledby="alemT"><h2 id="alemT">Seu próximo filme favorito pode estar onde você menos espera.</h2>
@@ -1523,6 +1535,7 @@ body.salespage header{min-height:0!important}
 <p class="vkick">Assinatura · Acervo Completo</p>
 <h2 id="asT">Você nunca mais precisa depender de sorte para encontrar um bom filme.</h2>
 <p class="vlead">Com a assinatura, as descobertas não terminam nas três indicações grátis: o acervo completo, o curador e um retrato do seu gosto ficam à sua disposição sempre que você quiser.</p>
+<div class="demo sp-only"><p class="vkick">Um exemplo de ingresso da curadoria</p><div class="democ" data-demo></div></div>
 <div class="agrp sp-only">
 <div><h3>🎲 Descubra sem limites</h3><ul><li>Indicações ilimitadas</li><li>Catálogo completo, com mais de 500 títulos</li><li>Filtros por premissa, emoção e Grau de Feijão</li><li>Onde assistir cada filme</li><li>Um acervo em constante descoberta</li></ul></div>
 <div><h3>💬 Tenha um curador à disposição</h3><ul><li>Converse sobre filmes</li><li>Conte o que você gosta e o que procura</li><li>Receba indicações explicadas</li></ul><p class="anote">O chat usa créditos: 1 por mensagem. Você ganha 10 ao assinar (20 no Anual) e mais ao escrever resenhas e indicar amigos. Dúvidas sobre o funcionamento do site não gastam créditos.</p></div>
@@ -1677,5 +1690,5 @@ body.salespage header{min-height:0!important}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261210y"></script>
+<script type="module" src="/app.js?v=20261211a"></script>
 </body></html>
