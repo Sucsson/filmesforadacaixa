@@ -2105,6 +2105,7 @@ async function trPrepDone() {
   await new Promise((r) => setTimeout(r, 350));
 }
 const trMailForm = (btn) => `<div class="gsi" data-gsi${GOOGLE ? '' : ' hidden'}><button type="button" class="gbtn" data-google="trilha">${GSVG}<span>Continuar com Google</span></button><p class="gor"><span>ou receba um link no seu e-mail</span></p></div>`
+  + (IN_APP ? '<p class="inapp">📱 O link de acesso abre no seu navegador (Safari ou Chrome). Suas respostas e o filme que você já viu ficam guardados.</p>' : '')
   + `<form class="trmail" id="trMail"><input id="trEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" aria-label="Seu e-mail" required><label class="optin"><input type="checkbox" id="trNews"><span>Quero receber novidades e indicações por e-mail</span></label><button type="submit" class="trgo gold">${btn}</button></form>`
   + '<p class="legal">Ao criar a conta, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>. Já tem conta? Use o mesmo e-mail.</p><p class="trmsg" id="trMsg" role="status"></p>';
 // Endereço de volta do login: respostas + filme já visto (assinado pelo servidor), para funcionar em outro aparelho.
@@ -2249,16 +2250,8 @@ function setMode() {
   try { const q = new URLSearchParams(location.search); if (q.get('renovar') && ME.migrar && !setMode.renov) { setMode.renov = 1; q.delete('renovar'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); setTimeout(() => openApoio(false, ME.migrar), 300); } } catch (e) {}
 }
 
-// Aviso para quem abre pelo navegador do Instagram/Facebook
-if (/Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(UA)) {
-  $('igb').classList.add('on');
-  const BRW = /Android/i.test(UA) ? 'Chrome' : 'Safari';
-  document.querySelectorAll('[data-steps]').forEach((p) => (p.textContent = `1. Toque em Copiar link · 2. Abra o ${BRW} e cole na barra de endereço`));
-}
-document.querySelectorAll('[data-cplink]').forEach((b) => b.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(location.origin); b.textContent = 'Link copiado!'; } catch (e) { b.textContent = location.origin; }
-  setTimeout(() => (b.textContent = 'Copiar link'), 2500);
-}));
+// 11/12/2026 (André): sem a faixa "abra no Safari ou no Chrome" na entrada. Dentro do Instagram/Facebook, o aviso aparece só na hora do cadastro.
+if (IN_APP) document.querySelectorAll('[data-inapp]').forEach((p) => { p.hidden = false; });
 
 // ---------- início ----------
 // Mostra na hora o último estado de login salvo neste aparelho, enquanto confere com o servidor.

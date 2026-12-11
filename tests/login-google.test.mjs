@@ -66,7 +66,7 @@ for (const k of ['instaIphone', 'instaAndroid', 'facebook', 'webviewAndroid']) {
   ok(!gsiVisible(d) && !!d.querySelector('#lgForm'), `sem botão do Google, só o link por e-mail (${k})`);
 }
 { const { d } = await page(UAS.desktop, { google: false }); ok(!gsiVisible(d), 'Google desligado no Supabase: sem botão'); }
-{ const { d } = await page(UAS.instaIphone); ok(d.getElementById('igb').classList.contains('on'), 'Instagram continua vendo o aviso "abra no Safari ou no Chrome"'); }
+{ const { d } = await page(UAS.instaIphone); ok(!d.getElementById('igb') && !d.querySelector('[data-inapp]').hidden, 'Instagram: sem a faixa "abra no Safari" na entrada; aviso só na hora do cadastro (11/12/2026)'); }
 
 // Clique no login
 { const { w, d, calls } = await page(UAS.safariIphone);
