@@ -70,6 +70,9 @@ export const onRequestGet = async ({ request, env }) => {
 // filmes por dia (aba anônima e casas com mais de uma pessoa). Navegador e rede ficam guardados só como resumo (hash),
 // nunca o endereço. O filme volta assinado (pv) e, ao criar a conta, vira a indicação 1 de 3.
 export const PREVIA_IP_DIA = 3;
+// 11/12/2026 (André): DESLIGADO. O e-mail volta a ser pedido antes do 1º ingresso (com a prévia, a aba anônima dava indicações sem fim).
+// A lógica fica guardada; para religar, ativa = true (e voltar a tela do visitante em public/app.js).
+export const PREVIA = { ativa: false };
 const enc8 = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 const chave = (env) => env.PAINEL_2FA_CHAVE || env.SUPABASE_SERVICE_KEY || 'pcf';
@@ -111,7 +114,7 @@ export const onRequestPost = async ({ request, env }) => {
   let body = {};
   try { body = await request.json(); } catch (e) {}
   const ans = validAnswers(body.answers);
-  if (!user) return body.previa && ans ? previa(request, env, body, ans) : json({ error: 'login' }, 401);
+  if (!user) return PREVIA.ativa && body.previa && ans ? previa(request, env, body, ans) : json({ error: 'login' }, 401);
   if (body.resgate) return resgatar(env, user, body);
   if (!ans) return json({ error: 'respostas' }, 400);
   const OPT = { ...OPTS, first: await lePrevia(env, body.previa) };
