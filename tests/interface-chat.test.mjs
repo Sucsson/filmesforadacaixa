@@ -40,7 +40,7 @@ const starts = [...$('chQs').querySelectorAll('button')];
 ok(starts.length === 4 && !!$('chQs').querySelector('[data-surp]'), 'sugestões enxutas: "Me surpreenda!" + 3 pontos de partida');
 ok($('chHelp').hidden && $('chCats').querySelectorAll('button').length === 4, 'dúvidas sobre o PCF ficam recolhidas (4 assuntos)');
 starts.find((x) => /…$/.test(x.textContent)).click(); await sleep(20);
-ok(CP.length === 0 && /^Um filme que me marcou foi $/.test($('chIn').value), 'ponto de partida com "…" só preenche a caixa para a pessoa completar');
+ok(CP.length === 0 && /^Um filme parecido com um que eu amei: $/.test($('chIn').value), 'ponto de partida com "…" só preenche a caixa para a pessoa completar');
 $('chIn').value = '';
 $('chMore').click(); await sleep(20);
 ok(!$('chHelp').hidden && $('chMore').getAttribute('aria-expanded') === 'true', '"Dúvidas sobre o Pipoca com Feijão" abre os assuntos');
