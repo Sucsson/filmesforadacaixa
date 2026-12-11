@@ -4,6 +4,7 @@
 // Venda de pacotes de créditos no Pix: religada em 09/12/2026 (decisão do André), só para assinantes, como ATALHO
 // (o caminho principal continua sendo ganhar participando). Para pausar: CREDITOS_VENDA_DESLIGADA=1 no Cloudflare.
 import { db, rpc, getSub, subActive, lower } from './_lib.js';
+import { CONVERSA } from './_comunidade.js';
 
 export const PACOTES = {
   c10: { id: 'c10', qty: 10, valor: 9.90 },
@@ -39,7 +40,7 @@ export const PUBLIC_RULES = [
   { k: 'anual', i: '📅', v: REWARDS.ANUAL, s: 'Extras no plano Anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos extras ao assinar (${REWARDS.GIFT + REWARDS.ANUAL} no total com o presente)` },
   { k: 'resenha', i: '✍️', v: REWARDS.FIRST_REVIEW, s: 'Sua 1ª resenha', t: `✍️ Sua primeira resenha na comunidade: +${REWARDS.FIRST_REVIEW} créditos` },
   { k: 'resenhas', i: '📝', v: REWARDS.REVIEW, s: 'Cada resenha publicada', t: `📝 Cada resenha publicada (uma por filme): +${REWARDS.REVIEW} crédito, além do bônus da primeira` },
-  { k: 'discussao', i: '💬', v: REWARDS.DISCUSSION, s: `Discussão sua com ${REWARDS.DISCUSSION_PEOPLE} pessoas comentando`, t: `💬 Cada discussão sua que receber comentários de ${REWARDS.DISCUSSION_PEOPLE} pessoas diferentes: +${REWARDS.DISCUSSION} créditos` },
+  ...(CONVERSA ? [{ k: 'discussao', i: '💬', v: REWARDS.DISCUSSION, s: `Discussão sua com ${REWARDS.DISCUSSION_PEOPLE} pessoas comentando`, t: `💬 Cada discussão sua que receber comentários de ${REWARDS.DISCUSSION_PEOPLE} pessoas diferentes: +${REWARDS.DISCUSSION} créditos` }] : []), // 10/12/2026: sem discussões por enquanto (CONVERSA em _comunidade.js)
   { k: 'indicacao', i: '🤝', v: REWARDS.REFERRAL, s: 'Amigo que assinar pelo seu link', t: `🤝 Cada amigo que assinar pelo seu link: +${REWARDS.REFERRAL} créditos, quando o 1º pagamento dele for confirmado` },
 ];
 // Só aparecem na carteira enquanto houver Desafio do mês no ar.
@@ -72,7 +73,7 @@ export async function checkRewards(env, email) {
     if (b >= 0) got.push('resenha');
   }
   for (const t of await rewardReviews(env, email, hold).catch(() => [])) got.push(t);
-  for (const t of await rewardDiscussions(env, email).catch(() => [])) got.push(t);
+  if (CONVERSA) for (const t of await rewardDiscussions(env, email).catch(() => [])) got.push(t);
   for (const p of big || []) {
     const b = await rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.HYPE_MILESTONE, p_kind: 'hypar', p_key: 'hypar10:' + p.id, p_note: `Sua resenha de ${p.film} alcançou ${REWARDS.HYPE_AT} HYPAR`, p_seen: false }).catch(() => -1);
     if (b >= 0) got.push('hypar');

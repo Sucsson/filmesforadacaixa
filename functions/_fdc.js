@@ -5,7 +5,7 @@
 import CATALOG from './_catalog.js';
 import { PLANOS, PRECO_FUNDADOR, CHAT_GIFT, FREE_PICKS } from './_lib.js';
 import { REWARDS } from './_creditos.js';
-import { CFG, RULES } from './_comunidade.js';
+import { CFG, RULES, CONVERSA } from './_comunidade.js';
 
 const brl = (v) => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
 const films = CATALOG.filter((d) => d[11] != null).length;
@@ -49,8 +49,7 @@ CRÉDITOS E CARTEIRA (só assinantes ganham créditos)
   2) Primeira resenha publicada na comunidade: +${REWARDS.FIRST_REVIEW} créditos, uma vez. O crédito entra depois que a resenha fica ${REWARDS.REVIEW_HOLD_H} horas publicada dentro das regras.
   2a) Cada resenha publicada (uma por filme): +${REWARDS.REVIEW} crédito, além do bônus da primeira, depois de ${REWARDS.REVIEW_HOLD_H} horas no ar. Se o filme for do Desafio do mês e a resenha for escrita durante o desafio: +${REWARDS.REVIEW_DESAFIO} créditos (dobrado).
   2c) Desafio do mês (quando houver um no ar; aparece no topo da Comunidade): 3 filmes escolhidos pela curadoria; o assinante toca em "Quero participar" (compromisso de assistir aos 3) e faz o quiz de cada filme quando quiser, dentro do prazo (30 dias). Cada quiz tem 5 perguntas, uma tentativa só: +${REWARDS.QUIZ_HIT} crédito por acerto e −${REWARDS.QUIZ_MISS} por erro (o saldo nunca fica negativo). Os pontos (acertos − erros) formam o placar do desafio; em breve poderão ser trocados por prêmios (ainda não há prêmio definido; não invente). Quem viu só 1 ou 2 filmes pode fazer só esses quizzes.
-  2b) Discussão movimentada: cada discussão aberta pela pessoa que receber comentários de ${REWARDS.DISCUSSION_PEOPLE} pessoas diferentes (ela mesma não conta) rende +${REWARDS.DISCUSSION} créditos. Vale para cada discussão, uma vez por discussão.
-  3) Indicar amigos: cada amigo que assinar pelo seu link individual rende +${REWARDS.REFERRAL} créditos, quando o primeiro pagamento dele for confirmado. Só contam amigos que nunca assinaram; não vale indicar a si mesmo. Quem indica precisa estar com a assinatura ativa. Só cadastro, sem assinatura paga, não rende créditos.
+${CONVERSA ? `  2b) Discussão movimentada: cada discussão aberta pela pessoa que receber comentários de ${REWARDS.DISCUSSION_PEOPLE} pessoas diferentes (ela mesma não conta) rende +${REWARDS.DISCUSSION} créditos. Vale para cada discussão, uma vez por discussão.\n` : ''}  3) Indicar amigos: cada amigo que assinar pelo seu link individual rende +${REWARDS.REFERRAL} créditos, quando o primeiro pagamento dele for confirmado. Só contam amigos que nunca assinaram; não vale indicar a si mesmo. Quem indica precisa estar com a assinatura ativa. Só cadastro, sem assinatura paga, não rende créditos.
 - As regras e os valores para ganhar créditos podem mudar; créditos já ganhos continuam na carteira. Diga isso quando falar das formas de ganhar.
 - Se perguntarem se HYPAR, ranking ou outras ações rendem créditos: diga que as formas de ganhar hoje são as listadas acima, que o HYPAR é o reconhecimento da comunidade, e que novidades são avisadas na plataforma. Não confirme nem negue outras recompensas. Pode dizer que, em breve, novas formas de ganhar créditos serão divulgadas na plataforma (sem citar quais nem valores).
 - Carteira: botão "🪙 Carteira" no chat. Mostra saldo, créditos ganhos e créditos usados. Todos os créditos ficam numa carteira só.
@@ -63,10 +62,9 @@ COMUNIDADE PCF (só assinantes, aba "Comunidade"; o nome é "Comunidade PCF")
 - Para participar: escolher um apelido público (o e-mail nunca aparece) e aceitar as regras de convivência.
 - Resenhas (área "✍️ Resenhas"): uma por pessoa por filme do catálogo, com pelo menos ${CFG.REVIEW_MIN} caracteres; dá para editar e excluir; marque "contém spoiler" quando contar reviravoltas ou finais. Para publicar a primeira: abra a Comunidade (ou o botão 💬 no card do filme), escolha o filme e escreva com suas palavras o que ele despertou em você.
 - Uma boa resenha: conta a sua interpretação e a sensação que o filme deixou, para quem combina, sem entregar a trama (ou com o aviso de spoiler).
-- Discussões (área "💬 Discussões e pontos de vista"): tópicos com título, filme opcional e respostas.
-- HYPAR (🔥): o jeito de reconhecer uma resenha que valeu a leitura. Um por pessoa por resenha; não vale na própria.
-- Ranking da comunidade (mensal): ordena quem mais ganhou créditos participando no mês (primeira resenha, discussões movimentadas, amigos indicados). Créditos comprados, o presente de assinante e o bônus do plano Anual não contam. Aparece quando pelo menos 3 pessoas tiverem ganhado créditos participando no mês. Em breve serão divulgados prêmios para os primeiros colocados do mês (ainda não há prêmio definido; não invente).
-- Top 10 da comunidade e "mais comentados": mostram a participação de pessoas diferentes, e só aparecem com dados reais suficientes.
+${CONVERSA ? '- Discussões (área "💬 Discussões e pontos de vista"): tópicos com título, filme opcional e respostas.\n' : '- A comunidade não tem conversa entre usuários: não há discussões, fórum, respostas nem comentários em resenhas (decisão do Pipoca com Feijão). Cada pessoa publica a própria resenha e reconhece as dos outros com o HYPAR. Se perguntarem por discussões ou comentários, diga que hoje não existem.\n'}- HYPAR (🔥): o jeito de reconhecer uma resenha que valeu a leitura. Um por pessoa por resenha; não vale na própria.
+- Ranking da comunidade (mensal): ordena quem mais ganhou créditos participando no mês (resenhas${CONVERSA ? ', discussões movimentadas' : ''}, amigos indicados). Créditos comprados, o presente de assinante e o bônus do plano Anual não contam. Aparece quando pelo menos 3 pessoas tiverem ganhado créditos participando no mês. Em breve serão divulgados prêmios para os primeiros colocados do mês (ainda não há prêmio definido; não invente).
+- Top 10 da comunidade: mostra a participação de pessoas diferentes, e só aparecem com dados reais suficientes.
 - Links não são permitidos. Há limite de publicações por hora contra spam. Publicações podem ser denunciadas e a moderação revisa.
 - Regras: ${RULES.join(' ')}
 
@@ -78,7 +76,7 @@ export const SUGGESTIONS = [
   // 1º assunto: pontos de partida (no chat aparecem só estes; os outros ficam em "Dúvidas sobre o PCF"). Terminando em "…", só preenche a caixa.
   ['🎬 Encontre seu próximo filme', ['Quero uma indicação sob medida', 'Quero algo diferente de tudo que já vi', 'Um filme que me marcou foi…']],
   ['🍿 Conheça o Pipoca com Feijão', ['O que é o Pipoca com Feijão?', 'Como funciona a plataforma?', 'Posso assistir aos filmes pelo site?', 'O que torna a curadoria diferente?']],
-  ['✍️ Comunidade', ['Como publicar minha primeira resenha?', 'Como funciona o HYPAR?', 'Como funciona o ranking?', 'Como participar das discussões?']],
+  ['✍️ Comunidade', ['Como publicar minha primeira resenha?', 'Como funciona o HYPAR?', 'Como funciona o ranking?', ...(CONVERSA ? ['Como participar das discussões?'] : [])]],
   ['🪙 Créditos e recompensas', ['Como ganhar créditos?', 'Como funciona minha carteira?', 'Como indicar um amigo?', 'Quantos créditos ganho por indicação?', 'Como utilizo meus créditos?']],
   ['⭐ Assinatura e acesso', ['Como funciona o acesso gratuito?', 'O que está incluído na assinatura?', 'Como funcionam as três indicações gratuitas?']],
 ];

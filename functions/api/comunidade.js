@@ -3,7 +3,7 @@ import { aceitouRegras } from '../_nome.js';
 import { rewardDiscussions } from '../_creditos.js';
 import CUR from '../_curadoria.js';
 import { json, getUser, db, rpc, canSeeCatalog, isAdmin, filmCard, notify } from '../_lib.js';
-import { CFG, RULES, validNick, validBody, validTitle, normText, topFilms, commented, relevant, workRank, RANK_KINDS, mesInicio } from '../_comunidade.js';
+import { CONVERSA, CFG, RULES, validNick, validBody, validTitle, normText, topFilms, commented, relevant, workRank, RANK_KINDS, mesInicio } from '../_comunidade.js';
 
 // Comunidade PCF: só para assinantes (e o dono). A conta grátis vê apenas a vitrine bloqueada do site;
 // aqui o servidor recusa qualquer leitura ou escrita de quem não assina.
@@ -60,9 +60,9 @@ export const onRequestGet = async ({ request, env }) => {
 
     // Números de cada filme para os cards do catálogo: resenhas e discussões publicadas.
     if (q.get('counts')) {
-      const rows = ((await db(env, 'posts?status=eq.ok&kind=in.(review,topic)&film=not.is.null&select=film,kind,email&limit=20000')) || []).filter((p) => !banned.has(p.email));
+      const rows = ((await db(env, `posts?status=eq.ok&kind=in.(${CONVERSA ? 'review,topic' : 'review'})&film=not.is.null&select=film,kind,email&limit=20000`)) || []).filter((p) => !banned.has(p.email));
       const counts = {};
-      for (const p of rows) { const c = counts[p.film] || (counts[p.film] = { r: 0, d: 0 }); if (p.kind === 'review') c.r++; else c.d++; }
+      for (const p of rows) { const c = counts[p.film] || (counts[p.film] = { r: 0, d: 0 }); if (p.kind === 'review') c.r++; else if (CONVERSA && p.kind === 'topic') c.d++; }
       return json({ counts });
     }
 
@@ -71,15 +71,16 @@ export const onRequestGet = async ({ request, env }) => {
       if (!TITLES.has(film)) return json({ error: 'filme' }, 404);
       const rows = ((await db(env, `posts?film=eq.${enc(film)}&status=eq.ok&select=${COLS}&order=created_at.asc&limit=1000`)) || []).filter((p) => !banned.has(p.email));
       const reviews = rows.filter((p) => p.kind === 'review').sort((a, b) => b.hypes - a.hypes || new Date(b.created_at) - new Date(a.created_at));
-      const kids = (id) => rows.filter((p) => p.kind === 'comment' && p.parent_id === id);
+      const kids = (id) => CONVERSA ? rows.filter((p) => p.kind === 'comment' && p.parent_id === id) : [];
       return json({
         me: meInfo, rules: RULES, cfg: CFG, film: filmOf(film),
         reviews: reviews.map((r) => ({ ...pub(r, me, hyped, nicks, kids(r.id).length), answers: kids(r.id).map((c) => pub(c, me, hyped, nicks)) })),
-        topics: topicList(rows, rows, me, hyped, nicks),
+        topics: CONVERSA ? topicList(rows, rows, me, hyped, nicks) : [],
         myReview: (reviews.find((r) => r.email === me) || {}).id || null,
       });
     }
 
+    if (!CONVERSA && (q.get('forum') || q.get('topic'))) return json({ error: 'desligado', msg: 'As discussões não estão disponíveis.' }, 410);
     if (q.get('forum')) {
       const f = q.get('film');
       if (f && !TITLES.has(f)) return json({ error: 'filme' }, 404);
@@ -111,9 +112,9 @@ export const onRequestGet = async ({ request, env }) => {
       db(env, `hypes?created_at=gte.${since}&select=post_id,email,created_at&limit=10000`),
       db(env, `credit_ledger?created_at=gte.${mesInicio()}&kind=in.(${RANK_KINDS.join(',')})&select=email,delta,kind,created_at&limit=20000`).catch(() => []),
     ]);
-    const posts = (all || []).filter((p) => !banned.has(p.email));
+    const posts = (all || []).filter((p) => !banned.has(p.email) && (CONVERSA || p.kind === 'review'));
     const ids = new Set(posts.map((p) => p.id));
-    const reps = {}; for (const p of posts) if (p.parent_id) reps[p.parent_id] = (reps[p.parent_id] || 0) + 1;
+    const reps = {}; if (CONVERSA) for (const p of posts) if (p.parent_id) reps[p.parent_id] = (reps[p.parent_id] || 0) + 1;
     const mine = posts.filter((p) => p.email === me && p.kind === 'review');
     const P = (p) => pub(p, me, hyped, nicks, reps[p.id] || 0);
     const withFilm = (list) => list && list.map((x) => ({ ...x, info: filmOf(x.film) }));
@@ -121,7 +122,7 @@ export const onRequestGet = async ({ request, env }) => {
       me: { ...meInfo, reviews: mine.length, hypes: mine.reduce((a, p) => a + (p.hypes || 0), 0) },
       rules: RULES, cfg: CFG,
       recent: posts.filter((p) => p.kind === 'review').slice(0, 12).map(P),
-      topics: topicList(posts.filter((p) => p.kind === 'topic'), posts, me, hyped, nicks).slice(0, 6),
+      topics: CONVERSA ? topicList(posts.filter((p) => p.kind === 'topic'), posts, me, hyped, nicks).slice(0, 6) : [],
       relevant: (relevant(posts) || []).map(P),
       top: withFilm(topFilms(posts, (hy || []).filter((h) => ids.has(h.post_id)))),
       commented: withFilm(commented(posts)),
@@ -190,6 +191,7 @@ export const onRequestPost = async ({ request, env }) => {
       return json({ ok: true });
     }
     if (b.action !== 'post') return json({ error: 'acao' }, 400);
+    if (!CONVERSA && kind !== 'review') return json({ error: 'desligado', msg: 'Por enquanto, a comunidade recebe só resenhas.' }, 410);
     // Resenha: sempre de um filme do catálogo. Discussão: filme opcional. Resposta: herda do que está respondendo.
     if (kind === 'review' && !TITLES.has(b.film)) return json({ error: 'filme', msg: 'Escolha um filme do catálogo.' }, 400);
     if (kind === 'topic' && b.film && !TITLES.has(b.film)) return json({ error: 'filme', msg: 'Escolha um filme do catálogo (ou deixe em branco).' }, 400);

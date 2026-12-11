@@ -37,6 +37,9 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.host === 'api.resend.com') return J({ id: 'm' });
   throw new Error('fetch não simulado: ' + m + ' ' + url);
 };
+// 10/12/2026: as discussões e respostas saíram do site (CONVERSA = false em _comunidade.js). Este teste liga a chave
+// só aqui, para garantir que a função adormecida continua funcionando se um dia voltar. O site desligado: tests/sem-conversa.test.mjs.
+globalThis.__PCF_CONVERSA = true;
 const CATALOG = (await import(R + '/_catalog.js')).default;
 const C = await import(R + '/_comunidade.js');
 const api = await import(R + '/api/comunidade.js'), adm = await import(R + '/api/admin/comunidade.js');
