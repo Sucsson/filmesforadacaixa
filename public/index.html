@@ -1612,6 +1612,22 @@ body.visitor:not(.salespage) .vsec.assin,body.visitor:not(.salespage) .hdemo .hn
 .trtempo{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#2a1216;color:#f3e7cf;font-size:14.5px;line-height:1.5}.trtempo p{margin:0 0 8px}.trtempo p:last-child{margin:0}.trtempo b{color:#ffd76a}
 .trall .tkc{margin-top:14px}
 .trres3{margin:0 0 16px;padding:0 0 0 22px;display:grid;gap:8px}.trres3 li{font-size:14px;line-height:1.4;color:#4a3a36}.trres3 b{display:block;color:#2a1216}
+/* 11/12/2026 (André): topo do visitante no celular ocupa quase a tela toda (só o título "Como funciona" aparece no fim, antes de rolar);
+   marca maior em 2 linhas, frase logo abaixo, feijão do tamanho do bloco da marca, título maior e tudo alinhado na mesma margem. */
+@media(max-width:699px){
+ body.visitor:not(.salespage) header{min-height:calc(100svh - 50px)!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:44px 20px 40px!important;box-sizing:border-box}
+ body.visitor:not(.salespage) header>.hd{margin:0}
+ body.visitor:not(.salespage) .hd>div:has(>.capa){grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"t m" "s m"!important;column-gap:12px!important;align-items:center!important}
+ body.visitor:not(.salespage) .hd>div:has(>.capa)>.logo{font-size:min(11.6vw,48px)!important;line-height:.95!important;margin:0 0 4px!important;align-self:end}
+ body.visitor:not(.salespage) .logo .l1,body.visitor:not(.salespage) .logo .l2{display:block}
+ body.visitor:not(.salespage) .hd>div:has(>.capa)>.sub{align-self:start!important;margin-top:10px!important;font-size:15px!important}
+ body.visitor:not(.salespage) .hd .capa{width:min(31vw,128px)!important;align-self:center!important}
+ body.visitor:not(.salespage) header>.hero{margin:auto 0!important;padding:0}
+ body.visitor:not(.salespage) header>.hero .hrt{font-size:min(11.4vw,46px)!important;line-height:.95!important;margin:0 0 18px!important}
+ body.visitor:not(.salespage) header>.hero .hrb{width:100%;justify-content:flex-start}
+ body.visitor .chatfab,body.visitor .chatfab img{width:54px!important;height:54px!important}
+ body.entrada.visitor:not(.salespage) header{min-height:100svh!important}
+}
 </style>
 </head>
 <body class="guest visitor"><script>/* 10/12/2026: /assinatura mostra só a página de vendas */if(/^\/assinatura\/?$/.test(location.pathname)){document.body.classList.add("salespage");document.title="Assinatura e planos · Pipoca com Feijão";}</script><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><script>/* 11/12/2026 (André): 1ª página de quem nunca resgatou um ingresso (e de quem vem do Instagram): só a marca, o título, o botão e o microtexto. Depois do 1º ingresso, a página completa. */try{var ua=navigator.userAgent||"",B=document.body,ig=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Threads|TikTok|musical_ly|Bytedance/i.test(ua)||/[?&]utm_source=instagram\b/i.test(location.search),ja=!!localStorage.getItem("pcf:resgatou")||/"pv"/.test(localStorage.getItem("fdc:trilha")||"");if(B.classList.contains("visitor")&&!B.classList.contains("salespage")&&!/[?&](trilha|ref|creditos|renovar|v)=|^\/f\//.test(location.search+location.pathname)&&(ig||!ja)){B.classList.add("entrada");if(ig)B.classList.add("igmode");}}catch(e){}</script>
@@ -1810,5 +1826,5 @@ body.visitor:not(.salespage) .vsec.assin,body.visitor:not(.salespage) .hdemo .hn
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261212u"></script>
+<script type="module" src="/app.js?v=20261212v"></script>
 </body></html>
