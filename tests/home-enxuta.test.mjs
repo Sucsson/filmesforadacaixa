@@ -18,7 +18,7 @@ ok((faq.match(/<details>/g) || []).length === 5, 'FAQ da página inicial com 5 p
 ok((H.match(/<button[^>]*data-trilha>[\s\S]{0,80}Resgatar meus ingressos<\/button>/g) || []).length === 3 && !/Descubra gratuitamente<\/button>/.test(H), 'o mesmo CTA só 3 vezes: topo, depois do ingresso e no fim');
 ok(!/data-provas/.test(H), 'resenhas fora da página por enquanto (André, 11/12/2026)');
 ok(!/Mariana R\.|Lucas T\.|Camila S\.|Rafael M\./.test(H), 'nenhum depoimento inventado');
-ok(/@pipocacomfeijao1/.test(H.slice(H.indexOf('<footer class="site">'))) && /Já tem conta\? <button type="button" class="lnk" data-entrar>Entrar<\/button>/.test(H) && /data-entrar/.test(fs.readFileSync(ROOT + 'public/app.js', 'utf8')), 'Instagram e "Já tem conta? Entrar" no rodapé');
+ok(!/Já tem conta\?/.test(H) && /class="hent vis-only" data-entrar>Entrar</.test(H) && /body\.visitor:not\(\.salespage\) footer\.site \.fig,body\.visitor:not\(\.salespage\) footer\.site \.fass\{display:none/.test(H) && /href="\/termos\.html">Termos de Uso e Privacidade/.test(H.slice(H.indexOf('<footer class="site">'))), 'rodapé do visitante só com Termos e contato; Entrar fica no topo (André, 11/12/2026)');
 ok(!/gCode|gCopy|gImg|QR Code do Pix|Pix copia e cola/.test(H) && !/gCopy|gCode/.test(A), 'sem tela de Pix (MEI)');
 ok(!/<label class="pl pl-fund"/.test(H), 'sem card de fundador na página');
 ok(/body\.salespage \.vsec\.hdemo/.test(H), 'em /assinatura o ingresso do topo não aparece');

@@ -1640,6 +1640,8 @@ body.salespage .hent{display:none!important}
 body.visitor #chatFab,body.visitor #chatShow{display:none!important}
 /* 11/12/2026 (André): o título acima do ingresso de exemplo não fica rente ao ingresso */
 .hdemo>.vkick{margin-bottom:26px!important}
+/* 11/12/2026 (André): na página inicial de quem não está logado, o rodapé fica só com Termos de Uso e Privacidade · contato (exigências do login com Google e do Decreto 7.962/2013) */
+body.visitor:not(.salespage) footer.site .fig,body.visitor:not(.salespage) footer.site .fass{display:none!important}
 </style>
 </head>
 <body class="guest visitor"><script>/* 10/12/2026: /assinatura mostra só a página de vendas */if(/^\/assinatura\/?$/.test(location.pathname)){document.body.classList.add("salespage");document.title="Assinatura e planos · Pipoca com Feijão";}</script><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><script>/* 11/12/2026 (André): 1ª página de quem nunca resgatou um ingresso (e de quem vem do Instagram): só a marca, o título, o botão e o microtexto. Depois do 1º ingresso, a página completa. */try{var ua=navigator.userAgent||"",B=document.body,ig=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Threads|TikTok|musical_ly|Bytedance/i.test(ua)||/[?&]utm_source=instagram\b/i.test(location.search),ja=!!localStorage.getItem("pcf:resgatou")||/"pv"/.test(localStorage.getItem("fdc:trilha")||"");if(B.classList.contains("visitor")&&!B.classList.contains("salespage")&&!/[?&](trilha|ref|creditos|renovar|v)=|^\/f\//.test(location.search+location.pathname)&&(ig||!ja)){B.classList.add("entrada");if(ig)B.classList.add("igmode");}}catch(e){}</script>
@@ -1740,7 +1742,7 @@ body.visitor #chatFab,body.visitor #chatShow{display:none!important}
 </div>
 <main id="list"></main>
 <section class="cview" id="cview" hidden aria-live="polite"></section>
-<footer class="site"><p class="fsig vis-only">Já tem conta? <button type="button" class="lnk" data-entrar>Entrar</button></p><p class="fsig">Siga <a href="https://www.instagram.com/pipocacomfeijao1" target="_blank" rel="noopener">@pipocacomfeijao1</a></p><a href="/assinatura">Assinatura e planos</a> · <a href="/termos.html">Termos de Uso e Privacidade</a> · <a href="mailto:contato@pipocacomfeijao.com.br">contato@pipocacomfeijao.com.br</a></footer>
+<footer class="site"><p class="fsig fig">Siga <a href="https://www.instagram.com/pipocacomfeijao1" target="_blank" rel="noopener">@pipocacomfeijao1</a></p><span class="fass"><a href="/assinatura">Assinatura e planos</a> · </span><a href="/termos.html">Termos de Uso e Privacidade</a> · <a href="mailto:contato@pipocacomfeijao.com.br">contato@pipocacomfeijao.com.br</a></footer>
 <button type="button" id="totop" class="totop" aria-label="Voltar ao topo" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <dialog class="md apoio" id="dApoio"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><p class="curnote curtop">🎬 <b>Somos uma curadoria:</b> indicamos os filmes e mostramos em quais plataformas oficiais eles estão disponíveis. Os filmes não são exibidos no site.</p><div class="payh" id="payHead" hidden><p class="payk">🎟️ 🎟️ 🎟️</p><h3>Você já descobriu três filmes fora do óbvio. Mas o acervo tem muito mais esperando por você.</h3><p>Com a assinatura, suas descobertas não têm limite: explore o catálogo completo, converse com nosso curador e encontre seu próximo filme sempre que quiser.</p></div><div class="apben"><p class="apbt">O que você desbloqueia</p>
@@ -1839,5 +1841,5 @@ body.visitor #chatFab,body.visitor #chatShow{display:none!important}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261213e"></script>
+<script type="module" src="/app.js?v=20261213f"></script>
 </body></html>
