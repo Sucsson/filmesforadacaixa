@@ -1356,6 +1356,16 @@ function pfItem(i) {
   return `<div class="pfi${i.s ? ' pf-' + i.s : ''}"><b>${esc(i.t)}</b>${i.tipo ? `<span class="pft">${PF_TIPO[i.tipo] || ''}</span>` : ''}<span class="pff" title="força do sinal">${'●'.repeat(i.forca || 1)}${'○'.repeat(3 - (i.forca || 1))}</span>
     ${i.d ? `<p>${esc(i.d)}</p>` : ''}${(i.filmes || []).length ? `<div class="pfm">${i.filmes.map((f) => `<span>🎬 ${esc(f)}</span>`).join('')}</div>` : ''}${st}${edit}</div>`;
 }
+// 11/12/2026 (Ciclo 2): perfil ainda sem dados: mostra o caminho (uma das duas trilhas basta), com o progresso e um atalho para cada.
+function pfFalta(f) {
+  f = f || { m: 0, msgs: 2, av: 0, avs: 3 };
+  const lin = (ok, ic, t, n, de, btn) => `<li class="${ok ? 'ok' : ''}"><span class="ppi" aria-hidden="true">${ok ? '✓' : ic}</span><span class="ppt">${t} <small>${Math.min(n, de)} de ${de}</small></span>${ok ? '' : btn}</li>`;
+  const avBtn = FULL() ? '<button type="button" class="ppb" data-pfcat>Avaliar filmes</button>' : PK().trilha_done ? '<button type="button" class="ppb" data-pfticket>Avaliar meu ingresso</button>' : '<button type="button" class="ppb" data-trilha>Fazer a trilha</button>';
+  return '<p class="msg">Seu perfil ganha forma assim que você fizer <b>uma</b> destas coisas:</p><ol class="ppl pffal">'
+    + lin(f.m >= f.msgs, '💬', 'Converse com o curador', f.m, f.msgs, '<button type="button" class="ppb" data-pfchat>Conversar</button>')
+    + lin(f.av >= f.avs, '👍', 'Avalie filmes com 👍 ou 👎', f.av, f.avs, avBtn)
+    + '</ol>'; // o topo da janela já diz "Só você vê · não gasta créditos"
+}
 function pfDraw(msg = '') {
   const b = $('pfBody'), j = PF;
   if (!j) { b.innerHTML = '<p class="msg">Não consegui carregar agora. Tente de novo em instantes.</p>'; return; }
@@ -1363,8 +1373,8 @@ function pfDraw(msg = '') {
   const P = j.perfil;
   if (!P) {
     b.innerHTML = `<p class="pfint">Aqui vai aparecer um retrato do seu gosto cinematográfico, construído a partir das suas conversas com o <b>Pergunte ao PCF</b>, das suas avaliações e da sua lista.</p>`
-      + `<p class="msg">${j.pouco ? 'Ainda estamos te conhecendo. Converse com o curador: conte um filme que marcou você e o que te pegou nele. Avaliar filmes no catálogo também ajuda.' : j.motivo === 'limite' ? 'Seu perfil já foi atualizado hoje. Amanhã ele se atualiza de novo com as suas conversas.' : 'Não consegui montar o seu perfil agora. Tente de novo em instantes.'}</p>`
-      + `<div class="pfa"><button type="button" data-pfchat>💬 Conversar com o curador</button>${j.pouco ? '' : '<button type="button" data-pfup>🔄 Tentar de novo</button>'}</div>`; return;
+      + (j.pouco ? pfFalta(j.falta) : `<p class="msg">${j.motivo === 'limite' ? 'Seu perfil já foi atualizado hoje. Amanhã ele se atualiza de novo com as suas conversas.' : 'Não consegui montar o seu perfil agora. Tente de novo em instantes.'}</p>`
+      + `<div class="pfa"><button type="button" data-pfchat>💬 Conversar com o curador</button><button type="button" data-pfup>🔄 Tentar de novo</button></div>`); return;
   }
   let h = `<p class="pfint">Um retrato em evolução do seu gosto, feito a partir das suas conversas com o Pergunte ao PCF, avaliações, lista e resenhas. São hipóteses: confirme, corrija ou descarte o que não for você. Quanto mais você conversa, mais preciso ele fica.</p>`;
   if (P.resumo) h += `<p class="pfres">${esc(P.resumo)}</p>`;
@@ -1390,6 +1400,9 @@ const pfPost = async (body) => { try { const r = await api('/api/perfil', { meth
 $('pfBody').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.hasAttribute('data-pfchat')) { dPerf.close(); openChat(); return; }
+  if (b.hasAttribute('data-pfcat')) { dPerf.close(); const bar = $('bar'); if (bar) bar.scrollIntoView({ behavior: 'smooth' }); return; }
+  if (b.hasAttribute('data-pfticket')) { dPerf.close(); openTrilha(); return; }
+  if (b.hasAttribute('data-trilha')) { dPerf.close(); return; } // a trilha abre pelo atalho geral
   if (b.hasAttribute('data-pfedit')) { PFEDIT = b.dataset.pfedit; pfDraw(); const t = $('pfFix'); if (t) t.focus(); return; }
   if (b.hasAttribute('data-pfcancel')) { PFEDIT = null; pfDraw(); return; }
   if (b.hasAttribute('data-pfsave')) { const t = $('pfFix').value.trim(); if (t.length < 3) { $('pfFix').focus(); return; } b.disabled = true; const ok = await pfPost({ action: 'item', id: b.dataset.pfsave, s: 'fix', txt: t }); PFEDIT = null; pfDraw(ok ? 'Correção anotada. Ela entra na próxima atualização do perfil e já vale para o chat.' : 'Não consegui salvar. Tente de novo.'); return; }

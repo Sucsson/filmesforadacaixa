@@ -29,6 +29,8 @@ export function baseOf(ev) {
   return { m: (ev.rows || []).filter((r) => r.role === 'user').length, f: Object.keys(ev.feedback || {}).length, k: Object.keys(ev.marks || {}).length, l: (ev.lista || []).length, r: (ev.reviews || []).length };
 }
 export const novidade = (a = {}, b = {}) => ['m', 'f', 'k', 'l', 'r'].reduce((s, k) => s + Math.abs((b[k] || 0) - (a[k] || 0)), 0);
+// 11/12/2026 (Ciclo 2): quanto falta para o perfil existir (para a tela mostrar o caminho em vez de ficar vazia).
+export const falta = (b) => ({ m: b.m || 0, msgs: PERFIL.MIN_FALAS, av: (b.k || 0) + (b.r || 0) + (b.f || 0), avs: 3 });
 export const temBase = (b) => (b.m || 0) >= PERFIL.MIN_FALAS || (b.k || 0) + (b.r || 0) + (b.f || 0) >= 3;
 
 // Deve gerar agora? auto: ao abrir o perfil; force: botão "Atualizar agora" ou depois de uma resposta da pessoa.
