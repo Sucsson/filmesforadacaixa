@@ -12,10 +12,10 @@ export const onRequestGet = async ({ request, env }) => {
   const demand = {}, add = (t, k) => { if (!t) return; (demand[t] = demand[t] || { rec: 0, sav: 0 })[k]++; };
   let partial = false;
   const [picks, states] = await Promise.all([
-    db(env, 'free_picks?select=email,title&limit=20000').catch(() => { partial = true; return []; }),
+    db(env, 'free_picks?select=email,title,conv_id&limit=20000').catch(() => { partial = true; return []; }),
     db(env, 'user_state?select=lista&limit=20000').catch(() => { partial = true; return []; }),
   ]);
-  for (const r of picks || []) if (!isAdminEmail(r.email, env)) add(r.title, 'rec');
+  for (const r of picks || []) if (!isAdminEmail(r.email, env) && !/:p$/.test(String(r.conv_id || ''))) add(r.title, 'rec'); // Plano V5: ingresso ainda guardado não conta
   for (const r of states || []) for (const t of Array.isArray(r.lista) ? r.lista : []) add(typeof t === 'string' ? t : t && t.t, 'sav');
   // + classificação (+18) a conferir: alguma IA disse +18 sem confirmação (aparece junto, marcada como "classificação")
   // + filmes já marcados como +18 (para o dono rever e corrigir no Painel, 09/12/2026)

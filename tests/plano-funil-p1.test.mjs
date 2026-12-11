@@ -27,8 +27,8 @@ ok(/Somos uma curadoria, não um streaming\./.test(H) && /Não exibimos os filme
 ok(/class="democ tilt" data-demo/.test(H) && (H.match(/data-demo/g) || []).length === 1 && !/class="peek"/.test(H) && /\.democ\.tilt \.tkc\{transform:rotate\(-2deg\)/.test(H) && /prefers-reduced-motion:reduce\)\{\.democ\.tilt \.tkc,\.peek/.test(H), 'inclinação de -2deg, que some com movimento reduzido');
 
 // Trilha: microtextos de progresso, preparação e transparência junto dos ingressos
-ok(/const TRMIC = \['', 'Entendendo o clima da sua sessão…'/.test(A) && /Calibrando seu Grau de Feijão…/.test(A) && /Último ajuste antes de emitir seu ingresso…/.test(A), 'microtextos de progresso nas perguntas 2 a 7');
-ok(/Cruzando o seu momento com mais de 500 filmes fora do óbvio\./.test(A), 'tela de preparação com "Cruzando o seu momento…"');
+ok(/const TRMIC = \['', 'Mapeando a emoção que você quer sentir agora…'/.test(A) && /Calibrando seu Grau de Feijão, do Pouco feijão ao Feijão extremo…/.test(A) && /Convergindo Premissa, Emoção e Feijão/.test(A), 'microtextos de progresso nas perguntas 2 a 7');
+ok(/Cruzando Premissa, Emoção e Feijão no acervo para encontrar o encaixe mais próximo do seu momento…/.test(A), 'tela de preparação com a convergência (Plano V5)');
 ok(/Não exibimos os filmes aqui\.<\/span>/.test(A) && /\.join\(''\) \+ TRNOTE \+ trNextHTML/.test(A), 'aviso de curadoria (não streaming) na página da plataforma e junto das 3 indicações');
 
 // Identidade: só o feijão (nada de pipoca em ícones do site, do chat e do e-mail)

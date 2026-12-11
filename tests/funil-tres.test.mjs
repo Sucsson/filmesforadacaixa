@@ -40,6 +40,11 @@ globalThis.fetch = async (url, init = {}) => {
     const t = u.pathname.slice(9); T[t] ||= [];
     if (m === 'GET') { const em = u.searchParams.get('email'); return J(T[t].filter((r) => !em || 'eq.' + r.email === em)); }
     if (m === 'POST') { (Array.isArray(body) ? body : [body]).forEach((r) => T[t].push(r)); return J([]); }
+    if (m === 'PATCH') { // filtros eq. (email, conv_id), como o PostgREST
+      const f = [...u.searchParams].filter(([k, v]) => v.startsWith('eq.')).map(([k, v]) => [k, v.slice(3)]);
+      const hit = T[t].filter((r) => f.every(([k, v]) => String(r[k]) === v)); hit.forEach((r) => Object.assign(r, body));
+      return J(hit);
+    }
     return J([]);
   }
   throw new Error('fetch não simulado: ' + url);
@@ -66,9 +71,20 @@ ok(cat, 'os 3 são filmes do catálogo (nada inventado)');
 ok(pes === 0, '"Leve, por favor" e "Em família" nunca recebem filme com aviso de conteúdo pesado');
 ok(choose3('eTldxoc', () => 0)[0].d === choose('eTldxoc', () => 0).d, 'a 1ª indicação é a mesma escolha de antes (card de demonstração continua valendo)');
 
-// 2. Servidor: conta nova recebe as 3 de uma vez
+// 2. Servidor: conta nova reserva as 3 (Plano V5: resgate progressivo; o 1º na hora, o 2º e o 3º ficam guardados)
 let r = await call({ answers: 'eTldxoc' }, 'tA');
-ok(r.s === 200 && r.j.films && r.j.films.length === 3, 'conta nova: 3 ingressos na mesma resposta');
+ok(r.s === 200 && r.j.films && r.j.films.length === 1 && r.j.pend === 2 && T.free_picks.filter((x) => x.email === 'ana@ex.com').length === 3, 'conta nova: 1º ingresso na hora e os outros 2 reservados (contagem igual)');
+r = await call({ resgate: 3 }, 'tA');
+ok(r.s === 409, 'não resgata o 3º antes do 2º');
+r = await call({ resgate: 2, ajuste: { k: 'feijao', d: '+' } }, 'tA');
+ok(r.s === 200 && r.j.films.length === 2 && r.j.pend === 1 && r.j.films[1].aj && r.j.films[1].aj.k === 'feijao', '2º ingresso resgatado com o ajuste pedido');
+const g1 = r.j.films[0].fe, g2 = r.j.films[1].fe;
+ok(!g1 || !g2 || g2 >= g1, 'pedir mais feijão não devolve um filme com menos feijão que o 1º');
+r = await call({ resgate: 2, ajuste: { k: 'manter' } }, 'tA');
+ok(r.s === 200 && r.j.again && r.j.films.length === 2, 'resgatar o 2º de novo não troca o filme');
+r = await call({ resgate: 3 }, 'tA');
+ok(r.s === 200 && r.j.films.length === 3 && r.j.pend === 0 && new Set(r.j.films.map((x) => x.t)).size === 3, '3º ingresso fecha a rodada, sem repetir filme');
+ok(r.j.films.every((x) => x.pm && x.ex !== undefined), 'cada ingresso traz Premissa e Emoção para o bloco de convergência');
 ok(r.j.films.every((x) => typeof x.cu === 'string' && x.cu.length > 20), 'cada ingresso traz a justificativa editorial da curadoria');
 ok(r.j.films.filter((x) => x.di).length >= 2 && r.j.films.every((x) => !x.di || x.di === ((await_tec()[x.t] || {}).di || '').trim()), 'direção vem da ficha técnica (sem ficha, fica vazia)');
 ok(r.j.picks.left === 0 && r.j.picks.chat_left === 0 && r.j.picks.used === 3, 'depois da trilha: 3 de 3 usadas, nada sobra no chat');
@@ -84,7 +100,7 @@ r = await call(null, 'tB');
 ok(r.s === 200 && r.j.films.length === 1 && r.j.picks.chat_left === 2, 'quem já fez a trilha no modelo antigo continua com 1 ingresso e 2 pelo chat');
 T.free_picks.push({ email: 'cai@ex.com', source: 'chat', title: CATALOG[9][0], conv_id: 'c1' }); T.credits.push({ email: 'cai@ex.com', balance: 4 });
 r = await call({ answers: 'eTldxoc' }, 'tC');
-ok(r.s === 200 && r.j.films.length === 2 && T.credits[0].balance === 4, 'quem já usou 1 no chat recebe só as 2 que restam, sem tocar em indicações compradas');
+ok(r.s === 200 && r.j.films.length === 1 && r.j.pend === 1 && T.credits[0].balance === 4, 'quem já usou 1 no chat recebe só as 2 que restam (1 na hora e 1 para resgatar), sem tocar em indicações compradas');
 
 // 4. Antes de rodar o etapa18.sql: segue o jeito antigo
 SQL18 = false;
@@ -138,7 +154,10 @@ ok(tk.length === 3, 'aparecem os 3 ingressos');
 ok(tk.every((x) => x.querySelector('.tkcu') && /Por que indicamos/.test(x.textContent)), 'cada ingresso tem "Por que indicamos"');
 ok(tk.some((x) => /Direção:/.test(x.textContent)) && /Indicação grátis 2 de 3/.test(tk[1].textContent), 'direção e numeração "2 de 3"');
 const pay = body.querySelector('.trpay');
-ok(pay && /Você já descobriu três filmes/.test(pay.textContent) && pay.querySelector('[data-paywall]') && tk.every((x) => x.compareDocumentPosition(pay) & 4), 'a oferta vem logo depois das 3 indicações');
+const minis = [...body.querySelectorAll('.trmini')], tempo = body.querySelector('.trtempo');
+ok(minis.length === 3 && minis.every((x) => x.compareDocumentPosition(pay) & 4) && tempo && (tempo.compareDocumentPosition(pay) & 4) && /tempo livre da semana é curto/.test(tempo.textContent), 'Plano V5: consolidado dos 3, gancho do tempo livre e a oferta logo depois');
+ok(pay && /Você já descobriu três filmes/.test(pay.textContent) && pay.querySelector('[data-paywall]'), 'oferta com o texto da Ordem e o botão');
+ok(/maratonar o fim de semana/.test(body.textContent) && body.querySelector('.trall[hidden]') && body.querySelector('[data-trall]'), 'os 3 ingressos completos ficam em "Ver os 3 ingressos completos"');
 tk[2].querySelector('[data-tkfb="1"]').click(); await sleep(10);
 ok(body.querySelectorAll('.tkc')[2].querySelector('[data-tkfb="1"]').getAttribute('aria-pressed') === 'true', 'cada ingresso tem sua própria avaliação 👍/👎');
 const A = fs.readFileSync(ROOT + '/public/app.js', 'utf8');

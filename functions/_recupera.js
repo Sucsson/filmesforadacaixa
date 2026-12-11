@@ -52,19 +52,22 @@ export function textoRecup(n, f) {
     titulo: '🎟️ Suas indicações estão guardadas',
     paras: [
       t.length ? `A curadoria escolheu, pelas suas respostas: ${t.join(' · ')}.` : 'A curadoria escolheu 3 filmes pelas suas respostas.',
+      f.pend ? `E você ainda tem ${f.pend === 1 ? '1 ingresso grátis' : f.pend + ' ingressos grátis'} para resgatar: ${f.pend === 2 ? 'o 2º sai numa conversa rápida com o curador, do jeito que você quiser ajustar, e o 3º fecha a sua maratona de fim de semana' : 'o último fecha a sua maratona de fim de semana'}.` : '',
       t[0] && f.grau ? `${t[0]} tem Grau de Feijão ${f.grau}/10: ${f.grau >= 8 ? 'bem fora do convencional, do jeito que a gente gosta' : f.grau >= 5 ? 'fora do comum na medida certa' : 'uma porta de entrada suave para o cinema fora do óbvio'}.` : '',
       'A dica: o Grau de Feijão não é nota de qualidade. Ele mostra o quanto o filme foge do convencional. Quer algo leve hoje? Vá de pouco feijão. Quer sair da sessão pensando? Suba o grau.',
       'Seus ingressos ficam na sua conta: é só entrar com este e-mail, sem senha.',
     ].filter(Boolean),
-    cta: ['Ver minhas indicações', `${f.site}/${utm()}`],
+    cta: [f.pend ? 'Resgatar meus ingressos' : 'Ver minhas indicações', `${f.site}/${utm()}`],
   };
+  // Plano V5 (11/12/2026): o e-mail 2 aprofunda a convergência de Premissa, Emoção e Feijão.
   if (n === 2) return {
-    subject: 'O que significa um filme "Grau de Feijão 9"?',
-    titulo: '🫘 Muito feijão não é filme difícil',
+    subject: 'Premissa, Emoção e Feijão: como a curadoria foge do óbvio',
+    titulo: '🫘 Três eixos, uma indicação certeira',
     paras: [
-      'Filme com muito feijão não é filme chato nem difícil. É filme com uma premissa inesperada, um final que você não adivinha ou um jeito de contar a história que você ainda não viu, vindo de mais de 40 países.',
-      'No acervo completo, você combina os filtros do seu jeito. Por exemplo: "Para ficar intrigado" + "Experimentos sociais" + Grau 8. Ou "Para dar boas risadas" + "E se…?" + Grau 5.',
-      `Assinando, você tem 7 dias para desistir e receber o valor de volta.`,
+      'Cada indicação do Pipoca com Feijão nasce do cruzamento de três eixos: a Premissa (E se…?, Experimentos sociais, Realidades alternativas…), a Emoção (para ficar intrigado, para dar boas risadas, para ficar de boca aberta…) e o Feijão, de 1 a 10, que mostra o quanto o filme foge do convencional (não é nota de qualidade).',
+      'É esse cruzamento que evita o óbvio sem cair no cansaço: dá para alternar um título de Feijão médio para dar boas risadas com outro de Feijão extremo para ficar de boca aberta, em vez de três filmes com a mesma sensação.',
+      'No acervo completo, você combina os três do seu jeito, com mais de 500 filmes de mais de 40 países, e ainda conta com o atendimento personalizado com o curador.',
+      'Assinando, você tem 7 dias para desistir e receber o valor de volta.',
     ],
     cta: ['Conhecer o acervo completo', `${f.site}/assinatura${utm()}`],
   };
@@ -72,8 +75,9 @@ export function textoRecup(n, f) {
     subject: `Menos de R$ 8,50 por mês para nunca mais travar na escolha do filme`,
     titulo: '⭐ Seu próximo filme sem depender de sorte',
     paras: [
+      'Quando o seu tempo livre da semana é curto, errar a escolha de um filme pode custar seu único momento de lazer.',
       `No plano Anual, o Acervo Completo sai por R$ ${brl(mes)} por mês (R$ ${brl(anual)} cobrados uma vez por ano, no cartão). No Mensal, R$ ${brl(mensal)} por mês.`,
-      'Acaba o tempo perdido rolando catálogo sem escolher nada: indicações sem limite, mais de 500 filmes, onde assistir cada um e um curador no chat.',
+      'Acaba o tempo perdido rolando catálogo sem escolher nada: indicações sem limite, mais de 500 filmes, onde assistir cada um e o atendimento personalizado com o curador no chat.',
       'O Anual já vem com 20 créditos de presente para conversar com o curador (10 no Mensal), e todo mês de assinatura você ganha mais 10. E você tem 7 dias para desistir e receber o valor de volta.',
     ],
     cta: ['Assinar o Anual', `${f.site}/assinatura${utm()}&plano=anual`],
@@ -164,11 +168,13 @@ export async function rodarRecuperacao(env, opts = {}) {
     const n = etapaDevida((agora - new Date(t.created_at).getTime()) / 3600e3, env1.get(h) || new Set());
     if (!n) continue;
     candidatos++;
-    const titulos = [t.title, ...(outras[e] || []).sort((a, b) => String(a.conv_id).localeCompare(String(b.conv_id))).map((x) => x.title)].slice(0, 3);
+    // Plano V5: só os ingressos já resgatados entram no e-mail; os guardados (conv_id 'trilha:N:p') viram convite para resgatar.
+    const meus = outras[e] || [], pend = meus.filter((x) => /:p$/.test(String(x.conv_id))).length;
+    const titulos = [t.title, ...meus.filter((x) => !/:p$/.test(String(x.conv_id))).sort((a, b) => String(a.conv_id).localeCompare(String(b.conv_id))).map((x) => x.title)].slice(0, 3);
     const sair = await linkSair(env, site, e);
     // registra antes de enviar: se duas rodadas se cruzarem, no pior caso o e-mail deixa de sair (nunca sai em dobro na mesma rodada)
     try { await db(env, 'events', { method: 'POST', prefer: 'return=minimal', body: [{ kind: 'recup_email', level: 'info', detail: `n:${n}|e:${h}` }] }); } catch (er) { continue; }
-    try { if (await enviar(env, e, emailRecup(n, { titulos, grau: grauDe(t.title), site, sair }), sair)) enviados++; } catch (er) {}
+    try { if (await enviar(env, e, emailRecup(n, { titulos, pend, grau: grauDe(t.title), site, sair }), sair)) enviados++; } catch (er) {}
   }
   return { enviados, candidatos };
 }
