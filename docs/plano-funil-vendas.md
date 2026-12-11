@@ -1,6 +1,6 @@
-# Plano de Execução · Funil de Vendas e Conversão (recebido do André em 11/12/2026)
+# Plano de Execução · Funil de Vendas e Conversão (recebido do André em 11/12/2026; versão atualizada às 12:48)
 
-> Texto original (convertido do .docx). O que foi feito, o que ficou diferente por decisão anterior do André e o que depende dele estão em `docs/PLANO.md`, seção "Plano de Execução · Funil de Vendas e Conversão".
+> Texto original (convertido do .docx). O que foi feito e as decisões estão em `docs/PLANO.md`, seção "Plano de Execução · Funil de Vendas e Conversão".
 
 **Projeto:** Pipoca com Feijão (pipocacomfeijao.com.br)\
 **Objetivo:** Reestruturar a jornada de descoberta, onboarding e
@@ -176,15 +176,13 @@ ancoragem de valor antes do paywall.
         > no Plano Anual (10 no Mensal) --- e você ganha mais créditos
         > sempre que publicar uma resenha ou indicar um amigo.\"*
 
-    -   **Apresentação de Planos com Ancoragem Forte:** Destacar
+    -   **Apresentação de Planos com Ancoragem Forte:** O site público e
+        > o paywall devem exibir **apenas os 2 planos oficiais**, sem
+        > nenhuma menção pública a planos ou ofertas de fundador
+        > (tratados exclusivamente de forma pessoal e à parte). Destacar
         > visualmente o **Plano Anual** com selo *\"Mais escolhido ·
         > Economize 35%\"*: **R\$ 8,33/mês** (cobrado R\$ 99,90/ano à
-        > vista) vs. **Plano Mensal**: **R\$ 12,90/mês**. Se houver
-        > oferta de *Mensal de Fundador* (R\$ 9,99/mês), definir uma
-        > regra clara: ou ela é uma oferta exclusiva de janela limitada
-        > (ex.: primeiras 24h após o quiz) para gerar urgência real, ou
-        > deve ser removida da grade padrão para não canibalizar o Plano
-        > Anual.
+        > vista) vs. **Plano Mensal**: **R\$ 12,90/mês**.
 
     -   **Otimização do Checkout (Mercado Pago / Pix):** Simplificar o
         > aviso sobre o e-mail do Mercado Pago em um componente visual
@@ -248,11 +246,14 @@ ancoragem de valor antes do paywall.
   **Sprint 2        **Paywall, Planos Redesign da tela  Taxa de conversão
   (Semanas 3--4)**  e Checkout**      de planos com     de leads do quiz
                                       ancoragem visual  para assinantes
-                                      no Anual; definir pagos e proporção
-                                      regra única para  Anual vs. Mensal.
-                                      preço de fundador 
-                                      (urgência         
-                                      pós-quiz);        
+                                      no Anual; remover pagos e proporção
+                                      menções a plano   Anual vs. Mensal.
+                                      de fundador da    
+                                      grade pública e   
+                                      consolidar a      
+                                      ancoragem entre   
+                                      Plano Anual e     
+                                      Plano Mensal;     
                                       reescrever copy   
                                       dos créditos do   
                                       chat; melhorar    
@@ -301,9 +302,10 @@ ancoragem de valor antes do paywall.
     > para destacar benefícios e formas gratuitas de ganhar créditos
     > (resenhas e indicações).
 
-    > **Estrutura de Preços:** Consolidar a ancoragem no Plano Anual
-    > (R\$ 8,33/mês) e transformar o preço promocional mensal em oferta
-    > de urgência pós-quiz (ou removê-lo da tabela fixa).
+    > **Estrutura de Preços:** Remover qualquer menção pública a
+    > \'Mensal de Fundador\' da grade de planos do site e consolidar a
+    > ancoragem apenas entre Plano Anual (R\$ 8,33/mês) e Plano Mensal
+    > (R\$ 12,90/mês).
 
     > **Checkout:** Simplificar a instrução de e-mail do Mercado Pago e
     > validar opções de Pix/parcelamento.
@@ -481,13 +483,18 @@ ancoragem de valor antes do paywall.
 
 ### ⚠️ Aviso Importante de Identidade Visual (Regra Obrigatória)
 
--   **Apenas o Feijão como personagem/elemento ilustrado:** Na
-    > identidade visual do Pipoca com Feijão, **não existe desenho,
-    > ilustração ou personagem de pipoca**. O único elemento
-    > ilustrado/personagem da marca é o **feijão** (usado no logotipo,
-    > nos selos de Grau de Feijão e nas marcas gráficas). Qualquer peça
-    > de UI, card, banner ou ilustração deve respeitar estritamente essa
-    > regra, evitando ícones ou mascotes de pipoca.
+-   **O Feijão é o único personagem/mascote da marca:** Na identidade
+    > visual do Pipoca com Feijão, **não existe personagem ou mascote de
+    > pipoca** --- o **feijão** é o único personagem/mascote ilustrado
+    > da identidade.
+
+-   **Uso de referências visuais de pipoca:** Referências visuais
+    > pontuais ou texturais ligadas à pipoca (como elementos gráficos
+    > discretos de cinema, ícones minimalistas de apoio ou detalhes
+    > tipográficos/ambientais) podem ser usadas com parcimônia para
+    > reforçar o universo de sessão de cinema, desde que nunca assumam
+    > forma de personagem ou mascote e nunca compitam com o protagonismo
+    > do feijão.
 
 ## 6.1. Conceito Visual: \"Cinema de Culto + Papel Tátil\"
 
@@ -605,3 +612,35 @@ precisão onde os visitantes avançam ou abandonam o funil:
     > montar sua maratona do fim de semana\"*), acelerando o uso do
     > Curador no Chat logo após a compra e aumentando a retenção nos
     > primeiros 30 dias.
+
+# 8. Reanálise Pós-Implementação e Pendências Prioritárias
+
+-   **O que já foi implementado com sucesso:** Clareza de que o site é
+    > uma curadoria (não streaming), explicação transparente dos
+    > créditos do chat (10 no Mensal, 20 no Anual e ganho por
+    > resenhas/indicações), opção de pagamento via Pix (QR Code / copia
+    > e cola) além de cartão no Mercado Pago, login sem senha (e-mail ou
+    > Google) e garantia de 7 dias.
+
+-   **Checklist Revisado do que Ainda Falta Ajustar no Site:**
+
+```{=html}
+<!-- -->
+```
+-   **Remover \"Mensal de Fundador\" (R\$ 9,99/mês) do modal/grade de
+    > planos:** Manter na interface pública apenas Plano Anual (R\$
+    > 8,33/mês · R\$ 99,90/ano) e Plano Mensal (R\$ 12,90/mês).
+
+    > **Enxugar a Home Pública:** Ocultar itens de área logada (*Painel
+    > de Controle*, *Meu perfil*, *Carteira*) para visitantes deslogados
+    > e evitar exibir blocos extensos do catálogo/comunidade antes do
+    > CTA principal do quiz de 7 perguntas.
+
+    > **Eliminar Duplicação do Ingresso de Exemplo:** Exibir o card *O
+    > Anjo Exterminador* (1962) apenas uma vez na home.
+
+    > **Suavizar Aviso de E-mail do Mercado Pago:** Trocar o alerta
+    > restritivo por orientação leve de aprovação instantânea.
+
+    > **Adicionar Prova Social Real:** Inserir 3 a 5 depoimentos curtos
+    > ou trechos reais de resenhas da comunidade antes do paywall.

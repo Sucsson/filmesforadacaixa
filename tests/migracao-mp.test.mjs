@@ -106,7 +106,7 @@ ok(cred('mensal@ex.com') === 0, 'novo assinante no Mensal não ganha o bônus do
 
 // 8. Telas
 const H = fs.readFileSync(P + '/index.html', 'utf8'), A = fs.readFileSync(P + '/app.js', 'utf8');
-ok(/class="pl pl-fund" hidden><input type="radio" name="plano" value="fundador">/.test(H) && /id="migNota" hidden/.test(H) && /class="pl pl-mensal"/.test(H), 'janela: plano de fundador escondido por padrão e aviso de renovação');
+ok(!/<label class="pl pl-fund"/.test(H) && /const FUND_HTML = \(\) => '<label class="pl pl-fund"><input type="radio" name="plano" value="fundador">/.test(A) && /id="migNota" hidden/.test(H) && /class="pl pl-mensal"/.test(H), 'janela: plano de fundador escondido por padrão e aviso de renovação');
 ok(/ME\.migrar \? '<button type="button" class="qmig"/.test(A) && /openApoio\(false, ME\.migrar\)/.test(A) && /Nada é cobrado agora:/.test(A), 'assinante a migrar vê o botão de renovação, sem cobrança agora');
 ok(/🎁 \+10 créditos<small>no plano Anual/.test(A) && /class="plt plg">🎁 20 créditos/.test(H) && /Escolhendo o Anual, você ganha \+10 créditos/.test(A) && /@keyframes qmPulse/.test(H), 'botão chamativo do fundador com +10 créditos no Anual');
 ok(/No Anual: 20 créditos no chat<\/b> \(10 de boas-vindas \+ 10 pela escolha do Anual\)/.test(H) && /MIG \? '🎁 \+10 créditos' : '🎁 20 créditos'/.test(A), 'janela anuncia 20 créditos no Anual (10 + 10); para fundador, +10');
