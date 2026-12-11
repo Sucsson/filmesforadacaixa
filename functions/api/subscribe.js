@@ -115,7 +115,7 @@ const handle = async ({ request, env }) => {
       claim = randomToken();
       await db(env, 'sub_claims', { method: 'POST', body: [{ token_hash: await sha256Hex(claim), email, preapproval_id: p.id, marketing: body.marketing === true }] });
     }
-    return json({ url: p.init_point, plano: plano.id, valor: plano.valor, ...(inicio ? { inicio } : {}), ...(claim ? { claim } : {}) });
+    return json({ url: p.init_point, id: p.id, plano: plano.id, valor: plano.valor, ...(inicio ? { inicio } : {}), ...(claim ? { claim } : {}) });
   } catch (e) {
     const detail = String(e.message || e);
     let msg = ''; try { const j = JSON.parse(detail.slice(detail.indexOf('{'))); msg = j.message || j.error || ''; } catch (_) {}

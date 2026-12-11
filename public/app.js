@@ -757,6 +757,7 @@ async function subscribe() {
     const r = await api('/api/subscribe', { method: 'POST', body: JSON.stringify(body) }); const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch (_) {}
     if (j.url) {
       if (j.claim) LS.set('fdc:claim', { c: j.claim, e: body.email, at: Date.now() });
+      if (j.id) LS.set('fdc:checkout', { id: j.id, plano: j.plano, at: Date.now() }); // para a tela de volta saber o que aconteceu
       location.href = j.url; return;
     }
     msg.textContent = j.msg && ['email', 'ativa', 'limite', 'assinante', 'plano'].includes(j.error) ? j.msg : 'Não consegui abrir o pagamento agora. Tente de novo em instantes. (código ' + r.status + (j.msg ? ': ' + j.msg : j.error ? ': ' + j.error : '') + ')';
@@ -772,7 +773,11 @@ const PLANO_TXT = {
 };
 const planoEscolhido = () => { const r = document.querySelector('#dApoio input[name="plano"]:checked'); return r && ['mensal', 'fundador'].includes(r.value) ? r.value : 'anual'; };
 let MIG = null; // migração para a conta do CNPJ: { fundador, ate } (vem do /api/me)
-function mostraPlano() { const k = planoEscolhido(), t = PLANO_TXT[k]; $('plNota').textContent = MIG ? t.nota.replace(' cobrados de uma vez agora e renovados', ' cobrados de uma vez na data acima e renovados').replace(' cobrados todo mês', ' cobrados todo mês a partir da data acima') : t.nota; $('subSmall').textContent = t.btn; $('subMsg').textContent = ''; }
+// 10/12/2026 (Ciclo 1, checkout): resumo com o que é cobrado hoje e a data da renovação.
+const dataBR = (d) => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const maisMeses = (n) => { const d = new Date(); d.setMonth(d.getMonth() + n); return d; };
+const RESUMO = { mensal: () => `No cartão · R$ 12,90 cobrados hoje · renova todo mês (a próxima em ${dataBR(maisMeses(1))}) · cancele quando quiser`, anual: () => `No cartão · R$ 99,90 cobrados hoje, de uma vez · renova em ${dataBR(maisMeses(12))} · não é parcelado · cancele quando quiser` };
+function mostraPlano() { const k = planoEscolhido(), t = PLANO_TXT[k]; $('plNota').textContent = MIG ? t.nota.replace(' cobrados de uma vez agora e renovados', ' cobrados de uma vez na data acima e renovados').replace(' cobrados todo mês', ' cobrados todo mês a partir da data acima') : RESUMO[k] ? RESUMO[k]() : t.nota; $('subSmall').textContent = t.btn; $('subMsg').textContent = ''; }
 document.querySelectorAll('#dApoio input[name="plano"]').forEach((r) => r.addEventListener('change', mostraPlano));
 $('mpOutro').addEventListener('click', () => { $('subMp').hidden = false; $('mpOutro').hidden = true; $('mpOutro').setAttribute('aria-expanded', 'true'); const me = $('subMpEmail'); if (SESSION && me.value.trim().toLowerCase() === String(SESSION.user.email || '').toLowerCase()) me.select(); me.focus(); });
 function openApoio(paywall, mig) { track('assinar'); $('subMsg').textContent = ''; $('subWho').hidden = !!SESSION;
@@ -805,6 +810,23 @@ document.addEventListener('click', (e) => {
 });
 // Volta do Mercado Pago de quem assinou sem login: entra na conta sem precisar abrir o e-mail.
 // poll = voltou agora do Mercado Pago (mostra o aviso e tenta por ~40 s). Sem poll: uma conferência silenciosa.
+// 10/12/2026 (Ciclo 1, checkout): a volta do Mercado Pago explica o que aconteceu, consultando a situação da assinatura
+// (/api/checkout, só leitura). O acesso continua dependendo do aviso do Mercado Pago, nunca desta consulta.
+const CK_MSG = {
+  aprovada: '✅ O Mercado Pago aprovou o pagamento. Estamos liberando o seu acesso: pode levar alguns minutos, e avisamos por e-mail.',
+  pendente: '⏳ A assinatura ainda não foi concluída no Mercado Pago. Se você terminou o pagamento, a confirmação chega em alguns minutos (avisamos por e-mail).',
+  nao_concluida: '⚠️ O pagamento não foi concluído no Mercado Pago, então a assinatura não foi criada.',
+  desconhecida: 'Ainda não recebemos a confirmação do Mercado Pago. Se você concluiu o pagamento, a liberação chega em alguns minutos: avisamos por e-mail.',
+};
+async function voltaCheckout(id) {
+  const ck = LS.get('fdc:checkout', null); id = id || (ck && Date.now() - (ck.at || 0) < 864e5 ? ck.id : '');
+  let s = 'desconhecida';
+  if (id) { try { const j = await fetch('/api/checkout?id=' + encodeURIComponent(id)).then((r) => r.json()); if (CK_MSG[j.situacao]) s = j.situacao; } catch (e) {} }
+  const ok = $('okMsg'); ok.hidden = false;
+  ok.innerHTML = esc(CK_MSG[s]) + (s === 'pendente' || s === 'nao_concluida' ? ' <button type="button" class="lnk" data-paywall>Tentar de novo</button>' : '');
+  if (s === 'nao_concluida') LS.set('fdc:checkout', null);
+  return s;
+}
 async function claimPurchase(poll) {
   const cl = LS.get('fdc:claim', null); if (!cl || !cl.c) return false;
   if (Date.now() - (cl.at || 0) > 7 * 864e5) { LS.set('fdc:claim', null); return false; }
@@ -822,7 +844,7 @@ async function claimPurchase(poll) {
     if (j.status === 'usado' || j.status === 'expirado' || j.error) { LS.set('fdc:claim', null); if (poll) ok.hidden = true; return false; }
     if (poll) await new Promise((r) => setTimeout(r, 4000)); // pagamento ainda sendo aprovado
   }
-  if (poll) ok.innerHTML = 'Ainda não recebemos a confirmação do Mercado Pago. Se você concluiu o pagamento, a liberação chega em alguns minutos: avisamos por e-mail.';
+  if (poll) await voltaCheckout(claimPurchase.id || '');
   return false;
 }
 // Conta criada pela assinatura sem login: ao entrar pelo link do e-mail, derruba as outras sessões
@@ -1903,13 +1925,15 @@ let READY_OK; const READY = new Promise((r) => (READY_OK = r));
   { const mk = LS.get('fdc:mkt', null); if (mk) { LS.set('fdc:mkt', null); if (SESSION && Date.now() - mk < 3600e3) { try { await sb.auth.updateUser({ data: { marketing: true, marketing_at: new Date().toISOString() } }); } catch (e) {} } } }
   const qs = new URLSearchParams(location.search);
   await claimGuard();
-  if (!SESSION && LS.get('fdc:claim', null)) { const back = qs.get('assinatura') === 'ok'; if (back) history.replaceState(null, '', '/'); await claimPurchase(back); }
+  if (!SESSION && LS.get('fdc:claim', null)) { const back = qs.get('assinatura') === 'ok'; claimPurchase.id = qs.get('preapproval_id') || ''; if (back) history.replaceState(null, '', '/'); await claimPurchase(back); }
   else if (qs.get('assinatura') === 'ok') {
+    const qsId = qs.get('preapproval_id') || '';
     history.replaceState(null, '', '/');
     $('okMsg').hidden = false;
     // O aviso do Mercado Pago pode levar alguns segundos: confere de novo.
     for (let i = 0; i < 6 && !FULL(); i++) { await new Promise((r) => setTimeout(r, 4000)); await refreshMe(); }
-    $('okMsg').textContent = FULL() ? '🎉 Assinatura ativa! O acervo completo já está liberado.' : 'Pagamento recebido! A liberação pode levar alguns minutos. Atualize a página daqui a pouco.';
+    if (FULL()) { $('okMsg').textContent = '🎉 Assinatura ativa! O acervo completo já está liberado.'; LS.set('fdc:checkout', null); }
+    else await voltaCheckout(qsId);
   }
   const after = SESSION ? LS.get('filmes-apos-login', '') : '';
   if (after) LS.set('filmes-apos-login', '');
