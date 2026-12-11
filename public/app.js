@@ -788,6 +788,14 @@ function openApoio(paywall, mig) { track('assinar'); $('subMsg').textContent = '
     const aberto = !!me.value.trim() && me.value.trim().toLowerCase() !== mine; $('subMp').hidden = !aberto; $('mpOutro').hidden = aberto; $('mpOutro').setAttribute('aria-expanded', String(aberto)); }
   $('payHead').hidden = $('payEnd').hidden = !paywall; openD(dApoio); } // o cartão com o preço aparece sempre (6E)
 // Paywall: depois das 3 indicações grátis (ou ao tocar num recurso bloqueado).
+// 10/12/2026 (Ciclo 1): botões dos planos da página de vendas (/assinatura e home): abrem a janela de assinatura com o plano marcado.
+function abrirPlano(p) {
+  if (FULL() && !ME.admin) { const j = $('asJa'); if (j) { j.hidden = false; j.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
+  openApoio(false);
+  const r = document.querySelector(`#dApoio input[name="plano"][value="${p}"]`); if (r && !r.closest('[hidden]')) { r.checked = true; mostraPlano(); }
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-plano]'); if (b) { e.preventDefault(); abrirPlano(b.dataset.plano); } });
+if (document.body.classList.contains('salespage')) track('assinar');
 const openPaywall = () => { document.querySelectorAll('dialog[open]').forEach((d) => d.id !== 'dApoio' && d.close()); openApoio(PK().ready && !PK().left); };
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-paywall]')) { e.preventDefault(); openPaywall(); }
@@ -1845,6 +1853,7 @@ function setMode() {
   $('apoiar').hidden = full;
   $('teaser').hidden = full;
   $('adminLink').hidden = !ME.admin;
+  { const j = $('asJa'); if (j) j.hidden = !(FULL() && !ME.admin); } // 10/12/2026: em /assinatura, assinante vê que já assina
   if (!FAV.size && tab === 'fav') tab = 'all';
   showQuota(); showSaved(); showPick(); render();
   if (location.hash.startsWith('#comunidade') || document.body.classList.contains('cmode')) cRoute();

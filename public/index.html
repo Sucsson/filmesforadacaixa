@@ -1424,13 +1424,58 @@ dialog.md.chatd{overscroll-behavior:contain}
 
 /* enquanto o app.js não confirma o login salvo: esconde "Entrar" e o herói de visitante */
 body.pre #entrar,body.pre #hero{visibility:hidden}
+
+/* ===== Ciclo 1 · parte 2 (10/12/2026): Como funciona, além da experiência gratuita, assinatura e perguntas frequentes =====
+   Só para quem não assina (body.guest). Em /assinatura (body.salespage) a seção da assinatura aparece completa e sozinha. */
+.vsec{display:none;padding:30px max(5vw,16px) 34px;max-width:var(--mw,1240px);margin:0 auto}
+body.guest .vsec{display:block}
+.vsec h2{margin:0 0 10px;font:italic 700 clamp(26px,4vw,36px)/1.12 var(--serif);text-wrap:balance}
+.vsec .vlead{margin:0 0 18px;max-width:62ch;color:var(--soft);font-size:16.5px}
+.vsec .vkick{margin:0 0 8px;font:800 13px/1 var(--cond);letter-spacing:2px;text-transform:uppercase;color:#e0a526}
+.vsec .vmore{margin:16px 0 0;font-weight:600}.vsec .vmore a{color:var(--ink);text-underline-offset:3px}
+.vcta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px}.vcta span{color:var(--soft);font-size:14px}
+.passos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;counter-reset:none}
+.passos li{position:relative;padding:16px 16px 14px 62px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.passos .pn{position:absolute;left:14px;top:14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#9c0f27;color:#ffd76a;font:italic 800 20px/1 var(--serif)}
+.passos b{display:block;font:800 17px/1.2 var(--cond);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.passos p{margin:0;color:var(--soft);font-size:14.5px;line-height:1.45}
+.alist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.alist li{padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.alist i{font-style:normal;font-size:24px;display:block;margin-bottom:4px}.alist b{display:block;font:800 16px/1.2 var(--cond);letter-spacing:.5px;text-transform:uppercase}.alist span{display:block;margin-top:4px;color:var(--soft);font-size:14px;line-height:1.4}
+.agrp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:0 0 22px}
+.agrp>div{padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.agrp h3{margin:0 0 8px;font:800 17px/1.2 var(--cond);letter-spacing:.5px;text-transform:uppercase}
+.agrp ul{display:block;margin:0;padding-left:18px;list-style:disc;font-size:14.5px;line-height:1.55}.agrp li{background:none;border:0;border-radius:0;box-shadow:none;padding:1px 0}.agrp .anote{margin:10px 0 0;font-size:13px;color:var(--soft)}
+.aplans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;max-width:760px}
+.apl{position:relative;padding:20px 18px 18px;border-radius:16px;background:var(--card);border:1.5px solid var(--line)}
+.apl.best{border-color:#e0a526;box-shadow:0 10px 26px -16px rgba(160,100,0,.7)}
+.apl .apb{position:absolute;top:-11px;left:16px;padding:3px 10px;border-radius:999px;background:#e0a526;color:#3b1a05;font:800 12px var(--cond);letter-spacing:1px;text-transform:uppercase}
+.apl h3{margin:0 0 6px;font:italic 700 24px/1.1 var(--serif)}
+.apl .app{margin:0;font-size:15px}.apl .app b{font:800 30px/1 var(--cond)}
+.apl .apm{margin:4px 0 0;font-size:13.5px;color:var(--soft)}.apl .apg{margin:8px 0 14px;font-size:14px;font-weight:600}
+.apl .ok{width:100%;min-height:50px;border:0;border-radius:999px;background:#9c0f27;color:#fff;font:800 17px var(--cond);letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+.apl .ok.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.apay,.aextra{max-width:760px;margin:14px 0 0;font-size:13.5px;color:var(--soft);line-height:1.5}
+.aextra{padding:10px 12px;border-radius:12px;border:1px dashed var(--line)}
+.faq{max-width:760px;margin-top:26px}.faq h3{margin:0 0 10px;font:italic 700 24px/1.1 var(--serif)}
+.faq details{border-top:1px solid var(--line);padding:2px 0}.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;padding:12px 0;font-weight:600;list-style-position:inside}.faq details p{margin:0 0 12px;color:var(--soft);font-size:14.5px;line-height:1.5}
+.asub{margin:16px 0 0;font-weight:600}
+.sp-only{display:none!important}body.salespage .sp-only{display:revert!important}body.salespage .hp-only{display:none!important}
+body.salespage .agrp.sp-only,body.salespage .vcta.sp-only{display:grid!important}body.salespage .vcta.sp-only{display:flex!important}
+body:not(.visitor) .vis-only{display:none!important}
+.acctbar .plb{text-decoration:none}body:not(.guest) .acctbar .plb{display:none}
+/* /assinatura: só o logo e a página de vendas */
+body.salespage .vsec.assin{display:block}
+body.salespage .hero,body.salespage .follow,body.salespage .comu,body.salespage .vsec.como,body.salespage .vsec.alem,body.salespage .bar,body.salespage #list,body.salespage .rolls,body.salespage .quota,body.salespage .pick,body.salespage .gx2,body.salespage .saved,body.salespage .stats,body.salespage .desmini,body.salespage .comub,body.salespage .capa{display:none!important}
+body.salespage header{min-height:0!important}
 </style>
 </head>
-<body class="guest visitor"><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
+<body class="guest visitor"><script>/* 10/12/2026: /assinatura mostra só a página de vendas */if(/^\/assinatura\/?$/.test(location.pathname)){document.body.classList.add("salespage");document.title="Assinatura · Pipoca com Feijão";}</script><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><div class="igb" id="igb"><p>📱 <b>Para a melhor experiência, abra o site no Safari ou no Chrome.</b></p><div class="igbt"><button type="button" class="ob" data-cplink>Copiar link</button></div><p class="igh" data-steps></p></div>
 <header>
   <div class="hd"><div><h1 class="logo" aria-label="Pipoca com Feijão"><span aria-hidden="true"><span class="l1">Pipoca</span> <span class="l2"><em>c<svg class="reel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="currentColor"/><circle cx="20" cy="20" r="3.4" fill="#6c0f16"/><circle cx="20" cy="9.5" r="5" fill="#6c0f16"/><circle cx="20" cy="30.5" r="5" fill="#6c0f16"/><circle cx="9.5" cy="20" r="5" fill="#6c0f16"/><circle cx="30.5" cy="20" r="5" fill="#6c0f16"/></svg>m</em> Feijão</span></span><svg class="brush" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9C60 4 150 2 296 6C220 8 120 10 30 12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></h1>
   <p class="sub"><span>Critério na curadoria</span> <span>e caos na combinação</span></p><span class="capa" role="img" aria-label="O mascote do Pipoca com Feijão: o feijão de cachecol segurando um rolo de filme"><i class="csh csh-f" aria-hidden="true"></i><img class="cpf" src="/cena/feijao-solo.webp?v=2" alt="" width="362" height="518"><i class="spk s1" aria-hidden="true">✦</i><i class="spk s2" aria-hidden="true">✦</i><i class="spk s3" aria-hidden="true">✧</i></span></div></div>
-  <div class="acctbar"><span class="acct" id="acct" hidden></span><a class="adm" id="adminLink" href="/admin.html" hidden>Painel de Controle</a><button type="button" class="ent walb pfb" id="pfBtn" data-perfil hidden aria-label="Meu Perfil Cinematográfico">🎞️<span class="wt"> Meu perfil</span></button><button type="button" class="ent walb" id="walBtn" data-wallet hidden aria-label="Carteira de créditos">🪙<span class="wt"> Carteira</span></button><button type="button" class="ent tema" id="tema" aria-label="Mudar para o modo claro" title="Mudar para o modo claro">☀️</button><button type="button" class="ent" id="entrar">Entrar</button></div>
+  <div class="acctbar"><span class="acct" id="acct" hidden></span><a class="adm" id="adminLink" href="/admin.html" hidden>Painel de Controle</a><button type="button" class="ent walb pfb" id="pfBtn" data-perfil hidden aria-label="Meu Perfil Cinematográfico">🎞️<span class="wt"> Meu perfil</span></button><button type="button" class="ent walb" id="walBtn" data-wallet hidden aria-label="Carteira de créditos">🪙<span class="wt"> Carteira</span></button><a class="ent plb" href="/assinatura">Planos</a><button type="button" class="ent tema" id="tema" aria-label="Mudar para o modo claro" title="Mudar para o modo claro">☀️</button><button type="button" class="ent" id="entrar">Entrar</button></div>
   <div class="stats" id="stats"></div>
   <a class="desmini" id="desMini" href="#comunidade" hidden aria-label="Desafio do Mês: em breve. Abrir a Comunidade"><span class="dsbadge">Em breve</span><b>🎬 Desafio do Mês</b><small>Filmes escolhidos pela curadoria e um quiz para cada um. Em breve por aqui.</small></a>
   <a class="comub" id="comuBtn" href="#comunidade" hidden><span class="ci" aria-hidden="true">💬</span><span class="ct"><b>Comunidade</b><small>Resenhas, HYPAR e ranking</small></span><span class="ca" aria-hidden="true">›</span><span class="cvolta" aria-hidden="true"><span class="cva">‹</span><b>VOLTAR AO CATÁLOGO</b></span></a>
@@ -1444,6 +1489,26 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
   <div class="saved" id="saved" hidden></div>
   <a class="follow" href="https://www.instagram.com/pipocacomfeijao1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>Siga @pipocacomfeijao1</a>
 </header>
+<section class="vsec como" id="como" aria-labelledby="comoT"><h2 id="comoT">Como funciona</h2>
+<ol class="passos">
+<li><span class="pn" aria-hidden="true">1</span><b>Conte um pouco do seu gosto</b><p>Sete perguntas rápidas: o que você quer sentir, o tipo de história, a companhia e o tempo que tem.</p></li>
+<li><span class="pn" aria-hidden="true">2</span><b>Receba três indicações personalizadas</b><p>A primeira chega num ingresso, com o porquê da escolha. As outras duas, numa conversa com o curador.</p></li>
+<li><span class="pn" aria-hidden="true">3</span><b>Descubra filmes que talvez nunca encontrasse sozinho</b><p>Premissas incomuns, cinema de mais de 40 países e o Grau de Feijão, que mostra o quanto cada filme foge do convencional.</p></li>
+</ol>
+<div class="vcta"><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Descubra gratuitamente</button></div>
+</section>
+<section class="vsec alem" id="alem" aria-labelledby="alemT"><h2 id="alemT">Seu próximo filme favorito pode estar onde você menos espera.</h2>
+<p class="vlead">Esqueça as recomendações de sempre. Aqui, cada descoberta é uma oportunidade de explorar novos cinemas, histórias improváveis e filmes que talvez nunca cruzassem seu caminho.</p>
+<p class="vkick">O que existe além da experiência gratuita</p>
+<ul class="alist">
+<li><i aria-hidden="true">🎲</i><b>Descobertas contínuas</b><span>Sorteie e peça indicações sempre que quiser.</span></li>
+<li><i aria-hidden="true">🎬</i><b>Catálogo completo</b><span>Mais de 500 títulos de mais de 40 países, com filtros por premissa, emoção e Grau de Feijão.</span></li>
+<li><i aria-hidden="true">💬</i><b>Chat com o curador</b><span>Conte o que você gosta e o que procura e receba indicações explicadas.</span></li>
+<li><i aria-hidden="true">🎞️</i><b>Perfil Cinematográfico</b><span>Um retrato do seu gosto que evolui com você.</span></li>
+<li><i aria-hidden="true">⭐</i><b>Favoritos e listas</b><span>Avalie, salve e monte a sua lista do que quer ver.</span></li>
+</ul>
+<p class="vmore"><a href="/assinatura">Conheça os planos ›</a></p>
+</section>
 <section class="comu" id="comu" aria-labelledby="comuT"><div class="cmh"><h2 id="comuT">Comunidade PCF</h2><span class="soon">🔒 só assinantes</span></div>
 <p class="cms">Um atendimento personalizado para encontrar <strong>o filme ideal para o seu momento</strong>, combinando premissas e sentimentos.</p>
 <div class="cmg" aria-label="Áreas da Comunidade PCF, bloqueadas para a conta grátis">
@@ -1454,6 +1519,35 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <div class="cmt"><span class="cmn" aria-hidden="true">5</span><span class="cmi" aria-hidden="true">📈</span><b>Ranking da comunidade</b><p>🔒 Quem mais ganha créditos participando (resenhas, indicações) aparece no topo. Créditos comprados não contam.</p><ol class="cmx" aria-hidden="true"><li></li><li></li><li></li></ol></div>
 </div>
 <p class="cmf">Os rankings só aparecem quando há participação real, sem resultados inventados. <button type="button" class="lnk" data-paywall>Assine para entrar na comunidade</button></p></section>
+<section class="vsec assin" id="assinatura" aria-labelledby="asT">
+<p class="vkick">Assinatura · Acervo Completo</p>
+<h2 id="asT">Você nunca mais precisa depender de sorte para encontrar um bom filme.</h2>
+<p class="vlead">Com a assinatura, as descobertas não terminam nas três indicações grátis: o acervo completo, o curador e um retrato do seu gosto ficam à sua disposição sempre que você quiser.</p>
+<div class="agrp sp-only">
+<div><h3>🎲 Descubra sem limites</h3><ul><li>Indicações ilimitadas</li><li>Catálogo completo, com mais de 500 títulos</li><li>Filtros por premissa, emoção e Grau de Feijão</li><li>Onde assistir cada filme</li><li>Um acervo em constante descoberta</li></ul></div>
+<div><h3>💬 Tenha um curador à disposição</h3><ul><li>Converse sobre filmes</li><li>Conte o que você gosta e o que procura</li><li>Receba indicações explicadas</li></ul><p class="anote">O chat usa créditos: 1 por mensagem. Você ganha 10 ao assinar (20 no Anual) e mais ao escrever resenhas e indicar amigos. Dúvidas sobre o funcionamento do site não gastam créditos.</p></div>
+<div><h3>🎞️ Construa seu repertório</h3><ul><li>Perfil Cinematográfico</li><li>Avaliações 👍/👎 que ensinam o seu gosto</li><li>Sua lista de filmes</li><li>Bastidores e ficha técnica</li></ul></div>
+<div><h3>✍️ Faça parte da comunidade</h3><ul><li>Resenhas sobre os filmes</li><li>HYPAR nas melhores resenhas</li><li>Ranking mensal</li><li>Créditos por participar</li></ul></div>
+</div>
+<div class="aplans" id="planos">
+<div class="apl best"><span class="apb">Melhor custo-benefício</span><h3>Anual</h3><p class="app"><b>R$ 99,90</b> por ano, à vista</p><p class="apm">Equivale a R$ 8,33/mês · economize 35% (R$ 54,90)</p><p class="apg">🎁 20 créditos para o chat</p><button type="button" class="ok" data-plano="anual">Assinar o Anual</button></div>
+<div class="apl"><h3>Mensal</h3><p class="app"><b>R$ 12,90</b> por mês</p><p class="apm">Cobrado todo mês</p><p class="apg">🎁 10 créditos para o chat</p><button type="button" class="ok ghost" data-plano="mensal">Assinar o Mensal</button></div>
+</div>
+<p class="apay">💳 No cartão, pelo Mercado Pago. Renovação automática (todo mês no Mensal; a cada 12 meses no Anual). Cancele quando quiser pelo Mercado Pago; o acesso continua até o fim do período pago. Você pode desistir em até 7 dias e receber o valor de volta. O acesso é liberado quando o Mercado Pago confirma o pagamento.</p>
+<p class="aextra sp-only">⚡ Quer conversar ainda mais com o curador? Assinantes podem comprar créditos extras na carteira: 10 por R$ 9,90 ou 40 por R$ 19,90.</p>
+<div class="faq" aria-labelledby="faqT"><h3 id="faqT">Perguntas frequentes</h3>
+<details><summary>O Pipoca com Feijão exibe os filmes?</summary><p>Não. Somos uma curadoria: indicamos os filmes e mostramos em quais plataformas oficiais eles estão, como streaming, aluguel ou compra digital.</p></details>
+<details><summary>Posso experimentar antes de assinar?</summary><p>Sim. A trilha de 7 perguntas é grátis e leva cerca de 1 minuto. Com uma conta gratuita (só o e-mail), você recebe até 3 indicações personalizadas: 1 pela trilha e 2 pelo chat.</p></details>
+<details><summary>Como funciona a cobrança?</summary><p>No cartão de crédito, pelo Mercado Pago. Mensal: R$ 12,90 todo mês. Anual: R$ 99,90 cobrados de uma vez e renovados a cada 12 meses (não é parcelado).</p></details>
+<details><summary>Como eu cancelo?</summary><p>Quando quiser, pelo Mercado Pago. O acesso continua até o fim do período já pago. Em até 7 dias depois de assinar, você pode desistir e receber o valor de volta.</p></details>
+<details class="sp-only"><summary>O que são os créditos do chat?</summary><p>Cada mensagem enviada ao curador usa 1 crédito. Você ganha 10 ao assinar (20 no Anual), 3 na primeira resenha, 1 por resenha publicada e 10 por amigo que assinar pelo seu link. Dúvidas sobre o site não gastam créditos.</p></details>
+<details class="sp-only"><summary>O que é o Grau de Feijão?</summary><p>Uma escala de 1 a 10 que mostra o quanto um filme foge do convencional. Não é nota de qualidade: um filme com pouco feijão pode ser ótimo, e um com muito feijão pode não ser para o seu momento.</p></details>
+<details class="sp-only"><summary>Preciso de senha?</summary><p>Não. Você entra com o seu e-mail (enviamos um link de acesso) ou com a conta Google. O acesso vale em qualquer aparelho.</p></details>
+</div>
+<p class="vmore hp-only"><a href="/assinatura">Ver tudo o que a assinatura inclui ›</a></p>
+<div class="vcta sp-only vis-only"><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Descubra gratuitamente</button><span>ou experimente antes de assinar</span></div>
+<p class="asub" id="asJa" hidden>⭐ Você já é assinante do Acervo Completo. <a href="/">Ir para o catálogo ›</a></p>
+</section>
 <div class="bar" id="bar">
   <div class="sstats" id="sstats" aria-label="Atalhos do acervo"></div>
   <div class="avf" id="avf" hidden aria-label="Separar avaliados"></div>
@@ -1483,7 +1577,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 </div>
 <main id="list"></main>
 <section class="cview" id="cview" hidden aria-live="polite"></section>
-<footer class="site"><a href="/termos.html">Termos de Uso e Privacidade</a> · <a href="mailto:contato@pipocacomfeijao.com.br">contato@pipocacomfeijao.com.br</a></footer>
+<footer class="site"><a href="/assinatura">Assinatura e planos</a> · <a href="/termos.html">Termos de Uso e Privacidade</a> · <a href="mailto:contato@pipocacomfeijao.com.br">contato@pipocacomfeijao.com.br</a></footer>
 <button type="button" id="totop" class="totop" aria-label="Voltar ao topo" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <dialog class="md apoio" id="dApoio"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><p class="curnote curtop">🎬 <b>Somos uma curadoria:</b> indicamos os filmes e ajudamos você a encontrá-los nas plataformas oficiais, como streaming, aluguel ou compra digital. Os filmes não são exibidos no site.</p><div class="payh" id="payHead" hidden><p class="payk">🎟️ 🎟️ 🎟️</p><h3>Você já descobriu três filmes fora do óbvio. Mas o acervo tem muito mais esperando por você.</h3><p>Com a assinatura, suas descobertas não têm limite: explore o catálogo completo, converse com nosso curador e encontre seu próximo filme sempre que quiser.</p></div><div class="apben"><p class="apbt">O que você desbloqueia</p>
@@ -1583,5 +1677,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261210x"></script>
+<script type="module" src="/app.js?v=20261210y"></script>
 </body></html>
