@@ -1615,7 +1615,7 @@ body.visitor:not(.salespage) .vsec.assin,body.visitor:not(.salespage) .hdemo .hn
 /* 11/12/2026 (André): topo do visitante no celular ocupa quase a tela toda (só o título "Como funciona" aparece no fim, antes de rolar);
    marca maior em 2 linhas, frase logo abaixo, feijão do tamanho do bloco da marca, título maior e tudo alinhado na mesma margem. */
 @media(max-width:699px){
- body.visitor:not(.salespage) header{min-height:calc(100svh - 50px)!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:72px 20px 40px!important;box-sizing:border-box}
+ body.visitor:not(.salespage) header{min-height:calc(100svh - 46px)!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:72px 20px 40px!important;box-sizing:border-box}
  body.visitor:not(.salespage) header>.hd{margin:0}
  body.visitor:not(.salespage) .hd>div:has(>.capa){grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"t m" "s m"!important;column-gap:12px!important;align-items:center!important}
  body.visitor:not(.salespage) .hd>div:has(>.capa)>.logo{font-size:min(11.6vw,48px)!important;line-height:.95!important;margin:0 0 4px!important;align-self:end}
@@ -1627,6 +1627,8 @@ body.visitor:not(.salespage) .vsec.assin,body.visitor:not(.salespage) .hdemo .hn
  body.visitor:not(.salespage) header>.hero .hrb{width:100%;justify-content:flex-start}
  body.visitor .chatfab,body.visitor .chatfab img{width:54px!important;height:54px!important}
  body.entrada.visitor:not(.salespage) header{min-height:100svh!important}
+ body.visitor:not(.salespage) .vsec.como{padding-top:14px!important}
+ body.visitor:not(.salespage) .vsec.como>.vkick{margin-bottom:26px!important}
 }
 /* 11/12/2026 (André): botão discreto "Entrar" no canto do topo do visitante */
 .hent{position:absolute;top:32px;right:max(16px,calc((100vw - 1320px) / 2));z-index:3;min-height:30px;padding:4px 14px;border-radius:999px;border:1px solid rgba(255,233,184,.45);background:rgba(20,6,8,.18);color:#ffe9b8;font:600 13px Inter,sans-serif;letter-spacing:.2px;cursor:pointer;opacity:.85}
