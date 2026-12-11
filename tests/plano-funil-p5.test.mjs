@@ -34,7 +34,7 @@ const pv = P.escolherProvas(posts, perfis, { fora: ['dono@x'] });
 ok(pv.length === 3 && pv.map((x) => x.nick).join() === 'Ana,Bia,Caio', 'só resenhas no ar, sem spoiler, de quem tem nome e não está suspenso; dono fora; uma por pessoa; mais HYPAR primeiro');
 ok(!/Primer/.test(pv[0].texto) && /^O filme é o filme mais confuso/.test(pv[0].texto), 'o nome do filme vira "o filme" (sem vitrine pública de títulos)');
 ok(pv.every((x) => !('email' in x) && x.texto.length <= P.PROVAS.trecho + 1), 'sem e-mail e com trecho curto');
-ok(/id="provas"[^>]*hidden/.test(H) && /id="provasAp" hidden/.test(H) && H.indexOf('id="planos"') < H.indexOf('id="provas"') && H.indexOf('id="provas"') < H.indexOf('id="faqT"'), 'resenhas logo depois dos planos (antes do FAQ) e na janela de assinatura, escondidas até haver dados');
+ok(/id="provas"[^>]*hidden/.test(H) && /id="provasAp" hidden/.test(H) && H.indexOf('id="provas"') < H.indexOf('id="planos"'), 'resenhas antes dos planos e na janela de assinatura, escondidas até haver dados');
 ok(/fetch\('\/api\/provas'\)/.test(A) && /if \(P\.length < 3\) return;/.test(A) && /body:not\(\.guest\) \.provas,body:not\(\.guest\) \.provap\{display:none!important\}/.test(H), 'carrega do servidor; assinante não vê');
 ok(/Trechos de resenhas nas páginas públicas/.test(T), 'Termos avisam que trechos podem aparecer (sem filme e sem e-mail) e como pedir para não aparecer');
 // endpoint

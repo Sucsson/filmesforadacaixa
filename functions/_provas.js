@@ -2,7 +2,7 @@
 // e na janela de assinatura. Nada inventado: sem resenhas suficientes, a seção não aparece.
 // Regras: só resenhas no ar, sem spoiler, de quem tem nome de usuário e não está suspenso (dono fora); uma por pessoa;
 // as com mais HYPAR primeiro; o nome do filme é trocado por "o filme" (sem vitrine pública de títulos, decisão D1).
-export const PROVAS = { min: 3, max: 3, minChars: 60, trecho: 170 };
+export const PROVAS = { min: 3, max: 6, minChars: 60, trecho: 170 };
 const base = (t) => String(t || '').replace(/\s*\(\d{4}\)\s*$/, '');
 const rx = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function trecho(body, film, n = PROVAS.trecho) {

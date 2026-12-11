@@ -17,13 +17,13 @@ ok(!/class="[^"]*\bcfl\b[^"]*" href="\/#como"/.test(H), 'link do cabeçalho não
 // Topo: decisão D2 mantida; só acrescenta "sem cartão"
 const hero = H.slice(H.indexOf('<div class="hero" id="hero">'), H.indexOf('</div>', H.indexOf('<div class="hero" id="hero">')));
 ok(txt(hero).includes('Descobrir meus 3 filmes grátis') && txt(hero).includes('Descubra o cinema que foge do óbvio.'), 'topo com o título e o botão do documento (André, 11/12/2026)');
-ok(txt(hero).includes('Grátis · Sem cartão · Resultado na hora'), 'microtexto do botão: Grátis · Sem cartão · Resultado na hora');
+ok(txt(hero).includes('Grátis · Sem cartão de crédito · Resultado na hora'), 'microtexto do botão: Grátis · Sem cartão de crédito · Resultado na hora');
 
 // Como funciona: 3 passos do documento, ajustados ao fluxo real (1ª na hora; e-mail libera as outras 2)
 const como = H.slice(H.indexOf('<section class="vsec como"'), H.indexOf('</section>', H.indexOf('<section class="vsec como"')));
-ok(/Responda 7 perguntas/.test(como) && /Receba 3 indicações/.test(como) && /Descubra onde assistir/.test(como), 'Como funciona com os 3 passos (11/12/2026)');
+ok(/Conte o que você quer sentir/.test(como) && /Receba 3 indicações com contexto/.test(como) && /Saiba exatamente onde assistir/.test(como), 'Como funciona com os 3 passos (11/12/2026)');
 ok(!/numa conversa com o curador/.test(como) && /A primeira aparece na hora/.test(como) && /Com o seu e-mail, chegam as outras duas/.test(como), 'passo 2 descreve o fluxo atual (não fala mais em indicações pelo chat)');
-ok(/Somos uma curadoria, não um streaming\./.test(como) && /Não exibimos os filmes aqui/.test(como), 'bloco de transparência "Somos uma curadoria, não um streaming."');
+ok(/Somos uma curadoria, não um streaming\./.test(H) && /Não exibimos os filmes aqui/.test(H), 'bloco de transparência "Somos uma curadoria, não um streaming."');
 ok(/class="democ tilt" data-demo/.test(H) && (H.match(/data-demo/g) || []).length === 1 && !/class="peek"/.test(H) && /\.democ\.tilt \.tkc\{transform:rotate\(-2deg\)/.test(H) && /prefers-reduced-motion:reduce\)\{\.democ\.tilt \.tkc,\.peek/.test(H), 'inclinação de -2deg, que some com movimento reduzido');
 
 // Trilha: microtextos de progresso, preparação e transparência junto dos ingressos
