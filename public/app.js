@@ -628,6 +628,7 @@ const shImg = (svg) => new Promise((ok) => { const im = new Image(); im.onload =
 const shMix = (a, b, t) => { const h = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b); return 'rgb(' + A.map((v, i) => Math.round(v * t + B[i] * (1 - t))).join(',') + ')'; };
 function shRound(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
 // 11/12/2026: a imagem reproduz o card do filme sorteado (tema escuro), sem os botões, centralizado num fundo para stories.
+let SH_LAST = null;
 async function shImage(d) {
   const W = 1080, H = 1920, S = 2.55, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
   const CARD = '#221915', INK = '#f3e6cc', SOFT = '#b9a68f', SERIF = 'Fraunces,Georgia,serif', COND = '"Barlow Condensed","Arial Narrow",sans-serif';
@@ -643,7 +644,8 @@ async function shImage(d) {
   const gr = +d[22] || 0, hasG = gr >= 1 && gr <= 10;
   const FA = 110 * S, LH = 30 * S;
   const CH = FA + 14 * S + 16 * S + 6 * S + tl.length * LH + (orig ? 20 * S : 0) + (sl.length ? 10 * S + sl.length * 21.75 * S + 6 * S : 0) + (hasG ? 4 * S + 38 * S + 10 * S : 0) + ml.length * 19.5 * S + 18 * S;
-  const FOOT = 230, Y = Math.max(60, (H - FOOT - CH) / 2);
+  const FOOT = 270, Y = Math.max(60, (H - FOOT - CH) / 2);
+  SH_LAST = { X, Y, CW, CH }; // posição do card (usada por scripts/og-imagens.py para a prévia do link)
   // fundo
   const bg = c.createRadialGradient(W / 2, Y + CH / 2, 100, W / 2, Y + CH / 2, 1300); bg.addColorStop(0, '#2a1d18'); bg.addColorStop(1, '#120b09'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
   // card
@@ -668,7 +670,7 @@ async function shImage(d) {
   tl.forEach((l) => { y += LH; const m = d[4] ? l.lastIndexOf(` (${d[4]})`) : -1;
     if (m >= 0 && m + (` (${d[4]})`).length === l.length) { c.font = `600 ${26 * S}px ${SERIF}`; c.fillStyle = INK; const a = l.slice(0, m); c.fillText(a, X + P, y); const w = c.measureText(a + ' ').width; c.font = `500 ${26 * S}px ${SERIF}`; c.globalAlpha = 0.75; c.fillText(`(${d[4]})`, X + P + w, y); c.globalAlpha = 1; }
     else { c.font = `600 ${26 * S}px ${SERIF}`; c.fillStyle = INK; c.fillText(l, X + P, y); } });
-  if (orig) { y += 20 * S; c.font = `italic 500 ${14.5 * S}px Inter,sans-serif`; c.fillStyle = SOFT; c.fillText(orig, X + P, y); }
+  if (orig) { y += 20 * S; c.font = `italic 500 ${14.5 * S}px Inter,sans-serif`; c.fillStyle = SOFT; let o = orig; while (o.length > 4 && c.measureText(o).width > TW) o = o.slice(0, -2).trimEnd() + '…'; c.fillText(o, X + P, y); } // título original longo termina em reticências
   y += 6 * S;
   if (sl.length) { y += 10 * S; c.font = `400 ${15 * S}px Inter,sans-serif`; c.fillStyle = INK; sl.forEach((l) => { y += 21.75 * S; c.fillText(l, X + P, y - 5 * S); }); y += 6 * S; }
   if (hasG) { y += 4 * S; const gx = X + P, gh = 38 * S; c.font = `700 ${22 * S}px ${COND}`; const gw = 40 * S + c.measureText(String(gr)).width + 26 * S + 9 * 9 * S + 7 * S + 12 * S;
@@ -681,9 +683,10 @@ async function shImage(d) {
     y += gh + 10 * S; }
   c.font = `400 ${13 * S}px Inter,sans-serif`; c.fillStyle = SOFT; ml.forEach((l) => { y += 19.5 * S; c.fillText(l, X + P, y - 4 * S); });
   // assinatura do site
-  c.textAlign = 'center'; c.fillStyle = INK; c.font = `italic 800 76px ${COND}`; c.fillText('PIPOCA COM FEIJÃO', W / 2, H - 150);
-  c.font = '400 34px Inter,sans-serif'; c.fillStyle = SOFT; c.fillText('Critério na curadoria e caos na combinação', W / 2, H - 95);
-  c.font = '700 34px Inter,sans-serif'; c.fillStyle = '#f1c27d'; c.fillText('pipocacomfeijao.com.br', W / 2, H - 45); c.textAlign = 'left';
+  c.textAlign = 'center'; c.fillStyle = INK; c.font = `italic 800 76px ${COND}`; c.fillText('PIPOCA COM FEIJÃO', W / 2, H - 180);
+  c.font = '400 34px Inter,sans-serif'; c.fillStyle = SOFT; c.fillText('Critério na curadoria e caos na combinação', W / 2, H - 125);
+  c.font = '700 34px Inter,sans-serif'; c.fillStyle = '#f1c27d'; c.fillText('pipocacomfeijao.com.br', W / 2, H - 75);
+  c.font = '500 30px Inter,sans-serif'; c.fillStyle = SOFT; c.fillText('Instagram @pipocacomfeijao1', W / 2, H - 32); c.textAlign = 'left'; // 11/12/2026 (André)
   return new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png'));
 }
 function shAviso(btn, msg) {

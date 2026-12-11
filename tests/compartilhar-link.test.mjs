@@ -26,6 +26,12 @@ ok(/og:title" content="Sharknado \(2013\) · uma indicação/.test(page) && page
 ok(/<meta name="robots" content="noindex">/.test(page), 'página do filme fora do Google (sem catálogo público)');
 const fm = /window\.__FILME=(\{.*?\});<\/script>/.exec(page); const card = fm && JSON.parse(fm[1]);
 ok(card && card.t === t && card.s === d0[7] && card.cu && !('pa' in card), 'card público só com o que a imagem de compartilhar já mostra');
+const og = /og:image" content="https:\/\/pipocacomfeijao\.com\.br\/og\/([0-9a-f]{16})\.jpg"/.exec(page);
+ok(og && og[1] === await FL.ogChave(t) && fs.existsSync(ROOT + '/public/og/' + og[1] + '.jpg') && /og:image:height" content="630"/.test(page), 'prévia do link com a imagem do card do filme (1200×630)');
+const OGS = (await import(ROOT + '/functions/_og.js')).default;
+let faltam = 0; for (const d of CATALOG) if (!OGS.has(d[0]) || !fs.existsSync(ROOT + '/public/og/' + await FL.ogChave(d[0]) + '.jpg')) faltam++;
+ok(faltam === 0, 'todos os filmes do catálogo têm imagem de prévia' + (faltam ? ` (faltam ${faltam}: rode scripts/og-imagens.py)` : ''));
+ok(/Instagram @pipocacomfeijao1/.test(fs.readFileSync(ROOT + '/scripts/og-imagens.py', 'utf8')) && /Instagram @pipocacomfeijao1/.test(fs.readFileSync(ROOT + '/public/app.js', 'utf8')), '@ do Instagram na prévia do link e na imagem de stories');
 r = await go('/f/0-0000000000000000');
 ok(r.status === 302 && r.headers.get('location') === '/', 'código inválido vai para a página inicial');
 

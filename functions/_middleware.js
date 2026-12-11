@@ -1,5 +1,5 @@
 import { PLANOS } from './_lib.js';
-import { leCodigo, paginaFilme } from './_filme_link.js';
+import { leCodigo, paginaFilme, ogImagem } from './_filme_link.js';
 // Troca de domínio (Filmes Fora da Caixa → Pipoca com Feijão).
 // Quem abrir o endereço antigo vai para o novo, no mesmo caminho (links antigos continuam funcionando).
 // As rotas /api/* do endereço antigo continuam respondendo normalmente, para não quebrar o aviso de
@@ -36,7 +36,7 @@ export const onRequest = async ({ request, next, env }) => {
     const r = await env.ASSETS.fetch(new Request(new URL('/', u), request));
     if (!r.ok || request.method === 'HEAD' || !/text\/html/.test(r.headers.get('content-type') || '')) return new Response(r.body, { status: r.status, headers: r.headers });
     const h = new Headers(r.headers); h.delete('content-length'); h.delete('etag');
-    return new Response(paginaFilme(await r.text(), d, NEW_ORIGIN + u.pathname), { status: 200, headers: h });
+    return new Response(paginaFilme(await r.text(), d, NEW_ORIGIN + u.pathname, await ogImagem(d, NEW_ORIGIN)), { status: 200, headers: h });
   }
   if (OLD.test(u.hostname) && !u.pathname.startsWith('/api/') && (request.method === 'GET' || request.method === 'HEAD')) {
     return new Response(null, { status: 301, headers: { location: NEW_ORIGIN + u.pathname + u.search, 'cache-control': 'public, max-age=3600' } });

@@ -6,6 +6,7 @@ import CUR from './_curadoria.js';
 import FICHAS from './_fichas.js';
 import TEC from './_tecnica.js';
 import { grauPublico } from './_grau.js';
+import OG from './_og.js';
 
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -33,7 +34,10 @@ export function cardPublico(d) {
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const base = (t) => t.replace(/\s*\(\d{4}\)\s*$/, '');
-export function paginaFilme(html, d, url) {
+// Imagem da prévia do link (gerada por scripts/og-imagens.py): public/og/<chave>.jpg. Filme sem imagem usa a geral do site.
+export async function ogChave(t) { return hex(await crypto.subtle.digest('SHA-256', enc.encode('pcf-og|' + t))).slice(0, 16); }
+export async function ogImagem(d, origin) { return OG.has(d[0]) ? `${origin}/og/${await ogChave(d[0])}.jpg` : null; }
+export function paginaFilme(html, d, url, img = null) {
   const f = cardPublico(d), tit = `${base(d[0])}${d[4] ? ` (${d[4]})` : ''} · uma indicação do Pipoca com Feijão`;
   const desc = esc(d[7] || 'Critério na curadoria e caos na combinação.');
   return html
@@ -42,5 +46,8 @@ export function paginaFilme(html, d, url) {
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(tit)}">`)
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${desc}">`)
     .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${esc(url)}">`)
+    .replace(/<meta property="og:image" content="[^"]*">/, (m) => (img ? `<meta property="og:image" content="${esc(img)}">` : m))
+    .replace(/<meta property="og:image:height" content="[^"]*">/, (m) => (img ? '<meta property="og:image:height" content="630">' : m))
+    .replace(/<meta property="og:image:alt" content="[^"]*">/, (m) => (img ? `<meta property="og:image:alt" content="${esc('Card do filme ' + tit)}">` : m))
     .replace('</head>', `<script>window.__FILME=${JSON.stringify(f).replace(/</g, '\\u003c')};</script>\n</head>`);
 }
