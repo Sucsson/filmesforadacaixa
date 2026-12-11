@@ -644,7 +644,7 @@ async function shImage(d) {
   const gr = +d[22] || 0, hasG = gr >= 1 && gr <= 10;
   const FA = 110 * S, LH = 30 * S;
   const CH = FA + 14 * S + 16 * S + 6 * S + tl.length * LH + (orig ? 20 * S : 0) + (sl.length ? 10 * S + sl.length * 21.75 * S + 6 * S : 0) + (hasG ? 4 * S + 38 * S + 10 * S : 0) + ml.length * 19.5 * S + 18 * S;
-  const FOOT = 300, Y = Math.max(60, (H - FOOT - CH) / 2 - 40); // 11/12/2026 (André): card e assinatura juntos, centralizados, longe da barra de resposta do Instagram
+  const FOOT = 340, Y = Math.max(60, (H - FOOT - CH) / 2 - 40); // 11/12/2026 (André): card e assinatura juntos, centralizados, longe da barra de resposta do Instagram
   SH_LAST = { X, Y, CW, CH }; // posição do card (usada por scripts/og-imagens.py para a prévia do link)
   // fundo
   const bg = c.createRadialGradient(W / 2, Y + CH / 2, 100, W / 2, Y + CH / 2, 1300); bg.addColorStop(0, '#2a1d18'); bg.addColorStop(1, '#120b09'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
@@ -687,8 +687,11 @@ async function shImage(d) {
   const FY = Y + CH + 120;
   c.textAlign = 'center'; c.fillStyle = INK; c.font = `italic 800 76px ${COND}`; c.fillText('PIPOCA COM FEIJÃO', W / 2, FY);
   c.font = '400 34px Inter,sans-serif'; c.fillStyle = SOFT; c.fillText('Critério na curadoria e caos na combinação', W / 2, FY + 55);
-  c.font = '700 34px Inter,sans-serif'; c.fillStyle = '#f1c27d'; c.fillText('pipocacomfeijao.com.br', W / 2, FY + 108);
-  c.font = '500 30px Inter,sans-serif'; c.fillStyle = SOFT; c.fillText('Instagram @pipocacomfeijao1', W / 2, FY + 152); c.textAlign = 'left';
+  // 11/12/2026 (André): o Instagram em destaque ("Siga @pipocacomfeijao1", em selo dourado); o site vem depois, menor.
+  c.font = '800 42px Inter,sans-serif'; const sg = 'Siga @pipocacomfeijao1', sw = c.measureText(sg).width + 80, sh = 84, sx = (W - sw) / 2, sy = FY + 92;
+  shRound(c, sx, sy, sw, sh, sh / 2); c.fillStyle = '#f1c27d'; c.fill();
+  c.fillStyle = '#2a1216'; c.fillText(sg, W / 2, sy + 56);
+  c.font = '600 30px Inter,sans-serif'; c.fillStyle = SOFT; c.fillText('pipocacomfeijao.com.br', W / 2, sy + sh + 52); c.textAlign = 'left';
   return new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png'));
 }
 function shAviso(btn, msg) {

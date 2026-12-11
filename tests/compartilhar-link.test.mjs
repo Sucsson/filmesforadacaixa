@@ -31,7 +31,7 @@ ok(og && og[1] === await FL.ogChave(t) && fs.existsSync(ROOT + '/public/og/' + o
 const OGS = (await import(ROOT + '/functions/_og.js')).default;
 let faltam = 0; for (const d of CATALOG) if (!OGS.has(d[0]) || !fs.existsSync(ROOT + '/public/og/' + await FL.ogChave(d[0]) + '.jpg')) faltam++;
 ok(faltam === 0, 'todos os filmes do catálogo têm imagem de prévia' + (faltam ? ` (faltam ${faltam}: rode scripts/og-imagens.py)` : ''));
-ok(!/@pipocacomfeijao1/.test(fs.readFileSync(ROOT + '/scripts/og-imagens.py', 'utf8')) && /Instagram @pipocacomfeijao1/.test(fs.readFileSync(ROOT + '/public/app.js', 'utf8')), 'prévia do link só com o site; imagem de stories com site e @ do Instagram');
+ok(!/@pipocacomfeijao1/.test(fs.readFileSync(ROOT + '/scripts/og-imagens.py', 'utf8')) && /Siga @pipocacomfeijao1/.test(fs.readFileSync(ROOT + '/public/app.js', 'utf8')), 'prévia do link só com o site; imagem de stories com "Siga @pipocacomfeijao1" em destaque');
 r = await go('/f/0-0000000000000000');
 ok(r.status === 302 && r.headers.get('location') === '/', 'código inválido vai para a página inicial');
 
