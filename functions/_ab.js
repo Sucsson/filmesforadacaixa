@@ -19,7 +19,7 @@ export const TESTES = [
   {
     id: 'cta2',
     nome: 'Botão principal: "Descobrir meus 3 filmes grátis"',
-    ativo: true, // ligado pelo André em 11/12/2026
+    ativo: false, // 11/12/2026: encerrado no mesmo dia; o André adotou "Descobrir meus 3 filmes grátis" como texto do site (home enxuta)
     inicio: '2026-12-11',
     versoes: {
       A: { nome: 'Descubra gratuitamente', mudancas: [] },

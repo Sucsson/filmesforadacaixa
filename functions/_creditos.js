@@ -16,6 +16,7 @@ export const vendaAtiva = (env) => String(env.CREDITOS_VENDA_DESLIGADA || '') !=
 // 10/12/2026: o André cadastrou a chave Pix da conta do CNPJ (pelo Mercado Livre); o Pix volta a ser o padrão.
 // 10/12/2026 (tarde): no Pix do MEI aparece o nome pessoal do André ("70.524.107 ANDRE SIMANTOB RUBINSZTAJN");
 // a pedido dele, o CARTÃO volta a ser o padrão e o Pix fica desligado. Para religar o Pix: CREDITOS_MEIO=pix no Cloudflare.
+// 11/12/2026 (André): sem Pix enquanto MEI. O site não tem mais a tela do Pix; NÃO configurar CREDITOS_MEIO=pix no Cloudflare.
 export const meioCreditos = (env) => (String(env.CREDITOS_MEIO || '').toLowerCase() === 'pix' ? 'pix' : 'cartao');
 
 export const REWARDS = {

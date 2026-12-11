@@ -1103,11 +1103,7 @@ $('entrar').addEventListener('click', async () => {
 const dGiros = $('dGiros');
 const brl = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
 let gTimer = null;
-$('gCopy').addEventListener('click', async () => {
-  const b = $('gCopy');
-  try { await navigator.clipboard.writeText($('gCode').value); } catch (e) { $('gCode').select(); }
-  b.textContent = 'Código copiado!'; setTimeout(() => (b.textContent = 'Copiar código Pix'), 2500);
-});
+// 11/12/2026 (André): sem Pix enquanto MEI. Créditos só no cartão (Checkout do Mercado Pago).
 dGiros.addEventListener('close', () => clearInterval(gTimer));
 // Gera um Pix (indicações ou pacote do chat) e acompanha até ser pago.
 async function startPix(body, onPaid) {
@@ -1117,21 +1113,7 @@ async function startPix(body, onPaid) {
   if (r.ok && j.url) { // cartão: vai para o Checkout do Mercado Pago e volta em /?creditos=<pedido>
     LS.set('pcf:compra', { oid: j.oid, qty: j.qty, at: Date.now() }); msg.textContent = 'Abrindo o pagamento no Mercado Pago…'; location.href = j.url; return;
   }
-  if (!r.ok || !j.qr) throw new Error(j.msg || 'pix');
-  const what = j.kind === 'chat' ? `${j.qty} créditos do chat` : `${j.qty} ${pl(j.qty, 'indicação', 'indicações')}`;
-  $('gStep1').hidden = true; $('gStep2').hidden = false; $('gTit').textContent = 'Pagamento no Pix';
-  $('gInfo').innerHTML = `<b>${what} · ${brl(j.amount)}</b><br>Pague pelo app do seu banco. O código vale por 30 minutos.`;
-  $('gImg').src = 'data:image/png;base64,' + j.img; $('gImg').hidden = !j.img;
-  $('gCode').value = j.qr; msg.textContent = '⏳ Aguardando o pagamento…';
-  const t0 = Date.now(); clearInterval(gTimer);
-  gTimer = setInterval(async () => {
-    if (Date.now() - t0 > 31 * 60e3) { clearInterval(gTimer); msg.textContent = 'O código expirou. Feche e gere um novo Pix.'; return; }
-    try {
-      const st = await api('/api/giros?id=' + j.id).then((x) => x.json());
-      if (st.credited) { clearInterval(gTimer); onPaid(st, j); }
-      else if (st.status === 'cancelled' || st.status === 'rejected') { clearInterval(gTimer); msg.textContent = 'Este Pix foi cancelado ou expirou. Feche e gere um novo.'; }
-    } catch (e) {}
-  }, 4000);
+  throw new Error(j.msg || 'Não consegui abrir o pagamento agora. Tente de novo em instantes.'); // sem Pix (MEI): só o Checkout no cartão
 }
 
 
@@ -1457,7 +1439,7 @@ async function voltaCompra() {
   const falhou = u.searchParams.has('falhou'); u.searchParams.delete('creditos'); u.searchParams.delete('falhou');
   ['collection_id', 'collection_status', 'payment_id', 'status', 'external_reference', 'payment_type', 'merchant_order_id', 'preference_id', 'site_id', 'processing_mode', 'merchant_account_id'].forEach((k) => u.searchParams.delete(k));
   history.replaceState(null, '', u.pathname + u.search + u.hash);
-  const d = $('dGiros'); $('gStep1').hidden = true; $('gStep2').hidden = true; $('gTit').textContent = 'Pagamento no cartão'; const m = $('gMsg'); openD(d);
+  const d = $('dGiros'); $('gStep1').hidden = true; $('gTit').textContent = 'Pagamento no cartão'; const m = $('gMsg'); openD(d);
   m.textContent = '⏳ Confirmando seu pagamento…';
   const t0 = Date.now();
   const tick = async () => {
@@ -1514,17 +1496,16 @@ async function openWallet() {
   if (j.notices.length && CH.chat != null) { CH.chat = j.balance; chDraw(); }
 }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-wallet]')) { e.preventDefault(); openWallet(); } });
-// Compra de um pacote de créditos no Pix (09/12/2026). Fecha a carteira, mostra o QR e espera a confirmação.
+// Compra de um pacote de créditos (cartão, Checkout do Mercado Pago; sem Pix enquanto MEI).
 async function buyCredits(pacote) {
   try { dWal.close(); } catch (e) {}
-  $('gStep1').hidden = true; $('gStep2').hidden = true; $('gMsg').textContent = ''; openD(dGiros);
+  $('gStep1').hidden = true; $('gMsg').textContent = ''; openD(dGiros);
   try {
     await startPix({ kind: 'chat', pacote }, (st, j) => {
-      $('gStep2').hidden = true;
       $('gMsg').innerHTML = `✅ <b>Pagamento confirmado!</b> ${j.qty} créditos já estão na sua carteira.`;
       if (st && st.chat != null) { CH.chat = st.chat; try { chDraw(); } catch (e) {} }
     });
-  } catch (e) { $('gMsg').textContent = e.message && e.message !== 'pix' ? e.message : 'Não consegui gerar o Pix agora. Tente de novo em instantes.'; }
+  } catch (e) { $('gMsg').textContent = e.message && e.message !== 'pix' ? e.message : 'Não consegui abrir o pagamento agora. Tente de novo em instantes.'; }
 }
 // ---------- Meu Perfil Cinematográfico (Etapa 6D) ----------
 // Área privada: a IA resume o gosto da pessoa a partir das conversas, avaliações, lista e resenhas. Não gasta créditos.
