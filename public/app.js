@@ -2014,7 +2014,7 @@ function ticketHTML(f, why, full, demo, k) {
   return `<div class="tkc pop-in"${k ? ` style="animation-delay:${(k - 1) * 0.12}s"` : ''}><div class="tkm">${filmArt(f.t, f.p, f.y, f.l, false, false)}<p class="tkk">${kk}</p><h4>${esc(base(f.t))}${f.y ? ` <small>(${f.y})</small>` : ''}</h4><p class="m">${esc(m)}</p>${f.di ? `<p class="m tkdi">Direção: ${esc(f.di)}</p>` : ''}${(() => { const gd = []; gd[22] = f.fe; return grauHTML(gd); })()}`
     + (why && why.length ? `<div class="why">${why.map((w) => `<span>✓ ${esc(w)}</span>`).join('')}</div>` : '')
     + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.cu ? `<div class="tkcu"><b>Por que indicamos</b><p>${esc(f.cu)}</p></div>` : ''}${f.b ? bastHTML(f.t, f.b) : ''}${demo || pre ? '' : `<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${tkfbHTML(f.t)}`}</div>`
-    + `<div class="tks" aria-hidden="true"><small>🍿🫘</small><b>${full || amigo ? 'Admit one' : `Indicação ${k || 1} de 3`}</b><small>Nº ${n}</small></div></div>`;
+    + `<div class="tks" aria-hidden="true"><small>🍿🫘</small><b>${full || amigo ? 'Indicação' : `Indicação ${k || 1} de 3`}</b><small>Nº ${n}</small></div></div>`;
 }
 // 11/12/2026: página /f/<código> (filme compartilhado por um assinante): abre o card com o convite para a trilha.
 if (window.__FILME && window.__FILME.t) {

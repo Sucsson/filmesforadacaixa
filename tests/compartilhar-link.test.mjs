@@ -26,12 +26,12 @@ ok(/og:title" content="Sharknado \(2013\) · uma indicação/.test(page) && page
 ok(/<meta name="robots" content="noindex">/.test(page), 'página do filme fora do Google (sem catálogo público)');
 const fm = /window\.__FILME=(\{.*?\});<\/script>/.exec(page); const card = fm && JSON.parse(fm[1]);
 ok(card && card.t === t && card.s === d0[7] && card.cu && !('pa' in card), 'card público só com o que a imagem de compartilhar já mostra');
-const og = /og:image" content="https:\/\/pipocacomfeijao\.com\.br\/og\/([0-9a-f]{16})\.jpg"/.exec(page);
+const og = /og:image" content="https:\/\/pipocacomfeijao\.com\.br\/og\/([0-9a-f]{16})\.jpg\?v=\d+"/.exec(page);
 ok(og && og[1] === await FL.ogChave(t) && fs.existsSync(ROOT + '/public/og/' + og[1] + '.jpg') && /og:image:height" content="630"/.test(page), 'prévia do link com a imagem do card do filme (1200×630)');
 const OGS = (await import(ROOT + '/functions/_og.js')).default;
 let faltam = 0; for (const d of CATALOG) if (!OGS.has(d[0]) || !fs.existsSync(ROOT + '/public/og/' + await FL.ogChave(d[0]) + '.jpg')) faltam++;
 ok(faltam === 0, 'todos os filmes do catálogo têm imagem de prévia' + (faltam ? ` (faltam ${faltam}: rode scripts/og-imagens.py)` : ''));
-ok(!/@pipocacomfeijao1/.test(fs.readFileSync(ROOT + '/scripts/og-imagens.py', 'utf8')) && /SIGA @PIPOCACOMFEIJAO1/.test(fs.readFileSync(ROOT + '/public/app.js', 'utf8')), 'prévia do link só com o site; imagem de stories com "Siga @pipocacomfeijao1" em destaque');
+ok(/SIGA @PIPOCACOMFEIJAO1/.test(fs.readFileSync(ROOT + '/scripts/og-imagens.py', 'utf8')) && !/Toque para ver/.test(fs.readFileSync(ROOT + '/scripts/og-imagens.py', 'utf8')) && /SIGA @PIPOCACOMFEIJAO1/.test(fs.readFileSync(ROOT + '/public/app.js', 'utf8')), 'prévia do link com selo do Instagram e site (sem "Toque para ver"); imagem de stories com "Siga @pipocacomfeijao1" em destaque');
 r = await go('/f/0-0000000000000000');
 ok(r.status === 302 && r.headers.get('location') === '/', 'código inválido vai para a página inicial');
 
@@ -77,4 +77,5 @@ const A = fs.readFileSync(ROOT + '/public/app.js', 'utf8');
 ok(/data-sh="link"/.test(A) && /url: link/.test(A) && /data-sh="img"/.test(A), 'no celular, o assinante escolhe: enviar o link (com url) ou a imagem');
 ok(/navigator\.share\(\{ files: \[file\] \}\)/.test(A) && !/navigator\.share\(\{ files: \[file\], text \}\)/.test(A), 'a opção da imagem manda só a imagem, sem texto nem link');
 ok(/navigator\.share\(\{ title: `\$\{base\(d\[0\]\)\} · Pipoca com Feijão`, url: link \}\)/.test(A), 'opção do link manda só o link (sem repetir o título na mensagem)');
+ok(!/Admit one/i.test(A), 'ingresso sem "Admit one" (em português: Indicação)');
 console.log(f ? `${f} falharam` : 'todos ok'); process.exit(f ? 1 : 0);

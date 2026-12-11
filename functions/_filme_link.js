@@ -35,8 +35,10 @@ export function cardPublico(d) {
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const base = (t) => t.replace(/\s*\(\d{4}\)\s*$/, '');
 // Imagem da prévia do link (gerada por scripts/og-imagens.py): public/og/<chave>.jpg. Filme sem imagem usa a geral do site.
+// Ao refazer as imagens, suba OG_V: o WhatsApp guarda a imagem pelo endereço.
+export const OG_V = 2;
 export async function ogChave(t) { return hex(await crypto.subtle.digest('SHA-256', enc.encode('pcf-og|' + t))).slice(0, 16); }
-export async function ogImagem(d, origin) { return OG.has(d[0]) ? `${origin}/og/${await ogChave(d[0])}.jpg` : null; }
+export async function ogImagem(d, origin) { return OG.has(d[0]) ? `${origin}/og/${await ogChave(d[0])}.jpg?v=${OG_V}` : null; }
 export function paginaFilme(html, d, url, img = null) {
   const f = cardPublico(d), tit = `${base(d[0])}${d[4] ? ` (${d[4]})` : ''} · uma indicação do Pipoca com Feijão`;
   const desc = esc(d[7] || 'Critério na curadoria e caos na combinação.');
