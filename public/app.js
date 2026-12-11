@@ -688,10 +688,11 @@ async function shImage(d) {
   c.textAlign = 'center'; c.fillStyle = INK; c.font = `italic 800 76px ${COND}`; c.fillText('PIPOCA COM FEIJÃO', W / 2, FY);
   c.font = '400 34px Inter,sans-serif'; c.fillStyle = SOFT; c.fillText('Critério na curadoria e caos na combinação', W / 2, FY + 55);
   // 11/12/2026 (André): o Instagram em destaque ("Siga @pipocacomfeijao1", em selo dourado); o site vem depois, menor.
-  c.font = '800 42px Inter,sans-serif'; const sg = 'Siga @pipocacomfeijao1', sw = c.measureText(sg).width + 80, sh = 84, sx = (W - sw) / 2, sy = FY + 92;
-  shRound(c, sx, sy, sw, sh, sh / 2); c.fillStyle = '#f1c27d'; c.fill();
-  c.fillStyle = '#2a1216'; c.fillText(sg, W / 2, sy + 56);
-  c.font = '600 30px Inter,sans-serif'; c.fillStyle = SOFT; c.fillText('pipocacomfeijao.com.br', W / 2, sy + sh + 52); c.textAlign = 'left';
+  // selo discreto no estilo das etiquetas do card (Barlow Condensed, contorno dourado), sem competir com o card
+  c.font = `700 36px ${COND}`; ls('1.5px'); const sg = 'SIGA @PIPOCACOMFEIJAO1', sw = c.measureText(sg).width + 64, sh = 62, sx = (W - sw) / 2, sy = FY + 88;
+  shRound(c, sx, sy, sw, sh, sh / 2); c.fillStyle = 'rgba(241,194,125,.10)'; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(241,194,125,.75)'; c.stroke();
+  c.fillStyle = '#f1c27d'; c.fillText(sg, W / 2, sy + 43); ls('0px');
+  c.font = '500 28px Inter,sans-serif'; c.fillStyle = SOFT; c.fillText('pipocacomfeijao.com.br', W / 2, sy + sh + 48); c.textAlign = 'left';
   return new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png'));
 }
 function shAviso(btn, msg) {
