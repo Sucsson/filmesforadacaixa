@@ -440,7 +440,9 @@ const PK = () => (ME && ME.picks) || {};
 const extraPicks = () => (PK().paid || 0) + (PK().chat_credits || 0); // compradas antes da Etapa 1: valem no chat
 const BENEFITS = ['Acesso ao catálogo e às informações completas dos filmes.', 'Atendimento personalizado pelo chat, com 10 créditos de presente (20 no plano Anual).', 'Bastidores e curiosidades cinematográficas.', 'Possibilidade de salvar filmes na sua lista.', 'Funcionalidades de avaliação.', 'Acesso à comunidade.', 'Publicação de resenhas sobre os filmes do catálogo.', 'HYPAR e reconhecimento pelas suas contribuições.', 'Créditos para o chat ao publicar sua primeira resenha e ao indicar amigos que assinam.'];
 const SOON = []; // recompensas e créditos entraram na Etapa 3B (estão em BENEFITS)
-const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três filmes fora do óbvio. E essa é só a primeira parte da experiência!</b></p><p>Com a assinatura do Pipoca com Feijão, você desbloqueia um universo de descobertas:</p><ul>${BENEFITS.map((b) => `<li>${esc(b)}</li>`).join('')}${SOON.map((b) => `<li class="soon">${esc(b)} <small>(em breve)</small></li>`).join('')}</ul><p><b>Continue explorando. Seu próximo filme fora do óbvio está esperando por você.</b></p><button type="button" class="ok" data-paywall>Assinar agora</button></div>`;
+// 10/12/2026 (André): mensagem depois das 3 indicações grátis = texto da Ordem de Execução; benefícios antes do preço; CTA "Quero descobrir sem limites".
+const PAY_BEN = ['🎲 Descobertas sem limite', '🎬 Catálogo completo', '💬 Chat com o curador', '🎞️ Seu Perfil Cinematográfico'];
+const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três filmes fora do óbvio. Mas o acervo tem muito mais esperando por você.</b></p><p>Com a assinatura, suas descobertas não têm limite: explore o catálogo completo, converse com nosso curador e encontre seu próximo filme sempre que quiser.</p><ul class="fbben">${PAY_BEN.map((b) => `<li>${esc(b)}</li>`).join('')}</ul><button type="button" class="ok" data-paywall>Quero descobrir sem limites</button><p class="fbpr">Planos a partir de R$ 8,33/mês no Anual (R$ 99,90 por ano, à vista).</p></div>`;
 function showQuota() {
   quotaEl.classList.remove('fb');
   rollG.hidden = !FULL();
@@ -1741,12 +1743,15 @@ function trDraw() {
   trBody.innerHTML = `<div class="trfade">${h}</div>`;
   if (TR.ph === 'mail') setTimeout(() => $('trEmail') && $('trEmail').focus(), 60);
 }
+// 10/12/2026 (André): avaliação da indicação da trilha, para medir se as 3 indicações grátis acertam o gosto.
+// Grava como as avaliações do catálogo (MK: entra no perfil de gosto do chat) + evento trilha_aval (1 combina · 2 não combina).
+const tkfbHTML = (t) => { const v = MK[t]; return `<div class="tkfb" data-t="${esc(t)}"><span>Essa indicação combina com você?</span><button type="button" data-tkfb="1" aria-pressed="${v === 'bom'}">👍 Combina</button><button type="button" data-tkfb="2" aria-pressed="${v === 'ruim'}">👎 Não combina</button>${v ? '<p class="tkok">Obrigado! Isso ajuda a curadoria a acertar o seu gosto.</p>' : ''}</div>`; };
 function ticketHTML(f, why, full) {
   const d = [f.t, '', 0, '', f.y], n = String(hsh(f.t) % 900000 + 100000);
   const m = [f.c, f.g, f.m ? durTxt([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, f.m]) : '', f.r != null ? 'IMDb ' + Number(f.r).toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
   return `<div class="tkc pop-in"><div class="tkm">${filmArt(f.t, f.p, f.y, f.l, false, false)}<p class="tkk">${full ? 'Sua indicação' : 'Sua 1ª indicação grátis'}</p><h4>${esc(base(f.t))}${f.y ? ` <small>(${f.y})</small>` : ''}</h4><p class="m">${esc(m)}</p>`
     + (why && why.length ? `<div class="why">${why.map((w) => `<span>✓ ${esc(w)}</span>`).join('')}</div>` : '')
-    + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.b ? bastHTML(f.t, f.b) : ''}<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div></div>`
+    + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.b ? bastHTML(f.t, f.b) : ''}<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${tkfbHTML(f.t)}</div>`
     + `<div class="tks" aria-hidden="true"><small>🍿🫘</small><b>${full ? 'Admit one' : 'Indicação 1 de 3'}</b><small>Nº ${n}</small></div></div>`;
 }
 function trNextHTML() {
@@ -1791,6 +1796,7 @@ trBody.addEventListener('click', (e) => {
   if (b.hasAttribute('data-retry')) { trSubmit(); return; }
   if (b.hasAttribute('data-close-tr')) { dTrilha.close(); return; }
   if (b.hasAttribute('data-tr-chat')) { dTrilha.close(); CONV = newConv(); openChat(); return; }
+  if (b.dataset.tkfb && TR.film) { const t = TR.film.t, v = b.dataset.tkfb === '1' ? 'bom' : 'ruim'; if (MK[t] !== v) { rate(t, v); track('trilha_aval', v === 'bom' ? 1 : 2, t); } const box = b.closest('.tkfb'); if (box) box.outerHTML = tkfbHTML(t); return; }
   const row = b.closest('.row[data-t]');
   if (row && b.classList.contains('sv') && TR.film) { const f = TR.film; toggleSave(f.t, [f.t, '', 0, '', f.y, f.c, '', f.s, f.g, f.r, f.o, f.m, '']); b.setAttribute('aria-pressed', SV.has(f.t)); b.textContent = SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'; showSaved(); render(); return; }
   if (row && b.classList.contains('bs')) { const box = trBody.querySelector('.bst'); const open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', open); }

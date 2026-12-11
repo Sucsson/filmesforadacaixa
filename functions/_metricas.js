@@ -22,13 +22,14 @@ export const KINDS = {
   sorteado: 0,        // assinante: filme que saiu no sorteio (ref = título)
   avaliar: 2,         // 1 = 👍 · 2 = 👎 (ref = título)
   salvar: 0,          // salvou na lista (ref = título)
+  trilha_aval: 2,     // 10/12/2026: avaliou a indicação da trilha: 1 = combina · 2 = não combina (ref = título)
 };
 // Gravados só pelo servidor (o navegador não consegue mandar).
 export const SERVER_KINDS = {
   checkout: 1,        // o Mercado Pago foi aberto (/api/subscribe deu certo): 0 = visitante · 1 = logado
 };
 // Eventos que precisam de um objeto (ref).
-export const REF_KINDS = ['bastidores', 'onde', 'busca', 'filtro', 'sorteado', 'avaliar', 'salvar'];
+export const REF_KINDS = ['bastidores', 'onde', 'busca', 'filtro', 'sorteado', 'avaliar', 'salvar', 'trilha_aval'];
 export const DEVICES = ['celular', 'tablet', 'computador'];
 // Tipo de aparelho pelo navegador (sem guardar o navegador em si).
 export const deviceOf = (ua = '') => /iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua) ? 'tablet'
@@ -46,7 +47,7 @@ export function cleanEvent(b) {
   const k = String(b.k || '');
   if (!(k in KINDS) || !validSid(b.sid)) return null;
   const s = Number.isInteger(b.s) ? b.s : 0;
-  if (s < 0 || s > KINDS[k] || (k === 'trilha_q' && s < 1) || ((k === 'paywall' || k === 'avaliar') && s < 1)) return null;
+  if (s < 0 || s > KINDS[k] || (k === 'trilha_q' && s < 1) || ((k === 'paywall' || k === 'avaliar' || k === 'trilha_aval') && s < 1)) return null;
   const src = SOURCES.includes(b.src) ? b.src : 'direto';
   const row = { sid: b.sid, kind: k, step: s, day: spDay(), src };
   if (REF_KINDS.includes(k)) { const r = cleanRef(k, b.r); if (!r) return null; row.ref = r; }

@@ -699,14 +699,11 @@ body.visitor header>.rolls,body.visitor header>.quota,body.visitor header>.gx2,b
 .hrb:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .hr7{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#9c0f27;color:#ffd76a;font:italic 800 24px/1 var(--serif)}
 .hrn{margin:12px 0 0;font-size:13px;color:#ffe9b8;opacity:.9}
-/* 10/12/2026 (André, D2): hierarquia do topo do visitante = frase principal → subtítulo → complemento → texto de apoio → CTA.
-   O subtítulo do cabeçalho (.sub) some para o visitante porque passa a vir dentro do herói, logo abaixo da frase principal. */
+/* 10/12/2026 (André, revisão da D2): topo do visitante = título "Descubra o cinema que foge do óbvio." → texto → "Descubra gratuitamente"
+   → "7 perguntas · Cerca de 1 minuto · Grátis" → assinatura discreta "Critério na curadoria e caos na combinação.".
+   A frase do Instagram não vai no site. O subtítulo do cabeçalho (.sub) some para o visitante (vira a assinatura discreta do herói). */
 body.visitor .hd .sub{display:none!important}
-.hero .hrt.hlema{font-size:clamp(27px,5.6vw,44px);line-height:1.02;text-transform:none;letter-spacing:.2px;color:#fff4dc;margin:0 0 12px}
-.hero .hlema em{font-style:inherit;color:#ffd76a}
-.hero .hsub{margin:0 0 6px;font:600 clamp(19px,2.4vw,24px)/1.25 var(--serif);color:#f6e7cf;font-optical-sizing:auto}
-.hero .hcomp{margin:0 0 12px;font:800 clamp(17px,2vw,20px)/1.25 var(--cond);letter-spacing:.8px;text-transform:uppercase;color:#ffd76a}
-.hero .hrs{font-size:clamp(15.5px,1.9vw,18px);max-width:44ch}
+.hero .hsig{margin:18px 0 0;font:italic 500 15px/1.35 var(--serif);color:#f6e7cf;opacity:.82}
 .acctbar .cria{background:#ffd76a;border-color:#ffd76a;color:#3b1a05}
 .acctbar.on .cria{display:none}
 @media(max-width:899px){
@@ -738,8 +735,8 @@ body.visitor .hd .sub{display:none!important}
  body.visitor header:has(>.acctbar:not(.on)) .logo{grid-column:1;grid-row:3;justify-self:start;font-size:clamp(56px,4.6vw,84px);margin:0 0 12px}
  body.visitor header:has(>.acctbar:not(.on)) .sub{grid-column:1;grid-row:4;font-size:clamp(20px,1.45vw,26px);line-height:1.3;margin:0}
  body.visitor header:has(>.acctbar:not(.on))>.hero{grid-column:1;grid-row:5;align-self:start;margin:clamp(28px,4vh,48px) 0 0;max-width:640px}
- body.visitor header:has(>.acctbar:not(.on))>.hero .hrt{font-size:clamp(40px,2.9vw,54px)}
- body.visitor header:has(>.acctbar:not(.on))>.hero .hrs{font-size:clamp(17px,1.2vw,20px)}
+ body.visitor header:has(>.acctbar:not(.on))>.hero .hrt{font-size:clamp(46px,3.6vw,68px)}
+ body.visitor header:has(>.acctbar:not(.on))>.hero .hrs{font-size:clamp(19px,1.35vw,23px)}
  body.visitor header:has(>.acctbar:not(.on)) .capa{grid-column:2;grid-row:3/6;align-self:center;justify-self:center;width:clamp(380px,32vw,600px);margin:0}
  body.visitor header:has(>.acctbar:not(.on))>.follow{grid-row:7;align-self:end;justify-self:start;margin:0}
 }
@@ -762,6 +759,8 @@ body.visitor .hd .sub{display:none!important}
 .fbp b{color:#9c0f27}.fbp p{margin:0 0 10px}
 .fbp ul{margin:0 0 12px;padding:0;list-style:none;font-size:13.5px;line-height:1.45}.fbp li{position:relative;padding-left:20px}.fbp li::before{content:"✓";position:absolute;left:2px;color:#9c0f27;font-weight:800}
 .fbp li.soon{opacity:.75}.fbp li.soon::before{content:"⏳"}
+.fbp ul.fbben{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px;font-weight:600}.fbp ul.fbben li{padding:8px 10px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px #f0d9a8}.fbp ul.fbben li::before{content:none}
+.fbp .fbpr{margin:8px 0 0;font-size:12.5px;color:#6b4a2e;text-align:center}
 .fbp .ok{width:100%;min-height:50px;border:0;border-radius:999px;background:#9c0f27;color:#fff;font:800 17px var(--cond);letter-spacing:1px;text-transform:uppercase;cursor:pointer}
 
 /* Prévia bloqueada (sorteio ilimitado da conta grátis) */
@@ -787,6 +786,12 @@ body.visitor .hd .sub{display:none!important}
 .tkc .sy{margin:0 0 10px;font-size:15px;line-height:1.45}
 .tkc .why{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.tkc .why span{font:600 12px Inter,sans-serif;padding:4px 10px;border-radius:999px;background:#ffeec2;color:#7a4a00}
 .tkc .row{display:flex;flex-wrap:wrap;gap:8px}
+/* 10/12/2026: avaliação da indicação da trilha ("Essa indicação combina com você?") */
+.tkfb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;padding-top:10px;border-top:1px dashed rgba(156,15,39,.3)}
+.tkfb>span{flex:1 1 100%;font:600 14px Inter,sans-serif;color:#5a2a30}
+.tkfb button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #c9a7aa;background:#fff;color:#2a1216;font:600 14px Inter,sans-serif;cursor:pointer;touch-action:manipulation}
+.tkfb button[aria-pressed=true]{background:#9c0f27;border-color:#9c0f27;color:#fff}
+.tkfb .tkok{flex:1 1 100%;margin:0;font-size:13px;color:#6b4a2e}
 .tkc .row a,.tkc .row button{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:999px;font:600 14px Inter,sans-serif;text-decoration:none;cursor:pointer;background:#fff;color:#9c0f27;border:1.5px solid #9c0f27}
 .tkc .row .sv[aria-pressed=true]{background:#e6efff;color:#2f62d0;border-color:#2f62d0}
 .tkc .row .bs{background:#fff3d6;color:#7a4a00;border-color:#e0a526}
@@ -1431,7 +1436,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
   <a class="comub" id="comuBtn" href="#comunidade" hidden><span class="ci" aria-hidden="true">💬</span><span class="ct"><b>Comunidade</b><small>Resenhas, HYPAR e ranking</small></span><span class="ca" aria-hidden="true">›</span><span class="cvolta" aria-hidden="true"><span class="cva">‹</span><b>VOLTAR AO CATÁLOGO</b></span></a>
   <p class="okmsg" id="okMsg" hidden>⏳ Confirmando sua assinatura…</p>
   <div class="rolls"><button type="button" class="roll" id="roll"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>Sortear um filme</button><button type="button" class="roll rollg" id="rollG" hidden><img class="rgi" src="/cena/fab-jao.webp?v=2" alt="" width="34" height="34">Sortear pelo meu gosto<small>1 crédito</small></button><button type="button" class="sgr" data-sugerir><span aria-hidden="true">🫘</span>Sugira um filme com muito feijão</button><p class="rgmsg" id="rollGMsg" role="status" hidden></p></div>
-  <div class="hero" id="hero"><h2 class="hrt hlema">Pra quem <em>já enjoou</em> do feijão com arroz e quer ir além da pipoca com sal&nbsp;👇</h2><p class="hsub">Critério na curadoria e caos na combinação.</p><p class="hcomp">Descubra o cinema que foge do óbvio.</p><p class="hrs">Uma curadoria para quem quer sair das mesmas recomendações, descobrir novos cinemas e encontrar histórias que dificilmente apareceriam nas suas escolhas de sempre.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Descubra gratuitamente</button><p class="hrn">Grátis · 7 perguntas · cerca de 1 minuto · seu filme revelado em um ingresso</p></div>
+  <div class="hero" id="hero"><h2 class="hrt">Descubra o cinema que foge do óbvio.</h2><p class="hrs">Uma curadoria para descobrir filmes que dificilmente chegariam até você.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">7</span>Descubra gratuitamente</button><p class="hrn">7 perguntas · Cerca de 1 minuto · Grátis</p><p class="hsig">Critério na curadoria e caos na combinação.</p></div>
   <div class="quota" id="quota" hidden></div>
   <div class="pick" id="pick" hidden></div>
   <div class="gx2"><p class="benhint">Confira os benefícios de assinar</p><button type="button" class="ap" id="apoiar">⭐ ASSINAR ACERVO COMPLETO · mensal ou anual</button>
@@ -1481,7 +1486,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <footer class="site"><a href="/termos.html">Termos de Uso e Privacidade</a> · <a href="mailto:contato@pipocacomfeijao.com.br">contato@pipocacomfeijao.com.br</a></footer>
 <button type="button" id="totop" class="totop" aria-label="Voltar ao topo" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
-<dialog class="md apoio" id="dApoio"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><p class="curnote curtop">🎬 <b>Somos uma curadoria:</b> indicamos os filmes e ajudamos você a encontrá-los nas plataformas oficiais, como streaming, aluguel ou compra digital. Os filmes não são exibidos no site.</p><div class="payh" id="payHead" hidden><p class="payk">🎟️ 🎟️ 🎟️</p><h3>Você já descobriu três filmes fora do óbvio. E essa é só a primeira parte da experiência!</h3><p>Com a assinatura do Pipoca com Feijão, você desbloqueia um universo de descobertas:</p></div><div class="apben"><p class="apbt">O que você desbloqueia</p>
+<dialog class="md apoio" id="dApoio"><button type="button" class="mdx" data-close aria-label="Fechar">×</button><p class="curnote curtop">🎬 <b>Somos uma curadoria:</b> indicamos os filmes e ajudamos você a encontrá-los nas plataformas oficiais, como streaming, aluguel ou compra digital. Os filmes não são exibidos no site.</p><div class="payh" id="payHead" hidden><p class="payk">🎟️ 🎟️ 🎟️</p><h3>Você já descobriu três filmes fora do óbvio. Mas o acervo tem muito mais esperando por você.</h3><p>Com a assinatura, suas descobertas não têm limite: explore o catálogo completo, converse com nosso curador e encontre seu próximo filme sempre que quiser.</p></div><div class="apben"><p class="apbt">O que você desbloqueia</p>
 <ul class="ben bgrid">
 <li class="top"><i aria-hidden="true">🎲</i><span><b>Indicações ilimitadas</b>Sorteie quantos filmes quiser.</span></li>
 <li class="top"><i aria-hidden="true">💬</i><span><b>Pergunte ao PCF</b>Um curador no chat, com 10 créditos de presente (20 no Anual).</span></li>
@@ -1493,7 +1498,7 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <li><i aria-hidden="true">⭐</i><span><b>Favoritos do Público</b>Os mais bem avaliados.</span></li>
 <li><i aria-hidden="true">👥</i><span><b>Comunidade PCF</b>Resenhas e HYPAR.</span></li>
 <li><i aria-hidden="true">🪙</i><span><b>Créditos por participar</b>Resenhas e amigos rendem créditos.</span></li>
-</ul></div><div class="aph" id="apoioT"><div class="aphh"><span class="apk">⭐ Assinatura</span><h3>Acervo Completo</h3><p class="aphs">O cinema fora do óbvio, sem limites: indicações, curador no chat e onde assistir cada filme.</p></div><div class="aphcut" aria-hidden="true"></div><div class="planos" role="radiogroup" aria-label="Escolha o plano"><label class="pl pl-anual"><input type="radio" name="plano" value="anual" checked><i class="plr" aria-hidden="true"></i><span class="pli"><span class="plk">Anual <em class="plt">Economize 35%</em><em class="plt plg">🎁 20 créditos</em></span><span class="pls">à vista, 1 vez por ano</span></span><span class="plp"><span class="plv plv833"><small>R$</small><b>8,33</b>/mês</span><span class="ple ple833">total R$&nbsp;99,90/ano</span></span></label><label class="pl pl-fund" hidden><input type="radio" name="plano" value="fundador"><i class="plr" aria-hidden="true"></i><span class="pli"><span class="plk">Mensal de fundador <em class="plt">Seu preço de sempre</em></span><span class="pls">cobrado todo mês</span></span><span class="plp"><span class="plv"><b>R$ 9,99</b>/mês</span></span></label><label class="pl pl-mensal"><input type="radio" name="plano" value="mensal"><i class="plr" aria-hidden="true"></i><span class="pli"><span class="plk">Mensal</span><span class="pls">cobrado todo mês</span></span><span class="plp"><span class="plv"><b>R$ 12,90</b>/mês</span></span></label></div><p class="apmig" id="migNota" hidden></p><p class="apbon" id="anualBon">🎁 <b>No Anual: 20 créditos no chat</b> (10 de boas-vindas + 10 pela escolha do Anual). No Mensal: 10 de boas-vindas.</p><p class="aps" id="plNota">No cartão · R$ 99,90 cobrados de uma vez agora e renovados a cada 12 meses · não é parcelado · cancele quando quiser</p></div><p class="payend" id="payEnd" hidden><b>Continue explorando. Seu próximo filme fora do óbvio está esperando por você.</b></p>
+</ul></div><div class="aph" id="apoioT"><div class="aphh"><span class="apk">⭐ Assinatura</span><h3>Acervo Completo</h3><p class="aphs">Você nunca mais precisa depender de sorte para encontrar um bom filme: indicações sem limite, curador no chat e onde assistir cada filme.</p></div><div class="aphcut" aria-hidden="true"></div><div class="planos" role="radiogroup" aria-label="Escolha o plano"><label class="pl pl-anual"><input type="radio" name="plano" value="anual" checked><i class="plr" aria-hidden="true"></i><span class="pli"><span class="plk">Anual <em class="plt">Economize 35%</em><em class="plt plg">🎁 20 créditos</em></span><span class="pls">à vista, 1 vez por ano</span></span><span class="plp"><span class="plv plv833"><small>R$</small><b>8,33</b>/mês</span><span class="ple ple833">total R$&nbsp;99,90/ano</span></span></label><label class="pl pl-fund" hidden><input type="radio" name="plano" value="fundador"><i class="plr" aria-hidden="true"></i><span class="pli"><span class="plk">Mensal de fundador <em class="plt">Seu preço de sempre</em></span><span class="pls">cobrado todo mês</span></span><span class="plp"><span class="plv"><b>R$ 9,99</b>/mês</span></span></label><label class="pl pl-mensal"><input type="radio" name="plano" value="mensal"><i class="plr" aria-hidden="true"></i><span class="pli"><span class="plk">Mensal</span><span class="pls">cobrado todo mês</span></span><span class="plp"><span class="plv"><b>R$ 12,90</b>/mês</span></span></label></div><p class="apmig" id="migNota" hidden></p><p class="apbon" id="anualBon">🎁 <b>No Anual: 20 créditos no chat</b> (10 de boas-vindas + 10 pela escolha do Anual). No Mensal: 10 de boas-vindas.</p><p class="aps" id="plNota">No cartão · R$ 99,90 cobrados de uma vez agora e renovados a cada 12 meses · não é parcelado · cancele quando quiser</p></div><p class="payend" id="payEnd" hidden><b>Continue explorando. Seu próximo filme fora do óbvio está esperando por você.</b></p>
 <div class="apgo"><div class="subwho" id="subWho" hidden><input id="subEmail" type="email" autocomplete="email" inputmode="email" placeholder="Seu e-mail" aria-label="Seu e-mail"><p class="subhint">É com este e-mail que você vai entrar no acervo. Sem senha.</p><label class="optin"><input type="checkbox" id="subNews"><span>Quero receber novidades e indicações por e-mail</span></label></div>
 <div class="subwho" id="subMp" hidden><input id="subMpEmail" type="email" autocomplete="off" inputmode="email" placeholder="E-mail da sua conta do Mercado Pago" aria-label="E-mail da sua conta do Mercado Pago"><p class="subhint">⚠️ O Mercado Pago só aceita o pagamento com o <b>mesmo e-mail da sua conta lá</b>. Se for diferente do seu e-mail de acesso, troque aqui. Seu acesso ao acervo continua no seu e-mail de sempre.</p></div>
 <button type="button" class="card" id="subBtn"><span class="shine" aria-hidden="true"></span><span class="tk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg></span><span class="ct"><b>ASSINAR ACERVO COMPLETO</b><small id="subSmall">Anual · R$ 99,90 por ano no cartão</small></span><span class="ar">›</span></button>
@@ -1578,5 +1583,5 @@ body.pre #entrar,body.pre #hero{visibility:hidden}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261210w"></script>
+<script type="module" src="/app.js?v=20261210x"></script>
 </body></html>
