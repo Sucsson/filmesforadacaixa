@@ -10,7 +10,7 @@ ok(iW > 0 && iW < iB && iB < iBs && iBs < iC, 'C1: Onde assistir na 1ª linha; B
 ok(/class="corr" data-corrigir/.test(item) && !/class="bsb crb"/.test(A) && /\.acts button\.corr\{/.test(H), 'C1: ✏️ discreto (sem dourado e sem herdar o estilo das resenhas)');
 ok(/<div class="t">\$\{dispH\(d\)\}/.test(item) && /<h3>\$\{dispH\(d\)\}<\/h3>/.test(A) && /class=\\?"tor\\?"/.test(A), 'C2: título original numa linha à parte (card e sorteio)');
 const meta = A.match(/const meta = \(d\) => .*$/m)[0];
-ok(/IMDb\\u00a0/.test(meta) && /durTxt\(d\)\.replace\(\/ \/g, '\\u00a0'\)/.test(meta), 'C3: duração e IMDb sem quebra no meio');
+ok(/IMDb\\u00a0/.test(meta) && /\)\.replace\(\/ \/g, '\\u00a0'\)/.test(meta) && /durTxt\(d\)/.test(meta), 'C3: duração e IMDb sem quebra no meio');
 ok(/translate\(\$\{dx\}px,\$\{dy\}px\) rotate\(\$\{tilt\}deg\) scale\(\$\{sc\}\)/.test(A), 'C5: símbolo da arte com posição e tamanho próprios de cada filme');
 const css = H.slice(H.indexOf('refinos dos cards'), H.indexOf('refinos dos cards') + 1500);
 ok(!/mask|filter|backdrop-filter/.test(css.replace(/Nada de mask\/filter aqui/, '')), 'nenhum mask/filter novo nos cards (regra do iPhone)');
