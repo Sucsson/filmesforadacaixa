@@ -1,7 +1,7 @@
 import CATALOG from '../_catalog.js';
 import CUR from '../_curadoria.js';
 import { json, getUser, db, rpc, canSeeCatalog, pickStatus, usePick, filmCard } from '../_lib.js';
-import { validAnswers, answersText, choose, choose3, score } from '../_trilha.js';
+import { validAnswers, answersText, choose, choose3, score, chooseNext, eixos } from '../_trilha.js';
 import { grauPublico } from '../_grau.js';
 import TEC from '../_tecnica.js';
 import { PESADO } from '../_pesado.js';
@@ -28,18 +28,27 @@ export function porQue(t) {
   const f = FICHAS[t] || {}; const cl = (f.cl || '').trim(), pq = (f.pq || '').trim();
   return [cl && cap(cl) + '.', pq && `Indicado para ${pq.replace(/^(quem|fãs)/i, (m) => m.toLowerCase())}.`].filter(Boolean).join(' ') || c[3] || '';
 }
-const card = (d) => { const c = cur(d[0]); return { ...filmCard(d, c), fe: grauPublico(d[0]), di: direcao(d[0]), cu: porQue(d[0]) }; };
-const ticket = (d, why, picks, extra = {}) => json({ film: card(d), why, picks, ...extra });
+// Plano V5 (11/12/2026): ex = emoção e pm = premissa que o ingresso mostra no bloco de convergência (com o Grau de Feijão).
+const card = (d, ans) => { const c = cur(d[0]); return { ...filmCard(d, c), fe: grauPublico(d[0]), di: direcao(d[0]), cu: porQue(d[0]), ...eixos(d[0], ans) }; };
+const ticket = (d, why, picks, extra = {}, ans) => json({ film: card(d, ans), why, picks, ...extra });
 // Vários ingressos (as 3 indicações da trilha). film/why continuam com o 1º, para telas antigas abertas.
-const tickets = (list, picks, extra = {}) => json({ film: card(list[0].d), why: list[0].why, films: list.map((x) => ({ ...card(x.d), why: x.why })), picks, ...extra });
+const tickets = (list, picks, extra = {}, ans) => json({ film: card(list[0].d, ans), why: list[0].why, films: list.map((x) => ({ ...card(x.d, x.A || ans), why: x.why, ...(x.aj ? { aj: x.aj } : {}) })), picks, ...extra });
 const OPTS = { pesado: PESADO, direcao };
 // Títulos da trilha já gravados (o 1º é 'trilha'; os outros, conv_id 'trilha:2' e 'trilha:3').
-async function trilhaTitles(env, email) {
-  const rows = await db(env, `free_picks?email=eq.${encodeURIComponent(email)}&select=title,source,conv_id`).catch(() => null) || [];
-  const t = rows.filter((r) => r.source === 'trilha').map((r) => r.title);
-  return t.concat(rows.filter((r) => String(r.conv_id || '').startsWith('trilha:')).sort((a, b) => String(a.conv_id).localeCompare(String(b.conv_id))).map((r) => r.title));
+// Plano V5 (11/12/2026): o 2º e o 3º ficam reservados (conv_id 'trilha:2:p' e 'trilha:3:p') até a pessoa resgatar cada um.
+// Reservar no cadastro mantém a contagem igual (sem SQL novo); o título reservado é só um lugar guardado e é trocado no resgate.
+async function trilhaRows(env, email) {
+  return await db(env, `free_picks?email=eq.${encodeURIComponent(email)}&select=title,source,conv_id`).catch(() => null) || [];
 }
+export function estadoTrilha(rows) {
+  const t = rows.filter((r) => r.source === 'trilha').map((r) => r.title);
+  const tr = rows.filter((r) => /^trilha:\d$/.test(String(r.conv_id || ''))).sort((a, b) => String(a.conv_id).localeCompare(String(b.conv_id)));
+  const pend = rows.filter((r) => /^trilha:\d:p$/.test(String(r.conv_id || ''))).map((r) => Number(String(r.conv_id)[7])).sort();
+  return { titles: t.concat(tr.map((r) => r.title)), pend };
+}
+async function trilhaTitles(env, email) { return estadoTrilha(await trilhaRows(env, email)).titles; }
 const withWhy = (titles, ans) => titles.map(byTitle).filter(Boolean).map((d) => ({ d, why: ans ? score(d, ans).why : [] }));
+const E = (e) => encodeURIComponent(e);
 
 export const onRequestGet = async ({ request, env }) => {
   const user = await getUser(request, env);
@@ -48,8 +57,9 @@ export const onRequestGet = async ({ request, env }) => {
   const d = picks.trilha_title && byTitle(picks.trilha_title);
   if (!d) return json({ film: null, picks });
   const ans = await savedAnswers(env, user.email);
-  const list = withWhy(await trilhaTitles(env, user.email), ans);
-  return list.length ? tickets(list, picks) : ticket(d, ans ? score(d, ans).why : [], picks);
+  const st = estadoTrilha(await trilhaRows(env, user.email));
+  const list = withWhy(st.titles, ans);
+  return list.length ? tickets(list, picks, { pend: st.pend.length }, ans) : ticket(d, ans ? score(d, ans).why : [], picks, {}, ans);
 };
 
 // ---------- 11/12/2026 (André): a 1ª indicação aparece SEM e-mail; o e-mail libera as outras duas ----------
@@ -90,7 +100,7 @@ async function previa(request, env, body, ans) {
       await db(env, 'events', { method: 'POST', body: [{ kind: 'trilha_previa', level: 'info', detail: `ip:${hi}|v:${hv}|t:${d[0]}` }] });
     }
   } catch (e) { console.log('trilha_previa', String(e).slice(0, 200)); return json({ error: 'indisponivel' }, 503); } // sem registro, sem prévia: a tela pede o e-mail
-  return json({ film: card(d), why: score(d, ans).why, pv: await assinaPrevia(env, d[0]), previa: true });
+  return json({ film: card(d, ans), why: score(d, ans).why, pv: await assinaPrevia(env, d[0]), previa: true });
 }
 
 export const onRequestPost = async ({ request, env }) => {
@@ -99,6 +109,7 @@ export const onRequestPost = async ({ request, env }) => {
   try { body = await request.json(); } catch (e) {}
   const ans = validAnswers(body.answers);
   if (!user) return body.previa && ans ? previa(request, env, body, ans) : json({ error: 'login' }, 401);
+  if (body.resgate) return resgatar(env, user, body);
   if (!ans) return json({ error: 'respostas' }, 400);
   const OPT = { ...OPTS, first: await lePrevia(env, body.previa) };
 
@@ -108,13 +119,14 @@ export const onRequestPost = async ({ request, env }) => {
   }).catch((e) => console.log('trail_answers', String(e).slice(0, 200)));
 
   // Assinante e dono: a trilha só indica, não mexe em contagem nenhuma.
-  if (await canSeeCatalog(user, env)) return tickets(choose3(ans, Math.random, OPT), await pickStatus(env, user.email), { full: true });
+  if (await canSeeCatalog(user, env)) return tickets(choose3(ans, Math.random, OPT), await pickStatus(env, user.email), { full: true }, ans);
 
   let picks = await pickStatus(env, user.email);
   if (!picks.ready) return json({ error: 'indisponivel' }, 503);
   if (picks.trilha_done) { // já revelou: devolve os mesmos ingressos, sem gastar nada
-    const list = withWhy(await trilhaTitles(env, user.email), ans);
-    if (list.length) return tickets(list, picks, { again: true });
+    const st = estadoTrilha(await trilhaRows(env, user.email));
+    const list = withWhy(st.titles, ans);
+    if (list.length) return tickets(list, picks, { again: true, pend: st.pend.length }, ans);
   }
   if (!picks.trilha_left) return json({ error: 'sem indicações', picks }, 402);
 
@@ -124,10 +136,19 @@ export const onRequestPost = async ({ request, env }) => {
   try { r3 = await rpc(env, 'use_trilha_picks', { p_email: user.email, p_titles: tres.map((x) => x.d[0]) }); }
   catch (e) { console.log('use_trilha_picks', String(e).slice(0, 200)); }
   if (r3 && r3.ok) {
-    const list = r3.again ? withWhy(r3.titles || [], ans) : tres.slice(0, (r3.titles || []).length || 1);
+    if (r3.again) { const st = estadoTrilha(await trilhaRows(env, user.email)); return tickets(withWhy(st.titles, ans), await pickStatus(env, user.email), { again: true, pend: st.pend.length }, ans); }
+    const n = (r3.titles || []).length || 1;
+    // Plano V5: o 2º e o 3º ficam guardados para o resgate progressivo (se a marcação falhar, seguem como antes: os 3 juntos).
+    let pend = 0;
+    if (n > 1) {
+      try {
+        for (let i = 2; i <= n; i++) await db(env, `free_picks?email=eq.${E(user.email)}&conv_id=eq.trilha:${i}`, { method: 'PATCH', body: { conv_id: `trilha:${i}:p` }, prefer: 'return=minimal' });
+        pend = n - 1;
+      } catch (e) { console.log('trilha_pend', String(e).slice(0, 200)); pend = estadoTrilha(await trilhaRows(env, user.email)).pend.length; }
+    }
     picks = await pickStatus(env, user.email);
-    if (!r3.again) await db(env, 'events', { method: 'POST', body: [{ kind: 'trilha_indicacao', level: 'info', detail: user.email }] }).catch(() => {});
-    return tickets(list, picks, r3.again ? { again: true } : {});
+    await db(env, 'events', { method: 'POST', body: [{ kind: 'trilha_indicacao', level: 'info', detail: user.email }] }).catch(() => {});
+    return tickets(tres.slice(0, pend ? n - pend : n), picks, { pend }, ans);
   }
   if (r3 && r3.ok === false) return json({ error: 'sem indicações', picks: await pickStatus(env, user.email) }, 402);
 
@@ -141,5 +162,33 @@ export const onRequestPost = async ({ request, env }) => {
   picks = await pickStatus(env, user.email);
   // Registro para as métricas do funil (sem e-mail para o dono, para não lotar a caixa de entrada).
   if (!r.again) await db(env, 'events', { method: 'POST', body: [{ kind: 'trilha_indicacao', level: 'info', detail: user.email }] }).catch(() => {});
-  return ticket(d, d === c.d ? c.why : score(d, ans).why, picks, r.again ? { again: true } : {});
+  return ticket(d, d === c.d ? c.why : score(d, ans).why, picks, r.again ? { again: true } : {}, ans);
 };
+
+// ---------- Plano V5 (11/12/2026): resgate do 2º e do 3º ingresso ----------
+// POST { resgate: 2|3, ajuste: { k: 'manter'|'feijao'|'emocao'|'livre', d, s, txt } }. O 3º sempre fecha a maratona com contraste.
+// Só troca o lugar reservado (conv_id 'trilha:N:p'); se outra aba já resgatou, devolve o que está gravado. Nunca gasta nada a mais.
+const AJ_K = ['manter', 'feijao', 'emocao', 'livre'];
+async function resgatar(env, user, body) {
+  const n = Number(body.resgate);
+  if (n !== 2 && n !== 3) return json({ error: 'resgate' }, 400);
+  const ans = await savedAnswers(env, user.email);
+  if (!ans) return json({ error: 'respostas' }, 400);
+  const rows = await trilhaRows(env, user.email), st = estadoTrilha(rows);
+  const devolve = async (extra = {}) => { const s2 = estadoTrilha(await trilhaRows(env, user.email)); return tickets(withWhy(s2.titles, ans), await pickStatus(env, user.email), { pend: s2.pend.length, ...extra }, ans); };
+  if (!st.titles.length) return json({ error: 'sem trilha' }, 409);
+  if (!st.pend.includes(n)) return devolve({ again: true }); // já resgatado
+  if (st.pend[0] !== n) return json({ error: 'ordem' }, 409); // resgata um de cada vez, na ordem
+  const a0 = body.ajuste && typeof body.ajuste === 'object' ? body.ajuste : {};
+  const aj = n === 3 ? { k: 'contraste' } : { k: AJ_K.includes(a0.k) ? a0.k : 'manter', d: a0.d === '-' ? '-' : '+', s: String(a0.s || '').slice(0, 1), txt: String(a0.txt || '').slice(0, 300) };
+  const nx = chooseNext(ans, st.titles, aj, Math.random, OPTS);
+  if (!nx) return json({ error: 'indisponivel' }, 503);
+  let up;
+  try { up = await db(env, `free_picks?email=eq.${E(user.email)}&conv_id=eq.trilha:${n}:p`, { method: 'PATCH', body: { title: nx.d[0], conv_id: `trilha:${n}` }, prefer: 'return=representation' }); }
+  catch (e) { console.log('trilha_resgate', String(e).slice(0, 200)); return json({ error: 'indisponivel' }, 503); }
+  if (!up || !up.length) return devolve({ again: true });
+  await db(env, 'events', { method: 'POST', body: [{ kind: 'trilha_resgate', level: 'info', detail: `n:${n}|a:${aj.k}${aj.k === 'feijao' ? aj.d : aj.k === 'emocao' ? aj.s : ''}` }] }).catch(() => {});
+  const s2 = estadoTrilha(await trilhaRows(env, user.email));
+  const list = withWhy(s2.titles, ans).map((x) => (x.d[0] === nx.d[0] ? { ...x, A: nx.A, why: score(x.d, nx.A).why, aj: { k: aj.k, entendi: nx.entendi || [] } } : x));
+  return tickets(list, await pickStatus(env, user.email), { pend: s2.pend.length, novo: nx.d[0] }, ans);
+}

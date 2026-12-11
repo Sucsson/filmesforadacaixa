@@ -502,21 +502,23 @@ function showQuota() {
     try { ppDraw(); } catch (e) {} return; }
   rollB.disabled = false;
   if (!SESSION) { quotaEl.hidden = true; quotaEl.innerHTML = ''; return; } // visitante: só a chamada da trilha
-  const P = PK(), used = Math.min(3, P.used || 0), left = P.left || 0, extra = extraPicks();
+  const P = PK(), pend = P.pend || 0, used = Math.max(0, Math.min(3, P.used || 0) - pend), left = P.left || 0, extra = extraPicks();
   quotaEl.hidden = false; quotaEl.classList.add('fb');
   if (!P.ready) { quotaEl.innerHTML = '<p class="fbh">Carregando suas indicações grátis…</p><div class="fba"><button type="button" class="y" data-trilha>🎟️ Fazer a trilha de 7 perguntas</button></div>'; return; }
   const lab = P.chat_left && P.trilha_done ? ['1ª · trilha', '2ª · chat', '3ª · chat'] : ['1ª · trilha', '2ª · trilha', '3ª · trilha']; // contas antigas seguem com as do chat
-  const tk = `<div class="fbt" aria-label="${used} de 3 indicações grátis usadas">${lab.map((l, i) => `<span class="${i < used ? 'used' : ''}"><i>🎟️</i>${l}</span>`).join('')}</div>`;
+  const tk = (u) => `<div class="fbt" aria-label="${u} de 3 indicações grátis usadas">${lab.map((l, i) => `<span class="${i < u ? 'used' : ''}"><i>🎟️</i>${l}</span>`).join('')}</div>`;
   const acts = [];
   if (P.trilha_left) acts.push('<button type="button" class="y" data-trilha>🎟️ Fazer a trilha de 7 perguntas</button>');
   if (P.chat_left || extra) acts.push(`<button type="button" class="${P.trilha_left ? 'w' : 'y'}" data-chat>💬 Pedir indicação ao chat</button>`);
   if (P.trilha_done) acts.push('<button type="button" class="o" data-ticket>Ver minhas indicações</button>');
+  // Plano V5: ingressos da trilha ainda guardados para resgatar (o 2º na conversa com o curador, o 3º fecha a maratona)
+  if (pend) { const nx = 4 - pend; quotaEl.innerHTML = `${tk(used)}<p class="fbh">Você ainda tem <b>${pend} ${pl(pend, 'ingresso grátis', 'ingressos grátis')}</b> para resgatar.</p><div class="fba"><button type="button" class="y" data-ticket>🎟️ Resgatar meu ${nx}º ingresso</button></div>`; return; }
   let head;
-  if (left) head = `Você tem <b>${left} de 3</b> ${pl(left, 'indicação grátis', 'indicações grátis')}${P.trilha_left ? ', ' + pl(left, 'que sai', 'que saem juntas') + ' no fim da trilha de 7 perguntas' : ' pelo chat'}.`;
+  if (left) head = `Você tem <b>${left} de 3</b> ${pl(left, 'indicação grátis', 'indicações grátis')}${P.trilha_left ? ', ' + pl(left, 'que começa', 'que começam') + ' na trilha de 7 perguntas' : ' pelo chat'}.`;
   else head = extra ? 'Suas 3 indicações grátis já foram usadas.' : '';
   const note = (extra ? `<p class="fbn">Você também tem <b>${extra}</b> ${pl(extra, 'indicação comprada', 'indicações compradas')} antes, que ${pl(extra, 'vale', 'valem')} no chat.</p>` : '')
     + '<p class="fbn">🎲 Sortear prévias é ilimitado e não gasta suas indicações.</p>';
-  quotaEl.innerHTML = (left || extra) ? `${tk}<p class="fbh">${head}</p><div class="fba">${acts.join('')}</div>${note}` : `${tk}${P.trilha_done ? '<div class="fba"><button type="button" class="o" data-ticket>Ver minhas indicações</button></div>' : ''}${paywallHTML()}`;
+  quotaEl.innerHTML = (left || extra) ? `${tk(used)}<p class="fbh">${head}</p><div class="fba">${acts.join('')}</div>${note}` : `${tk(used)}${P.trilha_done ? '<div class="fba"><button type="button" class="o" data-ticket>Ver minhas indicações</button></div>' : ''}${paywallHTML()}`;
   if (!left && !extra) { track('limite'); track('paywall', 1); } // acabaram as 3 indicações grátis: o paywall aparece aqui
 }
 quotaEl.addEventListener('click', (e) => {
@@ -870,7 +872,7 @@ let afterLogin = null;
 function askLogin(then) { afterLogin = then || null; $('lgMsg').textContent = '';
   dLogin.querySelector('h3').textContent = then === 'criar' ? 'Criar uma conta' : 'Entrar';
   $('lgBtn').textContent = then === 'criar' ? 'Criar conta grátis' : 'Enviar link de acesso';
-  $('lgTx').innerHTML = then === 'chat' ? 'Entre com seu e-mail para pedir indicações ao chat. Contas novas têm <b>3 indicações grátis</b>, que saem juntas no fim da trilha de 7 perguntas. Enviamos um link de acesso, sem senha.'
+  $('lgTx').innerHTML = then === 'chat' ? 'Entre com seu e-mail para pedir indicações ao chat. Contas novas têm <b>3 indicações grátis</b>, que começam na trilha de 7 perguntas. Enviamos um link de acesso, sem senha.'
     : then === 'sugerir' ? 'Entre com seu e-mail para sugerir um filme ao acervo. Enviamos um link de acesso, sem senha. Depois do login, toque de novo em Sugerir um filme.'
     : then === 'criar' ? 'Crie sua conta grátis com seu e-mail, sem senha: enviamos um link de acesso. Você ganha <b>3 indicações grátis</b>. <button type="button" class="lnk" data-trilha>Dica: comece pela trilha de 7 perguntas</button> e já receba a 1ª.'
     : GOOGLE ? 'Entre com a sua conta Google, num toque, ou com o seu e-mail (enviamos um link de acesso, sem senha).' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
@@ -1986,7 +1988,10 @@ const TQ = [
 ];
 const dTrilha = $('dTrilha'), trBody = $('trBody');
 // 11/12/2026 (Plano de execução do funil, 5.2): microtexto de progresso em cada pergunta.
-const TRMIC = ['', 'Entendendo o clima da sua sessão…', 'Calibrando seu Grau de Feijão…', 'Calibrando seu Grau de Feijão…', 'Filtrando premissas fora do comum em mais de 40 países…', 'Filtrando premissas fora do comum em mais de 40 países…', 'Último ajuste antes de emitir seu ingresso…'];
+// Plano V5 (11/12/2026): o microtexto mostra a convergência acontecendo (Emoção na 1ª, Premissa na 2ª, Feijão na 3ª).
+const TRMIC = ['', 'Mapeando a emoção que você quer sentir agora…', 'Cruzando premissas como E se…?, Experimentos sociais e Realidades alternativas no acervo curado…', 'Calibrando seu Grau de Feijão, do Pouco feijão ao Feijão extremo…', 'Respeitando o que você prefere evitar…', 'Afinando a época e a origem do seu filme…', 'Convergindo Premissa, Emoção e Feijão para extrair a indicação mais próxima de você…'];
+// Os três eixos acendem conforme as perguntas 1 (Emoção), 2 (Premissa) e 3 (Feijão) são respondidas.
+const trEixos = () => `<p class="trax" aria-label="Eixos da curadoria">${[['Emoção', 0], ['Premissa', 1], ['Feijão', 2]].map(([l, i]) => `<span class="${TR.a[i] ? 'on' : ''}">${TR.a[i] ? '✓ ' : ''}${l}</span>`).join('<i>+</i>')}</p>`;
 // Curadoria, não streaming (alinhar a expectativa junto dos ingressos).
 const TRNOTE = '<p class="trnote">🎬 Somos uma curadoria: mostramos em quais plataformas oficiais cada filme está. Não exibimos os filmes aqui.</p>';
 // Respostas: uma parte por pergunta ("re-T-l-tv-c-x-m"); a pergunta 1 aceita até 2 e a 4, várias. As 7 letras antigas continuam valendo.
@@ -2005,10 +2010,10 @@ const trJoin = () => TR.a.join('-');
 let TR = { i: 0, ph: 'q', a: [] };
 const trLabel = (i) => [...(TR.a[i] || '')].map((c) => (TQ[i].o.find((x) => x[0] === c) || [])[2]).filter(Boolean).join(i === 3 ? ', ' : ' e ');
 function trProgress() {
-  const done = TR.ph === 'q' ? TR.i : TR.i + 1, all = ['mail', 'previa', 'plat', 'resgate', 'sent', 'load', 'open', 'ticket', 'err'].includes(TR.ph);
+  const done = TR.ph === 'q' ? TR.i : TR.i + 1, all = ['mail', 'previa', 'plat', 'resgate', 'sent', 'load', 'open', 'ticket', 'err', 'conv2', 'load2'].includes(TR.ph);
   if (TR.ph === 'amigo') { $('trProg').innerHTML = ''; $('trBack').classList.add('off'); return; } // filme compartilhado: a trilha ainda não começou
   $('trProg').innerHTML = TQ.map((_, i) => `<i class="${all || i < done ? 'on' : i === TR.i ? 'cur' : ''}"></i>`).join('');
-  const back = (['q', 'b'].includes(TR.ph) && (TR.i > 0 || TR.ph === 'b')) || ['mail', 'plat', 'resgate'].includes(TR.ph);
+  const back = (['q', 'b'].includes(TR.ph) && (TR.i > 0 || TR.ph === 'b')) || ['mail', 'plat', 'resgate'].includes(TR.ph) || (TR.ph === 'conv2' && !!TR.cv);
   $('trBack').classList.toggle('off', !back); $('trBack').tabIndex = back ? 0 : -1;
 }
 function trDraw() {
@@ -2016,7 +2021,7 @@ function trDraw() {
   const Q = TQ[TR.i];
   let h = '';
   if (TR.ph === 'q') {
-    h = `<p class="trk">Pergunta ${TR.i + 1} de 7 · ${esc(Q.k)}</p>${TR.i ? `<p class="trmic">${TRMIC[TR.i]}</p>` : ''}${TR.i === 0 ? '<p class="trbr">O cinema é a sétima arte. Sua descoberta começa com sete perguntas.</p>' : ''}<h3 class="trq">${esc(Q.q)}</h3>${Q.dica ? `<p class="trdica">${esc(Q.dica)}</p>` : ''}<div class="tro">`
+    h = `<p class="trk">Pergunta ${TR.i + 1} de 7 · ${esc(Q.k)}</p>${trEixos()}${TR.i ? `<p class="trmic">${TRMIC[TR.i]}</p>` : ''}${TR.i === 0 ? '<p class="trbr">O cinema é a sétima arte. Sua descoberta começa com sete perguntas.</p>' : ''}<h3 class="trq">${esc(Q.q)}</h3>${Q.dica ? `<p class="trdica">${esc(Q.dica)}</p>` : ''}<div class="tro">`
       + Q.o.map(([c, e, l, sm]) => `<button type="button" data-a="${c}" aria-pressed="${(TR.a[TR.i] || '').includes(c)}"><span class="e" aria-hidden="true">${e}</span><span>${esc(l)}${sm ? `<small>${esc(sm)}</small>` : ''}</span></button>`).join('') + '</div>'
       + (Q.multi ? `<button type="button" class="trgo" data-cont${TR.a[TR.i] ? '' : ' disabled'}>Continuar ›</button>` : '');
   } else if (TR.ph === 'b') {
@@ -2032,8 +2037,10 @@ function trDraw() {
         : '<div class="trmore"><p class="trk">E o seu próximo filme?</p><h3 class="trq">Responda 7 perguntas e receba 3 indicações grátis</h3><p class="trbr">Cerca de 1 minuto. A primeira aparece na hora, sem cadastro.</p><button type="button" class="trgo gold" data-trstart>Descobrir os meus filmes</button></div>');
   } else if (TR.ph === 'previa') {
     // 11/12/2026 (André): 1º o ingresso; depois uma página explicando a plataforma; depois como resgatar os outros 2.
+    // Plano V5: depois do 1º, a leitura do critério e a ponte para o 2º (que sai na conversa com o curador, depois do cadastro).
     h = `<p class="trk">Ingresso 1 de 3 resgatado 🎟️</p><h3 class="trq">Escolhemos este filme pelas suas respostas</h3>${ticketHTML(TR.film, TR.why, false, 'previa', 1)}`
-      + '<button type="button" class="trgo gold" data-prv="plat">Continuar ›</button>';
+      + `<div class="trponte">${TRF1}</div><button type="button" class="trgo gold" data-prv="resgate">💬 Resgatar meu 2º ingresso no chat</button>`
+      + '<button type="button" class="lnk trcomo" data-prv="plat">Como o Pipoca com Feijão funciona</button>';
   } else if (TR.ph === 'plat') {
     h = '<p class="trk">Antes dos outros 2 ingressos</p><h3 class="trq">Como o Pipoca com Feijão funciona</h3><ul class="trplat">'
       + '<li><i aria-hidden="true">🎬</i><span><b>Curadoria fora do óbvio</b>Mais de 500 filmes de mais de 40 países, escolhidos a dedo. Não é lista de populares.</span></li>'
@@ -2045,7 +2052,7 @@ function trDraw() {
     h = '<p class="trk">Faltam 2 ingressos 🎟️🎟️</p><h3 class="trq">Como resgatar os outros 2</h3><ol class="trres3">'
       + `<li><b>${GOOGLE ? 'Entre com o Google ou informe seu e-mail' : 'Informe seu e-mail'}</b>É assim que criamos a sua conta grátis.</li>`
       + '<li><b>Abra o link que enviamos</b>Sem senha. Ele já leva você de volta para cá.</li>'
-      + '<li><b>Pronto: seus 3 ingressos</b>O primeiro e mais 2 filmes escolhidos pelas suas respostas, guardados na sua conta.</li></ol>'
+      + '<li><b>Converse com o curador</b>O 2º ingresso sai numa conversa rápida, do jeito que você quiser ajustar. O 3º fecha a sua maratona.</li></ol>'
       + trMailForm('Resgatar meus outros 2 ingressos');
   } else if (TR.ph === 'sent') {
     h = `<p class="trk">Quase lá ✉️</p><h3 class="trq">Abra o link que enviamos para ${esc(TR.email || 'o seu e-mail')}</h3><p class="trbr">Toque no link do e-mail (veja também o spam) e seu filme será revelado. Pode fechar esta janela: suas respostas ficam guardadas.</p><button type="button" class="trgo" data-close-tr>Entendi</button>`;
@@ -2055,6 +2062,15 @@ function trDraw() {
     h = '<p class="trk">Abrindo…</p><h3 class="trq">Buscando seus ingressos 🎟️</h3>';
   } else if (TR.ph === 'err') {
     h = `<p class="trk">Ops</p><h3 class="trq">${esc(TR.err || 'Não consegui revelar agora.')}</h3>${TR.pay ? paywallHTML() : '<button type="button" class="trgo" data-retry>Tentar de novo</button>'}`;
+  } else if (TR.ph === 'conv2') {
+    h = trConvHTML();
+  } else if (TR.ph === 'load2') {
+    h = `<p class="trk">Ingresso ${TR.nres} de 3</p><h3 class="trq">${TR.nres === 3 ? 'Fechando a sua maratona' : 'O curador está escolhendo'}</h3>${TR.nres === 2 ? trMinis() : ''}<div class="cvb cur typing" aria-label="Escolhendo"><i></i><i></i><i></i></div><p class="trsub">${TR.nres === 3 ? 'Buscando um contraste de Premissa, Emoção e Feijão com os dois primeiros…' : 'Cruzando Premissa, Emoção e Feijão no acervo para encontrar o encaixe mais próximo do seu momento…'}</p>`;
+  } else if (TR.ph === 'ticket' && !TR.full && TR.pend) {
+    if (!LS.get('pcf:trilhaAt', 0)) LS.set('pcf:trilhaAt', Date.now());
+    h = trProgHTML();
+  } else if (TR.ph === 'ticket' && !TR.full && (TR.films || []).length >= 3 && TR.v5) {
+    h = trMaratonaHTML();
   } else if (TR.ph === 'ticket') {
     const fs = TR.films && TR.films.length ? TR.films : [{ ...TR.film, why: TR.why }];
     if (!TR.full && !LS.get('pcf:trilhaAt', 0)) LS.set('pcf:trilhaAt', Date.now()); // aviso do bônus de 1º dia (o servidor usa o horário real)
@@ -2071,7 +2087,14 @@ function trDraw() {
 const tkfbHTML = (t) => { const v = MK[t]; return `<div class="tkfb" data-t="${esc(t)}"><span>Essa indicação combina com você?</span><button type="button" data-tkfb="1" aria-pressed="${v === 'bom'}">👍 Combina</button><button type="button" data-tkfb="2" aria-pressed="${v === 'ruim'}">👎 Não combina</button>${v ? '<p class="tkok">Obrigado! Isso ajuda a curadoria a acertar o seu gosto.</p>' : ''}</div>`; };
 // 10/12/2026 (André, D1/D5): card de demonstração da página inicial e de /assinatura = o ingresso de um filme que a trilha já entrega
 // (O Anjo Exterminador, escolhido por ele). Sem botões nem avaliação; não é outra fonte de indicações grátis.
-const DEMO = { f: {"t": "O Anjo Exterminador (1962)", "o": "El ángel exterminador", "y": 1962, "c": "México", "g": "Drama, Comédia", "m": 95, "r": 8, "s": "Depois de um jantar chique, os convidados simplesmente não conseguem sair da sala, sem nenhum motivo aparente.", "p": "ES", "l": "", "a": null, "b": null, "fe": 9}, why: ["premissa Experimentos sociais", "um clássico", "cinema latino-americano"] };
+const DEMO = { f: {"t": "O Anjo Exterminador (1962)", "o": "El ángel exterminador", "y": 1962, "c": "México", "g": "Drama, Comédia", "m": 95, "r": 8, "s": "Depois de um jantar chique, os convidados simplesmente não conseguem sair da sala, sem nenhum motivo aparente.", "p": "ES", "l": "", "a": null, "b": null, "fe": 9, "ex": "g", "pm": "S"}, why: ["premissa Experimentos sociais", "um clássico", "cinema latino-americano"] };
+// Plano V5 (11/12/2026): bloco de convergência no ingresso: Premissa · Emoção · Feijão (faixas de functions/_trilha.js FAIXA).
+const FAIXA = (g) => (!g ? '' : g <= 3 ? 'Pouco feijão' : g <= 6 ? 'Feijão médio' : g <= 8 ? 'Muito feijão' : 'Feijão extremo');
+const cvLbl = (f) => ({ pm: f.pm && PREM[f.pm] ? PREM[f.pm][1] : '', ex: f.ex && EXPN[f.ex] ? EXPN[f.ex] : '', fx: FAIXA(+f.fe || 0) });
+function cvHTML(f) {
+  const L = cvLbl(f); if (!L.pm && !L.ex && !L.fx) return '';
+  return `<div class="tkcv" aria-label="Por que este filme: premissa, emoção e feijão"><span><small>Premissa</small>${esc(L.pm || '—')}</span><span><small>Emoção</small>${esc(L.ex || '—')}</span><span><small>Feijão</small>${L.fx ? `${esc(L.fx)} · ${+f.fe}` : '—'}</span></div>`;
+}
 function ticketHTML(f, why, full, demo, k) {
   const d = [f.t, '', 0, '', f.y], n = String(hsh(f.t) % 900000 + 100000);
   const m = [f.c, f.g, f.m ? durTxt([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, f.m]) : '', f.r != null ? 'IMDb ' + Number(f.r).toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
@@ -2079,7 +2102,7 @@ function ticketHTML(f, why, full, demo, k) {
   const kk = amigo ? 'Uma indicação do Pipoca com Feijão' : pre ? 'Indicação grátis 1 de 3' : demo ? 'Exemplo de ingresso' : k ? (full ? `Indicação ${k}` : `Indicação grátis ${k} de 3`) : full ? 'Sua indicação' : 'Sua 1ª indicação grátis';
   return `<div class="tkc pop-in"${k ? ` style="animation-delay:${(k - 1) * 0.12}s"` : ''}><div class="tkm">${filmArt(f.t, f.p, f.y, f.l, false, false)}<p class="tkk">${kk}</p><h4>${esc(base(f.t))}${f.y ? ` <small>(${f.y})</small>` : ''}</h4><p class="m">${esc(m)}</p>${f.di ? `<p class="m tkdi">Direção: ${esc(f.di)}</p>` : ''}${(() => { const gd = []; gd[22] = f.fe; return grauHTML(gd); })()}`
     + (why && why.length ? `<div class="why">${why.map((w) => `<span>✓ ${esc(w)}</span>`).join('')}</div>` : '')
-    + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.cu ? `<div class="tkcu"><b>Por que indicamos</b><p>${esc(f.cu)}</p></div>` : ''}${f.b ? bastHTML(f.t, f.b) : ''}${demo || pre ? '' : `<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${tkfbHTML(f.t)}`}</div>`
+    + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${cvHTML(f)}${f.cu ? `<div class="tkcu"><b>Por que indicamos</b><p>${esc(f.cu)}</p></div>` : ''}${f.b ? bastHTML(f.t, f.b) : ''}${demo || pre ? '' : `<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${tkfbHTML(f.t)}`}</div>`
     + `<div class="tks" aria-hidden="true"><small>🫘</small><b>${full || amigo ? 'Indicação' : `Indicação ${k || 1} de 3`}</b><small>Nº ${n}</small></div></div>`;
 }
 // 11/12/2026: página /f/<código> (filme compartilhado por um assinante): abre o card com o convite para a trilha.
@@ -2105,7 +2128,7 @@ const trResumo = () => `<div class="trres">${TQ.map((Q, i) => trLabel(i) ? `<spa
 const PREP = ['Interpretando suas preferências', 'Identificando estilos cinematográficos', 'Selecionando filmes compatíveis no acervo', 'Preparando seus ingressos'];
 function trPrepHTML() {
   const det = [[0, 2].map(trLabel).filter(Boolean).join(' · '), [1, 4, 5].map(trLabel).filter(Boolean).join(' · '), '', ''];
-  return `<p class="trk">Com base nas suas respostas</p><h3 class="trq">Estamos preparando sua próxima descoberta</h3><p class="trsub">Cruzando o seu momento com mais de 500 filmes fora do óbvio.</p><ol class="trprep">${PREP.map((t, i) => `<li data-i="${i}"><b>${t}</b>${det[i] ? `<small>${esc(det[i])}</small>` : ''}</li>`).join('')}</ol>`;
+  return `<p class="trk">Com base nas suas respostas</p><h3 class="trq">Estamos preparando sua próxima descoberta</h3><p class="trsub">Cruzando Premissa, Emoção e Feijão no acervo para encontrar o encaixe mais próximo do seu momento…</p><ol class="trprep">${PREP.map((t, i) => `<li data-i="${i}"><b>${t}</b>${det[i] ? `<small>${esc(det[i])}</small>` : ''}</li>`).join('')}</ol>`;
 }
 // Os 2 primeiros passos só leem as respostas (acontecem de fato no navegador); o 3º fica aberto até o servidor responder.
 function trPrepRun() {
@@ -2149,6 +2172,79 @@ function trNextHTML(nf = 1) {
   return n ? `<div class="trnext">Você ainda tem <b>${n} ${pl(n, 'indicação', 'indicações')}</b> pelo chat: conte o que está a fim de ver e receba uma indicação sob medida.<button type="button" class="ok" data-tr-chat>💬 Pedir minha próxima indicação</button></div>`
     : `<div class="trnext">Quer mais? Com a assinatura, você tem indicações ilimitadas e o catálogo completo.<button type="button" class="ok" data-paywall>⭐ Conhecer a assinatura</button></div>`;
 }
+// ---------- Plano V5 (11/12/2026): resgate progressivo dos 3 ingressos ----------
+// 1º pela trilha → leitura do critério → 2º numa conversa com o curador (atalhos ou texto) → 3º com contraste →
+// consolidado da maratona de fim de semana → gancho do tempo livre → planos. A escolha é sempre do servidor (sem IA).
+const TRF1 = '<p>Você acabou de ver o que muda quando um filme chega pela convergência de <b>Premissa</b>, <b>Emoção</b> e <b>Feijão</b>, com motivo claro e onde assistir, em vez de ficar rolando opções soltas sem saber por onde começar.</p><p>Você ainda tem <b>2 ingressos gratuitos</b> para sentir como a curadoria se adapta ao que você busca na conversa.</p>';
+const TRF2 = '<p>Aqui você não fica preso a uma resposta engessada nem a um palpite automático: dá para afinar o que você quer agora e ver logo o porquê da escolha e onde assistir.</p><p>Falta <b>1 ingresso gratuito</b> para fechar sua rodada inicial.</p>';
+const TRV5done = () => true; // contas que já tinham os 3 juntos também veem o consolidado
+const trF = () => TR.films || [];
+const trMinis = (fs = trF()) => `<div class="trminis">${fs.map((f, i) => { const L = cvLbl(f); return `<div class="trmini"><small>🎟️ ${i + 1}º ingresso</small><b>${esc(base(f.t))}${f.y ? ` <i>(${f.y})</i>` : ''}</b><span>${[L.pm, L.ex, L.fx && `${L.fx} · ${+f.fe}`].filter(Boolean).map(esc).join(' · ')}</span></div>`; }).join('')}</div>`;
+const CV_EMO = [['r', '😂', 'Dar boas risadas'], ['e', '🥹', 'Me emocionar'], ['b', '🤯', 'Ficar de boca aberta'], ['p', '🧠', 'Pensar na vida'], ['a', '💘', 'Me apaixonar'], ['g', '🔎', 'Ficar intrigado']];
+function trConvHTML() {
+  const f1 = trF()[0] || TR.film || {}, g = +f1.fe || 0;
+  let h = `<p class="trk">Ingresso 2 de 3 · conversa com o curador</p><h3 class="trq">Vamos afinar o seu 2º ingresso</h3>${trMinis([f1])}<div class="trcv">`
+    + '<p class="cvb cur">Para o seu 2º ingresso, o que faz mais sentido agora? Quer manter essa linha, ajustar o <b>Grau de Feijão</b> e a <b>Emoção</b>, ou pedir uma <b>Premissa</b> bem longe do roteiro óbvio?</p>';
+  const chips = (arr) => `<div class="cvchips">${arr.map(([v, l]) => `<button type="button" data-cv="${v}">${l}</button>`).join('')}</div>`;
+  if (!TR.cv) return h + chips([['manter', '🎯 Manter a mesma vibe'], ['feijao', '🫘 Ajustar o Grau de Feijão'], ['emocao', '🔀 Mudar a Emoção e a Premissa'], ['livre', '✍️ Escrever do meu jeito']]) + '</div>';
+  const me = { feijao: 'Ajustar o Grau de Feijão', emocao: 'Mudar a Emoção e a Premissa', livre: 'Escrever do meu jeito' }[TR.cv];
+  h += `<p class="cvb me">${me}</p>`;
+  if (TR.cv === 'feijao') return h + `<p class="cvb cur">O 1º ${g ? `tem Grau de Feijão ${g} (${FAIXA(g).toLowerCase()})` : 'já está escolhido'}. Para o 2º, mais ou menos feijão?</p>` + chips([['f+', '🌶️ Mais feijão'], ['f-', '🥄 Menos feijão']]) + '</div>';
+  if (TR.cv === 'emocao') return h + '<p class="cvb cur">Que emoção você quer agora? A premissa fica comigo, bem longe da do 1º.</p>' + chips(CV_EMO.map(([c, e, l]) => ['s:' + c, `${e} ${l}`])) + '</div>';
+  return h + '<p class="cvb cur">Me conta do seu jeito: o clima, o que você quer sentir, o que prefere evitar.</p></div><form class="trlivre" id="trLivreF"><textarea id="trLivre" maxlength="300" rows="3" placeholder="Ex.: algo mais leve, para dar risada, sem sustos"></textarea><button type="submit" class="trgo gold">Enviar ao curador</button></form>';
+}
+// Resposta do curador sobre o ajuste feito (só o que foi pedido de fato).
+function trAjTxt(f) {
+  const a = f && f.aj; if (!a) return '';
+  if (a.k === 'manter') return 'Mantive a sua linha e busquei outro título que conversa com o 1º.';
+  if (a.k === 'feijao') return 'Ajustei o Grau de Feijão como você pediu.';
+  if (a.k === 'emocao') return `Troquei a emoção e busquei uma premissa diferente da do 1º.`;
+  if (a.k === 'livre') return a.entendi && a.entendi.length ? `Entendi: ${a.entendi.join(' · ')}.` : 'Não achei pistas claras no seu texto, então mantive a sua linha.';
+  if (a.k === 'contraste') return 'Escolhi um contraste com os dois primeiros, para a maratona ter início, meio e virada.';
+  return '';
+}
+function trProgHTML() {
+  const fs = trF(), n = fs.length, f = fs[n - 1] || TR.film;
+  if (n <= 1) return `<p class="trk">Ingresso 1 de 3 resgatado 🎟️</p><h3 class="trq">Escolhemos este filme pelas suas respostas</h3>${ticketHTML(f, f.why || TR.why, false, false, 1)}${TRNOTE}<div class="trponte">${TRF1}</div><button type="button" class="trgo gold" data-conv>💬 Resgatar meu 2º ingresso no chat</button>`;
+  const aj = trAjTxt(f);
+  return `<p class="trk">Ingresso ${n} de 3 resgatado 🎟️</p><h3 class="trq">Seu 2º ingresso, afinado na conversa</h3>${trMinis(fs.slice(0, n - 1))}${aj ? `<div class="trcv"><p class="cvb cur">${esc(aj)}</p></div>` : ''}${ticketHTML(f, f.why, false, false, n)}<div class="trponte">${TRF2}</div><button type="button" class="trgo gold" data-res3>🎟️ Resgatar meu 3º e último ingresso grátis</button>`;
+}
+// Texto do consolidado montado com as combinações REAIS dos 3 ingressos (nada de exemplo inventado).
+function trMaratonaTxt(fs) {
+  const L = fs.map(cvLbl), dif = (k) => new Set(L.map((x) => x[k]).filter(Boolean)).size === L.length;
+  const parte = (x) => [x.fx && `de <b>${esc(x.fx)}</b>`, x.ex && esc(x.ex.replace(/^Para /, 'para ')), x.pm && `com <b>${esc(x.pm)}</b>`].filter(Boolean).join(' ');
+  const lista = L.map(parte).filter(Boolean);
+  const todos = dif('pm') && dif('ex') && dif('fx');
+  const p1 = todos ? 'Olhe para os três ingressos que você tem em mãos agora. Eles não foram sorteados no mesmo molde: cada um carrega um nível de <b>Feijão</b>, uma <b>Emoção</b> e uma <b>Premissa</b> diferentes para você alternar o clima da maratona.'
+    : 'Olhe para os três ingressos que você tem em mãos agora: cada um entra com a sua própria combinação de <b>Premissa</b>, <b>Emoção</b> e <b>Feijão</b>, para você alternar o clima da maratona.';
+  const p2 = lista.length === 3 ? `Aqui, a convergência de <b>Premissa</b>, <b>Emoção</b> e <b>Feijão</b> cria variedade de verdade: um título ${lista[0]}, outro ${lista[1]} e outro ${lista[2]}. Em vez de três cópias da mesma sensação, o seu fim de semana tem início, meio e virada.` : '';
+  return `<p>${p1}</p>${p2 ? `<p>${p2}</p>` : ''}`;
+}
+function trMaratonaHTML() {
+  const fs = trF().slice(0, 3), last = fs[2] && fs[2].aj ? `<div class="trcv"><p class="cvb cur">${esc(trAjTxt(fs[2]))}</p></div>` : '';
+  return `<p class="trk">Sua maratona de fim de semana 🎟️🎟️🎟️</p><h3 class="trq">Você acabou de resgatar gratuitamente uma seleção de 3 títulos para maratonar o fim de semana</h3>${last}${trMinis(fs)}<div class="trponte">${trMaratonaTxt(fs)}</div>`
+    + '<div class="trtempo"><p>A maratona dos 3 ingressos mostra como a convergência de <b>Premissa</b>, <b>Emoção</b> e <b>Feijão</b> muda a experiência. Mas, <b>quando o seu tempo livre da semana é curto, errar a escolha de um filme pode custar seu único momento de lazer.</b></p><p>Em vez de perder horas escolhendo ou apostar no escuro, cada indicação entra com motivo, Grau de Feijão e onde assistir nas plataformas oficiais. E você ainda conta com o atendimento personalizado com o curador para ir além da seleção inicial, ajustando o rumo sempre que quiser, num acervo curado de mais de 40 países.</p></div>'
+    + `<div class="trnext trpay">${paywallHTML()}</div>`
+    + `<button type="button" class="lnk trcomo" data-trall aria-expanded="false">Ver os 3 ingressos completos</button><div class="trall" hidden>${fs.map((f, i) => ticketHTML(f, f.why, false, false, i + 1)).join('')}${TRNOTE}</div>`;
+}
+async function trResgata(n, aj) {
+  TR.nres = n; TR.aj = aj; TR.ph = 'load2'; trDraw(); trBody.scrollTop = 0;
+  const t0 = Date.now();
+  try {
+    const r = await api('/api/trilha', { method: 'POST', body: JSON.stringify({ resgate: n, ajuste: aj }) }); const j = await r.json().catch(() => ({}));
+    if (j.picks) { ME.picks = j.picks; LS.set('fdc:me', ME); showQuota(); }
+    if (r.ok && j.films) {
+      if (Date.now() - t0 < 1200) await new Promise((ok) => setTimeout(ok, 1200 - (Date.now() - t0)));
+      const nv = j.films.find((f) => f.t === j.novo); if (nv) descAdd(nv.t, 'trilha');
+      track('trilha_resgate', n, aj && aj.k ? aj.k + (aj.d || aj.s || '') : '');
+      TR = { ...TR, ph: 'ticket', films: j.films, film: j.film, pend: j.pend || 0, v5: true, cv: null, nres: 0 };
+      if (!TR.pend) { track('limite'); track('paywall', 1); }
+      trDraw(); trBody.scrollTop = 0; return;
+    }
+    TR.ph = 'err'; TR.pay = false; TR.err = 'Não consegui resgatar agora. Nada foi gasto: tente de novo.';
+  } catch (e) { TR.ph = 'err'; TR.pay = false; TR.err = 'Sem conexão. Nada foi gasto: tente de novo.'; }
+  trDraw();
+}
 async function trSubmit() {
   TR.ph = 'load'; trDraw();
   const t0 = Date.now();
@@ -2160,7 +2256,8 @@ async function trSubmit() {
       fs.forEach((f) => descAdd(f.t, 'trilha'));
       if (Date.now() - t0 < 900) await new Promise((ok) => setTimeout(ok, 900 - (Date.now() - t0))); // deixa ler os passos já feitos
       await trPrepDone();
-      TR = { ...TR, ph: 'ticket', film: j.film, why: j.why || [], films: fs, full: !!j.full }; LS.set('fdc:trilha', null); trDraw(); return;
+      const vinha = !!TR.pv; // já viu o 1º antes do cadastro: segue direto para a conversa do 2º
+      TR = { ...TR, ph: j.pend === 2 && vinha ? 'conv2' : 'ticket', film: j.film, why: j.why || [], films: fs, full: !!j.full, pend: j.pend || 0, v5: 'pend' in j, cv: null }; LS.set('fdc:trilha', null); trDraw(); return;
     }
     LS.set('fdc:trilha', null);
     TR.ph = 'err'; TR.pay = r.status === 402; if (TR.pay) { track('limite'); track('paywall', 1); } TR.err = r.status === 402 ? 'Suas indicações grátis já foram usadas.' : r.status === 401 ? 'Entre na sua conta para revelar o filme.' : 'Não consegui revelar agora. Nenhuma indicação foi gasta.';
@@ -2172,7 +2269,7 @@ async function openTrilha() {
   // Já revelou: mostra o ingresso de novo (sem gastar nada).
   if (SESSION && PK().trilha_done && !FULL()) {
     TR = { i: 6, ph: 'open', a: [] }; openD(dTrilha); trDraw();
-    try { const j = await api('/api/trilha').then((r) => r.json()); if (j.film) { TR = { i: 6, ph: 'ticket', a: [], film: j.film, why: j.why || [], films: j.films || null, full: false }; trDraw(); return; } } catch (e) {}
+    try { const j = await api('/api/trilha').then((r) => r.json()); if (j.film) { TR = { i: 6, ph: 'ticket', a: [], film: j.film, why: j.why || [], films: j.films || null, full: false, pend: j.pend || 0, v5: 'pend' in j && (j.pend > 0 || TRV5done()) }; trDraw(); return; } } catch (e) {}
     TR.ph = 'err'; TR.err = 'Não consegui abrir seu ingresso agora.'; trDraw(); return;
   }
   const saved = LS.get('fdc:trilha', null);
@@ -2203,7 +2300,17 @@ trBody.addEventListener('click', (e) => {
     if (SESSION) trSubmit(); else trPrevia();
     return;
   }
-  if (b.hasAttribute('data-retry')) { trSubmit(); return; }
+  if (b.hasAttribute('data-retry')) { if (TR.nres) trResgata(TR.nres, TR.aj); else trSubmit(); return; }
+  if (b.hasAttribute('data-conv')) { TR.ph = 'conv2'; TR.cv = null; track('trilha_passo', 3); trDraw(); trBody.scrollTop = 0; return; }
+  if (b.dataset.cv) { // atalhos da conversa do 2º ingresso
+    const v = b.dataset.cv;
+    if (v === 'manter') { trResgata(2, { k: 'manter' }); return; }
+    if (v === 'feijao' || v === 'emocao' || v === 'livre') { TR.cv = v; trDraw(); if (v === 'livre') setTimeout(() => $('trLivre') && $('trLivre').focus(), 60); return; }
+    if (v === 'f+' || v === 'f-') { trResgata(2, { k: 'feijao', d: v[1] }); return; }
+    if (v.startsWith('s:')) { trResgata(2, { k: 'emocao', s: v.slice(2) }); return; }
+  }
+  if (b.hasAttribute('data-res3')) { trResgata(3, { k: 'contraste' }); return; }
+  if (b.hasAttribute('data-trall')) { const box = trBody.querySelector('.trall'); if (box) { box.hidden = !box.hidden; b.setAttribute('aria-expanded', !box.hidden); } return; }
   if (b.hasAttribute('data-trstart')) { TR = { i: 0, ph: 'q', a: [] }; trDraw(); track('trilha_inicio'); return; }
   if (b.hasAttribute('data-close-tr')) { dTrilha.close(); return; }
   if (b.hasAttribute('data-tr-chat')) { dTrilha.close(); CONV = newConv(); openChat(); return; }
@@ -2213,6 +2320,7 @@ trBody.addEventListener('click', (e) => {
   if (row && b.classList.contains('bs')) { const box = b.closest('.tkc').querySelector('.bst'); const open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', open); }
 });
 trBody.addEventListener('submit', async (e) => {
+  if (e.target.id === 'trLivreF') { e.preventDefault(); const t = ($('trLivre').value || '').trim(); if (t.length < 3) { $('trLivre').focus(); return; } trResgata(2, { k: 'livre', txt: t }); return; }
   if (e.target.id !== 'trMail') return;
   e.preventDefault();
   const email = $('trEmail').value.trim(), msg = $('trMsg');
@@ -2227,7 +2335,8 @@ trBody.addEventListener('submit', async (e) => {
   TR.email = email; TR.ph = 'sent'; trDraw(); track('trilha_email');
 });
 $('trBack').addEventListener('click', () => {
-  if (TR.ph === 'resgate') TR.ph = 'plat'; else if (TR.ph === 'plat') TR.ph = 'previa'; else if (TR.ph === 'mail') { TR.i = 6; TR.ph = 'b'; } else if (TR.ph === 'b') TR.ph = 'q'; else if (TR.ph === 'q' && TR.i > 0) { TR.i--; TR.ph = 'q'; }
+  if (TR.ph === 'conv2') { TR.cv = null; trDraw(); return; }
+  if (TR.ph === 'resgate' || TR.ph === 'plat') TR.ph = 'previa'; else if (TR.ph === 'mail') { TR.i = 6; TR.ph = 'b'; } else if (TR.ph === 'b') TR.ph = 'q'; else if (TR.ph === 'q' && TR.i > 0) { TR.i--; TR.ph = 'q'; }
   trDraw();
 });
 

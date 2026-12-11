@@ -61,7 +61,7 @@ EVENTS_OFF = true; r = await post({ answers: 'eTldxoc', vid: V(5), previa: true 
 ok(r.s === 503, 'sem conseguir registrar, não mostra (a tela pede o e-mail)');
 
 r = await post({ answers: 'eTldxoc', previa: pv1 }, { tok: 'tA' });
-ok(r.s === 200 && r.j.films && r.j.films[0].t === t1 && r.j.films.length === 3 && new Set(r.j.films.map((x) => x.t)).size === 3, 'ao criar a conta, o filme visto vira a indicação 1 de 3 e chegam mais 2 diferentes');
+ok(r.s === 200 && r.j.films && r.j.films[0].t === t1 && r.j.films.length === 1 && r.j.pend === 2, 'ao criar a conta, o filme visto vira a indicação 1 de 3 e os outros 2 ficam guardados para o resgate (Plano V5)');
 const falso = Buffer.from(CATALOG[3][0]).toString('base64url') + '.' + '0'.repeat(24);
 ok((await trl.lePrevia(env, falso)) === null && (await trl.lePrevia(env, pv1))[0] === t1, 'ingresso adulterado é ignorado (não dá para escolher o filme grátis)');
 
@@ -97,6 +97,8 @@ ok(tk.length === 1 && /Indicação grátis 1 de 3/.test(tk[0].textContent) && /P
 ok(!tk[0].querySelector('.row') && !tk[0].querySelector('.tkfb'), 'sem botões de salvar/avaliar antes da conta');
 // 11/12/2026 (André): ingresso → página explicando a plataforma → como resgatar os outros 2 (com o pedido de e-mail)
 ok(!body.querySelector('#trMail') && body.querySelector('[data-prv="plat"]'), 'depois do ingresso, "Continuar" (sem pedir e-mail ainda)');
+ok(/convergência de Premissa, Emoção e Feijão/.test(body.querySelector('.trponte').textContent) && /2 ingressos gratuitos/.test(body.textContent) && /Resgatar meu 2º ingresso no chat/.test(body.querySelector('[data-prv="resgate"]').textContent), 'Plano V5: leitura do critério e ponte para o 2º ingresso no chat');
+ok(tk[0].querySelector('.tkcv') && /Premissa/.test(tk[0].querySelector('.tkcv').textContent) && /Feijão/.test(tk[0].querySelector('.tkcv').textContent), 'Plano V5: ingresso com o bloco Premissa · Emoção · Feijão');
 ok(w.localStorage.getItem('pcf:resgatou') && !d.body.classList.contains('entrada'), 'resgatou o 1º: a página atrás volta a ser a completa');
 body.querySelector('[data-prv="plat"]').click(); await sleep(30);
 ok(/Como o Pipoca com Feijão funciona/.test(body.textContent) && /Grau de Feijão/.test(body.textContent) && /Não exibimos os filmes aqui/.test(body.textContent) && body.querySelector('[data-prv="resgate"]'), 'página que explica a plataforma');

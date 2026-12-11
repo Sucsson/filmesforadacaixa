@@ -128,6 +128,95 @@ export function choose3(ans, rnd = Math.random, opts = {}) {
   return out.slice(0, 3);
 }
 
+// ---------- 11/12/2026 (Plano V5): resgate progressivo dos 3 ingressos ----------
+// O 1º sai da trilha; o 2º numa conversa curta com o curador (atalhos ou texto livre); o 3º fecha a maratona com contraste.
+// Tudo aqui é regra, sem IA (sem custo). Eixos: Premissa (pergunta 2), Emoção (pergunta 1) e Feijão (pergunta 3).
+export const FAIXA = (g) => (!g ? '' : g <= 3 ? 'Pouco feijão' : g <= 6 ? 'Feijão médio' : g <= 8 ? 'Muito feijão' : 'Feijão extremo');
+// Emoção e premissa que o ingresso mostra: a que bateu com o pedido; senão, a principal do filme na curadoria.
+export function eixos(t, ans) {
+  const c = CUR[t] || ['', 'E'], A = Array.isArray(ans) ? ans : validAnswers(ans);
+  const ex = (A && [...A[0]].find((x) => c[0].includes(x))) || c[0][0] || '';
+  const pm = (A && A[1] !== '*' && c[1].includes(A[1]) ? A[1] : '') || c[1][0] || 'E';
+  return { ex, pm };
+}
+const ORD_FE = 'cex';
+// Texto livre do 2º ingresso ("Escrever do meu jeito"): lê pistas simples. Devolve o ajuste e o que foi entendido.
+const PISTAS = [
+  [/\b(rir|risada|rindo|comédia|comedia|engraçad|engracad|humor|divertid)/, { s: 'r' }, 'para dar boas risadas'],
+  [/(chorar|emocion|tocante|sensível|sensivel|comovente)/, { s: 'e' }, 'para se emocionar'],
+  [/(boca aberta|surpreend|chocant|impactant|reviravolta|plot twist|virada)/, { s: 'b' }, 'para ficar de boca aberta'],
+  [/(pensar|reflet|reflex|filosóf|filosof|existenc)/, { s: 'p' }, 'para pensar na vida'],
+  [/(romance|romântic|romantic|apaixon|\bamor\b|amoroso)/, { s: 'a' }, 'para se apaixonar'],
+  [/(mistério|misterio|intrig|enigma|investiga|suspense)/, { s: 'g' }, 'para ficar intrigado'],
+  [/\be se\b/, { p: 'E' }, 'premissa E se…?'],
+  [/(viagem no tempo|tempo fora|volta no tempo|voltar no tempo|\bloop\b|passado|futuro)/, { p: 'T' }, 'premissa Tempo fora de ordem'],
+  [/(realidade|paralel|multivers|simulaç|simulac)/, { p: 'R' }, 'premissa Realidades alternativas'],
+  [/(fantasia|mundo imagin|mágic|magic|conto de fadas)/, { p: 'M' }, 'premissa Mundos imaginários'],
+  [/(identidade|sósia|sosia|duplo|troca de corpo|quem (ele|ela|eu) (é|sou))/, { p: 'I' }, 'premissa Jogos de identidade'],
+  [/(impossível|impossivel|absurd|surreal|sobrenatural)/, { p: 'X' }, 'premissa O impossível acontece'],
+  [/(experimento|sociedade|social|distopi|regras)/, { p: 'S' }, 'premissa Experimentos sociais'],
+  [/(mais estranho|estranh|bizarr|doid|malu|insan|ousad|experimental|mais feijão|mais feijao|pirad)/, { f: '+' }, 'mais feijão'],
+  [/(mais leve|levinho|\bleve\b|tranquil|menos estranh|convencional|simples|menos feijão|menos feijao)/, { f: '-' }, 'menos feijão'],
+  [/(sem (terror|susto|medo)|não quero (terror|susto|medo)|nao quero (terror|susto|medo))/, { ev: 't' }, 'sem sustos'],
+  [/(sem violência|sem violencia|sem sangue)/, { ev: 'v' }, 'sem violência pesada'],
+  [/(curto|curtinho|rápido|rapido|pouco tempo)/, { tm: 'c' }, 'curto'],
+  [/(brasileir|nacional|latino)/, { or: 'b' }, 'cinema latino-americano'],
+  [/(clássico|classico|antigo|preto e branco)/, { er: 'c' }, 'um clássico'],
+  [/(recente|novo|lançamento|lancamento)/, { er: 'n' }, 'um filme recente'],
+];
+export function lerTexto(txt) {
+  const t = String(txt || '').toLowerCase().slice(0, 300), aj = {}, entendi = [];
+  for (const [re, v, lbl] of PISTAS) {
+    if (!re.test(t)) continue;
+    if (v.s && (aj.s || '').length < 2 && !(aj.s || '').includes(v.s)) aj.s = (aj.s || '') + v.s;
+    else if (v.s) continue;
+    if (v.p) { if (aj.p) continue; aj.p = v.p; }
+    if (v.f) { if (aj.f) continue; aj.f = v.f; }
+    if (v.ev) aj.ev = (aj.ev || '') + v.ev;
+    if (v.tm) aj.tm = v.tm; if (v.or) aj.or = v.or; if (v.er) aj.er = v.er;
+    entendi.push(lbl);
+  }
+  return { aj, entendi };
+}
+// Ajuste pedido -> novas respostas + regras extras. k: manter · feijao (d: + ou -) · emocao (s: letra) · livre (txt) · contraste (3º)
+export function ajustar(ans, aj = {}) {
+  const A = [...norm(ans)], k = aj.k || 'manter';
+  let fe = '', entendi = [];
+  if (k === 'feijao') { fe = aj.d === '-' ? '-' : '+'; A[2] = ORD_FE[Math.max(0, Math.min(2, ORD_FE.indexOf(A[2]) + (fe === '+' ? 1 : -1)))]; }
+  if (k === 'emocao' && /^[rebpag]$/.test(aj.s || '')) { A[0] = aj.s; A[1] = '*'; }
+  if (k === 'livre') {
+    const r = lerTexto(aj.txt); entendi = r.entendi; const x = r.aj;
+    if (x.s) A[0] = [...x.s].sort((a, b) => Q[0].indexOf(a) - Q[0].indexOf(b)).join('');
+    if (x.p) A[1] = x.p;
+    if (x.f) { fe = x.f; A[2] = ORD_FE[Math.max(0, Math.min(2, ORD_FE.indexOf(A[2]) + (fe === '+' ? 1 : -1)))]; }
+    if (x.ev) { const ev = new Set([...(A[3] === 'n' ? '' : A[3]), ...x.ev]); A[3] = [...ev].sort((a, b) => Q[3].indexOf(a) - Q[3].indexOf(b)).join(''); }
+    if (x.tm) A[6] = x.tm; if (x.or) A[5] = x.or; if (x.er) A[4] = x.er;
+  }
+  return { A, fe, entendi, nova: k === 'emocao' || k === 'contraste' };
+}
+// Próximo ingresso: nunca repete; "nova" evita a premissa e a emoção dos anteriores; fe compara com o Grau do último;
+// contraste (3º) busca uma faixa de feijão, uma emoção e uma premissa diferentes das já entregues.
+export function chooseNext(ans, used = [], aj = {}, rnd = Math.random, opts = {}) {
+  const { A, fe, entendi } = ajustar(ans, aj), k = aj.k || 'manter';
+  const pes = opts.pesado || {}, evitaPes = A[3].includes('v') || A[3].includes('t');
+  const prev = used.map((t) => CATALOG.find((d) => d[0] === t)).filter(Boolean);
+  const last = prev[prev.length - 1], gLast = last ? grauPublico(last[0]) || 0 : 0;
+  const usedEx = new Set(prev.map((d) => eixos(d[0], ans).ex)), usedPm = new Set(prev.map((d) => eixos(d[0], ans).pm));
+  const usedFx = new Set(prev.map((d) => FAIXA(grauPublico(d[0]) || 0)));
+  const ranked = CATALOG.map((d, i) => {
+    if (used.includes(d[0]) || (evitaPes && pes[d[0]])) return { i, s: -99 };
+    const r = score(d, A); let s = r.s; if (s <= -50) return { i, s };
+    const g = grauPublico(d[0]) || 0, e = eixos(d[0], A);
+    if (fe && gLast && g) s += fe === '+' ? (g > gLast ? 4 : -6) : (g < gLast ? 4 : -6);
+    if (k === 'emocao' || k === 'contraste') { if (usedPm.has(e.pm)) s -= 5; }
+    if (k === 'contraste') { if (!usedEx.has(e.ex)) s += 3; if (g && !usedFx.has(FAIXA(g))) s += 3; }
+    return { i, s, why: r.why };
+  }).filter((x) => x.s > -50).sort((a, b) => b.s - a.s).slice(0, 4);
+  if (!ranked.length) return null;
+  const top = ranked[Math.floor(rnd() * ranked.length)];
+  return { d: CATALOG[top.i], why: top.why, A, entendi };
+}
+
 // 11/12/2026 (briefing, seção 12): as respostas da trilha em texto, para o Meu Perfil Cinematográfico e o Pergunte ao PCF.
 const T_FEIJAO = { c: 'pouco (algo mais perto do que já conhece)', e: 'na medida (um pouco fora do comum)', x: 'muito (o mais estranho possível)' };
 const T_EVITA = { t: 'sustos e terror', v: 'violência pesada', l: 'ritmo lento', h: 'animação', o: 'filmes antes de 1970' };

@@ -290,7 +290,12 @@ export async function chatStatus(env, user) {
 export const FREE_PICKS = 3;
 const NO_PICKS = { used: 0, left: 0, trilha_done: false, trilha_title: null, trilha_left: 0, chat_left: 0, paid: 0, chat_credits: 0, ready: false };
 export async function pickStatus(env, email) {
-  try { return { ...(await rpc(env, 'free_pick_status', { p_email: email })), ready: true }; }
+  try {
+    const st = { ...(await rpc(env, 'free_pick_status', { p_email: email })), ready: true };
+    // Plano V5 (11/12/2026): ingressos da trilha reservados e ainda não resgatados (conv_id 'trilha:N:p').
+    if (st.trilha_done) st.pend = ((await db(env, `free_picks?email=eq.${encodeURIComponent(email)}&conv_id=like.trilha*:p&select=conv_id`).catch(() => null)) || []).length;
+    return st;
+  }
   catch (e) { console.log('free_pick_status', String(e).slice(0, 200)); return NO_PICKS; } // etapa1.sql ainda não rodado
 }
 // Gasta 1 indicação. source: 'trilha' ou 'chat' (conv = id da conversa). Repetir a mesma trilha/conversa não gasta de novo.
