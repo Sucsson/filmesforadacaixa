@@ -14,7 +14,7 @@ ok(grauPublico(DEMO.t) === DEMO.fe, 'Grau de Feijão do card igual ao publicado'
 let entrega = false; const go = (i, a) => { if (entrega) return; if (i === 7) { if (choose(a, () => 0).d[0] === DEMO.t) entrega = true; return; } for (const c of Q[i]) go(i + 1, a + c); }; go(0, '');
 ok(entrega, 'o filme do card é um que a trilha de fato entrega (não é indicação grátis extra)');
 ok((H.match(/data-demo/g) || []).length === 2 && /Veja o que você recebe no fim das 7 perguntas/.test(H), 'card na página inicial (Como funciona) e em /assinatura');
-ok(/\$\{demo \? '' : `<div class="row" data-t=/.test(A) && /demo \? 'Exemplo de ingresso'/.test(A), 'card de demonstração sem botões nem avaliação, com o rótulo "Exemplo de ingresso"');
+ok(/\$\{demo( \|\| pre)? \? '' : `<div class="row" data-t=/.test(A) && /demo \? 'Exemplo de ingresso'/.test(A), 'card de demonstração sem botões nem avaliação, com o rótulo "Exemplo de ingresso"');
 ok(/gd\[22\] = f\.fe; return grauHTML\(gd\)/.test(A), 'ingresso mostra o selo do Grau de Feijão');
 const T = fs.readFileSync(ROOT + 'functions/api/trilha.js', 'utf8');
 ok(/fe: grauPublico\(d\[0\]\)/.test(T), 'servidor da trilha manda o Grau de Feijão publicado no ingresso');

@@ -67,7 +67,7 @@ const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Threads|TikTok|musica
 const GSVG = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 let GCID = ''; // ID do cliente Google (público). Com ele, o Google volta direto para pipocacomfeijao.com.br
 let GOOGLE = false; // login com Google ligado no Supabase e navegador comum (Safari, Chrome…)
-{ const t0 = new URLSearchParams(location.search).get('trilha'); if (t0) { if (/^[A-Za-z*]{7}$/.test(t0)) { try { localStorage.setItem('fdc:trilha', JSON.stringify({ a: t0, at: Date.now() })); } catch (e) {} } const u = new URL(location.href); u.searchParams.delete('trilha'); history.replaceState(null, '', u.pathname + u.search + u.hash); } }
+{ const t0 = new URLSearchParams(location.search).get('trilha'); if (t0) { if (/^[A-Za-z*]{7}$/.test(t0)) { const pv0 = new URLSearchParams(location.search).get('pv'); try { localStorage.setItem('fdc:trilha', JSON.stringify({ a: t0, at: Date.now(), ...(/^[A-Za-z0-9_.-]{20,500}$/.test(pv0 || '') ? { pv: pv0 } : {}) })); } catch (e) {} } const u = new URL(location.href); u.searchParams.delete('trilha'); u.searchParams.delete('pv'); history.replaceState(null, '', u.pathname + u.search + u.hash); } }
 { const v0 = new URLSearchParams(location.search).get('v'); if (v0) { try { localStorage.setItem('fdc:v', JSON.stringify(v0)); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); } }
 // ---------- métricas (Etapa 5B) ----------
 // Anônimas: um número aleatório por navegador, sem IP e sem e-mail (o servidor só liga a conta no evento "ativo").
@@ -474,18 +474,18 @@ function showQuota() {
   const P = PK(), used = Math.min(3, P.used || 0), left = P.left || 0, extra = extraPicks();
   quotaEl.hidden = false; quotaEl.classList.add('fb');
   if (!P.ready) { quotaEl.innerHTML = '<p class="fbh">Carregando suas indicações grátis…</p><div class="fba"><button type="button" class="y" data-trilha>🎟️ Fazer a trilha de 7 perguntas</button></div>'; return; }
-  const lab = ['1ª · trilha', '2ª · chat', '3ª · chat'];
+  const lab = P.chat_left && P.trilha_done ? ['1ª · trilha', '2ª · chat', '3ª · chat'] : ['1ª · trilha', '2ª · trilha', '3ª · trilha']; // contas antigas seguem com as do chat
   const tk = `<div class="fbt" aria-label="${used} de 3 indicações grátis usadas">${lab.map((l, i) => `<span class="${i < used ? 'used' : ''}"><i>🎟️</i>${l}</span>`).join('')}</div>`;
   const acts = [];
   if (P.trilha_left) acts.push('<button type="button" class="y" data-trilha>🎟️ Fazer a trilha de 7 perguntas</button>');
   if (P.chat_left || extra) acts.push(`<button type="button" class="${P.trilha_left ? 'w' : 'y'}" data-chat>💬 Pedir indicação ao chat</button>`);
-  if (P.trilha_done) acts.push('<button type="button" class="o" data-ticket>Ver meu ingresso</button>');
+  if (P.trilha_done) acts.push('<button type="button" class="o" data-ticket>Ver minhas indicações</button>');
   let head;
-  if (left) head = `Você tem <b>${left} de 3</b> ${pl(left, 'indicação grátis', 'indicações grátis')}${P.trilha_left ? ': 1 pela trilha' + (P.chat_left ? ` e ${P.chat_left} pelo chat` : '') : ' pelo chat'}.`;
+  if (left) head = `Você tem <b>${left} de 3</b> ${pl(left, 'indicação grátis', 'indicações grátis')}${P.trilha_left ? ', ' + pl(left, 'que sai', 'que saem juntas') + ' no fim da trilha de 7 perguntas' : ' pelo chat'}.`;
   else head = extra ? 'Suas 3 indicações grátis já foram usadas.' : '';
   const note = (extra ? `<p class="fbn">Você também tem <b>${extra}</b> ${pl(extra, 'indicação comprada', 'indicações compradas')} antes, que ${pl(extra, 'vale', 'valem')} no chat.</p>` : '')
     + '<p class="fbn">🎲 Sortear prévias é ilimitado e não gasta suas indicações.</p>';
-  quotaEl.innerHTML = (left || extra) ? `${tk}<p class="fbh">${head}</p><div class="fba">${acts.join('')}</div>${note}` : `${tk}${P.trilha_done ? '<div class="fba"><button type="button" class="o" data-ticket>Ver meu ingresso</button></div>' : ''}${paywallHTML()}`;
+  quotaEl.innerHTML = (left || extra) ? `${tk}<p class="fbh">${head}</p><div class="fba">${acts.join('')}</div>${note}` : `${tk}${P.trilha_done ? '<div class="fba"><button type="button" class="o" data-ticket>Ver minhas indicações</button></div>' : ''}${paywallHTML()}`;
   if (!left && !extra) { track('limite'); track('paywall', 1); } // acabaram as 3 indicações grátis: o paywall aparece aqui
 }
 quotaEl.addEventListener('click', (e) => {
@@ -795,7 +795,7 @@ let afterLogin = null;
 function askLogin(then) { afterLogin = then || null; $('lgMsg').textContent = '';
   dLogin.querySelector('h3').textContent = then === 'criar' ? 'Criar uma conta' : 'Entrar';
   $('lgBtn').textContent = then === 'criar' ? 'Criar conta grátis' : 'Enviar link de acesso';
-  $('lgTx').innerHTML = then === 'chat' ? 'Entre com seu e-mail para pedir indicações ao chat. Contas novas têm <b>3 indicações grátis</b>: 1 pela trilha de 7 perguntas e 2 pelo chat. Enviamos um link de acesso, sem senha.'
+  $('lgTx').innerHTML = then === 'chat' ? 'Entre com seu e-mail para pedir indicações ao chat. Contas novas têm <b>3 indicações grátis</b>, que saem juntas no fim da trilha de 7 perguntas. Enviamos um link de acesso, sem senha.'
     : then === 'sugerir' ? 'Entre com seu e-mail para sugerir um filme ao acervo. Enviamos um link de acesso, sem senha. Depois do login, toque de novo em Sugerir um filme.'
     : then === 'criar' ? 'Crie sua conta grátis com seu e-mail, sem senha: enviamos um link de acesso. Você ganha <b>3 indicações grátis</b>. <button type="button" class="lnk" data-trilha>Dica: comece pela trilha de 7 perguntas</button> e já receba a 1ª.'
     : GOOGLE ? 'Entre com a sua conta Google, num toque, ou com o seu e-mail (enviamos um link de acesso, sem senha).' : 'Digite seu e-mail. Enviamos um link de acesso, sem senha.'; openD(dLogin); setTimeout(() => $('lgEmail').focus(), 50); }
@@ -872,8 +872,8 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-google]'); if (!b) return;
   if (b.dataset.google === 'trilha') {
     track('trilha_email');
-    const ans = TR.a.join(''); LS.set('fdc:trilha', { a: ans, at: Date.now() });
-    googleLogin(b, location.origin + '/?trilha=' + ans, $('trNews') && $('trNews').checked, $('trMsg'));
+    const ans = TR.a.join(''); LS.set('fdc:trilha', { ...(LS.get('fdc:trilha', null) || {}), a: ans, at: Date.now(), pv: TR.pv || null });
+    googleLogin(b, trVolta(), $('trNews') && $('trNews').checked, $('trMsg'));
   } else {
     LS.set('filmes-apos-login', ['assinar', 'giros', 'girar', 'chat'].includes(afterLogin) ? afterLogin : '');
     googleLogin(b, location.origin + '/', $('lgNews').checked, $('lgMsg'));
@@ -1919,14 +1919,14 @@ const TQ = [
   { k: 'Origem', q: 'De onde vem seu próximo filme?', o: [['b', '🌎', 'Brasil e América Latina'], ['u', '🇺🇸', 'Estados Unidos'], ['o', '🌍', 'Outros países'], ['x', '🗺️', 'Tanto faz']],
     br: () => 'Cada país tem um jeito de contar uma história.', b: { k: 'Reconhecimento e participação', h: 'Suas interpretações também têm valor.', p: 'Compartilhe suas resenhas e receba o reconhecimento da comunidade com o HYPAR. Participar também rende créditos para o chat.', v: '<span>🔥 HYPAR</span> · <span>📈 Ranking da comunidade</span> · <span>🪙 Créditos por participar</span>' } },
   { k: 'Tempo', q: 'Quanto tempo você tem?', o: [['c', '⏱️', 'Até 1h30'], ['m', '🕑', 'Até 2h'], ['l', '🌙', 'A noite toda']],
-    br: () => 'Pronto: seu filme já foi escolhido.', b: { k: 'Um universo para explorar', h: 'Encontrar um bom filme é só o começo.', p: 'No Pipoca com Feijão, você descobre novas histórias, conhece outras perspectivas e encontra motivos para continuar explorando o cinema.', v: '🎟️ 1ª indicação agora · 💬 mais 2 pelo chat' } },
+    br: () => 'Pronto: agora é com a curadoria.', b: { k: 'Um universo para explorar', h: 'Encontrar um bom filme é só o começo.', p: 'No Pipoca com Feijão, você descobre novas histórias, conhece outras perspectivas e encontra motivos para continuar explorando o cinema.', v: '🎟️ 3 indicações agora, escolhidas pelas suas respostas' } },
 ];
 const dTrilha = $('dTrilha'), trBody = $('trBody');
 const TRV = (a) => typeof a === 'string' && a.length === 7 && [...a].every((c, i) => TQ[i].o.some((o) => o[0] === c));
 let TR = { i: 0, ph: 'q', a: [] };
 const trLabel = (i) => { const o = TQ[i].o.find((x) => x[0] === TR.a[i]); return o ? o[2] : ''; };
 function trProgress() {
-  const done = TR.ph === 'q' ? TR.i : TR.i + 1, all = ['mail', 'sent', 'load', 'ticket', 'err'].includes(TR.ph);
+  const done = TR.ph === 'q' ? TR.i : TR.i + 1, all = ['mail', 'previa', 'sent', 'load', 'open', 'ticket', 'err'].includes(TR.ph);
   $('trProg').innerHTML = TQ.map((_, i) => `<i class="${all || i < done ? 'on' : i === TR.i ? 'cur' : ''}"></i>`).join('');
   const back = (['q', 'b'].includes(TR.ph) && (TR.i > 0 || TR.ph === 'b')) || TR.ph === 'mail';
   $('trBack').classList.toggle('off', !back); $('trBack').tabIndex = back ? 0 : -1;
@@ -1943,20 +1943,26 @@ function trDraw() {
     h = `<p class="trbr">${esc(Q.br(trLabel(TR.i)))}</p><div class="trben">${B.soon ? '<span class="soon">em breve</span>' : ''}<p class="bk">${TR.i + 1}/7 · ${esc(B.k)}</p><h3>${esc(B.h)}</h3><p>${esc(B.p)}</p>${B.v ? `<div class="bv">${B.v}</div>` : ''}</div>`
       + `<button type="button" class="trgo${TR.i === 6 ? ' gold' : ''}" data-next>${TR.i === 6 ? '🎟️ Revelar meu filme' : 'Próxima pergunta ›'}</button>`;
   } else if (TR.ph === 'mail') {
-    h = '<p class="trk">Seu ingresso está pronto 🎟️</p><h3 class="trq">Crie sua conta grátis para revelar o filme</h3><p class="trbr">Sem senha: enviamos um link de acesso para o seu e-mail. Ao abrir o link, seu filme aparece aqui. Esta é a 1ª das suas 3 indicações grátis.</p>'
-      + `<div class="gsi" data-gsi${GOOGLE ? '' : ' hidden'}><button type="button" class="gbtn" data-google="trilha">${GSVG}<span>Continuar com Google</span></button><p class="gor"><span>ou receba um link no seu e-mail</span></p></div>`
-      + '<form class="trmail" id="trMail"><input id="trEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" aria-label="Seu e-mail" required><label class="optin"><input type="checkbox" id="trNews"><span>Quero receber novidades e indicações por e-mail</span></label><button type="submit" class="trgo gold">Criar conta e revelar meu filme</button></form>'
-      + '<p class="legal">Ao criar a conta, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>. Já tem conta? Use o mesmo e-mail.</p><p class="trmsg" id="trMsg" role="status"></p>';
+    h = `<p class="trk">Seu gosto vai além do que você já conhece 🎟️</p><h3 class="trq">Crie sua conta grátis para receber suas 3 indicações</h3>${trResumo()}<p class="trbr">As indicações não saem de listas de populares: a curadoria escolhe no acervo a partir das suas respostas e explica por que cada filme combina com você. Sem senha: enviamos um link de acesso para o seu e-mail.</p>`
+      + trMailForm('Criar conta e receber meus filmes');
+  } else if (TR.ph === 'previa') {
+    h = `<p class="trk">Sua 1ª indicação grátis 🎟️</p><h3 class="trq">Escolhemos este filme pelas suas respostas</h3>${ticketHTML(TR.film, TR.why, false, 'previa', 1)}`
+      + `<div class="trmore"><p class="trk">Mais 2 filmes esperando por você</p><h3 class="trq">Crie sua conta grátis para receber as outras duas indicações</h3><p class="trbr">Sem senha: enviamos um link de acesso para o seu e-mail. Este filme fica guardado na sua conta.</p>${trMailForm('Receber meus outros 2 filmes')}</div>`;
   } else if (TR.ph === 'sent') {
     h = `<p class="trk">Quase lá ✉️</p><h3 class="trq">Abra o link que enviamos para ${esc(TR.email || 'o seu e-mail')}</h3><p class="trbr">Toque no link do e-mail (veja também o spam) e seu filme será revelado. Pode fechar esta janela: suas respostas ficam guardadas.</p><button type="button" class="trgo" data-close-tr>Entendi</button>`;
   } else if (TR.ph === 'load') {
-    h = '<p class="trk">Revelando…</p><h3 class="trq">Separando seu ingresso 🎟️</h3>';
+    h = trPrepHTML();
+  } else if (TR.ph === 'open') {
+    h = '<p class="trk">Abrindo…</p><h3 class="trq">Buscando seus ingressos 🎟️</h3>';
   } else if (TR.ph === 'err') {
     h = `<p class="trk">Ops</p><h3 class="trq">${esc(TR.err || 'Não consegui revelar agora.')}</h3>${TR.pay ? paywallHTML() : '<button type="button" class="trgo" data-retry>Tentar de novo</button>'}`;
   } else if (TR.ph === 'ticket') {
-    h = ticketHTML(TR.film, TR.why, TR.full) + trNextHTML();
+    const fs = TR.films && TR.films.length ? TR.films : [{ ...TR.film, why: TR.why }];
+    h = (fs.length > 1 ? `<p class="trk">${TR.full ? 'Pelas suas respostas' : 'Suas 3 indicações grátis'} 🎟️</p><h3 class="trq">Três filmes que talvez você nunca encontrasse sozinho</h3>` : '')
+      + fs.map((f, i) => ticketHTML(f, f.why, TR.full, false, fs.length > 1 ? i + 1 : 0)).join('') + trNextHTML(fs.length);
   }
   trBody.innerHTML = `<div class="trfade">${h}</div>`;
+  if (TR.ph === 'load') trPrepRun();
   if (TR.ph === 'mail') setTimeout(() => $('trEmail') && $('trEmail').focus(), 60);
 }
 // 10/12/2026 (André): avaliação da indicação da trilha, para medir se as 3 indicações grátis acertam o gosto.
@@ -1965,27 +1971,78 @@ const tkfbHTML = (t) => { const v = MK[t]; return `<div class="tkfb" data-t="${e
 // 10/12/2026 (André, D1/D5): card de demonstração da página inicial e de /assinatura = o ingresso de um filme que a trilha já entrega
 // (O Anjo Exterminador, escolhido por ele). Sem botões nem avaliação; não é outra fonte de indicações grátis.
 const DEMO = { f: {"t": "O Anjo Exterminador (1962)", "o": "El ángel exterminador", "y": 1962, "c": "México", "g": "Drama, Comédia", "m": 95, "r": 8, "s": "Depois de um jantar chique, os convidados simplesmente não conseguem sair da sala, sem nenhum motivo aparente.", "p": "ES", "l": "", "a": null, "b": null, "fe": 9}, why: ["premissa Experimentos sociais", "um clássico", "cinema latino-americano"] };
-function ticketHTML(f, why, full, demo) {
+function ticketHTML(f, why, full, demo, k) {
   const d = [f.t, '', 0, '', f.y], n = String(hsh(f.t) % 900000 + 100000);
   const m = [f.c, f.g, f.m ? durTxt([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, f.m]) : '', f.r != null ? 'IMDb ' + Number(f.r).toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
-  return `<div class="tkc pop-in"><div class="tkm">${filmArt(f.t, f.p, f.y, f.l, false, false)}<p class="tkk">${demo ? 'Exemplo de ingresso' : full ? 'Sua indicação' : 'Sua 1ª indicação grátis'}</p><h4>${esc(base(f.t))}${f.y ? ` <small>(${f.y})</small>` : ''}</h4><p class="m">${esc(m)}</p>${(() => { const gd = []; gd[22] = f.fe; return grauHTML(gd); })()}`
+  const pre = demo === 'previa'; if (pre) demo = false;
+  const kk = pre ? 'Indicação grátis 1 de 3' : demo ? 'Exemplo de ingresso' : k ? (full ? `Indicação ${k}` : `Indicação grátis ${k} de 3`) : full ? 'Sua indicação' : 'Sua 1ª indicação grátis';
+  return `<div class="tkc pop-in"${k ? ` style="animation-delay:${(k - 1) * 0.12}s"` : ''}><div class="tkm">${filmArt(f.t, f.p, f.y, f.l, false, false)}<p class="tkk">${kk}</p><h4>${esc(base(f.t))}${f.y ? ` <small>(${f.y})</small>` : ''}</h4><p class="m">${esc(m)}</p>${f.di ? `<p class="m tkdi">Direção: ${esc(f.di)}</p>` : ''}${(() => { const gd = []; gd[22] = f.fe; return grauHTML(gd); })()}`
     + (why && why.length ? `<div class="why">${why.map((w) => `<span>✓ ${esc(w)}</span>`).join('')}</div>` : '')
-    + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.b ? bastHTML(f.t, f.b) : ''}${demo ? '' : `<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${tkfbHTML(f.t)}`}</div>`
-    + `<div class="tks" aria-hidden="true"><small>🍿🫘</small><b>${full ? 'Admit one' : 'Indicação 1 de 3'}</b><small>Nº ${n}</small></div></div>`;
+    + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.cu ? `<div class="tkcu"><b>Por que indicamos</b><p>${esc(f.cu)}</p></div>` : ''}${f.b ? bastHTML(f.t, f.b) : ''}${demo || pre ? '' : `<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${tkfbHTML(f.t)}`}</div>`
+    + `<div class="tks" aria-hidden="true"><small>🍿🫘</small><b>${full ? 'Admit one' : `Indicação ${k || 1} de 3`}</b><small>Nº ${n}</small></div></div>`;
 }
 document.querySelectorAll('[data-demo]').forEach((el) => { try { el.innerHTML = ticketHTML(DEMO.f, DEMO.why, false, true); } catch (e) {} });
-function trNextHTML() {
+// 11/12/2026 (briefing do funil): resumo das respostas e preparação ligada ao pedido real ao servidor (sem barra falsa).
+const trResumo = () => `<div class="trres">${TQ.map((Q, i) => trLabel(i) ? `<span><small>${esc(Q.k)}</small>${esc(trLabel(i))}</span>` : '').join('')}</div>`;
+const PREP = ['Interpretando suas preferências', 'Identificando estilos cinematográficos', 'Selecionando filmes compatíveis no acervo', 'Preparando seus ingressos'];
+function trPrepHTML() {
+  const det = [[0, 2].map(trLabel).filter(Boolean).join(' · '), [1, 4, 5].map(trLabel).filter(Boolean).join(' · '), '', ''];
+  return `<p class="trk">Com base nas suas respostas</p><h3 class="trq">Estamos preparando sua próxima descoberta</h3><ol class="trprep">${PREP.map((t, i) => `<li data-i="${i}"><b>${t}</b>${det[i] ? `<small>${esc(det[i])}</small>` : ''}</li>`).join('')}</ol>`;
+}
+// Os 2 primeiros passos só leem as respostas (acontecem de fato no navegador); o 3º fica aberto até o servidor responder.
+function trPrepRun() {
+  const li = [...trBody.querySelectorAll('.trprep li')];
+  li.forEach((el, i) => { if (i < 2) setTimeout(() => el.classList.add('on'), 250 * (i + 1)); else if (i === 2) setTimeout(() => el.classList.add('cur'), 600); });
+}
+async function trPrepDone() {
+  const li = [...trBody.querySelectorAll('.trprep li')];
+  if (!li.length) return;
+  li.forEach((el, i) => { if (i < 3) { el.classList.remove('cur'); el.classList.add('on'); } });
+  li[3].classList.add('on');
+  await new Promise((r) => setTimeout(r, 350));
+}
+const trMailForm = (btn) => `<div class="gsi" data-gsi${GOOGLE ? '' : ' hidden'}><button type="button" class="gbtn" data-google="trilha">${GSVG}<span>Continuar com Google</span></button><p class="gor"><span>ou receba um link no seu e-mail</span></p></div>`
+  + `<form class="trmail" id="trMail"><input id="trEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" aria-label="Seu e-mail" required><label class="optin"><input type="checkbox" id="trNews"><span>Quero receber novidades e indicações por e-mail</span></label><button type="submit" class="trgo gold">${btn}</button></form>`
+  + '<p class="legal">Ao criar a conta, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>. Já tem conta? Use o mesmo e-mail.</p><p class="trmsg" id="trMsg" role="status"></p>';
+// Endereço de volta do login: respostas + filme já visto (assinado pelo servidor), para funcionar em outro aparelho.
+const trVolta = () => location.origin + '/?trilha=' + TR.a.join('') + (TR.pv ? '&pv=' + encodeURIComponent(TR.pv) : '');
+// 11/12/2026 (André): visitante vê a 1ª indicação sem e-mail. Se o servidor não mostrar (limite da rede, falha), pede o e-mail como antes.
+async function trPrevia() {
+  TR.ph = 'load'; trDraw();
+  const t0 = Date.now();
+  try {
+    const r = await fetch('/api/trilha', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ answers: TR.a.join(''), vid: MSID, previa: true }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.film && j.pv) {
+      if (Date.now() - t0 < 900) await new Promise((ok) => setTimeout(ok, 900 - (Date.now() - t0)));
+      await trPrepDone();
+      TR = { ...TR, ph: 'previa', film: j.film, why: j.why || [], pv: j.pv };
+      LS.set('fdc:trilha', { a: TR.a.join(''), at: Date.now(), pv: j.pv, film: j.film, why: j.why || [] });
+      track('trilha_previa'); trDraw(); return;
+    }
+  } catch (e) {}
+  TR.ph = 'mail'; trDraw();
+}
+function trNextHTML(nf = 1) {
   if (TR.full) return '<div class="trnext">Você tem o acervo completo: sorteie, filtre e converse com o chat à vontade.<button type="button" class="ok" data-close-tr>Explorar o acervo</button></div>';
   const P = PK(), n = (P.chat_left || 0) + extraPicks();
+  if (nf > 1 && !P.chat_left) return `<div class="trnext trpay">${paywallHTML()}</div>`;
   return n ? `<div class="trnext">Você ainda tem <b>${n} ${pl(n, 'indicação', 'indicações')}</b> pelo chat: conte o que está a fim de ver e receba uma indicação sob medida.<button type="button" class="ok" data-tr-chat>💬 Pedir minha próxima indicação</button></div>`
     : `<div class="trnext">Quer mais? Com a assinatura, você tem indicações ilimitadas e o catálogo completo.<button type="button" class="ok" data-paywall>⭐ Conhecer a assinatura</button></div>`;
 }
 async function trSubmit() {
   TR.ph = 'load'; trDraw();
+  const t0 = Date.now();
   try {
-    const r = await api('/api/trilha', { method: 'POST', body: JSON.stringify({ answers: TR.a.join('') }) }); const j = await r.json().catch(() => ({}));
+    const r = await api('/api/trilha', { method: 'POST', body: JSON.stringify({ answers: TR.a.join(''), ...(TR.pv ? { previa: TR.pv } : {}) }) }); const j = await r.json().catch(() => ({}));
     if (j.picks) { ME.picks = j.picks; LS.set('fdc:me', ME); showQuota(); }
-    if (r.ok && j.film) { descAdd(j.film.t, 'trilha'); TR = { ...TR, ph: 'ticket', film: j.film, why: j.why || [], full: !!j.full }; LS.set('fdc:trilha', null); trDraw(); return; }
+    if (r.ok && j.film) {
+      const fs = j.films && j.films.length ? j.films : [{ ...j.film, why: j.why || [] }];
+      fs.forEach((f) => descAdd(f.t, 'trilha'));
+      if (Date.now() - t0 < 900) await new Promise((ok) => setTimeout(ok, 900 - (Date.now() - t0))); // deixa ler os passos já feitos
+      await trPrepDone();
+      TR = { ...TR, ph: 'ticket', film: j.film, why: j.why || [], films: fs, full: !!j.full }; LS.set('fdc:trilha', null); trDraw(); return;
+    }
     LS.set('fdc:trilha', null);
     TR.ph = 'err'; TR.pay = r.status === 402; if (TR.pay) { track('limite'); track('paywall', 1); } TR.err = r.status === 402 ? 'Suas indicações grátis já foram usadas.' : r.status === 401 ? 'Entre na sua conta para revelar o filme.' : 'Não consegui revelar agora. Nenhuma indicação foi gasta.';
   } catch (e) { TR.ph = 'err'; TR.pay = false; TR.err = 'Sem conexão. Nenhuma indicação foi gasta.'; }
@@ -1995,11 +2052,12 @@ async function openTrilha() {
   if (SESSION && !SESSION.access_token) await READY;
   // Já revelou: mostra o ingresso de novo (sem gastar nada).
   if (SESSION && PK().trilha_done && !FULL()) {
-    TR = { i: 6, ph: 'load', a: [] }; openD(dTrilha); trDraw();
-    try { const j = await api('/api/trilha').then((r) => r.json()); if (j.film) { TR = { i: 6, ph: 'ticket', a: [], film: j.film, why: j.why || [], full: false }; trDraw(); return; } } catch (e) {}
+    TR = { i: 6, ph: 'open', a: [] }; openD(dTrilha); trDraw();
+    try { const j = await api('/api/trilha').then((r) => r.json()); if (j.film) { TR = { i: 6, ph: 'ticket', a: [], film: j.film, why: j.why || [], films: j.films || null, full: false }; trDraw(); return; } } catch (e) {}
     TR.ph = 'err'; TR.err = 'Não consegui abrir seu ingresso agora.'; trDraw(); return;
   }
   const saved = LS.get('fdc:trilha', null);
+  if (!SESSION && saved && saved.pv && saved.film && TRV(saved.a)) { TR = { i: 6, ph: 'previa', a: [...saved.a], pv: saved.pv, film: saved.film, why: saved.why || [] }; openD(dTrilha); trDraw(); return; }
   TR = { i: 0, ph: 'q', a: saved && Array.isArray(saved.p) ? saved.p.slice(0, 7) : [] };
   openD(dTrilha); trDraw(); track('trilha_inicio');
 }
@@ -2010,16 +2068,16 @@ trBody.addEventListener('click', (e) => {
     if (TR.i < 6) { TR.i++; TR.ph = 'q'; trDraw(); return; }
     if (!TRV(TR.a.join(''))) { TR.i = TR.a.findIndex((x, i) => !TQ[i].o.some((o) => o[0] === x)); if (TR.i < 0) TR.i = 0; TR.ph = 'q'; trDraw(); return; }
     LS.set('fdc:trilha', { a: TR.a.join(''), at: Date.now() });
-    if (SESSION) trSubmit(); else { TR.ph = 'mail'; trDraw(); }
+    if (SESSION) trSubmit(); else trPrevia();
     return;
   }
   if (b.hasAttribute('data-retry')) { trSubmit(); return; }
   if (b.hasAttribute('data-close-tr')) { dTrilha.close(); return; }
   if (b.hasAttribute('data-tr-chat')) { dTrilha.close(); CONV = newConv(); openChat(); return; }
-  if (b.dataset.tkfb && TR.film) { const t = TR.film.t, v = b.dataset.tkfb === '1' ? 'bom' : 'ruim'; if (MK[t] !== v) { rate(t, v); track('trilha_aval', v === 'bom' ? 1 : 2, t); } const box = b.closest('.tkfb'); if (box) box.outerHTML = tkfbHTML(t); return; }
+  if (b.dataset.tkfb && TR.film) { const t = b.closest('.tkfb').dataset.t, v = b.dataset.tkfb === '1' ? 'bom' : 'ruim'; if (MK[t] !== v) { rate(t, v); track('trilha_aval', v === 'bom' ? 1 : 2, t); } const box = b.closest('.tkfb'); if (box) box.outerHTML = tkfbHTML(t); return; }
   const row = b.closest('.row[data-t]');
-  if (row && b.classList.contains('sv') && TR.film) { const f = TR.film; toggleSave(f.t, [f.t, '', 0, '', f.y, f.c, '', f.s, f.g, f.r, f.o, f.m, '']); b.setAttribute('aria-pressed', SV.has(f.t)); b.textContent = SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'; showSaved(); render(); return; }
-  if (row && b.classList.contains('bs')) { const box = trBody.querySelector('.bst'); const open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', open); }
+  if (row && b.classList.contains('sv') && TR.film) { const f = (TR.films || []).find((x) => x.t === row.dataset.t) || TR.film; toggleSave(f.t, [f.t, '', 0, '', f.y, f.c, '', f.s, f.g, f.r, f.o, f.m, '']); b.setAttribute('aria-pressed', SV.has(f.t)); b.textContent = SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'; showSaved(); render(); return; }
+  if (row && b.classList.contains('bs')) { const box = b.closest('.tkc').querySelector('.bst'); const open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', open); }
 });
 trBody.addEventListener('submit', async (e) => {
   if (e.target.id !== 'trMail') return;
@@ -2028,9 +2086,9 @@ trBody.addEventListener('submit', async (e) => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { msg.textContent = 'Digite um e-mail válido.'; return; }
   const btn = e.target.querySelector('button'); btn.disabled = true; msg.textContent = 'Enviando…';
   const ans = TR.a.join('');
-  LS.set('fdc:trilha', { a: ans, at: Date.now() });
+  LS.set('fdc:trilha', { ...(LS.get('fdc:trilha', null) || {}), a: ans, at: Date.now(), pv: TR.pv || null });
   // As respostas vão também no endereço do link: assim o filme é revelado mesmo se o e-mail for aberto em outro aparelho.
-  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + '/?trilha=' + ans, data: { marketing: $('trNews').checked, marketing_at: $('trNews').checked ? new Date().toISOString() : null, origem: 'trilha' } } });
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: trVolta(), data: { marketing: $('trNews').checked, marketing_at: $('trNews').checked ? new Date().toISOString() : null, origem: 'trilha' } } });
   btn.disabled = false;
   if (error) { msg.textContent = error.status === 429 || /rate|second|segund/i.test(error.message || '') ? 'Acabamos de enviar um link para este e-mail. Confira a caixa de entrada (e o spam). Se não chegou, aguarde 1 minuto e peça de novo.' : 'Não consegui enviar agora. Tente de novo em alguns minutos.'; return; }
   TR.email = email; TR.ph = 'sent'; trDraw(); track('trilha_email');
@@ -2125,5 +2183,5 @@ let READY_OK; const READY = new Promise((r) => (READY_OK = r));
   if (after === 'chat') openChat();
   // Voltou do link do e-mail com a trilha respondida: revela o ingresso (o servidor nunca gasta duas vezes).
   const tp = LS.get('fdc:trilha', null);
-  if (SESSION && tp && TRV(tp.a) && Date.now() - (tp.at || 0) < 7 * 864e5) { TR = { i: 6, ph: 'load', a: [...tp.a] }; openD(dTrilha); trSubmit(); }
+  if (SESSION && tp && TRV(tp.a) && Date.now() - (tp.at || 0) < 7 * 864e5) { TR = { i: 6, ph: 'load', a: [...tp.a], pv: tp.pv || null }; openD(dTrilha); trSubmit(); }
 })();

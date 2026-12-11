@@ -44,5 +44,5 @@ ok(/Indicado pelo curador · 01\/12/.test(cards[1].querySelector('.dorig').textC
 w.localStorage.setItem('pcf:desc', '{}');
 ({ w, d } = await abrir({ loggedIn: true, active: true, email: 'b@ex.com', nick: 'Bia', regras: true, until: '2027-01-10T00:00:00Z' }));
 const A = fs.readFileSync(ROOT + '/public/app.js', 'utf8');
-ok(/descAdd\(PICK\[0\], 'sorteio'\)/.test(A) && /descAdd\(d\[0\], 'gosto'\)/.test(A) && /descAdd\(j\.film\.t, 'trilha'\)/.test(A), 'sorteio, sorteio pelo gosto e trilha entram nas descobertas');
+ok(/descAdd\(PICK\[0\], 'sorteio'\)/.test(A) && /descAdd\(d\[0\], 'gosto'\)/.test(A) && /descAdd\((j\.film|f)\.t, 'trilha'\)/.test(A), 'sorteio, sorteio pelo gosto e trilha entram nas descobertas');
 console.log(`\n${f ? f + ' falharam' : 'todos ok'}`); process.exit(f ? 1 : 0);

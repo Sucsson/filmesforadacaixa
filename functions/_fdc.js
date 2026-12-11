@@ -20,7 +20,7 @@ export const FDC_TEXT = `O QUE É
 
 CONTA GRÁTIS
 - Entrar é só com o e-mail: o site manda um link de acesso, sem senha.
-- Cada conta tem exatamente ${FREE_PICKS} indicações grátis: 1 pela trilha de 7 perguntas da página inicial (o filme sai num ingresso) e 2 pelo chat (cada conversa que entrega um filme usa 1; perguntas para entender o pedido e dúvidas sobre o filme depois da indicação não gastam).
+- Cada conta tem exatamente ${FREE_PICKS} indicações grátis: as 3 saem juntas ao concluir a trilha de 7 perguntas da página inicial (cada filme num ingresso, com o motivo da escolha). Contas antigas que ainda tinham indicações pelo chat continuam com elas (cada conversa que entrega um filme usa 1; perguntas para entender o pedido e dúvidas sobre o filme depois da indicação não gastam).
 - O sorteio de prévias é ilimitado e não gasta indicação, mas mostra só a categoria do filme, com o resto bloqueado.
 - A comunidade aparece como vitrine bloqueada.
 - Depois da 3ª indicação, para continuar é preciso assinar.
