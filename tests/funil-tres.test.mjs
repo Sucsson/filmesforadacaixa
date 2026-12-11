@@ -123,6 +123,7 @@ d.querySelector('[data-trilha]').click(); await sleep(50);
 const body = d.getElementById('trBody'); let viuPrep = false, passos = '';
 for (let i = 0; i < 7; i++) {
   body.querySelector('[data-a]').click(); await sleep(10);
+  if (body.querySelector('[data-cont]')) { body.querySelector('[data-cont]').click(); await sleep(10); }
   body.querySelector('[data-next]').click(); await sleep(10);
   if (body.querySelector('.trprep')) { viuPrep = true; passos = body.querySelector('.trprep').textContent; }
   if (viuPrep && process.env.SNAP) { await sleep(700); fs.writeFileSync(process.env.SNAP + '-prep.html', dom.serialize()); }
@@ -130,7 +131,7 @@ for (let i = 0; i < 7; i++) {
 ok(viuPrep && /Interpretando suas preferências/.test(passos) && /Selecionando filmes compatíveis/.test(passos), 'tela de preparação aparece enquanto o servidor escolhe');
 ok(/Dar boas risadas/.test(passos), 'a preparação mostra as respostas da própria pessoa');
 await sleep(1600);
-ok(posted && posted.answers.length === 7, 'as 7 respostas vão ao servidor');
+ok(posted && posted.answers.split('-').length === 7, 'as 7 respostas vão ao servidor');
 if (process.env.SNAP) fs.writeFileSync(process.env.SNAP + '-ingressos.html', dom.serialize());
 const tk = [...body.querySelectorAll('.tkc')];
 ok(tk.length === 3, 'aparecem os 3 ingressos');

@@ -67,7 +67,7 @@ const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Threads|TikTok|musica
 const GSVG = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 let GCID = ''; // ID do cliente Google (público). Com ele, o Google volta direto para pipocacomfeijao.com.br
 let GOOGLE = false; // login com Google ligado no Supabase e navegador comum (Safari, Chrome…)
-{ const t0 = new URLSearchParams(location.search).get('trilha'); if (t0) { if (/^[A-Za-z*]{7}$/.test(t0)) { const pv0 = new URLSearchParams(location.search).get('pv'); try { localStorage.setItem('fdc:trilha', JSON.stringify({ a: t0, at: Date.now(), ...(/^[A-Za-z0-9_.-]{20,500}$/.test(pv0 || '') ? { pv: pv0 } : {}) })); } catch (e) {} } const u = new URL(location.href); u.searchParams.delete('trilha'); u.searchParams.delete('pv'); history.replaceState(null, '', u.pathname + u.search + u.hash); } }
+{ const t0 = new URLSearchParams(location.search).get('trilha'); if (t0) { if (/^[A-Za-z*]{7}$|^([A-Za-z*]{1,5}-){6}[A-Za-z*]{1,5}$/.test(t0)) { const pv0 = new URLSearchParams(location.search).get('pv'); try { localStorage.setItem('fdc:trilha', JSON.stringify({ a: t0, at: Date.now(), ...(/^[A-Za-z0-9_.-]{20,500}$/.test(pv0 || '') ? { pv: pv0 } : {}) })); } catch (e) {} } const u = new URL(location.href); u.searchParams.delete('trilha'); u.searchParams.delete('pv'); history.replaceState(null, '', u.pathname + u.search + u.hash); } }
 { const v0 = new URLSearchParams(location.search).get('v'); if (v0) { try { localStorage.setItem('fdc:v', JSON.stringify(v0)); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); } }
 // ---------- métricas (Etapa 5B) ----------
 // Anônimas: um número aleatório por navegador, sem IP e sem e-mail (o servidor só liga a conta no evento "ativo").
@@ -902,7 +902,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-google]'); if (!b) return;
   if (b.dataset.google === 'trilha') {
     track('trilha_email');
-    const ans = TR.a.join(''); LS.set('fdc:trilha', { ...(LS.get('fdc:trilha', null) || {}), a: ans, at: Date.now(), pv: TR.pv || null });
+    const ans = trJoin(); LS.set('fdc:trilha', { ...(LS.get('fdc:trilha', null) || {}), a: ans, at: Date.now(), pv: TR.pv || null });
     googleLogin(b, trVolta(), $('trNews') && $('trNews').checked, $('trMsg'));
   } else {
     LS.set('filmes-apos-login', ['assinar', 'giros', 'girar', 'chat'].includes(afterLogin) ? afterLogin : '');
@@ -1936,14 +1936,15 @@ list.addEventListener('input', (e) => { if (e.target.closest('.rvx')) cInput(e, 
 // ---------- trilha "Sétima Arte": 7 perguntas, 7 benefícios e a 1ª indicação em um ingresso ----------
 // As letras de cada resposta são as mesmas de functions/_trilha.js (é o servidor que escolhe o filme).
 const TQ = [
-  { k: 'Sensação', q: 'Que sensação você quer levar do filme?', o: [['r', '😂', 'Dar boas risadas'], ['e', '🥹', 'Me emocionar'], ['b', '🤯', 'Ficar de boca aberta'], ['p', '🧠', 'Pensar na vida'], ['a', '💘', 'Me apaixonar'], ['g', '🔎', 'Ficar intrigado']],
+  { k: 'Sensação', q: 'Que sensação você quer levar do filme?', multi: 2, dica: 'Escolha até 2', o: [['r', '😂', 'Dar boas risadas'], ['e', '🥹', 'Me emocionar'], ['b', '🤯', 'Ficar de boca aberta'], ['p', '🧠', 'Pensar na vida'], ['a', '💘', 'Me apaixonar'], ['g', '🔎', 'Ficar intrigado']],
     br: (l) => `${l}. Anotado.`, b: { k: 'Descoberta personalizada', h: 'Começamos pelo que você quer sentir.', p: 'Chega de perder tempo navegando entre catálogos sem conseguir decidir. Aqui, a indicação parte do seu gosto, das suas sensações e do que você espera do filme.' } },
   { k: 'A ideia', q: 'Que tipo de ideia te fisga?', o: [['E', '📦', 'E se…?', 'uma pergunta improvável vira filme'], ['T', '⏳', 'Tempo fora de ordem'], ['R', '🚪', 'Realidades alternativas'], ['M', '⛵', 'Mundos imaginários'], ['I', '🎭', 'Jogos de identidade'], ['X', '🎈', 'O impossível acontece'], ['S', '🧪', 'Experimentos sociais'], ['*', '🎲', 'Me surpreenda']],
     br: (l) => (l === 'Me surpreenda' ? 'Surpresa é com a gente.' : `${l}: ótima escolha.`), b: { k: 'Curadoria fora do óbvio', h: 'É exatamente isso que a gente garimpa.', p: 'Nossa curadoria vai além dos filmes populares para encontrar histórias que talvez nunca aparecessem na sua busca convencional.', v: '<span>📦 mais de 500 filmes</span> · <span>🌍 mais de 40 países</span> · <span>🧭 9 tipos de premissa</span>' } },
   { k: 'Intensidade', q: 'Quanta tensão você topa hoje?', o: [['l', '🌤️', 'Leve, por favor'], ['m', '🌗', 'Um pouco de tensão'], ['f', '🌑', 'Pode pegar pesado']],
     br: () => 'Cada um tem seu limite, e a gente respeita.', b: { k: 'Atendimento cinematográfico', h: 'Ficou na dúvida? Pergunte.', p: 'Quer saber se um filme tem jump scares, se é perturbador ou se combina com seu estado de espírito? Converse com nosso assistente cinematográfico.', v: '<span class="bub me">Dá para ver sozinho sem medo?</span><span class="bub">Dá sim: é mais tensão do que susto, e nada de cenas pesadas.</span>' } },
-  { k: 'Companhia', q: 'Com quem você vai assistir?', o: [['s', '🙋', 'Sozinho'], ['d', '💑', 'A dois'], ['a', '🍕', 'Com amigos'], ['f', '👨‍👩‍👧', 'Em família']],
-    br: () => 'Filme bom rende resenha depois.', b: { k: 'Comunidade e resenhas', h: 'A experiência continua depois dos créditos.', p: 'Terminou um filme e ficou pensando no significado daquela cena? Na comunidade do Pipoca com Feijão, você escreve a sua resenha e lê como outras pessoas interpretaram o mesmo filme.', v: '<span>✍️ Resenhas</span> · <span>🔥 HYPAR</span> · <span>🏆 Top 10 da comunidade</span>' } },
+  // 11/12/2026 (briefing do funil): no lugar de "Com quem você vai assistir?", as restrições (várias respostas; letras de functions/_trilha.js)
+  { k: 'Evitar', q: 'Tem algo que você prefere evitar?', multi: 5, so: 'n', dica: 'Marque quantas quiser', o: [['t', '😱', 'Sustos e terror'], ['v', '🩸', 'Violência pesada'], ['l', '🐢', 'Ritmo lento'], ['h', '🎨', 'Animação'], ['o', '📼', 'Filmes antigos', 'antes de 1970'], ['n', '✅', 'Topo tudo']],
+    br: () => 'Anotado. A curadoria respeita.', b: { k: 'Comunidade e resenhas', h: 'A experiência continua depois dos créditos.', p: 'Terminou um filme e ficou pensando no significado daquela cena? Na comunidade do Pipoca com Feijão, você escreve a sua resenha e lê como outras pessoas interpretaram o mesmo filme.', v: '<span>✍️ Resenhas</span> · <span>🔥 HYPAR</span> · <span>🏆 Top 10 da comunidade</span>' } },
   { k: 'Época', q: 'Clássicos ou novidades?', o: [['c', '🎞️', 'Clássicos', 'antes de 2000'], ['m', '📀', 'Dos anos 2000 a 2015'], ['n', '✨', 'Recentes', 'de 2016 para cá'], ['x', '🎬', 'Tanto faz']],
     br: () => 'Toda época tem suas histórias.', b: { k: 'Bastidores e curiosidades', h: 'E por trás de cada filme também.', p: 'Curiosidades de produção, elenco e direção para você conhecer o filme por outro ângulo. Sempre sem spoilers.', v: '🎬 <b>Bastidores</b> · uma curiosidade por filme, direto ao ponto' } },
   { k: 'Origem', q: 'De onde vem seu próximo filme?', o: [['b', '🌎', 'Brasil e América Latina'], ['u', '🇺🇸', 'Estados Unidos'], ['o', '🌍', 'Outros países'], ['x', '🗺️', 'Tanto faz']],
@@ -1952,9 +1953,18 @@ const TQ = [
     br: () => 'Pronto: agora é com a curadoria.', b: { k: 'Um universo para explorar', h: 'Encontrar um bom filme é só o começo.', p: 'No Pipoca com Feijão, você descobre novas histórias, conhece outras perspectivas e encontra motivos para continuar explorando o cinema.', v: '🎟️ 3 indicações agora, escolhidas pelas suas respostas' } },
 ];
 const dTrilha = $('dTrilha'), trBody = $('trBody');
-const TRV = (a) => typeof a === 'string' && a.length === 7 && [...a].every((c, i) => TQ[i].o.some((o) => o[0] === c));
+// Respostas: uma parte por pergunta ("re-T-l-tv-c-x-m"); a pergunta 1 aceita até 2 e a 4, várias. As 7 letras antigas continuam valendo.
+const LEG4 = { s: 'n', d: 'n', a: 'n', f: 'tv' };
+const trOk = (p, i) => { const Q = TQ[i], ks = Q.o.map((o) => o[0]); return !!p && p.length <= (Q.multi || 1) && new Set(p).size === p.length && [...p].every((c) => ks.includes(c)) && !(Q.so && p.includes(Q.so) && p.length > 1); };
+function trParse(a) {
+  if (typeof a !== 'string') return null;
+  const ps = a.includes('-') ? a.split('-') : a.length === 7 ? [...a].map((c, i) => (i === 3 && LEG4[c] ? LEG4[c] : c)) : null;
+  return ps && ps.length === 7 && ps.every(trOk) ? ps : null;
+}
+const TRV = (a) => !!trParse(a);
+const trJoin = () => TR.a.join('-');
 let TR = { i: 0, ph: 'q', a: [] };
-const trLabel = (i) => { const o = TQ[i].o.find((x) => x[0] === TR.a[i]); return o ? o[2] : ''; };
+const trLabel = (i) => [...(TR.a[i] || '')].map((c) => (TQ[i].o.find((x) => x[0] === c) || [])[2]).filter(Boolean).join(i === 3 ? ', ' : ' e ');
 function trProgress() {
   const done = TR.ph === 'q' ? TR.i : TR.i + 1, all = ['mail', 'previa', 'sent', 'load', 'open', 'ticket', 'err'].includes(TR.ph);
   if (TR.ph === 'amigo') { $('trProg').innerHTML = ''; $('trBack').classList.add('off'); return; } // filme compartilhado: a trilha ainda não começou
@@ -1967,8 +1977,9 @@ function trDraw() {
   const Q = TQ[TR.i];
   let h = '';
   if (TR.ph === 'q') {
-    h = `<p class="trk">Pergunta ${TR.i + 1} de 7 · ${esc(Q.k)}</p>${TR.i === 0 ? '<p class="trbr">O cinema é a sétima arte. Sua descoberta começa com sete perguntas.</p>' : ''}<h3 class="trq">${esc(Q.q)}</h3><div class="tro">`
-      + Q.o.map(([c, e, l, sm]) => `<button type="button" data-a="${c}" aria-pressed="${TR.a[TR.i] === c}"><span class="e" aria-hidden="true">${e}</span><span>${esc(l)}${sm ? `<small>${esc(sm)}</small>` : ''}</span></button>`).join('') + '</div>';
+    h = `<p class="trk">Pergunta ${TR.i + 1} de 7 · ${esc(Q.k)}</p>${TR.i === 0 ? '<p class="trbr">O cinema é a sétima arte. Sua descoberta começa com sete perguntas.</p>' : ''}<h3 class="trq">${esc(Q.q)}</h3>${Q.dica ? `<p class="trdica">${esc(Q.dica)}</p>` : ''}<div class="tro">`
+      + Q.o.map(([c, e, l, sm]) => `<button type="button" data-a="${c}" aria-pressed="${(TR.a[TR.i] || '').includes(c)}"><span class="e" aria-hidden="true">${e}</span><span>${esc(l)}${sm ? `<small>${esc(sm)}</small>` : ''}</span></button>`).join('') + '</div>'
+      + (Q.multi ? `<button type="button" class="trgo" data-cont${TR.a[TR.i] ? '' : ' disabled'}>Continuar ›</button>` : '');
   } else if (TR.ph === 'b') {
     const B = Q.b;
     h = `<p class="trbr">${esc(Q.br(trLabel(TR.i)))}</p><div class="trben">${B.soon ? '<span class="soon">em breve</span>' : ''}<p class="bk">${TR.i + 1}/7 · ${esc(B.k)}</p><h3>${esc(B.h)}</h3><p>${esc(B.p)}</p>${B.v ? `<div class="bv">${B.v}</div>` : ''}</div>`
@@ -2045,19 +2056,19 @@ const trMailForm = (btn) => `<div class="gsi" data-gsi${GOOGLE ? '' : ' hidden'}
   + `<form class="trmail" id="trMail"><input id="trEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" aria-label="Seu e-mail" required><label class="optin"><input type="checkbox" id="trNews"><span>Quero receber novidades e indicações por e-mail</span></label><button type="submit" class="trgo gold">${btn}</button></form>`
   + '<p class="legal">Ao criar a conta, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>. Já tem conta? Use o mesmo e-mail.</p><p class="trmsg" id="trMsg" role="status"></p>';
 // Endereço de volta do login: respostas + filme já visto (assinado pelo servidor), para funcionar em outro aparelho.
-const trVolta = () => location.origin + '/?trilha=' + TR.a.join('') + (TR.pv ? '&pv=' + encodeURIComponent(TR.pv) : '');
+const trVolta = () => location.origin + '/?trilha=' + trJoin() + (TR.pv ? '&pv=' + encodeURIComponent(TR.pv) : '');
 // 11/12/2026 (André): visitante vê a 1ª indicação sem e-mail. Se o servidor não mostrar (limite da rede, falha), pede o e-mail como antes.
 async function trPrevia() {
   TR.ph = 'load'; trDraw();
   const t0 = Date.now();
   try {
-    const r = await fetch('/api/trilha', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ answers: TR.a.join(''), vid: MSID, previa: true }) });
+    const r = await fetch('/api/trilha', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ answers: trJoin(), vid: MSID, previa: true }) });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.film && j.pv) {
       if (Date.now() - t0 < 900) await new Promise((ok) => setTimeout(ok, 900 - (Date.now() - t0)));
       await trPrepDone();
       TR = { ...TR, ph: 'previa', film: j.film, why: j.why || [], pv: j.pv };
-      LS.set('fdc:trilha', { a: TR.a.join(''), at: Date.now(), pv: j.pv, film: j.film, why: j.why || [] });
+      LS.set('fdc:trilha', { a: trJoin(), at: Date.now(), pv: j.pv, film: j.film, why: j.why || [] });
       track('trilha_previa'); trDraw(); return;
     }
   } catch (e) {}
@@ -2074,7 +2085,7 @@ async function trSubmit() {
   TR.ph = 'load'; trDraw();
   const t0 = Date.now();
   try {
-    const r = await api('/api/trilha', { method: 'POST', body: JSON.stringify({ answers: TR.a.join(''), ...(TR.pv ? { previa: TR.pv } : {}) }) }); const j = await r.json().catch(() => ({}));
+    const r = await api('/api/trilha', { method: 'POST', body: JSON.stringify({ answers: trJoin(), ...(TR.pv ? { previa: TR.pv } : {}) }) }); const j = await r.json().catch(() => ({}));
     if (j.picks) { ME.picks = j.picks; LS.set('fdc:me', ME); showQuota(); }
     if (r.ok && j.film) {
       const fs = j.films && j.films.length ? j.films : [{ ...j.film, why: j.why || [] }];
@@ -2097,17 +2108,29 @@ async function openTrilha() {
     TR.ph = 'err'; TR.err = 'Não consegui abrir seu ingresso agora.'; trDraw(); return;
   }
   const saved = LS.get('fdc:trilha', null);
-  if (!SESSION && saved && saved.pv && saved.film && TRV(saved.a)) { TR = { i: 6, ph: 'previa', a: [...saved.a], pv: saved.pv, film: saved.film, why: saved.why || [] }; openD(dTrilha); trDraw(); return; }
+  if (!SESSION && saved && saved.pv && saved.film && TRV(saved.a)) { TR = { i: 6, ph: 'previa', a: trParse(saved.a), pv: saved.pv, film: saved.film, why: saved.why || [] }; openD(dTrilha); trDraw(); return; }
   TR = { i: 0, ph: 'q', a: saved && Array.isArray(saved.p) ? saved.p.slice(0, 7) : [] };
   openD(dTrilha); trDraw(); track('trilha_inicio');
 }
 trBody.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.a) { TR.a[TR.i] = b.dataset.a; TR.a.length = Math.max(TR.a.length, TR.i + 1); LS.set('fdc:trilha', { p: TR.a, at: Date.now() }); track('trilha_q', TR.i + 1); TR.ph = 'b'; trDraw(); return; }
+  if (b.dataset.a) {
+    const Q = TQ[TR.i], c = b.dataset.a;
+    if (Q.multi) { // várias respostas: marca/desmarca; "Topo tudo" sozinho; no máximo Q.multi (a mais antiga sai)
+      let cur = TR.a[TR.i] || '';
+      if (cur.includes(c)) cur = cur.replace(c, '');
+      else if (Q.so && c === Q.so) cur = c;
+      else { cur = cur.replace(Q.so || '#', '') + c; if (cur.length > Q.multi) cur = cur.slice(1); }
+      TR.a[TR.i] = [...cur].sort((x, y) => Q.o.findIndex((o) => o[0] === x) - Q.o.findIndex((o) => o[0] === y)).join('');
+      TR.a.length = Math.max(TR.a.length, TR.i + 1); LS.set('fdc:trilha', { p: TR.a, at: Date.now() }); trDraw(); return;
+    }
+    TR.a[TR.i] = c; TR.a.length = Math.max(TR.a.length, TR.i + 1); LS.set('fdc:trilha', { p: TR.a, at: Date.now() }); track('trilha_q', TR.i + 1); TR.ph = 'b'; trDraw(); return;
+  }
+  if (b.hasAttribute('data-cont')) { if (!TR.a[TR.i]) return; track('trilha_q', TR.i + 1); TR.ph = 'b'; trDraw(); return; }
   if (b.hasAttribute('data-next')) {
     if (TR.i < 6) { TR.i++; TR.ph = 'q'; trDraw(); return; }
-    if (!TRV(TR.a.join(''))) { TR.i = TR.a.findIndex((x, i) => !TQ[i].o.some((o) => o[0] === x)); if (TR.i < 0) TR.i = 0; TR.ph = 'q'; trDraw(); return; }
-    LS.set('fdc:trilha', { a: TR.a.join(''), at: Date.now() });
+    if (!TRV(trJoin())) { TR.i = TQ.findIndex((_, i) => !trOk(TR.a[i], i)); if (TR.i < 0) TR.i = 0; TR.ph = 'q'; trDraw(); return; }
+    LS.set('fdc:trilha', { a: trJoin(), at: Date.now() });
     if (SESSION) trSubmit(); else trPrevia();
     return;
   }
@@ -2126,7 +2149,7 @@ trBody.addEventListener('submit', async (e) => {
   const email = $('trEmail').value.trim(), msg = $('trMsg');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { msg.textContent = 'Digite um e-mail válido.'; return; }
   const btn = e.target.querySelector('button'); btn.disabled = true; msg.textContent = 'Enviando…';
-  const ans = TR.a.join('');
+  const ans = trJoin();
   LS.set('fdc:trilha', { ...(LS.get('fdc:trilha', null) || {}), a: ans, at: Date.now(), pv: TR.pv || null });
   // As respostas vão também no endereço do link: assim o filme é revelado mesmo se o e-mail for aberto em outro aparelho.
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: trVolta(), data: { marketing: $('trNews').checked, marketing_at: $('trNews').checked ? new Date().toISOString() : null, origem: 'trilha' } } });
@@ -2224,5 +2247,5 @@ let READY_OK; const READY = new Promise((r) => (READY_OK = r));
   if (after === 'chat') openChat();
   // Voltou do link do e-mail com a trilha respondida: revela o ingresso (o servidor nunca gasta duas vezes).
   const tp = LS.get('fdc:trilha', null);
-  if (SESSION && tp && TRV(tp.a) && Date.now() - (tp.at || 0) < 7 * 864e5) { TR = { i: 6, ph: 'load', a: [...tp.a], pv: tp.pv || null }; openD(dTrilha); trSubmit(); }
+  if (SESSION && tp && TRV(tp.a) && Date.now() - (tp.at || 0) < 7 * 864e5) { TR = { i: 6, ph: 'load', a: trParse(tp.a), pv: tp.pv || null }; openD(dTrilha); trSubmit(); }
 })();
