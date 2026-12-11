@@ -12,6 +12,7 @@ export function paginaAssinatura(html) {
   oferta.offers[0].price = PLANOS.anual.valor.toFixed(2); oferta.offers[1].price = PLANOS.mensal.valor.toFixed(2);
   return html
     .replace(/<title>[^<]*<\/title>/, '<title>Assinatura e planos · Pipoca com Feijão</title>')
+    .replace('<meta name="description" content="Uma curadoria de filmes que dificilmente chegariam até você. Responda 7 perguntas em cerca de 1 minuto e receba 3 indicações grátis.">', '<meta name="description" content="Planos do Pipoca com Feijão: acesso ao acervo completo da curadoria e indicações sem limite. Anual ou mensal.">')
     .replace('<link rel="canonical" href="https://pipocacomfeijao.com.br/">', '<link rel="canonical" href="https://pipocacomfeijao.com.br/assinatura">')
     .replace('<meta property="og:url" content="https://pipocacomfeijao.com.br/">', '<meta property="og:url" content="https://pipocacomfeijao.com.br/assinatura">')
     .replace('</head>', `<script type="application/ld+json" id="ld-oferta">${JSON.stringify(oferta)}</script>\n</head>`);

@@ -451,5 +451,5 @@ Escopo aprovado: onboarding, Perfil Cinematográfico, chat com o curador, favori
 ### Ciclo 3 · parte 1 — Google (SEO das páginas públicas) — 11/12/2026
 - Página inicial: título "Pipoca com Feijão · Descubra o cinema que foge do óbvio", canonical e dados estruturados (organização com Instagram e e-mail; site em pt-BR).
 - /assinatura: o servidor já entrega título "Assinatura e planos · Pipoca com Feijão", canonical e og:url próprios e a oferta (Product + Offers) com os preços lidos de PLANOS — nada de preço escrito à mão, nada de preço de fundador.
-- Descrição da página e prévia do link continuam a frase oficial "Critério na curadoria e caos na combinação." (regra do André). Trocar só com aprovação.
+- Descrição para o Google explicativa (aprovada pelo André em 11/12): "/" → "Uma curadoria de filmes que dificilmente chegariam até você. Responda 7 perguntas em cerca de 1 minuto e receba 3 indicações grátis."; /assinatura → "Planos do Pipoca com Feijão: acesso ao acervo completo da curadoria e indicações sem limite. Anual ou mensal.". A prévia do link (og:description) continua a frase oficial "Critério na curadoria e caos na combinação."
 - Teste: tests/ciclo3-seo.test.mjs.
