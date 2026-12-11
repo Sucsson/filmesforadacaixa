@@ -31,6 +31,16 @@ let SV = new Set(LS.get('filmes-lista', []));      // minha lista (títulos)
 let SVD = LS.get('filmes-lista-dados', {}) || {};  // dados dos filmes salvos no modo grátis
 let FAV = new Set();                               // Favoritos do Público: os mais bem avaliados pelos usuários (servidor)
 let tab = 'all';
+// 10/12/2026 (Ciclo 2): "Minhas descobertas" = filmes que a plataforma te indicou: curador no chat (vem do histórico do servidor),
+// sorteio pelo gosto, sorteios e ingresso da trilha (estes três ficam neste aparelho, em pcf:desc). Mais recentes primeiro.
+const DESC_LBL = { curador: '💬 Indicado pelo curador', gosto: '🫘 Sorteado pelo seu gosto', sorteio: '🎲 Sorteado', trilha: '🎟️ Ingresso da trilha' };
+const descAdd = (t, o) => { if (!t) return; const m = LS.get('pcf:desc', {}) || {}; m[t] = { o, at: Date.now() }; const k = Object.keys(m); if (k.length > 300) k.sort((a, b) => m[a].at - m[b].at).slice(0, k.length - 300).forEach((x) => delete m[x]); LS.set('pcf:desc', m); };
+function descMap() {
+  const m = new Map(Object.entries(LS.get('pcf:desc', {}) || {}));
+  for (const msg of CHM) if (msg.role !== 'user') for (const fl of msg.films || []) { const t = fl && (fl.t || fl[0]); const at = Date.parse(msg.at || '') || 0; if (t && (!m.has(t) || m.get(t).at < at)) m.set(t, { o: 'curador', at }); }
+  return m;
+}
+let DESC = new Map();
 let AVF = ''; // dentro de "avaliados": '' todos, 'bom' 👍, 'ruim' 👎
 const KEEP = new Set();
 const FULL = () => ME.admin || ME.active;
@@ -291,6 +301,7 @@ function ok(d, t) {
   if (tab === 'aval' && AVF && x !== AVF && !KEEP.has(d[0])) return false;
   if (tab === 'fav' && !FAV.has(d[0])) return false;
   if (tab === 'lista' && !SV.has(d[0]) && !KEEP.has(d[0])) return false;
+  if (tab === 'desc' && !DESC.has(d[0])) return false;
   if (selGe.value && !gens(d).includes(selGe.value)) return false;
   if (!durOk(d, selDu.value)) return false;
   if (!ciOk(d, selCi.value)) return false;
@@ -331,7 +342,7 @@ function item(d, muralArg) { const mural = muralArg === true; // mural: o 💬 l
   const x = st(d), k = esc(d[0]), fav = FAV.has(d[0]);
   const SAVEB = `<button type="button" class="save" data-v="salvar" aria-pressed="${SV.has(d[0])}" aria-label="${SV.has(d[0]) ? 'Salvo na lista. Tocar para remover' : 'Salvar na lista'}">${SV.has(d[0]) ? TICK : 'Salvar'}</button>`;
   const rvo = !mural && RV && RV.t === d[0];
-  return `<li class="${x}${rvo ? ' rvopen' : ''}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${dispH(d)}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${synOrPrem(d, 'div')}${avisoHTML(d)}<div class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a><i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}${rvBtn(d[0], mural)}<button type="button" class="corr" data-corrigir="${k}" aria-label="Sugerir correção" title="Viu algo errado? Sugerir correção">✏️</button></div>${rvo ? `<div class="rvx">${rvInner()}</div>` : ''}</li>`;
+  return `<li class="${x}${rvo ? ' rvopen' : ''}">${filmArt(d[0], d[13], d[4], d[14], false, fav)}<div class="t">${dispH(d)}${x ? `<span class="st ${x}">${LBL[x]}</span>` : ''}</div>${tab === 'desc' && DESC.has(d[0]) && !mural ? `<p class="dorig">${DESC_LBL[DESC.get(d[0]).o] || ''}${DESC.get(d[0]).at ? ' · ' + new Date(DESC.get(d[0]).at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : ''}</p>` : ''}${synOrPrem(d, 'div')}${avisoHTML(d)}<div class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</div>${nvdHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="acts" data-t="${k}"><button type="button" class="ico" data-v="bom" aria-pressed="${x === 'bom'}" aria-label="Gostei">${THUMB}</button><button type="button" class="ico" data-v="ruim" aria-pressed="${x === 'ruim'}" aria-label="Não gostei">${THUMB.replace('aria-hidden="true"', 'aria-hidden="true" style="transform:scaleY(-1)"')}</button>${SAVEB}<a class="watch" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a><i class="brk"></i>${hasB(d) ? '<button type="button" class="bsb" data-v="bast" aria-expanded="false" aria-label="Bastidores" title="Bastidores">🎬</button>' : ''}${rvBtn(d[0], mural)}<button type="button" class="corr" data-corrigir="${k}" aria-label="Sugerir correção" title="Viu algo errado? Sugerir correção">✏️</button></div>${rvo ? `<div class="rvx">${rvInner()}</div>` : ''}</li>`;
 }
 
 function stats() {
@@ -339,12 +350,13 @@ function stats() {
   const n = D.filter((d) => st(d)).length, fv = D.filter((d) => FAV.has(d[0])).length;
   // Com filtro ou busca ativos, o card "Todos" mostra quantos filmes correspondem a eles.
   const filt = q.value.trim() || FILT.some((x) => x.value);
+  DESC = descMap(); const ndesc = D.filter((d) => DESC.has(d[0])).length;
   const t0 = norm(q.value.trim()), keepTab = tab; tab = 'all'; const nf = filt ? D.filter((d) => ok(d, t0)).length : D.length; tab = keepTab;
-  $('stats').innerHTML = `<button type="button" class="stat tab" data-tab="all" aria-pressed="${tab === 'all'}"><b>${ME.admin ? nf : 'Todos'}</b><span>${ME.admin ? (filt ? (nf === 1 ? 'título no filtro' : 'títulos no filtro') : 'títulos') : 'os filmes'}</span></button><button type="button" class="stat tab" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b><span>avaliados</span></button><button type="button" class="stat tab" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${D.filter((d) => SV.has(d[0])).length}</b><span>minha lista</span></button>`;
+  $('stats').innerHTML = `<button type="button" class="stat tab" data-tab="all" aria-pressed="${tab === 'all'}"><b>${ME.admin ? nf : 'Todos'}</b><span>${ME.admin ? (filt ? (nf === 1 ? 'título no filtro' : 'títulos no filtro') : 'títulos') : 'os filmes'}</span></button><button type="button" class="stat tab" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b><span>avaliados</span></button><button type="button" class="stat tab" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${D.filter((d) => SV.has(d[0])).length}</b><span>minha lista</span></button><button type="button" class="stat tab" data-tab="desc" aria-pressed="${tab === 'desc'}"><b>${ndesc}</b><span>descobertas</span></button>`;
   const cb = $('comuBtn'); cb.hidden = false; cb.classList.toggle('on', document.body.classList.contains('cmode')); cb.setAttribute('aria-label', document.body.classList.contains('cmode') && matchMedia('(max-width:899px)').matches ? 'Voltar ao catálogo' : 'Comunidade');
   // Faixa que fica no topo ao rolar: títulos no filtro, avaliados e minha lista
   const nb = D.filter((d) => st(d) === 'bom').length, nr = D.filter((d) => st(d) === 'ruim').length, nl = D.filter((d) => SV.has(d[0])).length;
-  $('sstats').innerHTML = `<button type="button" class="sst" data-tab="all" aria-pressed="${tab === 'all'}"><b>${ME.admin ? nf : '🎬'}</b> ${ME.admin ? (filt ? 'no filtro' : 'títulos') : (filt ? 'filmes no filtro' : 'todos os filmes')}</button><button type="button" class="sst" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b> avaliados</button><button type="button" class="sst" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${nl}</b> minha lista</button>`;
+  $('sstats').innerHTML = `<button type="button" class="sst" data-tab="all" aria-pressed="${tab === 'all'}"><b>${ME.admin ? nf : '🎬'}</b> ${ME.admin ? (filt ? 'no filtro' : 'títulos') : (filt ? 'no filtro' : 'todos')}</button><button type="button" class="sst" data-tab="aval" aria-pressed="${tab === 'aval'}"><b>${n}</b> avaliados</button><button type="button" class="sst" data-tab="lista" aria-pressed="${tab === 'lista'}"><b>${nl}</b> lista</button><button type="button" class="sst" data-tab="desc" aria-pressed="${tab === 'desc'}"><b>${ndesc}</b> descobertas</button>`;
   const avf = $('avf'); avf.hidden = tab !== 'aval';
   avf.innerHTML = `<button type="button" data-avf="" aria-pressed="${AVF === ''}">Todos <b>${n}</b></button><button type="button" data-avf="bom" aria-pressed="${AVF === 'bom'}">👍 Gostei <b>${nb}</b></button><button type="button" data-avf="ruim" aria-pressed="${AVF === 'ruim'}">👎 Não gostei <b>${nr}</b></button>`;
 }
@@ -353,7 +365,7 @@ function render() {
   stats(); showClr();
   if (!FULL()) { list.innerHTML = ''; return; }
   const t = norm(q.value.trim());
-  const rows = D.filter((d) => ok(d, t)).sort((x, y) => x[0].localeCompare(y[0], 'pt', { sensitivity: 'base', numeric: true }));
+  const rows = D.filter((d) => ok(d, t)).sort((x, y) => (tab === 'desc' ? (DESC.get(y[0]) || {}).at - (DESC.get(x[0]) || {}).at : 0) || x[0].localeCompare(y[0], 'pt', { sensitivity: 'base', numeric: true }));
   const g = selG.value; let groups = [];
   if (g === 'fonte') groups = [['', rows]];
   else if (g === 'cont') { const m = {}; rows.forEach((d) => { const cs = conts(d); (cs.length ? cs : ['Continente não identificado']).forEach((c) => (m[c] = m[c] || []).push(d)); });
@@ -373,7 +385,7 @@ function render() {
   }
   html = mural + html;
   for (const [name, rs] of groups) { if (!rs.length) continue; html += (name ? `<h2>${esc(name)}${ME.admin ? ` <span class="note">· ${rs.length}</span>` : ''}</h2>` : '') + `<ul style="margin-top:${name ? 0 : 14}px">` + rs.map(item).join('') + '</ul>'; }
-  list.innerHTML = rows.length ? html : tab === 'lista' && !SV.size ? '<p class="empty">Sua lista está vazia. Toque em Salvar num filme para guardá-lo aqui.</p>' : tab === 'aval' && !nv ? '<p class="empty">Você ainda não avaliou nenhum filme.</p>' : '<p class="empty">Nenhum título com esses filtros. <button type="button" class="clr2" data-clear>Limpar filtros</button>' + (q.value.trim() ? ` <button type="button" class="sgb2" data-sugerir="${esc(q.value.trim())}">Não está no acervo? Sugira</button>` : '') + '</p>';
+  list.innerHTML = rows.length ? html : tab === 'lista' && !SV.size ? '<p class="empty">Sua lista está vazia. Toque em Salvar num filme para guardá-lo aqui.</p>' : tab === 'aval' && !nv ? '<p class="empty">Você ainda não avaliou nenhum filme.</p>' : tab === 'desc' && !DESC.size ? '<p class="empty">Suas descobertas aparecem aqui: os filmes que o curador te indicar, os do sorteio e o do seu ingresso da trilha.</p>' : '<p class="empty">Nenhum título com esses filtros. <button type="button" class="clr2" data-clear>Limpar filtros</button>' + (q.value.trim() ? ` <button type="button" class="sgb2" data-sugerir="${esc(q.value.trim())}">Não está no acervo? Sugira</button>` : '') + '</p>';
 }
 
 function rate(t, v) {
@@ -520,7 +532,7 @@ async function roll() {
   if (!FULL() && !SESSION) { openTrilha(); return; }
   rollB.disabled = true; track('sorteio', FULL() ? 1 : 0);
   try {
-    if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); PICK = pool[Math.floor(Math.random() * pool.length)]; PICKG = null; LS.set('fdc:pickg', null); if (PICK) { track('sorteado', 0, PICK[0]); ppMark('sorteio'); } }
+    if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); PICK = pool[Math.floor(Math.random() * pool.length)]; PICKG = null; LS.set('fdc:pickg', null); if (PICK) { track('sorteado', 0, PICK[0]); ppMark('sorteio'); descAdd(PICK[0], 'sorteio'); } }
     else { const j = await fetch('/api/roll').then((r) => r.json()); if (!j.prev) throw new Error('prev'); PREV = j.prev; }
     rollB.classList.remove('spin'); void rollB.offsetWidth; rollB.classList.add('spin');
     showPick();
@@ -609,7 +621,7 @@ rollG.addEventListener('click', async () => {
     else if (!r.ok || !j.t) { rgMsg.textContent = j.msg || 'Não consegui sortear agora. Tente de novo.'; rgMsg.hidden = false; }
     else {
       const d = D.find((x) => x[0] === j.t);
-      if (d) { PICK = d; PICKG = 'jao'; LS.set('fdc:pickg', PICKG); track('sorteado', 0, d[0]);
+      if (d) { PICK = d; PICKG = 'jao'; LS.set('fdc:pickg', PICKG); track('sorteado', 0, d[0]); descAdd(d[0], 'gosto');
         rollG.classList.remove('spin'); void rollG.offsetWidth; rollG.classList.add('spin'); showPick(); pickEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     }
   } catch (e) { rgMsg.textContent = 'Não consegui sortear agora. Tente de novo.'; rgMsg.hidden = false; }
@@ -1077,7 +1089,7 @@ async function chLoad() {
   if (!SESSION || !SESSION.access_token) { chDraw(); return; }
   try { const j = await api('/api/chat').then((x) => x.json()); if (j && 'chat' in j) { CH = j; if (j.picks) { ME.picks = j.picks; showQuota(); }
       if (j.feedback) CHF = j.feedback;
-      if (Array.isArray(j.history)) { CHM = j.history; LS.set('fdc:chat', CHM.slice(-30)); chDrawLog(); }
+      if (Array.isArray(j.history)) { CHM = j.history; LS.set('fdc:chat', CHM.slice(-30)); chDrawLog(); try { if (FULL()) { stats(); if (tab === 'desc') render(); } } catch (e) {} } // descobertas do curador
       if (j.gift) $('chMsg').innerHTML = '🎁 Presente de assinante: <b>10 créditos</b> liberados para você!';
       else if (j.newCredits > 0) $('chMsg').innerHTML = `🪙 Você ganhou <b>${j.newCredits} ${pl(j.newCredits, 'crédito', 'créditos')}</b>! <button type="button" class="lnk" data-wallet>Ver na carteira</button>`; } } catch (e) {}
   chSugDraw(); chDraw();
@@ -1840,7 +1852,7 @@ async function trSubmit() {
   try {
     const r = await api('/api/trilha', { method: 'POST', body: JSON.stringify({ answers: TR.a.join('') }) }); const j = await r.json().catch(() => ({}));
     if (j.picks) { ME.picks = j.picks; LS.set('fdc:me', ME); showQuota(); }
-    if (r.ok && j.film) { TR = { ...TR, ph: 'ticket', film: j.film, why: j.why || [], full: !!j.full }; LS.set('fdc:trilha', null); trDraw(); return; }
+    if (r.ok && j.film) { descAdd(j.film.t, 'trilha'); TR = { ...TR, ph: 'ticket', film: j.film, why: j.why || [], full: !!j.full }; LS.set('fdc:trilha', null); trDraw(); return; }
     LS.set('fdc:trilha', null);
     TR.ph = 'err'; TR.pay = r.status === 402; if (TR.pay) { track('limite'); track('paywall', 1); } TR.err = r.status === 402 ? 'Suas indicações grátis já foram usadas.' : r.status === 401 ? 'Entre na sua conta para revelar o filme.' : 'Não consegui revelar agora. Nenhuma indicação foi gasta.';
   } catch (e) { TR.ph = 'err'; TR.pay = false; TR.err = 'Sem conexão. Nenhuma indicação foi gasta.'; }
