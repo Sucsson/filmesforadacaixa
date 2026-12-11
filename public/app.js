@@ -1760,7 +1760,7 @@ async function drawDesafio() {
   el.innerHTML = `<section class="cbox desf"><div class="dsh"><span class="dsk">🎬 Desafio do mês · até ${fim}</span><h3>${esc(d.titulo)}</h3>
     <p class="cnote">Assista aos 3 filmes e responda o quiz de cada um quando quiser: <b>+${j.regras.hit} crédito por acerto, −${j.regras.miss} por erro</b>. Resenha de filme do desafio vale <b>crédito dobrado</b>.</p></div>
     <ol class="dsl">${d.filmes.map(tile).join('')}</ol>
-    ${j.participando ? '' : '<button type="button" class="ok dsgo" id="desIn">🍿 Quero participar: vou assistir aos 3 filmes</button>'}
+    ${j.participando ? '' : '<button type="button" class="ok dsgo" id="desIn">🎬 Quero participar: vou assistir aos 3 filmes</button>'}
     ${j.placar.length ? `<div class="dsp"><b>🏆 Placar</b><ol>${j.placar.map((x) => `<li><a href="${ahash(x.nick)}">@${esc(x.nick)}</a> <small>${x.pontos} ${pl(Math.abs(x.pontos), 'ponto', 'pontos')}</small></li>`).join('')}</ol>${j.meu ? `<p class="cnote">Você: ${j.meu.pos}º lugar · ${j.meu.pontos} ${pl(Math.abs(j.meu.pontos), 'ponto', 'pontos')}</p>` : ''}</div>` : ''}
     <p class="cnote dsps">🏆 Em breve, os pontos poderão ser trocados por prêmios.</p></section>`;
   const b = $('desIn'); if (b) b.onclick = async () => { b.disabled = true; const r = await api('/api/desafio', { method: 'POST', body: JSON.stringify({ acao: 'participar' }) }).catch(() => null); if (r && r.ok) drawDesafio(); else { b.disabled = false; b.textContent = 'Não deu certo agora. Tente de novo.'; } };
@@ -1780,7 +1780,7 @@ function abrirQuiz(film) {
     api('/api/desafio', { method: 'POST', body: JSON.stringify({ acao: 'quiz', film, respostas: R }) }).then(async (r) => {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { body.innerHTML = `<p class="msg">${esc(j.msg || 'Não consegui corrigir agora. Tente de novo.')}</p>`; return; }
-      body.innerHTML = `<h4 class="qzq">${j.acertos} de ${P.length} ${j.acertos >= 4 ? '🎉' : j.acertos >= 2 ? '👏' : '🍿'}</h4>
+      body.innerHTML = `<h4 class="qzq">${j.acertos} de ${P.length} ${j.acertos >= 4 ? '🎉' : j.acertos >= 2 ? '👏' : '🎬'}</h4>
         <p class="qzres">${j.creditos >= 0 ? '+' : '−'}${Math.abs(j.creditos)} ${pl(Math.abs(j.creditos), 'crédito', 'créditos')} · saldo ${j.saldo}</p>
         <ol class="qzg">${P.map((p, k) => `<li class="${j.gabarito[k].ok ? 'qok' : 'qno'}">${j.gabarito[k].ok ? '✅' : '❌'} ${esc(p.q)}<small>${esc(p.o[j.gabarito[k].c])}</small></li>`).join('')}</ol>
         <div class="qzc"><a class="ok" href="${fhash(film)}" >✍️ Escrever resenha (vale 2 créditos)</a>${CONVERSA ? `<a class="ghost" href="${dhash(film)}">💬 Abrir uma discussão</a>` : ''}</div>`;
@@ -1951,7 +1951,7 @@ const TQ = [
   { k: 'A ideia', q: 'Que tipo de ideia te fisga?', o: [['E', '📦', 'E se…?', 'uma pergunta improvável vira filme'], ['T', '⏳', 'Tempo fora de ordem'], ['R', '🚪', 'Realidades alternativas'], ['M', '⛵', 'Mundos imaginários'], ['I', '🎭', 'Jogos de identidade'], ['X', '🎈', 'O impossível acontece'], ['S', '🧪', 'Experimentos sociais'], ['*', '🎲', 'Me surpreenda']],
     br: (l) => (l === 'Me surpreenda' ? 'Surpresa é com a gente.' : `${l}: ótima escolha.`), b: { k: 'Curadoria fora do óbvio', h: 'É exatamente isso que a gente garimpa.', p: 'Nossa curadoria vai além dos filmes populares para encontrar histórias que talvez nunca aparecessem na sua busca convencional.', v: '<span>📦 mais de 500 filmes</span> · <span>🌍 mais de 40 países</span> · <span>🧭 9 tipos de premissa</span>' } },
   // 11/12/2026 (briefing, seção 3): convencional × experimental, pelo Grau de Feijão (antes: "Quanta tensão você topa hoje?")
-  { k: 'Feijão', q: 'Quanto feijão você quer hoje?', dica: 'Quanto mais feijão, mais fora do comum', o: [['c', '🍿', 'Pouco feijão', 'algo mais perto do que você conhece'], ['e', '🫘', 'Na medida', 'um pouco fora do comum'], ['x', '🌶️', 'Muito feijão', 'o mais estranho possível']],
+  { k: 'Feijão', q: 'Quanto feijão você quer hoje?', dica: 'Quanto mais feijão, mais fora do comum', o: [['c', '🥄', 'Pouco feijão', 'algo mais perto do que você conhece'], ['e', '🫘', 'Na medida', 'um pouco fora do comum'], ['x', '🌶️', 'Muito feijão', 'o mais estranho possível']],
     br: () => 'Cada um tem seu limite, e a gente respeita.', b: { k: 'Atendimento cinematográfico', h: 'Ficou na dúvida? Pergunte.', p: 'Quer saber se um filme tem jump scares, se é perturbador ou se combina com seu estado de espírito? Converse com nosso assistente cinematográfico.', v: '<span class="bub me">Dá para ver sozinho sem medo?</span><span class="bub">Dá sim: é mais tensão do que susto, e nada de cenas pesadas.</span>' } },
   // 11/12/2026 (briefing do funil): no lugar de "Com quem você vai assistir?", as restrições (várias respostas; letras de functions/_trilha.js)
   { k: 'Evitar', q: 'Tem algo que você prefere evitar?', multi: 5, so: 'n', dica: 'Marque quantas quiser', o: [['t', '😱', 'Sustos e terror'], ['v', '🩸', 'Violência pesada'], ['l', '🐢', 'Ritmo lento'], ['h', '🎨', 'Animação'], ['o', '📼', 'Filmes antigos', 'antes de 1970'], ['n', '✅', 'Topo tudo']],
@@ -1964,6 +1964,10 @@ const TQ = [
     br: () => 'Pronto: agora é com a curadoria.', b: { k: 'Um universo para explorar', h: 'Encontrar um bom filme é só o começo.', p: 'No Pipoca com Feijão, você descobre novas histórias, conhece outras perspectivas e encontra motivos para continuar explorando o cinema.', v: '🎟️ 3 indicações agora, escolhidas pelas suas respostas' } },
 ];
 const dTrilha = $('dTrilha'), trBody = $('trBody');
+// 11/12/2026 (Plano de execução do funil, 5.2): microtexto de progresso em cada pergunta.
+const TRMIC = ['', 'Entendendo o clima da sua sessão…', 'Calibrando seu Grau de Feijão…', 'Calibrando seu Grau de Feijão…', 'Filtrando premissas fora do comum em mais de 40 países…', 'Filtrando premissas fora do comum em mais de 40 países…', 'Último ajuste antes de emitir seu ingresso…'];
+// Curadoria, não streaming (alinhar a expectativa junto dos ingressos).
+const TRNOTE = '<p class="trnote">🎬 Somos uma curadoria: mostramos em quais plataformas oficiais cada filme está. Não exibimos os filmes aqui.</p>';
 // Respostas: uma parte por pergunta ("re-T-l-tv-c-x-m"); a pergunta 1 aceita até 2 e a 4, várias. As 7 letras antigas continuam valendo.
 const LEG4 = { s: 'n', d: 'n', a: 'n', f: 'tv' };
 // pergunta 3 antiga (tensão: l m f) vira "Na medida"; "Leve, por favor" passa a evitar sustos e terror (mesma regra de functions/_trilha.js)
@@ -1991,7 +1995,7 @@ function trDraw() {
   const Q = TQ[TR.i];
   let h = '';
   if (TR.ph === 'q') {
-    h = `<p class="trk">Pergunta ${TR.i + 1} de 7 · ${esc(Q.k)}</p>${TR.i === 0 ? '<p class="trbr">O cinema é a sétima arte. Sua descoberta começa com sete perguntas.</p>' : ''}<h3 class="trq">${esc(Q.q)}</h3>${Q.dica ? `<p class="trdica">${esc(Q.dica)}</p>` : ''}<div class="tro">`
+    h = `<p class="trk">Pergunta ${TR.i + 1} de 7 · ${esc(Q.k)}</p>${TR.i ? `<p class="trmic">${TRMIC[TR.i]}</p>` : ''}${TR.i === 0 ? '<p class="trbr">O cinema é a sétima arte. Sua descoberta começa com sete perguntas.</p>' : ''}<h3 class="trq">${esc(Q.q)}</h3>${Q.dica ? `<p class="trdica">${esc(Q.dica)}</p>` : ''}<div class="tro">`
       + Q.o.map(([c, e, l, sm]) => `<button type="button" data-a="${c}" aria-pressed="${(TR.a[TR.i] || '').includes(c)}"><span class="e" aria-hidden="true">${e}</span><span>${esc(l)}${sm ? `<small>${esc(sm)}</small>` : ''}</span></button>`).join('') + '</div>'
       + (Q.multi ? `<button type="button" class="trgo" data-cont${TR.a[TR.i] ? '' : ' disabled'}>Continuar ›</button>` : '');
   } else if (TR.ph === 'b') {
@@ -2006,7 +2010,7 @@ function trDraw() {
       + (FULL() ? '<div class="trnext">Ele está no acervo completo: procure pelo nome no catálogo.<button type="button" class="ok" data-close-tr>Explorar o acervo</button></div>'
         : '<div class="trmore"><p class="trk">E o seu próximo filme?</p><h3 class="trq">Responda 7 perguntas e receba 3 indicações grátis</h3><p class="trbr">Cerca de 1 minuto. A primeira aparece na hora, sem cadastro.</p><button type="button" class="trgo gold" data-trstart>Descobrir os meus filmes</button></div>');
   } else if (TR.ph === 'previa') {
-    h = `<p class="trk">Sua 1ª indicação grátis 🎟️</p><h3 class="trq">Escolhemos este filme pelas suas respostas</h3>${ticketHTML(TR.film, TR.why, false, 'previa', 1)}`
+    h = `<p class="trk">Sua 1ª indicação grátis 🎟️</p><h3 class="trq">Escolhemos este filme pelas suas respostas</h3>${ticketHTML(TR.film, TR.why, false, 'previa', 1)}${TRNOTE}`
       + `<div class="trmore"><p class="trk">Mais 2 filmes esperando por você</p><h3 class="trq">Crie sua conta grátis para receber as outras duas indicações</h3><p class="trbr">Sem senha: enviamos um link de acesso para o seu e-mail. Este filme fica guardado na sua conta.</p>${trMailForm('Receber meus outros 2 filmes')}</div>`;
   } else if (TR.ph === 'sent') {
     h = `<p class="trk">Quase lá ✉️</p><h3 class="trq">Abra o link que enviamos para ${esc(TR.email || 'o seu e-mail')}</h3><p class="trbr">Toque no link do e-mail (veja também o spam) e seu filme será revelado. Pode fechar esta janela: suas respostas ficam guardadas.</p><button type="button" class="trgo" data-close-tr>Entendi</button>`;
@@ -2019,7 +2023,7 @@ function trDraw() {
   } else if (TR.ph === 'ticket') {
     const fs = TR.films && TR.films.length ? TR.films : [{ ...TR.film, why: TR.why }];
     h = (fs.length > 1 ? `<p class="trk">${TR.full ? 'Pelas suas respostas' : 'Suas 3 indicações grátis'} 🎟️</p><h3 class="trq">Três filmes que talvez você nunca encontrasse sozinho</h3>` : '')
-      + fs.map((f, i) => ticketHTML(f, f.why, TR.full, false, fs.length > 1 ? i + 1 : 0)).join('') + trNextHTML(fs.length);
+      + fs.map((f, i) => ticketHTML(f, f.why, TR.full, false, fs.length > 1 ? i + 1 : 0)).join('') + TRNOTE + trNextHTML(fs.length);
   }
   trBody.innerHTML = `<div class="trfade">${h}</div>`;
   if (TR.ph === 'load') trPrepRun();
@@ -2039,7 +2043,7 @@ function ticketHTML(f, why, full, demo, k) {
   return `<div class="tkc pop-in"${k ? ` style="animation-delay:${(k - 1) * 0.12}s"` : ''}><div class="tkm">${filmArt(f.t, f.p, f.y, f.l, false, false)}<p class="tkk">${kk}</p><h4>${esc(base(f.t))}${f.y ? ` <small>(${f.y})</small>` : ''}</h4><p class="m">${esc(m)}</p>${f.di ? `<p class="m tkdi">Direção: ${esc(f.di)}</p>` : ''}${(() => { const gd = []; gd[22] = f.fe; return grauHTML(gd); })()}`
     + (why && why.length ? `<div class="why">${why.map((w) => `<span>✓ ${esc(w)}</span>`).join('')}</div>` : '')
     + `${litHTML(f.a)}<p class="sy">${esc(f.s || '')}</p>${f.cu ? `<div class="tkcu"><b>Por que indicamos</b><p>${esc(f.cu)}</p></div>` : ''}${f.b ? bastHTML(f.t, f.b) : ''}${demo || pre ? '' : `<div class="row" data-t="${esc(f.t)}"><button type="button" class="sv" aria-pressed="${SV.has(f.t)}">${SV.has(f.t) ? '✓ Na sua lista' : 'Salvar na lista'}</button><a href="${watchUrl(d)}" data-onde="${esc(f.t)}">▶ Onde assistir</a>${f.b ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}</div>${tkfbHTML(f.t)}`}</div>`
-    + `<div class="tks" aria-hidden="true"><small>🍿🫘</small><b>${full || amigo ? 'Indicação' : `Indicação ${k || 1} de 3`}</b><small>Nº ${n}</small></div></div>`;
+    + `<div class="tks" aria-hidden="true"><small>🫘</small><b>${full || amigo ? 'Indicação' : `Indicação ${k || 1} de 3`}</b><small>Nº ${n}</small></div></div>`;
 }
 // 11/12/2026: página /f/<código> (filme compartilhado por um assinante): abre o card com o convite para a trilha.
 if (window.__FILME && window.__FILME.t) {
@@ -2052,7 +2056,7 @@ const trResumo = () => `<div class="trres">${TQ.map((Q, i) => trLabel(i) ? `<spa
 const PREP = ['Interpretando suas preferências', 'Identificando estilos cinematográficos', 'Selecionando filmes compatíveis no acervo', 'Preparando seus ingressos'];
 function trPrepHTML() {
   const det = [[0, 2].map(trLabel).filter(Boolean).join(' · '), [1, 4, 5].map(trLabel).filter(Boolean).join(' · '), '', ''];
-  return `<p class="trk">Com base nas suas respostas</p><h3 class="trq">Estamos preparando sua próxima descoberta</h3><ol class="trprep">${PREP.map((t, i) => `<li data-i="${i}"><b>${t}</b>${det[i] ? `<small>${esc(det[i])}</small>` : ''}</li>`).join('')}</ol>`;
+  return `<p class="trk">Com base nas suas respostas</p><h3 class="trq">Estamos preparando sua próxima descoberta</h3><p class="trsub">Cruzando o seu momento com mais de 500 filmes fora do óbvio.</p><ol class="trprep">${PREP.map((t, i) => `<li data-i="${i}"><b>${t}</b>${det[i] ? `<small>${esc(det[i])}</small>` : ''}</li>`).join('')}</ol>`;
 }
 // Os 2 primeiros passos só leem as respostas (acontecem de fato no navegador); o 3º fica aberto até o servidor responder.
 function trPrepRun() {

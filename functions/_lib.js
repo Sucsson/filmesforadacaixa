@@ -330,7 +330,7 @@ export async function sendWelcome(env, email, opts = {}) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#fff6e6" style="max-width:520px;background:#fff6e6;border-radius:18px;overflow:hidden">
 <tr><td bgcolor="#b3122e" style="background:#b3122e;background-image:linear-gradient(180deg,#d01f3a,#8e0b22);padding:28px 28px 22px;color:#ffffff">
 <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#ffd76a;font-weight:bold">Pipoca com Feijão</div>
-<div style="font-size:28px;font-weight:bold;line-height:1.2;margin-top:8px;color:#ffffff">Bem-vindo ao acervo completo! 🍿</div></td></tr>
+<div style="font-size:28px;font-weight:bold;line-height:1.2;margin-top:8px;color:#ffffff">Bem-vindo ao acervo completo! 🫘</div></td></tr>
 <tr><td style="padding:26px 28px 8px;font-size:16px;line-height:1.55;color:#2a1216"><p style="margin:0 0 14px">Sua assinatura está ativa. A partir de agora você tem:</p>
 <p style="margin:0 0 6px">🎲 <b>Indicações ilimitadas</b> para sortear filmes</p>
 <p style="margin:0 0 6px">🎬 Mais de 500 filmes inusitados de mais de 40 países</p>
