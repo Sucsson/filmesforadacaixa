@@ -716,7 +716,7 @@ function shEscolha(d, link, text, file, btn) {
     dlg.close(); if (b.hasAttribute('data-close')) return;
     const ind = REFI ? `Seu link de indicação foi junto. Se um amigo assinar por ele, você ganha +${REFI.reward} créditos.` : '';
     if (b.dataset.sh === 'link') { try { await navigator.share({ title: `${base(d[0])} · Pipoca com Feijão`, text: `${base(d[0])}${d[4] ? ` (${d[4]})` : ''}: uma indicação do Pipoca com Feijão.`, url: link }); track('compartilhar', 2, d[0]); if (ind) shAviso(btn, ind); } catch (er) {} return; }
-    try { await navigator.share({ files: [file], text }); track('compartilhar', 0, d[0]); } catch (er) {}
+    try { await navigator.share({ files: [file] }); track('compartilhar', 0, d[0]); } catch (er) {} // 11/12/2026 (André): a imagem vai sozinha, sem texto nem link (o link é a outra opção)
   };
   openD(dlg);
 }
