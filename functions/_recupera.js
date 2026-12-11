@@ -74,7 +74,7 @@ export function textoRecup(n, f) {
     paras: [
       `No plano Anual, o Acervo Completo sai por R$ ${brl(mes)} por mês (R$ ${brl(anual)} cobrados uma vez por ano, no cartão). No Mensal, R$ ${brl(mensal)} por mês.`,
       'Acaba o tempo perdido rolando catálogo sem escolher nada: indicações sem limite, mais de 500 filmes, onde assistir cada um e um curador no chat.',
-      'O Anual já vem com 20 créditos de presente para conversar com o curador (10 no Mensal). E você tem 7 dias para desistir e receber o valor de volta.',
+      'O Anual já vem com 20 créditos de presente para conversar com o curador (10 no Mensal), e todo mês de assinatura você ganha mais 10. E você tem 7 dias para desistir e receber o valor de volta.',
     ],
     cta: ['Assinar o Anual', `${f.site}/assinatura${utm()}&plano=anual`],
   };

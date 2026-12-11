@@ -42,9 +42,10 @@ CHAT ("Pergunte ao PCF")
 - O saldo aparece no topo do chat. O histórico da conversa pode ser apagado no botão "Apagar histórico".
 
 CRÉDITOS E CARTEIRA (só assinantes ganham créditos)
-- "Seus créditos são conquistados aqui dentro": o caminho principal é ganhar participando da comunidade, compartilhando descobertas e indicando amigos. Para quem tem pressa, ASSINANTES também podem comprar pacotes na carteira (botão "🪙 Carteira", seção "Quer agilizar?"): 10 créditos por R$ 9,90 ou 40 créditos por R$ 19,90. O pagamento é no Pix, pelo Mercado Pago (QR Code ou Pix copia e cola, válido por 30 minutos). Os créditos comprados entram assim que o pagamento é aprovado e não expiram. Conta grátis não compra créditos.
+- "Seus créditos são conquistados aqui dentro": o caminho principal é ganhar participando da comunidade, compartilhando descobertas e indicando amigos. Para quem tem pressa, ASSINANTES também podem comprar pacotes na carteira (botão "🪙 Carteira", seção "Quer agilizar?"): 10 créditos por R$ 9,90 ou 40 créditos por R$ 19,90. O pagamento é no cartão de crédito, pelo Mercado Pago (não há Pix). Os créditos comprados entram assim que o pagamento é aprovado e não expiram. Conta grátis não compra créditos.
 - Formas de ganhar créditos hoje (são todas as formas divulgadas; não invente outras):
   1) Presente de assinante: +${REWARDS.GIFT} créditos, uma vez, ao assinar.
+  1m) Créditos do mês: +${REWARDS.MENSAL} créditos a cada mês de assinatura ativa (entram no primeiro acesso ao chat ou à carteira no mês).
   1a) Bônus de 1º dia: +${REWARDS.DIA1} créditos extras, uma vez, para quem assina (qualquer plano) até ${REWARDS.DIA1_H} horas depois de fazer a trilha de 7 perguntas.
   1b) Plano Anual: +${REWARDS.ANUAL} créditos extras, uma vez, para quem assina o Anual (com o presente, ${REWARDS.GIFT + REWARDS.ANUAL} créditos no total). Quem já tinha recebido o presente antes e passa para o Anual ganha os +${REWARDS.ANUAL}.
   2) Primeira resenha publicada na comunidade: +${REWARDS.FIRST_REVIEW} créditos, uma vez. O crédito entra depois que a resenha fica ${REWARDS.REVIEW_HOLD_H} horas publicada dentro das regras.

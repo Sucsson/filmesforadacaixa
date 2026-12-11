@@ -1,4 +1,4 @@
-import { json, getUser, db, isAdmin, canSeeCatalog } from '../_lib.js';
+import { json, getUser, db, isAdmin, canSeeCatalog, chatStatus } from '../_lib.js';
 import { desafioAtivo } from '../_desafio.js';
 import { codigoFilme } from '../_filme_link.js';
 import { REWARDS, PUBLIC_RULES, DESAFIO_RULES, checkRewards, refCode, bindReferral, wallet, maskEmail, PACOTES, vendaAtiva, meioCreditos } from '../_creditos.js';
@@ -24,7 +24,7 @@ export const onRequestGet = async ({ request, env }) => {
     } catch (e) { return json({ ref: null, ...(cod ? { filme: `${site}/f/${cod}` } : {}) }); }
   }
   try {
-    if (sub && !isAdmin(user, env)) await checkRewards(env, user.email);
+    if (sub && !isAdmin(user, env)) { await chatStatus(env, user); await checkRewards(env, user.email); } // chatStatus: presente e créditos do mês
     const w = await wallet(env, user.email);
     if (w.notices.length) await db(env, `credit_ledger?email=eq.${E(user.email)}&seen=eq.false`, { method: 'PATCH', body: { seen: true } }).catch(() => {});
     let ref = null;

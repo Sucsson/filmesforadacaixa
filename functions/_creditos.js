@@ -3,7 +3,7 @@
 // Créditos só são CONCEDIDOS a assinantes ativos. Saldos antigos (comprados ou ganhos) nunca são apagados.
 // Venda de pacotes de créditos no Pix: religada em 09/12/2026 (decisão do André), só para assinantes, como ATALHO
 // (o caminho principal continua sendo ganhar participando). Para pausar: CREDITOS_VENDA_DESLIGADA=1 no Cloudflare.
-import { db, rpc, getSub, subActive, lower } from './_lib.js';
+import { db, rpc, getSub, subActive, lower, CHAT_MENSAL } from './_lib.js';
 import { CONVERSA } from './_comunidade.js';
 
 export const PACOTES = {
@@ -33,6 +33,7 @@ export const REWARDS = {
   REVIEW_DESAFIO: 2,  // resenha de filme do Desafio do mês, escrita durante o desafio: crédito dobrado
   QUIZ_HIT: 1, QUIZ_MISS: 1, // quiz do Desafio do mês: +1 por acerto, -1 por erro (saldo nunca negativo)
   ANUAL: 10,          // escolheu o plano ANUAL: +10 além do presente de assinante (uma vez por pessoa; André, 09/12/2026)
+  MENSAL: CHAT_MENSAL, // todo mês de assinatura ativa (chave 'mensal:AAAA-MM'; André, 11/12/2026). Concedido em chatStatus (_lib.js).
   DIA1: 5,            // assinou até DIA1_H horas depois da trilha: +5 (uma vez por pessoa; Plano do funil 7.3, aprovado pelo André em 11/12/2026)
   DIA1_H: 24,
 };
@@ -40,6 +41,7 @@ export const REWARDS = {
 // O que a plataforma divulga (a recompensa por HYPAR fica de fora de propósito).
 export const PUBLIC_RULES = [
   { k: 'presente', i: '🎁', v: REWARDS.GIFT, s: 'Ao assinar', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` },
+  { k: 'mensal', i: '📆', v: REWARDS.MENSAL, s: 'Todo mês de assinatura', t: `📆 Todo mês de assinatura ativa: +${REWARDS.MENSAL} créditos` },
   { k: 'dia1', i: '⚡', v: REWARDS.DIA1, s: `Assinou até ${REWARDS.DIA1_H} h depois da trilha`, t: `⚡ Assinou até ${REWARDS.DIA1_H} horas depois de fazer a trilha: +${REWARDS.DIA1} créditos extras (uma vez)` },
   { k: 'anual', i: '📅', v: REWARDS.ANUAL, s: 'Extras no plano Anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos extras ao assinar (${REWARDS.GIFT + REWARDS.ANUAL} no total com o presente)` },
   { k: 'resenha', i: '✍️', v: REWARDS.FIRST_REVIEW, s: 'Sua 1ª resenha', t: `✍️ Sua primeira resenha na comunidade: +${REWARDS.FIRST_REVIEW} créditos` },
@@ -54,7 +56,7 @@ export const DESAFIO_RULES = [
 ];
 
 export const LABELS = {
-  saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', dia1: 'Bônus do 1º dia', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
+  saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', mensal: 'Créditos do mês', dia1: 'Bônus do 1º dia', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
   indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', discussao: 'Discussão movimentada', quiz: 'Quiz do Desafio do mês', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix', cartao: 'Compra no cartão', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
 };
 
