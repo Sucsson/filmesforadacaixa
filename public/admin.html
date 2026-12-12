@@ -1240,7 +1240,7 @@ async function drawVod() {
   const mine = (x) => `<div class="alc" data-titulo="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b>${x.div ? '<span class="chip ok">▶ Disponibilidade</span>' : ''}${x.div ? `<span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span>` : `<span class="chip ${ST[x.st || 'nao_confirmado'][1]}">${ST[x.st || 'nao_confirmado'][0]}</span>`}${dem(x) ? '<small>' + dem(x) + '</small>' : ''}</div>
     ${x.div ? `<small class="msg">${esc(x.div)}</small>` : ''}${x.ex ? `<small class="msg">🌍 Fora do Brasil: ${esc(x.ex)}</small>` : ''}${x.st === 'pendente' && x.nota ? `<small class="msg">📝 ${esc(x.nota).replace(/(https:\/\/www\.youtube\.com\/watch\?v=[\w-]+)/g, '<a href="$1" target="pcfbusca" rel="noopener">$1</a>')}</small>` : ''}
     <div class="vbusca">Pesquisar no Google: ${busca(x.t, x.br.map((b) => b.s))}${nbA(x.t) ? ' · ' + busca(nbA(x.t) + ' (' + ((/(\d{4})\)\s*$/.exec(x.t) || [])[1] || '') + ')') : ''}</div>
-    <div class="vpl"><span class="vp vpo">🇧🇷 Nome no Brasil (opcional): <input data-k="nb" value="${esc(nbA(x.t) || '')}" data-orig="${esc(nbA(x.t) || '')}" placeholder="ex.: Deu a Louca nos Nazis" autocomplete="off" style="min-width:220px"></span></div>
+    <div class="vpl"><span class="vp vpo">🇧🇷 Nome no Brasil (opcional): <input data-k="nb" value="${esc(nbA(x.t) || '')}" data-orig="${esc(nbA(x.t) || '')}" autocomplete="off" style="min-width:220px"></span></div>
     <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}" data-t="${esc(b.t || 'assinatura')}"${x.pre ? ' checked' : ''}> ${esc(b.s)}</label>`).join('')}
     <span class="vp vpo vadd">Outra: <input data-k="add" list="vodPlats" placeholder="digite para achar…" aria-label="Outra plataforma" autocomplete="off"><button type="button" class="vmais" data-a="mais">+ Adicionar outra</button></span></div>
     <div class="lbtns"><button type="button" data-a="salvar">Salvar onde achei</button><button type="button" data-a="nenhuma">Não achei em nenhuma</button></div>
@@ -1248,13 +1248,13 @@ async function drawVod() {
     <div class="lbtns"><button type="button" class="vmais" data-a="maisfora">＋ Outro país</button><button type="button" data-a="fora">Salvar fora do Brasil</button></div></details></div>`;
   el.innerHTML = `<h2>Mapa de disponibilidade (VOD)</h2>
   ${contSel}${contTab}
-  <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado - (j.fora || 0)), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (a conferir)'], ['uma', n((j.uma || 0) + CIU.length), 'apenas 1 IA identificou (conferir)'], ['div', n(c.divergente - (j.uma || 0) + CID.length), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`], ['fora', n(j.fora || 0), 'só fora do Brasil'], ['ci18', n((j.ci18 || []).length), '🔞 marcados como +18']].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
+  <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado - (j.fora || 0)), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (a conferir)'], ['div', n(c.divergente + CIU.length + CID.length), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`], ['fora', n(j.fora || 0), 'só fora do Brasil']].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
   <div id="vodList"></div>
   <datalist id="vodPaises">${['EUA', 'Reino Unido', 'Canadá', 'Portugal', 'Espanha', 'França', 'Alemanha', 'Itália', 'México', 'Argentina', 'Japão', 'Coreia do Sul', 'Austrália'].map((p) => `<option value="${p}">`).join('')}</datalist>
   <datalist id="vodPlats">${(j.lista || []).map((p) => `<option value="${esc(p)}">`).join('')}</datalist>
   <p class="msg">Conferência em dia (até ${j.validity} dias) em ${pc(j.checked)} do catálogo. "Não encontrado em nenhuma plataforma" quer dizer que, na última conferência, o filme não foi achado em plataforma alguma; não é indisponibilidade comprovada. No site aparece só o nome das plataformas confirmadas, com ✅, sem links, preços ou tipo de acesso.</p>
   
-  <p class="msg">Toque num quadro para ver a lista de filmes. Em "apenas 1 IA identificou", "divergentes" e "não encontrado" você confere e grava cada filme (inclusive quando só achou fora do Brasil).</p>
+  <p class="msg">Toque num quadro para ver a lista de filmes. Em "divergentes" e "não encontrado" você confere e grava cada filme (inclusive quando só achou fora do Brasil).</p>
   <div class="lbtns"><button type="button" id="vodCsv">⬇️ Baixar fila de conferência (CSV)</button><button type="button" id="vodAll">⬇️ Baixar catálogo inteiro (CSV)</button></div>
   <p class="msg" style="margin-top:10px">Referência de mercado: levantamento da ANCINE (${esc(j.ancine.data)}) com ${j.ancine.plataformas} plataformas e mais de ${esc(j.ancine.obras)} obras. É um inventário, não disponibilidade em tempo real: cada filme continua sendo conferido na página da plataforma. Dados em functions/_onde.js (data e página de origem de cada confirmação).</p>`;
   // CSV: a fila (só o que falta conferir) ou o catálogo inteiro, com o estado de cada filme
@@ -1279,7 +1279,7 @@ async function drawVod() {
     b.setAttribute('aria-pressed', 'true'); VOD_ABERTO = b.dataset.k;
     const f = b.dataset.f;
     if (f === 'uma' || f === 'div') {
-      const L = (j.conferir || []).filter((x) => (f === 'uma') === !!x.uma), LC = f === 'uma' ? CIU : CID;
+      const L = j.conferir || [], LC = CIU.concat(CID); // 11/12/2026 (André): "apenas 1 IA" e "+18" saíram do mapa; os de 1 IA ficam em Divergentes
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length + LC.length)})</h3>` + (L.length + LC.length ? `${L.length ? `<p class="msg">▶ Disponibilidade: ${n(L.length)}</p>` + L.map(mine).join('') : ''}${LC.length ? `<p class="msg" style="margin-top:12px">🔞 Classificação indicativa (+18): ${n(LC.length)}</p>` + LC.map(ciBox).join('') : ''}` : '<p class="msg">Nenhum filme aqui. 🎉</p>');
     } else if (f === 'confirmado') { // 09/12/2026: dá para corrigir: desmarque a plataforma errada, acrescente outra ou "Não achei em nenhuma"
       const L = (j.confirmed || []).map((x) => ({ ...x, br: x.br && x.br.length ? x.br : (x.p || []).map((s) => ({ s })), pre: true }));
@@ -1303,7 +1303,7 @@ async function drawVod() {
     }
     // 10/12/2026 (André): toda lista do mapa tem o seu CSV, com exatamente os filmes daquele número
     const LCSV = f === 'confirmado' ? (j.confirmed || [])
-      : f === 'uma' || f === 'div' ? (j.conferir || []).filter((x) => (f === 'uma') === !!x.uma).map((x) => ({ ...x, st: 'divergente', p: (x.br || []).map((b) => b.s) }))
+      : f === 'uma' || f === 'div' ? (j.conferir || []).map((x) => ({ ...x, st: 'divergente', p: (x.br || []).map((b) => b.s) }))
       : f === 'ci18' ? (j.ci18 || []).map((x) => ({ t: x.t, st: 'ci18', at: x.at }))
       : (j.all || []).filter((x) => f === 'todos' || (f === 'fora' ? x.st === 'nao_confirmado' && x.ex : f === 'nao_confirmado' ? x.st === f && !x.ex : x.st === f));
     { const h3 = vl.querySelector('.vlh'); if (h3 && LCSV.length) { h3.insertAdjacentHTML('afterend', `<div class="lbtns" style="margin:4px 0 10px"><button type="button" class="vcsv">⬇️ Baixar esta lista (CSV, ${n(LCSV.length)})</button></div>`); vl.querySelector('.vcsv').onclick = () => csv(LCSV, `onde-assistir-${f}.csv`); } }

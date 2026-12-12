@@ -24,17 +24,16 @@ const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const X = new w.Function('document', 'fetch', 'H', 'esc', 'toast', 'URL', 'Blob', code + '; return { drawVod };')(w.document, fake, {}, esc, () => {}, w.URL, w.Blob);
 await X.drawVod(); await new Promise((r) => setTimeout(r, 20));
 const card = w.document.getElementById('vodCard');
-t(!card.querySelector('[data-titulo]') && card.querySelectorAll('.vodt button').length === 10, 'listas fechadas até tocar num quadro (10 quadros clicáveis, com o de +18)');
+t(!card.querySelector('[data-titulo]') && card.querySelectorAll('.vodt button').length === 8 && !card.querySelector('.vodt button[data-f="uma"]') && !card.querySelector('.vodt button[data-f="ci18"]'), 'listas fechadas até tocar num quadro (8 quadros; "apenas 1 IA" e "+18" saíram em 11/12/2026)');
 card.querySelector('.vodt button[data-f="div"]').click();
-let boxes = card.querySelectorAll('#vodList [data-titulo]');
-t(boxes.length === 1 && /Divergentes \(1\)/.test(card.textContent) && /google\.com\/search\?q=B%202001%20onde%20assistir/.test(boxes[0].innerHTML) && /search\?q=B%202001%20HBO%20Max/.test(boxes[0].innerHTML) && /search\?q=B%202001%20Prime%20Video/.test(boxes[0].innerHTML), 'quadro "divergentes" abre a lista com a pesquisa no Google (nome + ano + onde assistir, e nome + ano + cada plataforma citada)');
+let boxes = [...card.querySelectorAll('#vodList [data-titulo]')].sort((a) => (a.dataset.titulo === 'B (2001)' ? -1 : 1));
+t(boxes.length === 2 && /Divergentes \(2\)/.test(card.textContent) && /google\.com\/search\?q=B%202001%20onde%20assistir/.test(boxes[0].innerHTML) && /search\?q=B%202001%20HBO%20Max/.test(boxes[0].innerHTML) && /search\?q=B%202001%20Prime%20Video/.test(boxes[0].innerHTML), 'quadro "divergentes" abre a lista com a pesquisa no Google (nome + ano + onde assistir, e nome + ano + cada plataforma citada)');
 const bx = boxes[0]; bx.querySelector('input[data-s="Prime Video"]').checked = true;
 bx.querySelector('[data-a="salvar"]').click(); await new Promise((r) => setTimeout(r, 20));
 t(posts[0] && posts[0].titulo === 'B (2001)' && posts[0].plataformas.length === 1 && posts[0].plataformas[0].s === 'Prime Video' && posts[0].plataformas[0].t === 'aluguel' && !bx.querySelector('select[data-k="t"]') && /gravado/.test(bx.textContent), 'salvar envia só a plataforma marcada (sem escolher tipo de acesso; mantém o tipo que já estava)');
-t(/foi para Com plataforma confirmada/.test(bx.textContent) && card.querySelector('.vodt button[data-f="div"] b').textContent === '0' && card.querySelector('.vodt button[data-f="confirmado"] b').textContent === String(R.counts.confirmado + 1), 'salvar onde achei: o filme sai da lista e já conta em "com plataforma confirmada" (10/12/2026)');
-card.querySelector('.vodt button[data-f="uma"]').click();
-boxes = card.querySelectorAll('#vodList [data-titulo]');
-t(boxes.length === 1 && /só 1 IA/.test(boxes[0].textContent), 'quadro "apenas 1 IA" abre só esses');
+t(/foi para Com plataforma confirmada/.test(bx.textContent) && card.querySelector('.vodt button[data-f="div"] b').textContent === '1' && card.querySelector('.vodt button[data-f="confirmado"] b').textContent === String(R.counts.confirmado + 1), 'salvar onde achei: o filme sai da lista e já conta em "com plataforma confirmada" (10/12/2026)');
+boxes = [...card.querySelectorAll('#vodList [data-titulo]')].filter((x) => x.dataset.titulo === 'A (2000)');
+t(boxes.length === 1 && /só 1 IA/.test(boxes[0].textContent), 'os de "só 1 IA" agora aparecem em Divergentes, com a etiqueta');
 const b2 = boxes[0].querySelector('[data-a="nenhuma"]'); b2.click(); t(posts.length === 1, '"não achei" pede confirmação antes'); b2.click(); await new Promise((r) => setTimeout(r, 20));
 t(posts[1] && posts[1].titulo === 'A (2000)' && posts[1].plataformas.length === 0, '"não achei em nenhuma" grava lista vazia');
 card.querySelector('.vodt button[data-f="nao_confirmado"]').click();
@@ -44,14 +43,14 @@ t(/D \(2003\)/.test(card.querySelector('#vodList').textContent) && !/C \(2002\)/
   w.HTMLAnchorElement.prototype.click = function () {}; w.HTMLElement.prototype.scrollIntoView = () => {}; bt.click();
   const txt = blob ? await new Promise((r) => { const fr = new w.FileReader(); fr.onload = () => r(String(fr.result)); fr.readAsText(blob); }) : '';
   t(/Baixar esta lista \(CSV, 1\)/.test(bt.textContent) && !/C \(2002\)/.test(txt) && /D \(2003\)/.test(txt) && !/A \(2000\)/.test(txt) && txt.trim().split('\n').length === 2, 'CSV da lista "não encontrado": só esses filmes'); w.URL.createObjectURL = oc;
-  for (const f of ['todos', 'confirmado', 'uma', 'div', 'fora']) { const b = card.querySelector(`.vodt button[data-f="${f}"]`); if (b.getAttribute('aria-pressed') !== 'true') b.click(); const has = !!card.querySelector('#vodList .vcsv'); t(has || /\(0\)/.test(card.querySelector('#vodList .vlh').textContent), `lista "${f}" tem o botão de CSV`); b.click(); }
+  for (const f of ['todos', 'confirmado', 'div', 'fora']) { const b = card.querySelector(`.vodt button[data-f="${f}"]`); if (b.getAttribute('aria-pressed') !== 'true') b.click(); const has = !!card.querySelector('#vodList .vcsv'); t(has || /\(0\)/.test(card.querySelector('#vodList .vlh').textContent), `lista "${f}" tem o botão de CSV`); b.click(); }
   card.querySelector('.vodt button[data-f="nao_confirmado"]').click();
 }
 card.querySelector('.vodt button[data-f="nao_confirmado"]').click();
 t(card.querySelector('#vodList').innerHTML === '', 'tocar de novo fecha a lista');
 card.querySelector('.vodt button[data-f="div"]').click();
 await X.drawVod(); await new Promise((r) => setTimeout(r, 20));
-t(/Divergentes \(1\)/.test(card.querySelector('#vodList').textContent) && card.querySelector('.vodt button[data-f="div"]').getAttribute('aria-pressed') === 'true', 'lista aberta continua aberta quando o Painel recarrega o mapa');
+t(/Divergentes \(\d\)/.test(card.querySelector('#vodList').textContent) && card.querySelector('.vodt button[data-f="div"]').getAttribute('aria-pressed') === 'true', 'lista aberta continua aberta quando o Painel recarrega o mapa');
 {
   card.querySelector('.vodt button[data-f="div"]').click(); card.querySelector('.vodt button[data-f="div"]').click();
   const bx2 = card.querySelector('#vodList [data-titulo]'); const n0 = posts.length;
