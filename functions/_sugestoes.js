@@ -11,8 +11,8 @@ export const SUG = {
   BRANCH: 'main',
   CUR_FILE: 'curadoria/cur_sugestoes.py', // lote de curadoria das sugestões (curadoria/build.py lê todos os cur*.py)
 };
-export const PREM = { E: 'E se…?', T: 'Tempo fora de ordem', R: 'Realidades alternativas', A: 'Amores incomuns', I: 'Jogos de identidade', X: 'O impossível acontece', S: 'Experimentos sociais', D: 'Destinos improváveis', M: 'Mundos imaginários' };
-export const EXP = { r: 'dar boas risadas', a: 'se apaixonar', i: 'sair inspirado', p: 'pensar na vida', s: 'se surpreender', g: 'ficar intrigado', e: 'se emocionar', v: 'viajar sem sair do lugar', b: 'ficar de boca aberta', c: 'assistir acompanhado' };
+export const PREM = { E: 'E se…?', T: 'Tempo fora de ordem', R: 'Realidades alternativas', A: 'Amores incomuns', I: 'Jogos de identidade', X: 'O impossível acontece', S: 'Experimentos psicológicos', D: 'Destinos improváveis', M: 'Mundos imaginários' };
+export const EXP = { r: 'dar boas risadas', a: 'se apaixonar', i: 'sair inspirado', p: 'pensar na vida', n: 'dar um nó na cabeça', s: 'viver reviravoltas insanas', g: 'roer as unhas', d: 'não dormir à noite', e: 'se emocionar', v: 'viajar sem sair do lugar', b: 'ficar de boca aberta', c: 'ver abraçado' };
 export const GENEROS = ['Comédia', 'Drama', 'Ficção científica', 'Terror', 'Suspense', 'Fantasia', 'Animação', 'Romance', 'Ação', 'Mistério', 'Musical', 'Policial', 'Aventura', 'Experimental', 'Documentário', 'Faroeste', 'Curta', 'Série'];
 
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -69,8 +69,8 @@ Responda SÓ com um objeto JSON, sem texto antes ou depois:
  "generos": "1 a 3 destes, separados por vírgula: ${GENEROS.join(', ')}",
  "imdb": 6.8,
  "sinopse": "1 frase de até 200 caracteres que apresenta a premissa, no estilo: 'Pais mantêm os três filhos adultos presos em casa, ensinando palavras com significados trocados e mentiras sobre o mundo lá fora.'",
- "premissas": "1 ou 2 letras, a principal primeiro: ${Object.entries(PREM).map(([k, v]) => k + ' ' + v).join(' · ')}",
- "experiencias": "1 a 3 letras, o que a pessoa sente: ${Object.entries(EXP).map(([k, v]) => k + ' ' + v).join(' · ')}",
+ "premissas": "1 ou 2 letras, a principal primeiro, escolhidas pelo CONTEXTO do filme (do que ele trata de verdade), nunca por uma palavra solta da sinopse; só use E (e se…?) quando o filme inteiro nasce de uma hipótese improvável; segunda letra só se for tão central quanto a primeira: ${Object.entries(PREM).map(([k, v]) => k + ' ' + v).join(' · ')}",
+ "experiencias": "1 a 3 letras, a mais forte primeiro, o estado em que a pessoa quer ficar ao ver o filme (c ver abraçado só para filme bom de ver a dois, aconchegante): ${Object.entries(EXP).map(([k, v]) => k + ' ' + v).join(' · ')}",
  "etiqueta": "Por que leva feijão, em 2 a 5 palavras (ex.: 'Proibido ficar solteiro', 'Portal para outra cabeça')",
  "pergunta": "Um dilema 'E se…?' para quem lê, 1 frase (ex.: 'Você escolheria alguém só para não ser punido por estar sozinho?')",
  "premissa": "A sacada do filme em 1 ou 2 frases, sem spoiler (ex.: 'Pega as regras não ditas dos aplicativos e da pressão para casar e transforma tudo em lei, com a cara mais séria do mundo.')",

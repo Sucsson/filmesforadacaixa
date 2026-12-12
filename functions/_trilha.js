@@ -9,7 +9,7 @@ import { grauPublico } from './_grau.js';
 import { vodPublic } from './_vod.js';
 
 export const Q = [
-  'rebpag',     // 1. sensação (até 2): r rir · e se emocionar · b boca aberta · p pensar na vida · a se apaixonar · g ficar intrigado
+  'rebpag',     // 1. sensação (até 2): r rir · e se emocionar · b boca aberta · p pensar na vida · a se apaixonar · g roer as unhas
   'ETRMIXS*',   // 2. tipo de ideia (premissas do catálogo) · * me surpreenda
   'cex',        // 3. quanto feijão (convencional × experimental, pelo Grau de feijão): c pouco · e na medida · x muito
   'tvlhon',     // 4. o que evitar (várias): t sustos e terror · v violência pesada · l ritmo lento · h animação · o antes de 1970 · n topo tudo
@@ -51,8 +51,8 @@ const norm = (ans) => (Array.isArray(ans) ? ans : validAnswers(ans) || ['e', '*'
 
 const LATAM = /Brasil|Argentina|México|Chile|Colômbia|Uruguai|Peru|Paraguai|Venezuela|Cuba/;
 const has = (d, g) => d[8].split(', ').includes(g);
-const SENT = { r: 'dar boas risadas', e: 'se emocionar', b: 'ficar de boca aberta', p: 'pensar na vida', a: 'se apaixonar', g: 'ficar intrigado' };
-const PREM = { E: 'E se…?', T: 'Tempo fora de ordem', R: 'Realidades alternativas', M: 'Mundos imaginários', I: 'Jogos de identidade', X: 'O impossível acontece', S: 'Experimentos sociais', A: 'Amores incomuns', D: 'Destinos improváveis' };
+const SENT = { r: 'dar boas risadas', e: 'se emocionar', b: 'ficar de boca aberta', p: 'pensar na vida', a: 'se apaixonar', g: 'roer as unhas' };
+const PREM = { E: 'E se…?', T: 'Tempo fora de ordem', R: 'Realidades alternativas', M: 'Mundos imaginários', I: 'Jogos de identidade', X: 'O impossível acontece', S: 'Experimentos psicológicos', A: 'Amores incomuns', D: 'Destinos improváveis' };
 
 // Pontua um filme para as respostas. Devolve a nota e os motivos que aparecem no ingresso.
 export function score(d, ans) {
@@ -148,14 +148,14 @@ const PISTAS = [
   [/(boca aberta|surpreend|chocant|impactant|reviravolta|plot twist|virada)/, { s: 'b' }, 'para ficar de boca aberta'],
   [/(pensar|reflet|reflex|filosóf|filosof|existenc)/, { s: 'p' }, 'para pensar na vida'],
   [/(romance|romântic|romantic|apaixon|\bamor\b|amoroso)/, { s: 'a' }, 'para se apaixonar'],
-  [/(mistério|misterio|intrig|enigma|investiga|suspense)/, { s: 'g' }, 'para ficar intrigado'],
+  [/(roer|unhas|tens[ãa]o|tenso|mistério|misterio|intrig|enigma|investiga|suspense)/, { s: 'g' }, 'para roer as unhas'],
   [/\be se\b/, { p: 'E' }, 'premissa E se…?'],
   [/(viagem no tempo|tempo fora|volta no tempo|voltar no tempo|\bloop\b|passado|futuro)/, { p: 'T' }, 'premissa Tempo fora de ordem'],
   [/(realidade|paralel|multivers|simulaç|simulac)/, { p: 'R' }, 'premissa Realidades alternativas'],
   [/(fantasia|mundo imagin|mágic|magic|conto de fadas)/, { p: 'M' }, 'premissa Mundos imaginários'],
   [/(identidade|sósia|sosia|duplo|troca de corpo|quem (ele|ela|eu) (é|sou))/, { p: 'I' }, 'premissa Jogos de identidade'],
   [/(impossível|impossivel|absurd|surreal|sobrenatural)/, { p: 'X' }, 'premissa O impossível acontece'],
-  [/(experimento|sociedade|social|distopi|regras)/, { p: 'S' }, 'premissa Experimentos sociais'],
+  [/(experimento|sociedade|social|distopi|regras)/, { p: 'S' }, 'premissa Experimentos psicológicos'],
   [/(mais estranho|estranh|bizarr|doid|malu|insan|ousad|experimental|mais feijão|mais feijao|pirad)/, { f: '+' }, 'Grau de feijão mais alto'],
   [/(mais leve|levinho|\bleve\b|tranquil|menos estranh|convencional|simples|menos feijão|menos feijao)/, { f: '-' }, 'Grau de feijão mais baixo'],
   [/(sem (terror|susto|medo)|não quero (terror|susto|medo)|nao quero (terror|susto|medo))/, { ev: 't' }, 'sem sustos'],

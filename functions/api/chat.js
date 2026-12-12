@@ -31,8 +31,8 @@ import { json, getUser, rpc, db, chatStatus, notify, isAdmin, canSeeCatalog, pic
 // e devolve perguntas sugeridas para continuar a conversa. Dúvidas (sobre filmes ou sobre o Pipoca com Feijão) não gastam crédito.
 // Precisa do segredo ANTHROPIC_API_KEY no Cloudflare. CHAT_MODEL é opcional.
 
-const EXP = { r: 'dar boas risadas', a: 'se apaixonar', i: 'sair inspirado', p: 'pensar na vida', s: 'se surpreender', g: 'ficar intrigado', e: 'se emocionar', v: 'viajar sem sair do lugar', b: 'ficar de boca aberta', c: 'assistir acompanhado' };
-const PREM = { E: 'e se…?', T: 'tempo fora de ordem', R: 'realidades alternativas', A: 'amores incomuns', I: 'jogos de identidade', X: 'o impossível acontece', S: 'experimentos sociais', D: 'destinos improváveis', M: 'mundos imaginários' };
+const EXP = { r: 'dar boas risadas', a: 'se apaixonar', i: 'sair inspirado', p: 'pensar na vida', n: 'dar um nó na cabeça', s: 'viver reviravoltas insanas', g: 'roer as unhas', d: 'não dormir à noite', e: 'se emocionar', v: 'viajar sem sair do lugar', b: 'ficar de boca aberta', c: 'ver abraçado' };
+const PREM = { E: 'e se…?', T: 'tempo fora de ordem', R: 'realidades alternativas', A: 'amores incomuns', I: 'jogos de identidade', X: 'o impossível acontece', S: 'experimentos psicológicos', D: 'destinos improváveis', M: 'mundos imaginários' };
 const cur = (t) => CUR[t] || ['', 'E', '', '', ''];
 
 // Catálogo em texto, uma linha por filme. É sempre igual, então fica no cache da IA.
