@@ -1655,6 +1655,26 @@ body.visitor:not(.salespage) footer.site .fig,body.visitor:not(.salespage) foote
 .corrd textarea{min-height:76px}
 .corrd .bt{display:block!important;margin-top:12px}.corrd .bt .ok{width:100%}
 .corrd .msg:empty{display:none}
+/* 11/12/2026 (André): o topo do visitante no computador segue o mesmo desenho do celular: quase a tela toda (só o título
+   "Como funciona" aparece no fim), marca grande em 2 linhas com a frase logo abaixo, feijão pequeno no canto com "Entrar"
+   embaixo dele, título grande e botão com o "3". */
+@media(min-width:700px){
+ body.visitor:not(.salespage) header,body.visitor:not(.salespage) header:has(>.acctbar:not(.on)){min-height:calc(100svh - 46px)!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:52px max(5vw,calc((100vw - 1320px) / 2)) 44px!important;box-sizing:border-box}
+ body.visitor:not(.salespage) header>.hd{display:block!important;margin:0!important;width:100%!important;max-width:none!important}
+ body.visitor:not(.salespage) .hd>div:has(>.capa){width:100%!important;max-width:none!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"t m" "s m"!important;column-gap:32px!important;align-items:start!important}
+ body.visitor:not(.salespage) .hd>div:has(>.capa)>.logo{grid-area:t!important;font-size:clamp(64px,6vw,108px)!important;line-height:.95!important;margin:0!important;align-self:end!important;justify-self:start}
+ body.visitor:not(.salespage) .logo .l1,body.visitor:not(.salespage) .logo .l2{display:block}
+ body.visitor:not(.salespage) .hd>div:has(>.capa)>.sub{grid-area:s!important;margin:16px 0 0!important;font-size:clamp(18px,1.5vw,24px)!important;align-self:start!important}
+ body.visitor:not(.salespage) .hd .capa{grid-area:m!important;width:clamp(120px,10vw,170px)!important;justify-self:end!important;align-self:start!important;margin:0!important}
+ body.visitor:not(.salespage) header>.hero{margin:auto 0!important;padding:0 0 64px!important;max-width:none!important;width:100%}
+ body.visitor:not(.salespage) header>.hero .hrt{font-size:clamp(64px,5.6vw,108px)!important;line-height:.95!important;margin:0 0 26px!important;max-width:none!important}
+ body.visitor:not(.salespage) header>.hero .hrb{font-size:clamp(19px,1.45vw,26px)!important;min-height:clamp(58px,4.6vw,78px)!important;padding-right:clamp(26px,2.4vw,40px)!important}
+ body.visitor:not(.salespage) header>.hero .hrb .hr7{width:clamp(40px,3.2vw,54px);height:clamp(40px,3.2vw,54px);font-size:clamp(22px,1.8vw,30px)}
+ body.visitor:not(.salespage) header>.hent{top:calc(52px + clamp(120px,10vw,170px) * 1.431 + 18px);right:calc(max(5vw,(100vw - 1320px) / 2) + clamp(120px,10vw,170px) / 2 - 36px)}
+}
+body.visitor:not(.salespage) .vsec.como{padding-top:14px!important}
+body.visitor:not(.salespage) .vsec.como>.vkick{margin-bottom:26px!important}
+body.entrada.visitor:not(.salespage) header{min-height:100svh!important}
 </style>
 </head>
 <body class="guest visitor"><script>/* 10/12/2026: /assinatura mostra só a página de vendas */if(/^\/assinatura\/?$/.test(location.pathname)){document.body.classList.add("salespage");document.title="Assinatura e planos · Pipoca com Feijão";}</script><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><script>/* 11/12/2026 (André): 1ª página de quem nunca resgatou um ingresso (e de quem vem do Instagram): só a marca, o título, o botão e o microtexto. Depois do 1º ingresso, a página completa. */try{var ua=navigator.userAgent||"",B=document.body,ig=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Threads|TikTok|musical_ly|Bytedance/i.test(ua)||/[?&]utm_source=instagram\b/i.test(location.search),ja=!!localStorage.getItem("pcf:resgatou")||/"pv"/.test(localStorage.getItem("fdc:trilha")||"");if(B.classList.contains("visitor")&&!B.classList.contains("salespage")&&!/[?&](trilha|ref|creditos|renovar|v)=|^\/f\//.test(location.search+location.pathname)&&(ig||!ja)){B.classList.add("entrada");if(ig)B.classList.add("igmode");}}catch(e){}</script>
@@ -1854,5 +1874,5 @@ body.visitor:not(.salespage) footer.site .fig,body.visitor:not(.salespage) foote
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261213j"></script>
+<script type="module" src="/app.js?v=20261213k"></script>
 </body></html>
