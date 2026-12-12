@@ -1699,6 +1699,24 @@ body:not(.visitor) .rolls .sgr{display:none}
 .chesc .chq button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:8px 14px;border-radius:14px;text-align:left;font-size:14px}
 .chesc .chq button small{font-weight:500;font-size:12px;opacity:.75}
 .chpend{opacity:.75}
+/* 12/12/2026 (André): filme com 2 premissas: faixa dividida nas duas cores, os dois símbolos unidos por um elo */
+.fa.dupla{--s:46px;--seam:calc(100% - 14px - var(--s) - 10px);background:linear-gradient(102deg,color-mix(in oklab,var(--c1) 24%,var(--card)) 0,color-mix(in oklab,var(--c1) 12%,var(--card)) calc(var(--seam) - 1px),color-mix(in oklab,var(--c1) 45%,var(--card)) var(--seam),color-mix(in oklab,var(--c2) 45%,var(--card)) calc(var(--seam) + 1.5px),color-mix(in oklab,var(--c2) 20%,var(--card)) calc(var(--seam) + 2px),color-mix(in oklab,var(--c2) 30%,var(--card)) 100%)}
+.fa.dupla .fpair{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:0}
+.fa.dupla .fpair>svg.fp1,.fa.dupla .fpair>svg.fp2{width:var(--s);height:var(--s);--k:color-mix(in oklab,var(--c) 85%,var(--ink));filter:drop-shadow(0 2px 0 color-mix(in oklab,var(--c) 25%,transparent))}
+.fa.dupla .fpair>svg.fp1{margin-right:4px}.fa.dupla .fpair>svg.fp2{margin-left:2px}
+.fa.dupla .felo{width:calc(var(--s) * .6);height:auto;flex:none;position:relative;z-index:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.fa.dupla .felo circle{fill:none;stroke-width:2.6}
+.fa.dupla .fwhy{display:flex;flex-direction:column;gap:1px;max-width:calc(100% - var(--s) * 2 - 70px)}
+.fa.dupla .fwhy .w1{color:color-mix(in oklab,var(--c1) 70%,var(--ink))}
+.fa.dupla .fwhy .w2{color:color-mix(in oklab,var(--c2) 70%,var(--ink));font-size:.86em}
+.fa.dupla .fwhy .w2 em{font-style:normal;opacity:.8}
+.fa.dupla.fav .fpair{right:44px}.fa.dupla.fav{--seam:calc(100% - 44px - var(--s) - 10px)}
+.pick .fa.dupla{--s:64px}.pick .fa.dupla .fpair{right:60px}.pick .fa.dupla{--seam:calc(100% - 60px - var(--s) - 10px)}.pick .fa.dupla.fav .fpair{right:104px}.pick .fa.dupla.fav{--seam:calc(100% - 104px - var(--s) - 10px)}
+.pick .fa.dupla .fwhy{max-width:calc(100% - var(--s) * 2 - 120px)}
+@media(max-width:520px){.pick .fa.dupla{--s:52px}.pick .fa.dupla .fpair{right:56px}.pick .fa.dupla{--seam:calc(100% - 56px - var(--s) - 10px)}}
+.chf .fa.dupla{--s:34px}.tkc .tkm .fa.dupla{--s:52px}.tkc .tkm .fa.dupla .fpair{right:16px}.tkc .tkm .fa.dupla{--seam:calc(100% - 16px - var(--s) - 10px)}
+.cfilm .fa.dupla{--s:56px}
+#list li.rvopen .fa.dupla{--s:34px}
 </style>
 </head>
 <body class="guest visitor"><script>/* 10/12/2026: /assinatura mostra só a página de vendas */if(/^\/assinatura\/?$/.test(location.pathname)){document.body.classList.add("salespage");document.title="Assinatura e planos · Pipoca com Feijão";}</script><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><script>/* 11/12/2026 (André): 1ª página de quem nunca resgatou um ingresso (e de quem vem do Instagram): só a marca, o título, o botão e o microtexto. Depois do 1º ingresso, a página completa. */try{var ua=navigator.userAgent||"",B=document.body,ig=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Threads|TikTok|musical_ly|Bytedance/i.test(ua)||/[?&]utm_source=instagram\b/i.test(location.search),ja=!!localStorage.getItem("pcf:resgatou")||/"pv"/.test(localStorage.getItem("fdc:trilha")||"");if(B.classList.contains("visitor")&&!B.classList.contains("salespage")&&!/[?&](trilha|ref|creditos|renovar|v)=|^\/f\//.test(location.search+location.pathname)&&(ig||!ja)){B.classList.add("entrada");if(ig)B.classList.add("igmode");}}catch(e){}</script>
@@ -1777,8 +1795,8 @@ body:not(.visitor) .rolls .sgr{display:none}
   <div class="fmain">
   <input id="q" type="search" placeholder="Buscar título ou sinopse…" aria-label="Buscar título ou sinopse">
   <div class="fkey" role="group" aria-label="Os filtros da curadoria Pipoca com Feijão"><span class="fkl">✨ Escolha pela curadoria</span>
-  <select id="prem" class="sent" aria-label="Que tipo de premissa"><option value="">📦 Premissa</option><option value="E">📦 E se…?</option><option value="T">⏳ Tempo fora de ordem</option><option value="R">🚪 Realidades alternativas</option><option value="A">💗 Amores incomuns</option><option value="I">🎭 Jogos de identidade</option><option value="X">🎈 O impossível acontece</option><option value="S">🧪 Experimentos sociais</option><option value="D">🧭 Destinos improváveis</option><option value="M">⛵ Mundos imaginários</option></select>
-  <select id="sent" class="sent" aria-label="O que você quer sentir"><option value="">🎭 Emoção</option><option value="r">😂 Para dar boas risadas</option><option value="a">💘 Para se apaixonar</option><option value="i">✨ Para sair inspirado</option><option value="p">🧠 Para pensar na vida</option><option value="s">😮 Para se surpreender</option><option value="g">🔎 Para ficar intrigado</option><option value="e">🥹 Para se emocionar</option><option value="v">🎈 Para viajar sem sair do lugar</option><option value="b">🤯 Para ficar de boca aberta</option><option value="c">🛋️ Para assistir acompanhado</option></select>
+  <select id="prem" class="sent" aria-label="Que tipo de premissa"><option value="">📦 Premissa</option><option value="E">📦 E se…?</option><option value="T">⏳ Tempo fora de ordem</option><option value="R">🚪 Realidades alternativas</option><option value="A">💗 Amores incomuns</option><option value="I">🎭 Jogos de identidade</option><option value="X">🎈 O impossível acontece</option><option value="S">🧪 Experimentos psicológicos</option><option value="D">🧭 Destinos improváveis</option><option value="M">⛵ Mundos imaginários</option></select>
+  <select id="sent" class="sent" aria-label="O que você quer sentir"><option value="">🎭 Emoção</option><option value="r">😂 Para dar boas risadas</option><option value="a">💘 Para se apaixonar</option><option value="c">🛋️ Para ver abraçado</option><option value="i">✨ Para sair inspirado</option><option value="p">🧠 Para pensar na vida</option><option value="n">🌀 Para dar um nó na cabeça</option><option value="s">🔀 Para viver reviravoltas insanas</option><option value="g">😬 Para roer as unhas</option><option value="d">🌙 Para não dormir à noite</option><option value="e">🥹 Para se emocionar</option><option value="v">🎈 Para viajar sem sair do lugar</option><option value="b">🤯 Para ficar de boca aberta</option></select>
   <select id="feij" class="sent" aria-label="Grau de feijão: o quanto o filme foge do convencional"><option value="">🫘 Grau de feijão</option><option value="1">🫘 Grau de feijão baixo · 1 a 3</option><option value="4">🫘🫘 Grau de feijão médio · 4 a 6</option><option value="7">🫘🫘🫘 Grau de feijão alto · 7 a 8</option><option value="9">🔥 Grau de feijão extremo · 9 a 10</option></select>
   </div>
   <select id="onde" aria-label="Onde assistir"></select>
@@ -1899,5 +1917,5 @@ body:not(.visitor) .rolls .sgr{display:none}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261214c"></script>
+<script type="module" src="/app.js?v=20261214d"></script>
 </body></html>

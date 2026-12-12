@@ -610,9 +610,9 @@ async function roll() {
 // A faixa conta "por que este filme leva feijão": o tipo de premissa vira um símbolo e uma cor; o ano vira um número de revista.
 const PREM = {
   E: ['#a93424', 'E se…?'], T: ['#284f55', 'Tempo fora de ordem'], R: ['#c99a1c', 'Realidades alternativas'], A: ['#c8607e', 'Amores incomuns'],
-  I: ['#6c5aa8', 'Jogos de identidade'], X: ['#d9682b', 'O impossível acontece'], S: ['#4f7a3a', 'Experimentos sociais'], D: ['#2f6f8f', 'Destinos improváveis'], M: ['#3e8a7e', 'Mundos imaginários'],
+  I: ['#6c5aa8', 'Jogos de identidade'], X: ['#d9682b', 'O impossível acontece'], S: ['#4f7a3a', 'Experimentos psicológicos'], D: ['#2f6f8f', 'Destinos improváveis'], M: ['#3e8a7e', 'Mundos imaginários'],
 };
-const EXPN = { r: 'Para dar boas risadas', a: 'Para se apaixonar', i: 'Para sair inspirado', p: 'Para pensar na vida', s: 'Para se surpreender', g: 'Para ficar intrigado', e: 'Para se emocionar', v: 'Para viajar sem sair do lugar', b: 'Para ficar de boca aberta', c: 'Para assistir acompanhado' };
+const EXPN = { r: 'Para dar boas risadas', a: 'Para se apaixonar', i: 'Para sair inspirado', p: 'Para pensar na vida', n: 'Para dar um nó na cabeça', s: 'Para viver reviravoltas insanas', g: 'Para roer as unhas', d: 'Para não dormir à noite', e: 'Para se emocionar', v: 'Para viajar sem sair do lugar', b: 'Para ficar de boca aberta', c: 'Para ver abraçado' };
 // Símbolos em traço (64×64): .ln = traço, .fl = preenchimento suave, .ac = detalhe cheio
 const ICON = {
   E: '<path class="fl" d="M14 30h36v24H14z"/><path class="ln" d="M14 30h36v24H14zM14 30l-6-9 34-6 8 15"/><path class="ac" d="M30 6l1.6 3.6 3.6 1.6-3.6 1.6L30 16.4l-1.6-3.6-3.6-1.6 3.6-1.6zM44 2l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1zM22 12l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/>',
@@ -635,6 +635,17 @@ function filmArt(t, prem, y, lab, big, fav) {
   const c1 = PREM[ps[0]][0], c2 = PREM[ps[1] || ps[0]][0], h = hsh(t);
   const label = PREM[ps[0]][1]; // sempre o tipo de premissa, para não entregar nada do filme
   const tilt = (h % 13) - 6, dx = ((h >>> 5) % 15) - 7, dy = ((h >>> 9) % 9) - 4, sc = (92 + ((h >>> 13) % 17)) / 100; // 10/12/2026 (refino C5): cada filme com o símbolo num ponto e tamanho um pouco diferentes
+  // 12/12/2026 (André): com 2 premissas, a faixa se divide nas duas cores e os dois símbolos se unem por um elo no meio
+  if (ps[1] && ps[1] !== ps[0]) {
+    const html2 = `<div class="fa dupla${fav ? ' fav' : ''}" style="--c1:${c1};--c2:${c2}" title="${esc(ps.slice(0, 2).map((c) => PREM[c][1]).join(' + '))}">`
+      + `<span class="fwhy"><span class="w1">${esc(PREM[ps[0]][1])}</span><span class="w2"><em aria-hidden="true">+</em> ${esc(PREM[ps[1]][1])}</span></span>`
+      + `<span class="fpair" aria-hidden="true"><svg class="fp1" viewBox="0 0 64 64" style="--c:var(--c1)">${ICON[ps[0]]}</svg>`
+      + '<svg class="felo" viewBox="0 0 28 18"><circle cx="10" cy="9" r="6.5" style="stroke:var(--c1)"/><circle cx="18" cy="9" r="6.5" style="stroke:var(--c2)"/></svg>'
+      + `<svg class="fp2" viewBox="0 0 64 64" style="--c:var(--c2)">${ICON[ps[1]]}</svg></span>`
+      + (fav ? `<span class="fstar" title="Favorito do Público" aria-label="Favorito do Público">${STAR(18)}</span>` : '')
+      + '</div>';
+    ART.set(key, html2); return html2;
+  }
   const html = `<div class="fa${fav ? ' fav' : ''}" style="--c1:${c1};--c2:${c2}" title="${esc(ps.map((c) => PREM[c][1]).join(' · '))}">`
     + `<span class="fwhy">${esc(label)}</span>` // 11/12/2026: a faixa mostra só o tipo de premissa, sem a frase de cima (pedido do André)
     + `<svg class="fic" viewBox="0 0 64 64" aria-hidden="true" style="--c:var(--c1);transform:translate(${dx}px,${dy}px) rotate(${tilt}deg) scale(${sc})">${ICON[ps[0]]}</svg>`
@@ -2021,9 +2032,9 @@ list.addEventListener('input', (e) => { if (e.target.closest('.rvx')) cInput(e, 
 // ---------- trilha "Sétima Arte": 7 perguntas, 7 benefícios e a 1ª indicação em um ingresso ----------
 // As letras de cada resposta são as mesmas de functions/_trilha.js (é o servidor que escolhe o filme).
 const TQ = [
-  { k: 'Sensação', q: 'Que sensação você quer levar do filme?', multi: 2, dica: 'Escolha até 2', o: [['r', '😂', 'Dar boas risadas'], ['e', '🥹', 'Me emocionar'], ['b', '🤯', 'Ficar de boca aberta'], ['p', '🧠', 'Pensar na vida'], ['a', '💘', 'Me apaixonar'], ['g', '🔎', 'Ficar intrigado']],
+  { k: 'Sensação', q: 'Que sensação você quer levar do filme?', multi: 2, dica: 'Escolha até 2', o: [['r', '😂', 'Dar boas risadas'], ['e', '🥹', 'Me emocionar'], ['b', '🤯', 'Ficar de boca aberta'], ['p', '🧠', 'Pensar na vida'], ['a', '💘', 'Me apaixonar'], ['g', '😬', 'Roer as unhas']],
     br: (l) => `${l}. Anotado.`, b: { k: 'Descoberta personalizada', h: 'Começamos pelo que você quer sentir.', p: 'Chega de perder tempo navegando entre catálogos sem conseguir decidir. Aqui, a indicação parte do seu gosto, das suas sensações e do que você espera do filme.' } },
-  { k: 'A ideia', q: 'Que tipo de ideia te fisga?', o: [['E', '📦', 'E se…?', 'uma pergunta improvável vira filme'], ['T', '⏳', 'Tempo fora de ordem'], ['R', '🚪', 'Realidades alternativas'], ['M', '⛵', 'Mundos imaginários'], ['I', '🎭', 'Jogos de identidade'], ['X', '🎈', 'O impossível acontece'], ['S', '🧪', 'Experimentos sociais'], ['*', '🎲', 'Me surpreenda']],
+  { k: 'A ideia', q: 'Que tipo de ideia te fisga?', o: [['E', '📦', 'E se…?', 'uma pergunta improvável vira filme'], ['T', '⏳', 'Tempo fora de ordem'], ['R', '🚪', 'Realidades alternativas'], ['M', '⛵', 'Mundos imaginários'], ['I', '🎭', 'Jogos de identidade'], ['X', '🎈', 'O impossível acontece'], ['S', '🧪', 'Experimentos psicológicos'], ['*', '🎲', 'Me surpreenda']],
     br: (l) => (l === 'Me surpreenda' ? 'Surpresa é com a gente.' : `${l}: ótima escolha.`), b: { k: 'Curadoria fora do óbvio', h: 'É exatamente isso que a gente garimpa.', p: 'Nossa curadoria vai além dos filmes populares para encontrar histórias que talvez nunca aparecessem na sua busca convencional.', v: '<span>📦 mais de 500 filmes</span> · <span>🌍 mais de 40 países</span> · <span>🧭 9 tipos de premissa</span>' } },
   // 11/12/2026 (briefing, seção 3): convencional × experimental, pelo Grau de feijão (antes: "Quanta tensão você topa hoje?")
   { k: 'Grau de feijão', q: 'Qual Grau de feijão você quer hoje?', dica: 'Quanto maior o Grau de feijão, mais fora do comum', o: [['c', '🥄', 'Grau de feijão baixo', 'algo mais perto do que você conhece'], ['e', '🫘', 'Na medida', 'um pouco fora do comum'], ['x', '🌶️', 'Grau de feijão alto', 'o mais estranho possível']],
@@ -2041,7 +2052,7 @@ const TQ = [
 const dTrilha = $('dTrilha'), trBody = $('trBody');
 // 11/12/2026 (Plano de execução do funil, 5.2): microtexto de progresso em cada pergunta.
 // Plano V5 (11/12/2026): o microtexto mostra a convergência acontecendo (Emoção na 1ª, Premissa na 2ª, Feijão na 3ª).
-const TRMIC = ['', 'Mapeando a emoção que você quer sentir agora…', 'Cruzando premissas como E se…?, Experimentos sociais e Realidades alternativas no acervo curado…', 'Calibrando seu Grau de feijão, do baixo ao extremo…', 'Respeitando o que você prefere evitar…', 'Afinando a época e a origem do seu filme…', 'Convergindo Premissa, Emoção e Grau de feijão para extrair a indicação mais próxima de você…'];
+const TRMIC = ['', 'Mapeando a emoção que você quer sentir agora…', 'Cruzando premissas como E se…?, Experimentos psicológicos e Realidades alternativas no acervo curado…', 'Calibrando seu Grau de feijão, do baixo ao extremo…', 'Respeitando o que você prefere evitar…', 'Afinando a época e a origem do seu filme…', 'Convergindo Premissa, Emoção e Grau de feijão para extrair a indicação mais próxima de você…'];
 // Os três eixos acendem conforme as perguntas 1 (Emoção), 2 (Premissa) e 3 (Feijão) são respondidas.
 const trEixos = () => `<p class="trax" aria-label="Eixos da curadoria">${[['Emoção', 0], ['Premissa', 1], ['Grau de feijão', 2]].map(([l, i]) => `<span class="${TR.a[i] ? 'on' : ''}">${TR.a[i] ? '✓ ' : ''}${l}</span>`).join('<i>+</i>')}</p>`;
 // Curadoria, não streaming (alinhar a expectativa junto dos ingressos).
@@ -2139,7 +2150,7 @@ function trDraw() {
 const tkfbHTML = (t) => { const v = MK[t]; return `<div class="tkfb" data-t="${esc(t)}"><span>Essa indicação combina com você?</span><button type="button" data-tkfb="1" aria-pressed="${v === 'bom'}">👍 Combina</button><button type="button" data-tkfb="2" aria-pressed="${v === 'ruim'}">👎 Não combina</button>${v ? '<p class="tkok">Obrigado! Isso ajuda a curadoria a acertar o seu gosto.</p>' : ''}</div>`; };
 // 10/12/2026 (André, D1/D5): card de demonstração da página inicial e de /assinatura = o ingresso de um filme que a trilha já entrega
 // (O Anjo Exterminador, escolhido por ele). Sem botões nem avaliação; não é outra fonte de indicações grátis.
-const DEMO = { f: {"t": "O Anjo Exterminador (1962)", "o": "El ángel exterminador", "y": 1962, "c": "México", "g": "Drama, Comédia", "m": 95, "r": 8, "s": "Depois de um jantar chique, os convidados simplesmente não conseguem sair da sala, sem nenhum motivo aparente.", "p": "ES", "l": "", "a": null, "b": null, "fe": 9, "ex": "g", "pm": "E"}, why: ["Experimento psicológico", "um clássico", "cinema latino-americano"] };
+const DEMO = { f: {"t": "O Anjo Exterminador (1962)", "o": "El ángel exterminador", "y": 1962, "c": "México", "g": "Drama, Comédia", "m": 95, "r": 8, "s": "Depois de um jantar chique, os convidados simplesmente não conseguem sair da sala, sem nenhum motivo aparente.", "p": "ES", "l": "", "a": null, "b": null, "fe": 9, "ex": "b", "pm": "E"}, why: ["Experimento psicológico", "um clássico", "cinema latino-americano"] };
 // Plano V5 (11/12/2026): bloco de convergência no ingresso: Premissa · Emoção · Feijão (faixas de functions/_trilha.js FAIXA).
 const FAIXA = (g) => (!g ? '' : g <= 3 ? 'Grau de feijão baixo' : g <= 6 ? 'Grau de feijão médio' : g <= 8 ? 'Grau de feijão alto' : 'Grau de feijão extremo'); // 11/12/2026 (André): sempre "Grau de feijão"
 const cvLbl = (f) => ({ pm: f.pm && PREM[f.pm] ? PREM[f.pm][1] : '', ex: f.ex && EXPN[f.ex] ? EXPN[f.ex] : '', fx: FAIXA(+f.fe || 0) });
@@ -2232,7 +2243,7 @@ const TRF2 = '<p>Aqui você não fica preso a uma resposta engessada nem a um pa
 const TRV5done = () => true; // contas que já tinham os 3 juntos também veem o consolidado
 const trF = () => TR.films || [];
 const trMinis = (fs = trF()) => `<div class="trminis">${fs.map((f, i) => { const L = cvLbl(f); return `<div class="trmini"><small>🎟️ ${i + 1}º ingresso</small><b>${esc(base(f.t))}${f.y ? ` <i>(${f.y})</i>` : ''}</b><span>${[L.pm, L.ex, L.fx && `${L.fx} · ${+f.fe}`].filter(Boolean).map(esc).join(' · ')}</span></div>`; }).join('')}</div>`;
-const CV_EMO = [['r', '😂', 'Dar boas risadas'], ['e', '🥹', 'Me emocionar'], ['b', '🤯', 'Ficar de boca aberta'], ['p', '🧠', 'Pensar na vida'], ['a', '💘', 'Me apaixonar'], ['g', '🔎', 'Ficar intrigado']];
+const CV_EMO = [['r', '😂', 'Dar boas risadas'], ['e', '🥹', 'Me emocionar'], ['b', '🤯', 'Ficar de boca aberta'], ['p', '🧠', 'Pensar na vida'], ['a', '💘', 'Me apaixonar'], ['g', '😬', 'Roer as unhas']];
 function trConvHTML() {
   const f1 = trF()[0] || TR.film || {}, g = +f1.fe || 0;
   let h = `<p class="trk">Ingresso 2 de 3 · conversa com o curador</p><h3 class="trq">Vamos afinar o seu 2º ingresso</h3>${trMinis([f1])}<div class="trcv">`

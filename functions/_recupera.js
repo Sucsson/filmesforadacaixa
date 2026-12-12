@@ -64,7 +64,7 @@ export function textoRecup(n, f) {
     subject: 'Premissa, Emoção e Grau de feijão: como a curadoria foge do óbvio',
     titulo: '🫘 Três eixos, uma indicação certeira',
     paras: [
-      'Cada indicação do Pipoca com Feijão nasce do cruzamento de três eixos: a Premissa (E se…?, Experimentos sociais, Realidades alternativas…), a Emoção (para ficar intrigado, para dar boas risadas, para ficar de boca aberta…) e o Grau de feijão, de 1 a 10, que mostra o quanto o filme foge do convencional (não é nota de qualidade).',
+      'Cada indicação do Pipoca com Feijão nasce do cruzamento de três eixos: a Premissa (E se…?, Experimentos psicológicos, Realidades alternativas…), a Emoção (para ficar intrigado, para dar boas risadas, para ficar de boca aberta…) e o Grau de feijão, de 1 a 10, que mostra o quanto o filme foge do convencional (não é nota de qualidade).',
       'É esse cruzamento que evita o óbvio sem cair no cansaço: dá para alternar um título de Grau de feijão médio para dar boas risadas com outro de Grau de feijão extremo para ficar de boca aberta, em vez de três filmes com a mesma sensação.',
       'No acervo completo, você combina os três do seu jeito, com mais de 500 filmes de mais de 40 países, e ainda conta com o atendimento personalizado com o curador.',
       'Assinando, você tem 7 dias para desistir e receber o valor de volta.',

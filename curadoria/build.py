@@ -43,7 +43,7 @@ for i, d in enumerate(cat):
     else: out[d[0]] = [prov_x(d), prov_p(d), '', '', '']
 js = '// Curadoria de cada filme: [experiências, premissas, "por que está no FDC", "E se…?", premissa].\n'
 js += '// Experiências: r risadas · a se apaixonar · i inspirado · p pensar na vida · s se surpreender · g intrigado · e se emocionar · v viajar · b boca aberta · c acompanhado\n'
-js += '// Premissas: E e se…? · T tempo fora de ordem · R realidades alternativas · A amores incomuns · I jogos de identidade · X o impossível acontece · S experimentos sociais · D destinos improváveis · M mundos imaginários\n'
+js += '// Premissas: E e se…? · T tempo fora de ordem · R realidades alternativas · A amores incomuns · I jogos de identidade · X o impossível acontece · S experimentos psicológicos · D destinos improváveis · M mundos imaginários\n'
 js += '// Filmes sem etiqueta/“E se” ainda não passaram pela curadoria manual (classificação provisória automática).\n'
 js += 'export default ' + json.dumps(out, ensure_ascii=False).replace('],"', '],\n"') + ';\n'
 open(os.path.join(ROOT, 'functions', '_curadoria.js'), 'w').write(js)
