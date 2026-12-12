@@ -202,4 +202,28 @@ ok(dlg.open && /Você desbloqueou seu fim de semana sem perder horas caçando o 
 ok(body.querySelectorAll('.trmini').length === 3 && /Quiz/.test(body.querySelectorAll('.trmini')[0].textContent) && /Filtros/.test(body.querySelectorAll('.trmini')[2].textContent), 'os 3 ingressos resumidos com a ferramenta de cada um');
 dlg.close(); w.eval('showQuota()'); await sleep(20);
 ok(slots().length === 3 && !quota.querySelector('.mvazio') && /Filtros/.test(slots()[2].querySelector('.mtag').textContent) && quota.querySelector('.mfim [data-paywall]') && !quota.querySelector('.mtools'), 'página com a Maratona completa e a conversão para a assinatura');
+
+// 4. Correção (12/12/2026): conta com a Maratona completa e só 1 filme guardado no aparelho não fica em "Carregando…"
+{
+  const dom3 = new JSDOM(html, { url: 'https://pipocacomfeijao.com.br/', runScripts: 'outside-only', pretendToBeVisual: true });
+  const w3 = dom3.window;
+  w3.localStorage.setItem('pcf:qind:u1', JSON.stringify([F[0]]));
+  w3.localStorage.setItem('fdc:me', JSON.stringify({ loggedIn: true, active: false, email: 'z@ex.com', picks: pk(0) }));
+  Object.assign(w3, { __sb: w.__sb, matchMedia: w.matchMedia, IntersectionObserver: w.IntersectionObserver, scrollTo: () => {}, requestAnimationFrame: (fn) => setTimeout(fn, 0) });
+  w3.HTMLDialogElement.prototype.showModal = function () { this.open = true; }; w3.HTMLDialogElement.prototype.close = function () { this.open = false; };
+  w3.HTMLElement.prototype.scrollIntoView = () => {}; w3.navigator.sendBeacon = () => true;
+  let gets = 0, falha = true;
+  w3.fetch = async (url, init = {}) => { const p = String(url);
+    if (p.startsWith('/api/config')) return RR({ supabaseUrl: 'x', supabaseAnonKey: 'y' });
+    if (p.startsWith('/api/me')) return RR({ loggedIn: true, active: false, email: 'z@ex.com', nick: 'Zé', regras: true, picks: pk(0) });
+    if (p.startsWith('/api/catalog')) return RR(CATALOG.slice(0, 5));
+    if (p.startsWith('/api/trilha')) { gets++; return falha && gets === 1 ? RR({ error: 'x' }, 500) : RR({ film: F[0], films: F, pend: 0, picks: pk(0) }); }
+    return RR({}); };
+  try { w3.eval(app); } catch (er) { console.log('erro ao carregar 3:', er.message); }
+  await sleep(700);
+  const q3 = w3.document.getElementById('quota');
+  ok(!/Carregando/.test(q3.textContent) && q3.querySelector('[data-mrel]'), 'se a busca falha, a vaga não fica em "Carregando…": aparece "Tentar de novo"');
+  falha = false; q3.querySelector('[data-mrel]').click(); await sleep(300);
+  ok(q3.querySelectorAll('.mslot').length === 3 && !q3.querySelector('.mvazio') && !/Carregando/.test(q3.textContent), 'depois de buscar de novo, os 3 filmes aparecem nas vagas');
+}
 console.log(f ? `${f} falharam` : 'todos ok'); process.exit(f ? 1 : 0);
