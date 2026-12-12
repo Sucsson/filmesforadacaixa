@@ -537,12 +537,17 @@ const MARA_BOX = {
 };
 function maraHTML(pend) {
   const got = 3 - pend, fs = (LS.get(QIND_K(), null) || []).slice(0, got);
-  if (fs.length < got && !QIND_LOAD) qLoad();
+  // 12/12/2026 (correção): busca de novo sempre que faltar filme para a situação atual da conta (a chave muda com a conta e com
+  // os ingressos pendentes); antes, uma busca feita cedo demais (sem a sessão) deixava as vagas em "Carregando…" para sempre.
+  const lk = QIND_K() + '|' + pend, logado = !!(SESSION && SESSION.user);
+  if (fs.length < got && logado && QIND_LOAD !== lk) qLoad(lk);
   const slot = (i) => {
     const f = fs[i];
     if (f) return item(qRow(f), true).replace(/^<li class="([^"]*)">/, (m, c) => `<li class="${c} mslot"><p class="mtag"><b>${MTOOL[i]}</b><span>✓ Ingresso conquistado</span></p>`);
     const next = i === got;
-    return `<li class="mslot mvazio${next ? ' prox' : ''}"><p class="mtag"><b>${MTOOL[i]}</b><span>${i < got ? 'Carregando…' : next ? 'Pronto para desbloquear' : '🔒 Ainda bloqueado'}</span></p><div class="mvz"><span aria-hidden="true">🎟️</span><b>Ingresso ${i + 1}</b><small>${['', 'Encontre conversando no Chat', 'Encontre cruzando os Filtros'][i]}</small>${next ? `<button type="button" class="y" data-ticket>Desbloquear</button>` : ''}</div></li>`;
+    const carregando = i < got && QIND_DONE !== lk;
+    if (i < got && !carregando) return `<li class="mslot mvazio"><p class="mtag"><b>${MTOOL[i]}</b><span>✓ Ingresso conquistado</span></p><div class="mvz"><span aria-hidden="true">🎟️</span><b>Ingresso ${i + 1}</b><small>Não consegui mostrar este filme agora.</small><button type="button" class="y" data-mrel>Tentar de novo</button></div></li>`;
+    return `<li class="mslot mvazio${next ? ' prox' : ''}"><p class="mtag"><b>${MTOOL[i]}</b><span>${carregando ? 'Carregando…' : next ? 'Pronto para desbloquear' : '🔒 Ainda bloqueado'}</span></p><div class="mvz"><span aria-hidden="true">🎟️</span><b>Ingresso ${i + 1}</b><small>${['', 'Encontre conversando no Chat', 'Encontre cruzando os Filtros'][i]}</small>${next ? `<button type="button" class="y" data-ticket>Desbloquear</button>` : ''}</div></li>`;
   };
   const B = MARA_BOX[pend];
   const box = B ? `<div class="mbox"><p><b>${B[0]}</b></p><p>${B[1]}</p><button type="button" class="y" data-ticket>🎟️ ${B[2]}</button></div>` : fimBlocoHTML();
@@ -552,15 +557,15 @@ function maraHTML(pend) {
   return `<section class="mara qind" aria-label="Maratona Pipoca com Feijão"><p class="mk">🎟️ Maratona Pipoca com Feijão</p><h3>${pend ? `${got} de 3 ingressos resgatados` : 'Sua maratona está completa'}</h3>`
     + `<ul class="qcards mcards">${[0, 1, 2].map(slot).join('')}</ul>${box}${pend ? tools : ''}</section>`;
 }
-function qLoad() { QIND_LOAD = true; api('/api/trilha').then((r) => r.json()).then((j) => { const l = (j.films && j.films.length ? j.films : j.film ? [j.film] : []).concat(j.outras || []).filter((x, i, a) => x && a.findIndex((y) => y.t === x.t) === i).slice(0, 3); QIND_DONE = true; if (l.length) LS.set(QIND_K(), l); showQuota(); }).catch(() => { QIND_DONE = true; showQuota(); }); }
+function qLoad(k = QIND_K()) { QIND_LOAD = k; api('/api/trilha').then((r) => r.json()).then((j) => { const l = (j.films && j.films.length ? j.films : j.film ? [j.film] : []).concat(j.outras || []).filter((x, i, a) => x && a.findIndex((y) => y.t === x.t) === i).slice(0, 3); QIND_DONE = k; if (l.length) LS.set(QIND_K(), l); showQuota(); }).catch(() => { QIND_DONE = k; showQuota(); }); }
 // Os 3 filmes da conta grátis (GET /api/trilha), guardados neste aparelho para a página abrir já com eles.
 const QIND_K = () => 'pcf:qind:' + (SESSION && SESSION.user ? SESSION.user.id : '');
-let QIND_LOAD = false, QIND_DONE = false;
+let QIND_LOAD = '', QIND_DONE = '';
 const qRow = (f) => { const d = [f.t, '', 0, '', f.y, f.c, '', f.s, f.g, f.r, f.o, f.m, '', f.p, f.l, '', '', '', f.a, f.b, null, '', f.fe]; d.length = 25; return d; };
 function qIndHTML() {
   const fs = LS.get(QIND_K(), null);
-  if (!QIND_LOAD) qLoad();
-  if (!fs || !fs.length) return QIND_DONE ? '' : '<p class="fbh">Carregando suas indicações grátis…</p>';
+  if (QIND_LOAD !== QIND_K()) qLoad();
+  if (!fs || !fs.length) return QIND_DONE === QIND_K() ? '' : '<p class="fbh">Carregando suas indicações grátis…</p>';
   return `<section class="qind"><h3>🎟️ Suas ${fs.length === 3 ? '3 ' : ''}indicações grátis</h3><ul class="qcards">${fs.map((f) => item(qRow(f), true)).join('')}</ul></section>`;
 }
 quotaEl.addEventListener('click', (e) => {
@@ -573,6 +578,7 @@ quotaEl.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('[data-chat]')) openChat();
+  if (e.target.closest('[data-mrel]')) { QIND_LOAD = ''; QIND_DONE = ''; showQuota(); return; }
   if (e.target.closest('[data-ticket]')) openTrilha();
 });
 // ---------- Ciclo 2 (10/12/2026): primeiros passos do assinante ----------
