@@ -70,8 +70,8 @@ T.posts.push({ email: 'bia@ex.com', kind: 'review', status: 'ok', film: FILMES[1
 d0.inicio = iso(Date.now() - 2 * 864e5);
 const b0 = bal('bia@ex.com'); await checkRewards(env, 'bia@ex.com'); await checkRewards(env, 'bia@ex.com');
 const L = T.credit_ledger.filter((x) => x.email === 'bia@ex.com' && /^resenha_filme:/.test(x.key || ''));
-ok(L.find((x) => x.key === 'resenha_filme:' + FILMES[1]).delta === 4 && L.find((x) => x.key === 'resenha_filme:Pi (1998)').delta === 2 && L.length === 2, 'resenha do desafio +4, resenha comum +2, uma vez por filme (12/12/2026)');
-ok(bal('bia@ex.com') === b0 + 4 + 2, '…sem bônus separado da primeira resenha (12/12/2026)');
+ok(L.find((x) => x.key === 'resenha_filme:' + FILMES[1]).delta === 2 && L.length === 1, 'resenha do desafio +2; resenha comum não rende (12/12/2026: só a 1ª resenha)');
+ok(bal('bia@ex.com') === b0 + 2, '…uma vez por filme (as resenhas curtas não ganham o bônus da 1ª)');
 // Ranking do mês soma o quiz (acertos − erros)
 const C = await import(R + '/_comunidade.js');
 const rk = C.workRank([{ email: 'a', kind: 'quiz', delta: 5 }, { email: 'a', kind: 'quiz', delta: -3 }, { email: 'b', kind: 'quiz', delta: 1 }, { email: 'c', kind: 'resenha', delta: 3 }, { email: 'd', kind: 'quiz', delta: -2 }], { a: 'A', b: 'B', c: 'C', d: 'D' });
@@ -79,7 +79,7 @@ ok(rk[0].nick === 'C' && rk[1].nick === 'A' && rk[1].credits === 2 && !rk.some((
 // Carteira mostra as regras do desafio só com desafio no ar
 const cart = await import(R + '/api/carteira.js');
 r = await (await cart.onRequestGet({ request: req('/api/carteira', 'tB'), env })).json(); ok(r.rules.some((x) => x.k === 'quiz'), 'carteira mostra a regra do quiz com desafio no ar');
-await A('tD', { acao: 'encerrar', id: ID }); r = await (await cart.onRequestGet({ request: req('/api/carteira', 'tB'), env })).json(); ok(!r.rules.some((x) => x.k === 'quiz') && r.rules.some((x) => x.k === 'resenhas'), 'sem desafio: some a regra do quiz; fica a da resenha');
+await A('tD', { acao: 'encerrar', id: ID }); r = await (await cart.onRequestGet({ request: req('/api/carteira', 'tB'), env })).json(); ok(!r.rules.some((x) => x.k === 'quiz') && r.rules.some((x) => x.k === 'resenha'), 'sem desafio: some a regra do quiz; fica a da 1ª resenha');
 r = await S('tA'); ok(r.j.desafio === null, 'encerrado: sai do site');
 // IA sugere perguntas
 AI = JSON.stringify(NATAL[FILMES[2]]); r = await A('tD', { acao: 'gerar', film: FILMES[2] }); ok(r.j.ok && r.j.perguntas.length === 5, 'IA sugere 5 perguntas para revisar');
