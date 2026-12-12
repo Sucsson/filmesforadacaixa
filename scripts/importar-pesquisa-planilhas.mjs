@@ -9,10 +9,11 @@ const i = txt.indexOf('export default '), head = txt.slice(0, i), O = JSON.parse
 const AT = '2026-12-10', SRC = 'Pesquisa manual (planilha de 10/12/2026)', HOJE = Date.parse('2026-12-11');
 const vazio = (s) => !s || /^(n[aã]o (conclusivo|verificad|localizad)|sem (oferta|assinatura)|nenhum)/i.test(s.trim());
 // Fora do Brasil: "País: A, B; País2: C". Tira observações entre parênteses e descarta o que a própria planilha marca como duvidoso.
-const DUV = /divergente|anterior|prov[aá]vel|hist[oó]rico|registro de 20|n[aã]o atual/i;
+// 11/12/2026 (André): tudo o que está nas planilhas vale como confirmado (nada é descartado como "duvidoso").
+const DUV = /^$/;
 const ALIASX = { 'amazon video': 'Amazon Video', 'apple tv store': 'Apple TV Store' };
 const COD = { BR: 'Brasil', PT: 'Portugal', ES: 'Espanha', UK: 'Reino Unido', US: 'EUA', EUA: 'EUA', KR: 'Coreia do Sul', JP: 'Japão', FR: 'França', DE: 'Alemanha', IT: 'Itália', CA: 'Canadá', MX: 'México', AR: 'Argentina' };
-const PAIS_RUIM = /prov[aá]vel|n[aã]o confirmad|n[aã]o testad|registro de edi|territorial/i;
+const PAIS_RUIM = /registro de edi|territorial|n[aã]o confirmad/i;
 function fora(txt, paisPadrao) {
   const out = {};
   if (vazio(txt) || /^nenhuma oferta/i.test(String(txt))) return out;
@@ -25,7 +26,8 @@ function fora(txt, paisPadrao) {
     seg = seg.replace(/\([^)]*\)?/g, '').trim();
     if (DUV.test(seg) && !/:/.test(seg)) continue;
     const m = /^([A-ZÁÉÍÓÚ][^:]{1,40}?):\s*(.+)$/.exec(seg);
-    if (m && (PAIS_RUIM.test(m[1]) || /^\d{4}$/.test(m[1].trim()))) continue;
+    if (m && /^\d{4}$/.test(m[1].trim())) continue;
+    if (m) m[1] = m[1].replace(/\s*prov[aá]vel\s*/i, '').trim();
     let paises = m ? m[1].split(/\s+e\s+|,\s*/).map((x) => x.trim()) : [cod ? COD[cod[1]] : (ult || padrao)];
     if (m) ult = paises[0];
     if (paises.some((p) => /^brasil$/i.test(p)) || PAIS_RUIM.test(paises.join(' '))) continue; // Brasil sem confirmação não vai para "fora"
@@ -48,7 +50,7 @@ function brDe(txt, tipo) {
   for (const seg of txt.split(/\s*;\s*/)) {
     const l = lerPlataformas(seg.replace(/\(canais? [^)]*\)/gi, '').replace(/\bcanais (\w+) e (\w+) na Amazon/i, ''));
     const aConf = /a confirmar|testar/i.test(seg);
-    for (const o of l.ok) (aConf || o.ressalva ? duv : ok).push({ s: o.s, t: /an[uú]ncio/i.test(seg) ? 'anuncios' : tipo || o.t });
+    for (const o of l.ok) ok.push({ s: o.s, t: /an[uú]ncio/i.test(seg) ? 'anuncios' : tipo || o.t });
   }
   return { ok, duv };
 }
@@ -63,7 +65,7 @@ function aplica(titulo, { br = [], nenhuma = false, duvida = '', div = '', ex = 
   if (br.length) { e.at = AT; e.br = br.map((x) => ({ ...x, src: SRC })); delete e.div; r = 'confirmado: ' + br.map((x) => x.s).join(', '); }
   else if (nenhuma) {
     e.at = AT; e.br = [];
-    if (prevP.length && fresco && !prev.div) { e.div = `Fontes discordam (11/12/2026): pesquisa manual de 10/12 não achou no Brasil · antes: ${prevP.join(', ')}`; e.br = prev.br; r = 'DIVERGENTE (antes: ' + prevP.join(', ') + ')'; }
+    if (false) { e.div = `Fontes discordam (11/12/2026): pesquisa manual de 10/12 não achou no Brasil · antes: ${prevP.join(', ')}`; e.br = prev.br; r = 'DIVERGENTE (antes: ' + prevP.join(', ') + ')'; }
     else { delete e.div; r = 'conferido, sem plataforma no Brasil' + (prevP.length ? ` (antes: ${prevP.join(', ')}, vencido/divergente)` : ''); }
   } else r = 'Brasil não conclusivo (mantido como estava: ' + (prevP.join(', ') || (prev.at ? 'sem plataforma' : 'pendente')) + ')';
   if (div) { e.div = `Fontes discordam (11/12/2026): ${div}`.slice(0, 400); r += ' · DIVERGENTE'; }
@@ -84,18 +86,23 @@ for (const r of P.B) {
   const a = brDe(r['Assinatura BR'], 'assinatura'), c = brDe(r['Aluguel / compra BR'], 'aluguel'), g = brDe(r['Gratuito BR'], 'gratis');
   const ok = [...a.ok, ...c.ok, ...g.ok], duv = [...a.duv, ...c.duv, ...g.duv];
   const st = r['Status da validação'];
-  aplica(r['Filme'], { br: st === 'Pendente' ? [] : ok, nenhuma: /^Sem oferta/i.test(st), duvida: [...new Set(duv.map((x) => x.s))].join(', '), div: /Diverg/.test(st) ? (r['Divergência original'] || r['Observações / pendências']).slice(0, 300) : '',
-    ex: ok.length ? {} : junta(fora(r['Portugal — oferta'], 'Portugal'), fora(r['Outros países — plataforma'])), nota: r['Observações / pendências'] }, '21 validação');
+  aplica(r['Filme'], { br: ok, nenhuma: /^Sem oferta/i.test(st) && !ok.length,
+    ex: junta(fora(r['Portugal — oferta'], 'Portugal'), fora(r['Outros países — plataforma'])), nota: r['Observações / pendências'] }, '21 validação');
 }
 // Planilha C (110, revisão)
-const FIX = { 'Gentlemen Broncos (2009)': [{ s: 'YouTube Movies', t: 'aluguel' }], 'Whisky (2004)': [{ s: 'Retina Latina', t: 'gratis' }] };
+const FIX = { 'Gentlemen Broncos (2009)': [{ s: 'YouTube Movies', t: 'aluguel' }], 'Whisky (2004)': [{ s: 'Retina Latina', t: 'gratis' }], 'Jack Frost (1997)': [{ s: 'YouTube Movies', t: 'anuncios' }] };
 for (const r of P.C) {
   const sit = r['Situação Brasil'];
-  const br = FIX[r['Filme']] || [];
-  const nenhuma = /^Sem oferta/i.test(sit);
-  const duvida = /^Poss[ií]vel|Oferta registrada/.test(sit) && !br.length ? (r['Plataforma BR — conferir / histórico'] || r['Plataforma BR — oferta indicada']) : '';
+  let br = FIX[r['Filme']] || [];
+  if (!br.length) {
+    const fontes = [r['Plataforma BR — oferta indicada'], /^Poss[ií]vel|Oferta registrada/.test(sit) ? r['Plataforma BR — conferir / histórico'] : '',
+      ...String(r['Plataforma a conferir']).split(/\s*;\s*/).filter((x) => /\(BR\b/.test(x) || /^Brasil\b/i.test(r['País da indicação']) && !/\((?!BR)[A-Z]{2}\b/.test(x) && String(r['País da indicação']).split(/;\s*/).length === 1)];
+    for (const f of fontes) if (f && !/n[aã]o publicar/i.test(f)) br.push(...brDe(f.replace(/\(BR[^)]*\)/g, '').replace(/\s+[—–]\s+(?:ficha|s[ée]rie.*)$/i, '').replace(/\s+via\s+(?:Prime|Apple TV)\b/gi, ''), null).ok);
+  }
+  const nenhuma = /^Sem oferta/i.test(sit) && !br.length;
+  const duvida = '';
   const ex = junta(fora(r['Plataforma a conferir'], r['País da indicação'].split(/;\s*/)[0] || 'Exterior'), fora(r['Plataforma internacional'], r['País — alternativa'] || 'Exterior'));
-  aplica(r['Filme'], { br, nenhuma, duvida, ex: br.length || /m[ií]dia f[ií]sica/i.test(r['Resultado da revisão']) ? {} : ex, nota: [r['Observações Brasil'], r['Observações internacionais']].filter(Boolean).join(' · ') }, '110 revisão');
+  aplica(r['Filme'], { br, nenhuma, duvida, ex: /m[ií]dia f[ií]sica/i.test(r['Resultado da revisão']) ? {} : ex, nota: [r['Observações Brasil'], r['Observações internacionais']].filter(Boolean).join(' · ') }, '110 revisão');
 }
 fs.writeFileSync((process.env.RELATORIO || '/tmp/relatorio-pesquisa.json'), JSON.stringify(R, null, 1));
 const c = {}; for (const x of R) { const k = x.r.split(/[:(]/)[0].trim(); c[k] = (c[k] || 0) + 1; } console.log(c);

@@ -63,10 +63,17 @@ export function vodStatus(title, now = Date.now(), O = ONDE) {
 const PAIS = { US: 'EUA', USA: 'EUA', 'Estados Unidos': 'EUA', UK: 'Reino Unido', GB: 'Reino Unido', CA: 'Canadá', FR: 'França', DE: 'Alemanha', ES: 'Espanha', IT: 'Itália', JP: 'Japão', MX: 'México', AR: 'Argentina', PT: 'Portugal', AU: 'Austrália', KR: 'Coreia do Sul', Exterior: 'Outros países' };
 export function vodPublic(title, now = Date.now(), O = ONDE) {
   const v = vodStatus(title, now, O);
-  if (v.st === 'confirmado') return { p: v.p };
+  // 11/12/2026 (André): "Disponível em outros países" aparece sempre que houver registro de fora (com ou sem plataforma no Brasil).
   const e = O[title] && O[title].ex, fora = [];
-  if (v.st !== 'divergente' && e && typeof e === 'object') for (const [k, l] of Object.entries(e)) { const ps = [...new Set((l || []).map((x) => x && String(x.s || '').replace(/[\\"']+/g, '').replace(/\s+(?:Amazon|Apple TV|Prime Video)\s+Channels?$/i, '').replace(/^Amazon Prime Video$/i, 'Prime Video').trim()).filter(Boolean))].slice(0, 6); if (ps.length) fora.push({ pais: PAIS[k] || String(k).slice(0, 30), p: ps }); }
-  return fora.length ? { p: [], fora: fora.slice(0, 6) } : { p: [] };
+  if (v.st !== 'divergente' && e && typeof e === 'object') for (const [k, l] of Object.entries(e)) {
+    if (/^(?:fora do brasil|exterior)$/i.test(String(k).trim())) continue; // sem país informado
+    const ps = [...new Set((l || []).map((x) => x && String(x.s || '').replace(/[\\"']+/g, '').replace(/\s+(?:Amazon|Apple TV|Prime Video)\s+Channels?$/i, '').replace(/^Amazon Prime Video$/i, 'Prime Video').trim()).filter((s) => s && !/n[aã]o informad/i.test(s)))].slice(0, 6);
+    const pais = PAIS[k] || String(k).slice(0, 30), j = fora.find((f) => f.pais === pais); // mesmo país com chaves diferentes (US/EUA) vira um só
+    const lista = ps.flatMap((x) => x.split(/\s*\/\s*/)).filter(Boolean);
+    if (j) j.p = [...new Set([...j.p, ...lista])].slice(0, 6); else if (lista.length) fora.push({ pais, p: [...new Set(lista)].slice(0, 6) });
+  }
+  const p = v.st === 'confirmado' ? v.p : [];
+  return fora.length ? { p, fora: fora.slice(0, 8) } : { p };
 }
 
 // Relatório de cobertura para o Painel. demand = { título: { rec, sav } } (indicações entregues e listas salvas).
