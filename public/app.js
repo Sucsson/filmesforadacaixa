@@ -1158,7 +1158,7 @@ async function openOnde(title) {
   const p = j && Array.isArray(j.p) ? j.p : null;
   $('oBody').innerHTML = !p ? '<p class="onone">Não consegui carregar agora. Tente de novo em instantes.</p>'
     : p.length ? `<h4>🇧🇷 No Brasil</h4><ul class="olist">${p.map((s) => `<li class="osv">${OCK}<b>${esc(s)}</b></li>`).join('')}</ul>`
-    : '<p class="onone">Ainda não encontramos este filme em plataformas oficiais.</p>' // 11/12/2026 (André);
+    : '<p class="onone">Ainda não encontramos este filme em plataformas oficiais. Isso não quer dizer que ele não esteja disponível: a conferência é feita à mão e atualizada aos poucos.</p>' // 11/12/2026 (André);
   // 11/12/2026 (André): só quando não há plataforma no Brasil: "Disponível em outros países", um item por plataforma, "Netflix - Portugal" (sem links)
   if (p && !p.length && Array.isArray(j.fora) && j.fora.length) $('oBody').insertAdjacentHTML('beforeend', `<h4>🌍 Disponível em outros países</h4><ul class="olist ofora">${j.fora.flatMap((f) => (f.p || []).map((s) => `<li><b>${esc(s)}</b> - ${esc(f.pais)}</li>`)).slice(0, 16).join('')}</ul>`);
   // 10/12/2026: frase padrão em todo "Onde assistir" (texto do André)
