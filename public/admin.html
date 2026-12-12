@@ -1234,14 +1234,18 @@ async function drawVod() {
   const busca = (t, pls = []) => { const ano = (/(\d{4})\)\s*$/.exec(t) || [])[1] || ''; const nome = t.replace(/\s*\([^)]*\)\s*$/, '').trim();
     const g = (txt) => `<a href="https://www.google.com/search?q=${encodeURIComponent(txt.replace(/\s+/g, ' ').trim())}" target="pcfbusca" rel="noopener" title="Ctrl+clique (no Mac, ⌘+clique) abre em segundo plano, sem sair do Painel">🔎 ${esc(txt.replace(/\s+/g, ' ').trim())}</a>`;
     return [g(`${nome} ${ano} onde assistir`), ...pls.map((p) => g(`${nome} ${ano} ${p}`))].join(' · ') + ' <small class="msg">(Ctrl+clique abre sem sair do Painel)</small>'; };
+  // 11/12/2026 (André): "Achei só fora do Brasil" com 2 países já abertos (+ Outro país); várias plataformas por país, separadas por vírgula
+  const nbA = (t) => (typeof NBA !== 'undefined' && NBA[t]) || '';
+  const foraLinha = (n) => `<div class="vpl vfl"><span class="vp vpo">País ${n}: <input data-k="pais" list="vodPaises" placeholder="${n === 1 ? 'ex.: EUA' : 'ex.: Portugal'}" autocomplete="off"></span><span class="vp vpo">Plataformas: <input data-k="fs" list="vodPlats" placeholder="${n === 1 ? 'ex.: Tubi, Netflix' : 'ex.: Filmin'}" autocomplete="off"></span><span class="vp vpo">Link (opcional): <input data-k="fu" placeholder="https://…" autocomplete="off"></span></div>`;
   const mine = (x) => `<div class="alc" data-titulo="${esc(x.t)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.t)}</b>${x.div ? '<span class="chip ok">▶ Disponibilidade</span>' : ''}${x.div ? `<span class="chip ${x.uma ? 'soon' : 'exp'}">${x.uma ? 'só 1 IA' : 'divergente'}</span>` : `<span class="chip ${ST[x.st || 'nao_confirmado'][1]}">${ST[x.st || 'nao_confirmado'][0]}</span>`}${dem(x) ? '<small>' + dem(x) + '</small>' : ''}</div>
     ${x.div ? `<small class="msg">${esc(x.div)}</small>` : ''}${x.ex ? `<small class="msg">🌍 Fora do Brasil: ${esc(x.ex)}</small>` : ''}${x.st === 'pendente' && x.nota ? `<small class="msg">📝 ${esc(x.nota).replace(/(https:\/\/www\.youtube\.com\/watch\?v=[\w-]+)/g, '<a href="$1" target="pcfbusca" rel="noopener">$1</a>')}</small>` : ''}
-    <div class="vbusca">Pesquisar no Google: ${busca(x.t, x.br.map((b) => b.s))}</div>
+    <div class="vbusca">Pesquisar no Google: ${busca(x.t, x.br.map((b) => b.s))}${nbA(x.t) ? ' · ' + busca(nbA(x.t) + ' (' + ((/(\d{4})\)\s*$/.exec(x.t) || [])[1] || '') + ')') : ''}</div>
+    <div class="vpl"><span class="vp vpo">🇧🇷 Nome no Brasil (opcional): <input data-k="nb" value="${esc(nbA(x.t) || '')}" data-orig="${esc(nbA(x.t) || '')}" placeholder="ex.: Deu a Louca nos Nazis" autocomplete="off" style="min-width:220px"></span></div>
     <div class="vpl">${x.br.map((b) => `<label class="vp"><input type="checkbox" data-s="${esc(b.s)}" data-t="${esc(b.t || 'assinatura')}"${x.pre ? ' checked' : ''}> ${esc(b.s)}</label>`).join('')}
     <span class="vp vpo vadd">Outra: <input data-k="add" list="vodPlats" placeholder="digite para achar…" aria-label="Outra plataforma" autocomplete="off"><button type="button" class="vmais" data-a="mais">+ Adicionar outra</button></span></div>
     <div class="lbtns"><button type="button" data-a="salvar">Salvar onde achei</button><button type="button" data-a="nenhuma">Não achei em nenhuma</button></div>
-    <details class="vfora"><summary>🌍 Achei só fora do Brasil</summary><div class="vpl"><span class="vp vpo">País (opcional): <input data-k="pais" list="vodPaises" placeholder="ex.: EUA" autocomplete="off"></span><span class="vp vpo">Plataforma (opcional): <input data-k="fs" list="vodPlats" placeholder="ex.: Tubi" autocomplete="off"></span><span class="vp vpo">Link (opcional): <input data-k="fu" placeholder="https://…" autocomplete="off"></span></div>
-    <div class="lbtns"><button type="button" data-a="fora">Salvar fora do Brasil</button></div></details></div>`;
+    <details class="vfora"><summary>🌍 Achei só fora do Brasil</summary><div class="vforas">${foraLinha(1)}${foraLinha(2)}</div>
+    <div class="lbtns"><button type="button" class="vmais" data-a="maisfora">＋ Outro país</button><button type="button" data-a="fora">Salvar fora do Brasil</button></div></details></div>`;
   el.innerHTML = `<h2>Mapa de disponibilidade (VOD)</h2>
   ${contSel}${contTab}
   <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado - (j.fora || 0)), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (a conferir)'], ['uma', n((j.uma || 0) + CIU.length), 'apenas 1 IA identificou (conferir)'], ['div', n(c.divergente - (j.uma || 0) + CID.length), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`], ['fora', n(j.fora || 0), 'só fora do Brasil'], ['ci18', n((j.ci18 || []).length), '🔞 marcados como +18']].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
@@ -1358,10 +1362,12 @@ async function drawVod() {
     const btn = e.target.closest('button[data-a]'); if (!btn) return;
     const box = btn.closest('[data-titulo]'), titulo = box.dataset.titulo;
     let fora = [];
+    if (btn.dataset.a === 'maisfora') { const L = box.querySelector('.vforas'); L.insertAdjacentHTML('beforeend', foraLinha(L.children.length + 1)); L.lastElementChild.querySelector('input').focus(); return; }
     if (btn.dataset.a === 'fora') {
-      const v = (k) => box.querySelector(`input[data-k="${k}"]`).value.trim();
-      fora = [{ pais: v('pais'), s: v('fs'), u: v('fu') }]; // país e plataforma são opcionais
+      const linhas = [...box.querySelectorAll('.vfl')].map((l) => { const v = (k) => l.querySelector(`input[data-k="${k}"]`).value.trim(); return { pais: v('pais'), s: v('fs'), u: v('fu') }; });
+      fora = linhas.filter((f) => f.pais || f.s || f.u); if (!fora.length) fora = [{ pais: '', s: '', u: '' }]; // país e plataforma continuam opcionais
     }
+    const nbIn = box.querySelector('input[data-k="nb"]'), nomeMudou = nbIn && nbIn.value.trim() !== (nbIn.dataset.orig || '');
     if (btn.dataset.a === 'mais') { // mais um campo "Outra" para o mesmo filme
       const novo = document.createElement('input'); Object.assign(novo, { placeholder: 'digite para achar…', autocomplete: 'off' });
       novo.dataset.k = 'add'; novo.setAttribute('list', 'vodPlats'); novo.setAttribute('aria-label', 'Outra plataforma');
@@ -1384,7 +1390,7 @@ async function drawVod() {
     const antes = box.innerHTML;
     box.innerHTML = `<b>${esc(titulo)}</b> <span class="chip soon">gravando…</span> <small class="msg">${resumo}</small>`;
     VOD_FILA = VOD_FILA.then(async () => {
-      const r = await fetch('/api/admin/vod', { method: 'POST', headers: H, body: JSON.stringify({ titulo, plataformas: pl, fora }) }).then((x) => x.json()).catch(() => ({}));
+      const r = await fetch('/api/admin/vod', { method: 'POST', headers: H, body: JSON.stringify({ titulo, plataformas: pl, fora, ...(nomeMudou ? { nomeBr: nbIn.value.trim() } : {}) }) }).then((x) => x.json()).catch(() => ({}));
       if (!r.ok) { toast(`Não gravou ${titulo}: ` + (r.msg || 'tente de novo')); box.innerHTML = antes; return; }
       // 10/12/2026 (André): o filme já sai desta lista e conta na lista de destino; o mapa se redesenha sozinho quando a publicação termina
       const destino = pl.length ? 'confirmado' : 'nao_confirmado', nomeDest = pl.length ? 'Com plataforma confirmada' : 'Não encontrado em nenhuma plataforma';
@@ -1695,6 +1701,8 @@ const ciChip = (c) => (c ? `<span class="ci ci${c}" title="${c === 'NC' ? 'Não 
 // ✏️ Correções dos usuários (functions/api/admin/correcoes.js): avisos de Grau de feijão, classificação e onde assistir.
 const CR_K = { grau: ['🫘', 'Grau de feijão'], classind: ['🔞', 'Classificação indicativa'], onde: ['▶', 'Onde assistir'] };
 const CR_CIO = [['L', 'L · Livre'], ['10', '10 anos'], ['12', '12 anos'], ['14', '14 anos'], ['16', '16 anos'], ['18', '18 anos'], ['NC', 'Não classificado no Brasil']];
+// 11/12/2026 (André): nomes no Brasil dos filmes guardados com o título original (public/nomes-br.json)
+var NBA = {}; fetch('/nomes-br.json?' + Date.now()).then((r) => (r.ok ? r.json() : {})).then((j) => { if (j && typeof j === 'object') NBA = j; }).catch(() => {});
 const crNorm = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 async function drawCorr() {
   const el = document.getElementById('crCard'); if (!el) return;

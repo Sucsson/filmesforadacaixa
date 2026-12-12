@@ -77,7 +77,12 @@ with sync_playwright() as p:
     b.close()
 srv.shutdown()
 
-if not so:
+# 11/12/2026: com SO, junta o filme novo à lista que já existe (antes a lista só era gravada na geração completa)
+if so:
+    import re
+    atual = open(os.path.join(ROOT, 'functions', '_og.js'), encoding='utf8').read()
+    feitos = sorted(set(json.loads(re.search(r'new Set\((\[.*\])\)', atual, re.S).group(1))) | set(feitos))
+if True:
     lista = json.dumps(sorted(feitos), ensure_ascii=False)
     open(os.path.join(ROOT, 'functions', '_og.js'), 'w', encoding='utf8').write(
         '// Gerado por scripts/og-imagens.py: filmes com imagem de prévia do link em public/og/<chave>.jpg.\n'
