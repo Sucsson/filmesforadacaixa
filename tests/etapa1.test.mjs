@@ -125,7 +125,7 @@ T.subscriptions.push({ email: 'sub@ex.com', until: new Date(Date.now() + 864e5).
 r = await call(trl, { answers: 'eTldxoc' }, 'tS'); ok(r.s === 200 && r.j.full && !T.free_picks.some((x) => x.email === 'sub@ex.com'), 'assinante faz a trilha sem gastar indicação');
 AI = [`Este.\nFILMES: ${idx(FILM)}, ${idx(FILM2)}`];
 r = await call(chat, { messages: [{ role: 'user', content: 'quero' }] }, 'tS');
-ok(r.s === 200 && r.j.films.length === 2 && r.j.chat === 4, 'assinante: chat como antes (1 crédito por mensagem)');
+ok(r.s === 200 && r.j.films.length === 2 && r.j.chat === 3 && r.j.usados === 2, 'assinante: 1 crédito por filme indicado (12/12/2026)');
 
 // 6. Compra de indicações no Pix encerrada
 r = await call(giros, { qty: 3 }, 'tA'); ok(r.s === 410, 'compra de indicações no Pix: encerrada');

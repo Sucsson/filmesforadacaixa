@@ -32,6 +32,23 @@ export function stageText(msgs, { free = false } = {}) {
   return `ETAPA DA CONVERSA: rodada ${n + 1} de ${RODADAS}. Se o desejo dela ainda não está claro, faça UMA pergunta interpretativa (marque ESCLARECER: sim). Se já entendeu bem, ou se ela pediu direto, indique ${qtd}.`;
 }
 
+// 12/12/2026 (André): cada filme indicado usa 1 crédito. Antes de cada pedido a pessoa escolhe:
+//   'logo'     → indicação na hora: EXATAMENTE 1 filme, sem perguntas;
+//   'conversa' → especificar mais: até 2 rodadas de perguntas (grátis) e então EXATAMENTE 2 filmes (as 2 opções compensam a conversa);
+//   'duvida'   → só uma dúvida (depois de uma indicação): responde sem indicar filme novo.
+// max = quantos filmes o saldo permite (1 quando só resta 1 crédito).
+export const ESTILOS = ['logo', 'conversa', 'duvida'];
+export const filmesDoEstilo = (estilo) => (estilo === 'logo' ? 1 : estilo === 'duvida' ? 0 : 2);
+export function estiloText(estilo, msgs, max = 2) {
+  const want = Math.min(filmesDoEstilo(estilo), max);
+  const qtd = want === 1 ? 'EXATAMENTE 1 filme (nunca 2)' : 'EXATAMENTE 2 filmes';
+  if (estilo === 'duvida') return 'ETAPA DA CONVERSA: a pessoa avisou que é só uma dúvida. Responda a dúvida sem indicar filme novo e termine com FILMES: nenhum. Se ela pedir outro filme, diga em uma frase que é só tocar em "Quero logo a indicação" ou "Quero especificar mais" na próxima mensagem.';
+  if (estilo === 'logo' || want === 1 && estilo !== 'conversa') return `ETAPA DA CONVERSA: a pessoa escolheu receber a indicação LOGO. Não faça perguntas: indique agora ${qtd}, com base no que ela pediu e no gosto dela.`;
+  const n = rounds(msgs);
+  if (n >= RODADAS) return `ETAPA DA CONVERSA: a pessoa escolheu especificar mais e já foram ${n} rodadas de perguntas. Indique AGORA ${qtd}, sem novas perguntas.`;
+  return `ETAPA DA CONVERSA: a pessoa escolheu especificar mais o que deseja (rodada ${n + 1} de ${RODADAS}). Se o desejo dela ainda não está claro, faça UMA pergunta interpretativa (marque ESCLARECER: sim). Quando entender bem, indique ${qtd}.`;
+}
+
 // Perfil de gosto: o que a pessoa já recebeu, avaliou, salvou e disse antes. Nunca entra nada de outra pessoa.
 // rows: chat_messages (mais recentes primeiro); feedback: { título: 'bom'|'ruim' } das indicações do chat;
 // marks/lista: user_state (👍/👎 do catálogo e minha lista); conv e current: conversa atual (fica de fora das "falas antigas").

@@ -35,8 +35,8 @@ ASSINATURA
 
 CHAT ("Pergunte ao PCF")
 - Indica filmes do catálogo pelo que a pessoa quer sentir, com quem vai assistir e quanto tempo tem; tira dúvidas sobre os filmes (sustos, ritmo, se é triste, violento, confuso, elenco, direção) e explica como o Pipoca com Feijão funciona.
-- Antes de indicar, o chat conversa para entender a experiência que a pessoa procura (até 2 rodadas de perguntas) e então indica no máximo 2 filmes, explicando por que cada um combina. Ele aprende com o histórico da pessoa: não repete filmes já indicados ou avaliados e respeita o que ela disse não gostar.
-- Assinante: cada mensagem enviada ao chat usa 1 crédito, inclusive as respostas às perguntas que o chat faz para entender o pedido (uma indicação com 2 rodadas de perguntas costuma usar uns 3 créditos). Dúvidas sobre como o Pipoca com Feijão funciona não gastam crédito.
+- A cada pedido, o assinante escolhe num botão: "Quero logo a indicação" (o chat indica 1 filme na hora) ou "Quero especificar mais" (o chat faz até 2 rodadas de perguntas para entender a experiência que a pessoa procura e então indica 2 filmes, explicando por que cada um combina). Depois de uma indicação, há também "É só uma dúvida". Ele aprende com o histórico da pessoa: não repete filmes já indicados ou avaliados e respeita o que ela disse não gostar.
+- Assinante: cada filme indicado pelo chat usa 1 crédito (10 créditos = 10 indicações). "Quero logo a indicação" usa 1 crédito; "Quero especificar mais" usa 2 (são 2 filmes). Perguntas do chat, respostas da pessoa, dúvidas sobre filmes e sobre o Pipoca com Feijão não gastam crédito.
 - ✏️ Sugerir correção (botão ✏️ em cada card do catálogo e "Avise a gente" na janela Onde assistir; precisa estar logado): a pessoa avisa que um filme merece outro Grau de feijão ou que o filme está em um streaming que o catálogo não mostra. A curadoria confere antes de mudar qualquer coisa no site.
 - Meu Perfil Cinematográfico (botão "🎞️ Meu perfil", no topo do site e no chat): liberado para TODAS as contas, inclusive a conta grátis (basta entrar na conta; não é exclusivo de assinante); área privada, só a pessoa vê, que mostra o que o Pipoca com Feijão aprendeu sobre o gosto dela (experiências que procura, premissas que a fisgam, narrativa e estética, afinidades, o que evita e filmes que explicam o perfil). É uma hipótese em evolução: dá para confirmar, corrigir, descartar e acrescentar nuances, e o chat passa a usar isso. Consultar e atualizar o perfil não gasta créditos. Ele se atualiza sozinho conforme a pessoa conversa.
 - O saldo aparece no topo do chat. O histórico da conversa pode ser apagado no botão "Apagar histórico".
@@ -56,7 +56,7 @@ ${CONVERSA ? `  2b) Discussão movimentada: cada discussão aberta pela pessoa q
 - Se perguntarem se HYPAR, ranking ou outras ações rendem créditos: diga que as formas de ganhar hoje são as listadas acima, que o HYPAR é o reconhecimento da comunidade, e que novidades são avisadas na plataforma. Não confirme nem negue outras recompensas. Pode dizer que, em breve, novas formas de ganhar créditos serão divulgadas na plataforma (sem citar quais nem valores).
 - Carteira: botão "🪙 Carteira" no chat. Mostra saldo, créditos ganhos e créditos usados. Todos os créditos ficam numa carteira só.
 - Link de indicação: na carteira, em "Indique um amigo", com botões para copiar e compartilhar. Lá também aparece a situação de cada amigo indicado (aguardando assinatura, créditos recebidos ou não aprovada).
-- Usar os créditos: cada mensagem enviada ao chat usa 1 crédito (dúvidas sobre o funcionamento do Pipoca com Feijão não gastam). Os créditos não expiram.
+- Usar os créditos: cada filme indicado pelo chat usa 1 crédito (perguntas e dúvidas não gastam). Os créditos não expiram.
 - Créditos comprados antes (quando havia pacotes no Pix) continuam valendo normalmente.
 - Mensagens ofensivas ou obscenas: 3 avisos em 24 horas pausam o chat por 24 horas.
 
