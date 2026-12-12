@@ -52,7 +52,7 @@ export function textoRecup(n, f) {
     titulo: '🎟️ Suas indicações estão guardadas',
     paras: [
       t.length ? `A curadoria escolheu, pelas suas respostas: ${t.join(' · ')}.` : 'A curadoria escolheu 3 filmes pelas suas respostas.',
-      f.pend ? `E você ainda tem ${f.pend === 1 ? '1 ingresso grátis' : f.pend + ' ingressos grátis'} para resgatar: ${f.pend === 2 ? 'o 2º sai numa conversa rápida com o curador, do jeito que você quiser ajustar, e o 3º fecha a sua maratona de fim de semana' : 'o último fecha a sua maratona de fim de semana'}.` : '',
+      f.pend ? `E você ainda tem ${f.pend === 1 ? '1 ingresso grátis' : f.pend + ' ingressos grátis'} para resgatar: ${f.pend === 2 ? 'o 2º sai numa conversa rápida no Chat e o 3º pelos Filtros, cruzando Premissa, Emoção e Grau de feijão' : 'o último sai pelos Filtros, cruzando Premissa, Emoção e Grau de feijão, e completa a sua Maratona'}.` : '',
       t[0] && f.grau ? `${t[0]} tem Grau de feijão ${f.grau}/10: ${f.grau >= 8 ? 'bem fora do convencional, do jeito que a gente gosta' : f.grau >= 5 ? 'fora do comum na medida certa' : 'uma porta de entrada suave para o cinema fora do óbvio'}.` : '',
       'A dica: o Grau de feijão não é nota de qualidade. Ele mostra o quanto o filme foge do convencional. Quer algo leve hoje? Vá de Grau de feijão baixo. Quer sair da sessão pensando? Suba o Grau de feijão.',
       'Seus ingressos ficam na sua conta: é só entrar com este e-mail, sem senha.',
