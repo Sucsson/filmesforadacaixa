@@ -72,7 +72,7 @@ export const onRequestPost = async ({ request, env }) => {
     if (!onde) return json({ error: 'plataforma' }, 400);
     let res;
     try {
-      res = await commitGitHub(env, (files) => incluirNosArquivos(files, card, { date: hoje(), onde, by: isAdminEmail(row.email, env) ? 'curadoria' : 'sugestão de assinante', grau: b.grau }), `Acervo: inclui "${tituloCatalogo(card)}" (${isAdminEmail(row.email, env) ? 'curadoria' : 'sugestão de assinante'}, pelo Painel)`);
+      res = await commitGitHub(env, (files) => incluirNosArquivos(files, card, { date: hoje(), onde, fora: Array.isArray(b.fora) ? b.fora : [], by: isAdminEmail(row.email, env) ? 'curadoria' : 'sugestão de assinante', grau: b.grau }), `Acervo: inclui "${tituloCatalogo(card)}" (${isAdminEmail(row.email, env) ? 'curadoria' : 'sugestão de assinante'}, pelo Painel)`);
     } catch (e) { return json({ error: String(e.message || e).slice(0, 220) }, 502); }
     // A sugestão e as outras pendentes do mesmo filme passam a "adicionada".
     const k = nrm(row.title) + '|' + row.year;

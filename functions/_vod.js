@@ -63,7 +63,8 @@ export function vodStatus(title, now = Date.now(), O = ONDE) {
 const PAIS = { US: 'EUA', USA: 'EUA', 'Estados Unidos': 'EUA', UK: 'Reino Unido', GB: 'Reino Unido', CA: 'Canadá', FR: 'França', DE: 'Alemanha', ES: 'Espanha', IT: 'Itália', JP: 'Japão', MX: 'México', AR: 'Argentina', PT: 'Portugal', AU: 'Austrália', KR: 'Coreia do Sul', Exterior: 'Outros países' };
 export function vodPublic(title, now = Date.now(), O = ONDE) {
   const v = vodStatus(title, now, O);
-  // 11/12/2026 (André): "Disponível em outros países" aparece sempre que houver registro de fora (com ou sem plataforma no Brasil).
+  // 11/12/2026 (André): com plataforma no Brasil, só os nomes; sem plataforma aqui, "Disponível em outros países" (Plataforma - País).
+  if (v.st === 'confirmado') return { p: v.p };
   const e = O[title] && O[title].ex, fora = [];
   if (v.st !== 'divergente' && e && typeof e === 'object') for (const [k, l] of Object.entries(e)) {
     if (/^(?:fora do brasil|exterior)$/i.test(String(k).trim())) continue; // sem país informado
@@ -72,8 +73,7 @@ export function vodPublic(title, now = Date.now(), O = ONDE) {
     const lista = ps.flatMap((x) => x.split(/\s*\/\s*/)).filter(Boolean);
     if (j) j.p = [...new Set([...j.p, ...lista])].slice(0, 6); else if (lista.length) fora.push({ pais, p: [...new Set(lista)].slice(0, 6) });
   }
-  const p = v.st === 'confirmado' ? v.p : [];
-  return fora.length ? { p, fora: fora.slice(0, 8) } : { p };
+  return fora.length ? { p: [], fora: fora.slice(0, 8) } : { p: [] };
 }
 
 // Relatório de cobertura para o Painel. demand = { título: { rec, sav } } (indicações entregues e listas salvas).
