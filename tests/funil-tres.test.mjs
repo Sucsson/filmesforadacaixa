@@ -155,9 +155,9 @@ ok(tk.every((x) => x.querySelector('.tkcu') && /Por que indicamos/.test(x.textCo
 ok(tk.some((x) => /Direção:/.test(x.textContent)) && /Indicação grátis 2 de 3/.test(tk[1].textContent), 'direção e numeração "2 de 3"');
 const pay = body.querySelector('.trpay');
 const minis = [...body.querySelectorAll('.trmini')], tempo = body.querySelector('.trtempo');
-ok(minis.length === 3 && minis.every((x) => x.compareDocumentPosition(pay) & 4) && tempo && (tempo.compareDocumentPosition(pay) & 4) && /tempo livre da semana é curto/.test(tempo.textContent), 'Plano V5: consolidado dos 3, gancho do tempo livre e a oferta logo depois');
-ok(pay && /Você já descobriu três filmes/.test(pay.textContent) && pay.querySelector('[data-paywall]'), 'oferta com o texto da Ordem e o botão');
-ok(/maratonar o fim de semana/.test(body.textContent) && body.querySelector('.trall[hidden]') && body.querySelector('[data-trall]'), 'os 3 ingressos completos ficam em "Ver os 3 ingressos completos"');
+ok(minis.length === 3 && minis.every((x) => x.compareDocumentPosition(pay) & 4) && /Você desbloqueou seu fim de semana sem perder horas caçando o que assistir!/.test(body.textContent), 'funil da Maratona: conclusão com os 3 resumidos e a oferta logo depois');
+ok(pay && /Sua Maratona Pipoca com Feijão está completa/.test(pay.textContent) && /Quero descobrir meu próximo filme/.test(pay.querySelector('[data-paywall]').textContent), 'oferta da conclusão com o botão do documento');
+ok(body.querySelector('.trall[hidden]') && body.querySelector('[data-trall]'), 'os 3 ingressos completos ficam em "Ver os 3 ingressos completos"');
 tk[2].querySelector('[data-tkfb="1"]').click(); await sleep(10);
 ok(body.querySelectorAll('.tkc')[2].querySelector('[data-tkfb="1"]').getAttribute('aria-pressed') === 'true', 'cada ingresso tem sua própria avaliação 👍/👎');
 const A = fs.readFileSync(ROOT + '/public/app.js', 'utf8');

@@ -703,6 +703,8 @@ body.visitor header>.rolls,body.visitor header>.quota,body.visitor header>.gx2,b
 .hrb:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .hr7{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#9c0f27;color:#ffd76a;font:italic 800 24px/1 var(--serif)}
 .hrn{margin:12px 0 0;font-size:13px;color:#ffe9b8;opacity:.9}
+/* 12/12/2026 (André, funil da Maratona): subtítulo do topo */
+.hero .hrsub{margin:0 0 16px;font:500 clamp(16px,2.2vw,20px)/1.35 Inter,sans-serif;color:#fff0d0;max-width:34em}
 /* 10/12/2026 (André, revisão da D2): topo do visitante = título "Descubra o cinema que foge do óbvio." → texto → "Descubra gratuitamente"
    → "7 perguntas · Cerca de 1 minuto · Grátis" → assinatura discreta "Critério na curadoria e caos na combinação.".
    A frase do Instagram não vai no site. O subtítulo do cabeçalho (.sub) some para o visitante (vira a assinatura discreta do herói). */
@@ -1598,6 +1600,53 @@ body.visitor .hd .sub>span{display:inline}
 .qind ul.qcards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;margin:0 -2px;-webkit-overflow-scrolling:touch}
 .qind ul.qcards>li{flex:0 0 min(82%,300px);scroll-snap-align:start;content-visibility:visible;color:var(--ink);text-align:left}.qind ul.qcards>li .t,.qind ul.qcards>li .sy{color:var(--ink)}
 @media(min-width:900px){.qind ul.qcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.qind ul.qcards>li{flex:none}}
+/* 12/12/2026 (André, funil da Maratona): página da Maratona na conta grátis + chat do 2º + filtros do 3º + conclusão */
+.mara .mk{margin:0 0 2px;font:800 12px var(--cond);letter-spacing:1.6px;text-transform:uppercase;color:#ffe9b8;opacity:.85}
+.mara h3{margin:0 0 10px}
+#quota.fb{min-width:0;max-width:100%}.mara{min-width:0;max-width:100%}
+.mara .mslot{position:relative}
+.mara .mslot>.mtag{margin:-10px -12px 0}.mara .mslot>.mtag+.fa{margin-top:0;border-radius:0}
+.quota .mbox p b,.quota .mfim p b,.mbox p b,.mfim p b{color:#2a1216}.quota .mfim .fbben li,.quota .mbox{color:#2a1216}
+.mara .mtag{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:7px 12px;border-radius:12px 12px 0 0;background:#9c0f27;color:#ffd76a;font:700 12px Inter,sans-serif}
+.mara .mtag b{font:800 13px var(--cond);letter-spacing:1.6px;text-transform:uppercase}
+.mara .mtag span{color:#fff0d0}
+.mara .mvazio{display:flex;flex-direction:column;background:rgba(255,246,230,.08);border:1.5px dashed rgba(255,215,106,.55);border-radius:14px;color:#ffe9b8!important;min-height:220px}
+.mara .mvazio .mtag{background:rgba(156,15,39,.55)}
+.mara .mvazio.prox{border-style:solid;border-color:#ffd76a;background:rgba(255,215,106,.12)}
+.mara .mvz{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:18px 14px;text-align:center}
+.mara .mvz span{font-size:34px;opacity:.75}.mara .mvz b{font:800 18px var(--cond);letter-spacing:1px;text-transform:uppercase;color:#fff}.mara .mvz small{font-size:13px;opacity:.85}
+.mara .mvz button,.mbox button,.mtools button{cursor:pointer}
+.mara .mvz button{margin-top:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#ffd24a;color:#5a1300;font:700 14px Inter,sans-serif}
+.mbox,.mfim{margin:12px 0 0;padding:16px 18px;border-radius:14px;background:#fff6e6;color:#2a1216;max-width:620px}
+.mbox p,.mfim p{margin:0 0 8px;font-size:15px;line-height:1.45}.mbox p b,.mfim p b{font-size:16.5px}
+.mbox button,.mfim button.ok{display:block;width:100%;margin-top:10px;min-height:50px;border:0;border-radius:999px;background:#9c0f27;color:#ffd76a;font:800 16px var(--cond);letter-spacing:1.4px;text-transform:uppercase}
+.mfim ul.fbben{display:grid;gap:6px;margin:6px 0;padding:0;list-style:none;font-size:14px;font-weight:600}.mfim ul.fbben li{padding:8px 10px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px #f0d9a8}
+.mfim .mfben-h{font-weight:600}.mfim .fbpr{margin:8px 0 0;font-size:12.5px;color:#6b6157;text-align:center}
+.mtools{display:grid;gap:8px;margin:12px 0 0;max-width:620px}@media(min-width:700px){.mtools{grid-template-columns:1fr 2fr}}
+.mtool{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(255,215,106,.5);background:rgba(255,246,230,.08);color:#fff0d0;text-align:left;font:600 14px Inter,sans-serif}
+.mtool b{font:800 15px var(--cond);letter-spacing:1px;text-transform:uppercase;color:#ffd76a}.mtool small{font-size:12.5px;opacity:.85}
+button.mtool:disabled,.mfx button:disabled{opacity:.55;cursor:default}
+.mfx{display:flex;flex-wrap:wrap;gap:6px}.mfx button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,215,106,.6);background:rgba(0,0,0,.15);color:#fff0d0;font:600 13px Inter,sans-serif}
+.trlbl{display:block;margin:0 0 4px;font:800 11px var(--cond);letter-spacing:1.4px;text-transform:uppercase;color:#a93424}
+.flstep{display:flex;gap:6px;margin:4px 0 12px;padding:0;list-style:none;counter-reset:none}
+.flstep li{flex:1;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:#f6ecd9;color:#8a7a6c;font:700 12px Inter,sans-serif}
+.flstep li b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e5d3b3;color:#fff;font-size:11px;flex:none}
+.flstep li.cur{background:#fff1ea;color:#9c0f27;box-shadow:inset 0 0 0 1.5px #9c0f27}.flstep li.cur b{background:#9c0f27}
+.flstep li.ok{color:#2f6b35}.flstep li.ok b{background:#4f7a3a}
+.flopt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
+.flopt button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:14px;border:1.5px solid #e5d3b3;background:#fff;color:#25221f;font:600 15px/1.25 Inter,sans-serif;text-align:left;cursor:pointer}
+.flopt button:hover{border-color:#e0a526;background:#fffaf0}.flopt button[aria-pressed=true]{border-color:#9c0f27;background:#fff1ea}
+.flopt button small{display:block;font:500 12.5px Inter,sans-serif;color:#6b6157;margin-top:2px}.flopt .e{font-size:22px;flex:none}
+.flprem button{border-left:6px solid var(--c)}
+.flprem svg{width:38px;height:38px;flex:none}.flprem svg .ln{fill:none;stroke:var(--c);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.flprem svg .fl{fill:var(--c);opacity:.18}.flprem svg .ac{fill:var(--c)}
+.flsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 4px}
+.flcard{position:relative;aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:10px;border-radius:14px;border:0;overflow:hidden;background:linear-gradient(160deg,var(--c),#2a1216);color:#fff;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.18);transition:transform .15s}
+.flcard:hover{transform:translateY(-3px)}
+.flblur{position:absolute;inset:0;display:grid;place-items:center;filter:blur(7px);opacity:.75}.flblur svg{width:70%;height:auto}.flblur svg .ln{fill:none;stroke:#fff;stroke-width:3}.flblur svg .fl{fill:#fff;opacity:.3}.flblur svg .ac{fill:#ffd76a}
+.flblur i{position:absolute;left:12%;right:12%;height:8px;border-radius:4px;background:#fff;opacity:.6}.flblur i:nth-of-type(1){bottom:30%}.flblur i:nth-of-type(2){bottom:24%;right:30%}.flblur i:nth-of-type(3){bottom:18%;right:45%}
+.flcard b{position:relative;font:800 34px var(--serif,serif);color:#ffd76a;text-shadow:0 2px 0 rgba(0,0,0,.35)}.flcard small{position:relative;font:700 11px var(--cond);letter-spacing:1.4px;text-transform:uppercase}
+@media(prefers-reduced-motion:reduce){.flcard{transition:none}.flcard:hover{transform:none}}
+
 /* 11/12/2026 (André): visitante sem login não vê a seção da assinatura na página inicial (planos, pagamento, perguntas frequentes e o fechamento). Continua em /assinatura. */
 body.visitor:not(.salespage) .vsec.assin,body.visitor:not(.salespage) .hdemo .hnext{display:none!important}
 /* Plano V5 (11/12/2026): convergência no ingresso, conversa do 2º ingresso e consolidado da maratona */
@@ -1624,6 +1673,7 @@ body.visitor:not(.salespage) .vsec.assin,body.visitor:not(.salespage) .hdemo .hn
  body.visitor:not(.salespage) .hd .capa{width:80px!important;align-self:start!important;margin-right:4px}
  body.visitor:not(.salespage) header>.hero{margin:auto 0!important;padding:0 0 56px}
  body.visitor:not(.salespage) header>.hero .hrt{font-size:min(11.4vw,46px)!important;line-height:.95!important;margin:0 0 18px!important}
+ body.visitor:not(.salespage) header>.hero .hrt+.hrsub{margin:-8px 0 18px;font-size:16px}
  body.visitor:not(.salespage) header>.hero .hrb{width:100%;justify-content:flex-start}
  body.visitor .chatfab,body.visitor .chatfab img{width:54px!important;height:54px!important}
  body.entrada.visitor:not(.salespage) header{min-height:100svh!important}
@@ -1668,6 +1718,7 @@ body.visitor:not(.salespage) footer.site .fig,body.visitor:not(.salespage) foote
  body.visitor:not(.salespage) .hd .capa{grid-area:m!important;width:clamp(120px,10vw,170px)!important;justify-self:end!important;align-self:start!important;margin:0!important}
  body.visitor:not(.salespage) header>.hero{margin:auto 0!important;padding:0 0 64px!important;max-width:none!important;width:100%}
  body.visitor:not(.salespage) header>.hero .hrt{font-size:clamp(64px,5.6vw,108px)!important;line-height:.95!important;margin:0 0 26px!important;max-width:none!important}
+ body.visitor:not(.salespage) header>.hero .hrt+.hrsub{margin:-12px 0 26px;font-size:clamp(18px,1.5vw,22px);max-width:46em}
  body.visitor:not(.salespage) header>.hero .hrb{font-size:clamp(19px,1.45vw,26px)!important;min-height:clamp(58px,4.6vw,78px)!important;padding-right:clamp(26px,2.4vw,40px)!important}
  body.visitor:not(.salespage) header>.hero .hrb .hr7{width:clamp(40px,3.2vw,54px);height:clamp(40px,3.2vw,54px);font-size:clamp(22px,1.8vw,30px)}
  body.visitor:not(.salespage) header>.hent{top:calc(52px + clamp(120px,10vw,170px) * 1.431 + 18px);right:calc(max(5vw,(100vw - 1320px) / 2) + clamp(120px,10vw,170px) / 2 - 36px)}
@@ -1759,7 +1810,7 @@ li:has(>.fa.dupla)::before,li:has(>.fa.dupla)::after{top:86px}
   <a class="comub" id="comuBtn" href="#comunidade" hidden><span class="ci" aria-hidden="true">💬</span><span class="ct"><b>Comunidade</b><small>Resenhas, HYPAR e ranking</small></span><span class="ca" aria-hidden="true">›</span><span class="cvolta" aria-hidden="true"><span class="cva">‹</span><b>VOLTAR AO CATÁLOGO</b></span></a>
   <p class="okmsg" id="okMsg" hidden>⏳ Confirmando sua assinatura…</p>
   <div class="rolls"><button type="button" class="roll" id="roll"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>Sortear um filme</button><button type="button" class="roll rollg" id="rollG" hidden><img class="rgi" src="/cena/fab-jao.webp?v=2" alt="" width="34" height="34">Sortear pelo meu gosto<small>1 crédito</small></button><button type="button" class="sgr" data-sugerir><span aria-hidden="true">🫘</span>Sugira um filme com muito feijão</button><p class="rgmsg" id="rollGMsg" role="status" hidden></p></div>
-  <div class="hero" id="hero"><h2 class="hrt">Descubra sua próxima maratona</h2><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">3</span>Resgatar meus ingressos</button><p class="hrn">Grátis · Sem cartão · Resultado na hora</p><p class="hrn hrn-ig">7 perguntas · 1 minuto · Grátis</p></div>
+  <div class="hero" id="hero"><h2 class="hrt">Descubra sua próxima maratona</h2><p class="hrsub">Três ingressos. Três maneiras de encontrar filmes que combinam com você.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">1</span>Resgatar meu primeiro ingresso</button><p class="hrn">Grátis · Sem cartão · Resultado na hora</p><p class="hrn hrn-ig">7 perguntas · 1 minuto · Grátis</p></div>
   <div class="quota" id="quota" hidden></div>
   <div class="pick" id="pick" hidden></div>
   <div class="gx2"><p class="benhint">Confira os benefícios de assinar</p><button type="button" class="ap" id="apoiar">⭐ ASSINAR ACERVO COMPLETO · mensal ou anual</button>
@@ -1770,11 +1821,11 @@ li:has(>.fa.dupla)::before,li:has(>.fa.dupla)::after{top:86px}
 <section class="vsec como" id="como" aria-labelledby="comoT"><p class="vkick">Como funciona</p><h2 id="comoT">Do seu humor atual ao filme certo em 1 minuto.</h2>
 <ol class="passos">
 <li><span class="pn" aria-hidden="true">1</span><b>Conte o que você quer sentir</b><p>Responda a 7 perguntas rápidas sobre seu momento, seus gostos e o tipo de experiência que procura. Você também escolhe seu Grau de feijão: de 1 a 10, o quanto está disposto a sair do convencional.</p></li>
-<li><span class="pn" aria-hidden="true">2</span><b>Receba 3 indicações feitas para você</b><p>Descubra 3 filmes escolhidos entre mais de 500 títulos de mais de 40 países. Cada indicação vem acompanhada de uma explicação sobre por que aquele filme combina com você. A primeira aparece na hora; as outras duas chegam em uma conversa com nosso curador.</p></li>
+<li><span class="pn" aria-hidden="true">2</span><b>Receba 3 indicações feitas para você</b><p>Descubra 3 filmes escolhidos entre mais de 500 títulos de mais de 40 países. Cada indicação vem acompanhada de uma explicação sobre por que aquele filme combina com você. A primeira aparece na hora; as outras duas chegam pelo Chat e pelos Filtros.</p></li>
 <li><span class="pn" aria-hidden="true">3</span><b>Descubra muito além das indicações</b><p>Veja onde assistir a cada filme em plataformas oficiais. Com a assinatura, você desbloqueia o catálogo completo, acesso ao curador pelo chat e seu Perfil Cinematográfico: uma forma de conhecer melhor seus gostos e explorar novos caminhos.</p></li>
 </ol>
 </section>
-<section class="vsec hdemo" aria-label="Exemplo de ingresso"><p class="vkick">Exemplo do seu ingresso</p><div class="hdx"><div class="democ tilt" data-demo></div><div class="hnext"><p>Seu próximo filme está a 7 perguntas daqui.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">3</span>Resgatar meus ingressos</button></div></div></section>
+<section class="vsec hdemo" aria-label="Exemplo de ingresso"><p class="vkick">Exemplo do seu ingresso</p><div class="hdx"><div class="democ tilt" data-demo></div><div class="hnext"><p>Seu próximo filme está a 7 perguntas daqui.</p><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">1</span>Resgatar meu primeiro ingresso</button></div></div></section>
 <section class="comu" id="comu" aria-labelledby="comuT"><div class="cmh"><h2 id="comuT">Comunidade PCF</h2><span class="soon">🔒 só assinantes</span></div>
 <p class="cms">Para quem assina: <strong>resenhas sobre os filmes</strong>, HYPAR nas melhores e o ranking do mês.</p>
 <div class="cmg" aria-label="Áreas da Comunidade PCF, bloqueadas para a conta grátis">
@@ -1814,7 +1865,7 @@ li:has(>.fa.dupla)::before,li:has(>.fa.dupla)::after{top:86px}
 <details class="sp-only"><summary>Preciso de senha?</summary><p>Não. Você entra com o seu e-mail (enviamos um link de acesso) ou com a conta Google. O acesso vale em qualquer aparelho.</p></details>
 </div>
 <h3 class="vfim vis-only">Sua próxima grande descoberta no cinema está a 7 perguntas daqui.</h3>
-<div class="vcta vis-only"><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">3</span>Resgatar meus ingressos</button><span>Grátis · Sem cartão · Resultado na hora</span></div>
+<div class="vcta vis-only"><button type="button" class="hrb" data-trilha><span class="hr7" aria-hidden="true">1</span>Resgatar meu primeiro ingresso</button><span>Grátis · Sem cartão · Resultado na hora</span></div>
 <p class="asub" id="asJa" hidden>⭐ Você já é assinante do Acervo Completo. <a href="/">Ir para o catálogo ›</a></p>
 </section>
 <div class="bar" id="bar">
@@ -1945,5 +1996,5 @@ li:has(>.fa.dupla)::before,li:has(>.fa.dupla)::after{top:86px}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261214e"></script>
+<script type="module" src="/app.js?v=20261214f"></script>
 </body></html>

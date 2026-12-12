@@ -16,13 +16,13 @@ ok(!/class="[^"]*\bcfl\b[^"]*" href="\/#como"/.test(H), 'link do cabeçalho não
 
 // Topo: decisão D2 mantida; só acrescenta "sem cartão"
 const hero = H.slice(H.indexOf('<div class="hero" id="hero">'), H.indexOf('</div>', H.indexOf('<div class="hero" id="hero">')));
-ok(txt(hero).includes('Resgatar meus ingressos') && txt(hero).includes('Descubra sua próxima maratona'), 'topo com o título e o botão "Resgatar meus ingressos" (André, 11/12/2026)');
+ok(txt(hero).includes('Resgatar meu primeiro ingresso') && txt(hero).includes('Descubra sua próxima maratona'), 'topo com o título e o botão "Resgatar meu primeiro ingresso" (André, 11/12/2026)');
 ok(txt(hero).includes('Grátis · Sem cartão · Resultado na hora'), 'microtexto do botão: Grátis · Sem cartão · Resultado na hora');
 
 // Como funciona: 3 passos do documento, ajustados ao fluxo real (1ª na hora; e-mail libera as outras 2)
 const como = H.slice(H.indexOf('<section class="vsec como"'), H.indexOf('</section>', H.indexOf('<section class="vsec como"')));
 ok(/Conte o que você quer sentir/.test(como) && /Receba 3 indicações feitas para você/.test(como) && /Descubra muito além das indicações/.test(como), 'Como funciona com os 3 passos (texto do André, 11/12/2026)');
-ok(/A primeira aparece na hora; as outras duas chegam em uma conversa com nosso curador/.test(como), 'passo 2 descreve o fluxo atual (2º e 3º na conversa com o curador)');
+ok(/A primeira aparece na hora; as outras duas chegam pelo Chat e pelos Filtros/.test(como), 'passo 2 descreve o fluxo atual (2º pelo Chat e 3º pelos Filtros, funil da Maratona)');
 ok(/Somos uma curadoria, não um streaming\./.test(H) && /Não exibimos os filmes aqui/.test(H), 'bloco de transparência "Somos uma curadoria, não um streaming."');
 ok(/class="democ tilt" data-demo/.test(H) && (H.match(/data-demo/g) || []).length === 1 && !/class="peek"/.test(H) && /\.democ\.tilt \.tkc\{transform:rotate\(-2deg\)/.test(H) && /prefers-reduced-motion:reduce\)\{\.democ\.tilt \.tkc,\.peek/.test(H), 'inclinação de -2deg, que some com movimento reduzido');
 

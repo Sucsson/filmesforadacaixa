@@ -1,7 +1,7 @@
 import CATALOG from '../_catalog.js';
 import CUR from '../_curadoria.js';
 import { json, getUser, db, rpc, canSeeCatalog, pickStatus, usePick, filmCard } from '../_lib.js';
-import { validAnswers, answersText, choose, choose3, score, chooseNext, eixos } from '../_trilha.js';
+import { validAnswers, answersText, choose, choose3, score, chooseNext, eixos, lerTexto, filtrosOk, candidatosFiltro, porqueFiltro } from '../_trilha.js';
 import { grauPublico } from '../_grau.js';
 import TEC from '../_tecnica.js';
 import { PESADO } from '../_pesado.js';
@@ -32,7 +32,7 @@ export function porQue(t) {
 const card = (d, ans) => { const c = cur(d[0]); return { ...filmCard(d, c), fe: grauPublico(d[0]), di: direcao(d[0]), cu: porQue(d[0]), ...eixos(d[0], ans) }; };
 const ticket = (d, why, picks, extra = {}, ans) => json({ film: card(d, ans), why, picks, ...extra });
 // Vários ingressos (as 3 indicações da trilha). film/why continuam com o 1º, para telas antigas abertas.
-const tickets = (list, picks, extra = {}, ans) => json({ film: card(list[0].d, ans), why: list[0].why, films: list.map((x) => ({ ...card(x.d, x.A || ans), why: x.why, ...(x.aj ? { aj: x.aj } : {}) })), picks, ...extra });
+const tickets = (list, picks, extra = {}, ans) => json({ film: card(list[0].d, ans), why: list[0].why, films: list.map((x) => ({ ...card(x.d, x.A || ans), why: x.why, ...(x.aj ? { aj: x.aj } : {}), ...(x.pm ? { pm: x.pm } : {}) })), picks, ...extra });
 const OPTS = { pesado: PESADO, direcao };
 // Títulos da trilha já gravados (o 1º é 'trilha'; os outros, conv_id 'trilha:2' e 'trilha:3').
 // Plano V5 (11/12/2026): o 2º e o 3º ficam reservados (conv_id 'trilha:2:p' e 'trilha:3:p') até a pessoa resgatar cada um.
@@ -174,10 +174,14 @@ export const onRequestPost = async ({ request, env }) => {
 // ---------- Plano V5 (11/12/2026): resgate do 2º e do 3º ingresso ----------
 // POST { resgate: 2|3, ajuste: { k: 'manter'|'feijao'|'emocao'|'livre', d, s, txt } }. O 3º sempre fecha a maratona com contraste.
 // Só troca o lugar reservado (conv_id 'trilha:N:p'); se outra aba já resgatou, devolve o que está gravado. Nunca gasta nada a mais.
-const AJ_K = ['manter', 'feijao', 'emocao', 'livre'];
+// 12/12/2026 (André, funil da Maratona): o 2º sai do Chat em 2 seções (k 'chat': texto livre + afinação de Grau de feijão '+'/'-'/'='
+// ou tempo 'c'/'m'/'l') e o 3º sai dos Filtros (POST { resgate: 3, filtros: { p, e, g } } devolve só a quantidade da seleção;
+// com escolha: i, revela e grava o i-ésimo). { resgate: 2, ler: 'texto' } só diz o que o curador entendeu (não grava nada).
+const AJ_K = ['manter', 'feijao', 'emocao', 'livre', 'chat'];
 async function resgatar(env, user, body) {
   const n = Number(body.resgate);
   if (n !== 2 && n !== 3) return json({ error: 'resgate' }, 400);
+  if (n === 2 && typeof body.ler === 'string') { const r = lerTexto(body.ler); return json({ entendi: r.entendi, feijao: !!r.aj.f, tempo: !!r.aj.tm }); }
   const ans = await savedAnswers(env, user.email);
   if (!ans) return json({ error: 'respostas' }, 400);
   const rows = await trilhaRows(env, user.email), st = estadoTrilha(rows);
@@ -185,8 +189,9 @@ async function resgatar(env, user, body) {
   if (!st.titles.length) return json({ error: 'sem trilha' }, 409);
   if (!st.pend.includes(n)) return devolve({ again: true }); // já resgatado
   if (st.pend[0] !== n) return json({ error: 'ordem' }, 409); // resgata um de cada vez, na ordem
+  if (n === 3 && body.filtros) return resgateFiltros(env, user, body, ans, st, devolve);
   const a0 = body.ajuste && typeof body.ajuste === 'object' ? body.ajuste : {};
-  const aj = n === 3 ? { k: 'contraste' } : { k: AJ_K.includes(a0.k) ? a0.k : 'manter', d: a0.d === '-' ? '-' : '+', s: String(a0.s || '').slice(0, 1), txt: String(a0.txt || '').slice(0, 300) };
+  const aj = n === 3 ? { k: 'contraste' } : { k: AJ_K.includes(a0.k) ? a0.k : 'manter', d: a0.d === '-' ? '-' : a0.d === '=' ? '=' : '+', s: String(a0.s || '').slice(0, 1), txt: String(a0.txt || '').slice(0, 300), tm: /^[cml]$/.test(a0.tm || '') ? a0.tm : '' };
   const nx = chooseNext(ans, st.titles, aj, Math.random, OPTS);
   if (!nx) return json({ error: 'indisponivel' }, 503);
   let up;
@@ -197,4 +202,25 @@ async function resgatar(env, user, body) {
   const s2 = estadoTrilha(await trilhaRows(env, user.email));
   const list = withWhy(s2.titles, ans).map((x) => (x.d[0] === nx.d[0] ? { ...x, A: nx.A, why: score(x.d, nx.A).why, aj: { k: aj.k, entendi: nx.entendi || [] } } : x));
   return tickets(list, await pickStatus(env, user.email), { pend: s2.pend.length, novo: nx.d[0] }, ans);
+}
+
+async function resgateFiltros(env, user, body, ans, st, devolve) {
+  const f = filtrosOk(body.filtros);
+  if (!f) return json({ error: 'filtros' }, 400);
+  const cand = candidatosFiltro(f, st.titles, ans, OPTS);
+  if (!cand.length) return json({ error: 'indisponivel' }, 503);
+  const exato = cand.filter((x) => x.n === 3).length;
+  if (body.escolha == null) return json({ sel: cand.length, exato }); // só a quantidade: os filmes continuam escondidos
+  const i = Number(body.escolha);
+  if (!Number.isInteger(i) || i < 0 || i >= cand.length) return json({ error: 'escolha' }, 400);
+  const x = cand[i];
+  let up;
+  try { up = await db(env, `free_picks?email=eq.${E(user.email)}&conv_id=eq.trilha:3:p`, { method: 'PATCH', body: { title: x.d[0], conv_id: 'trilha:3' }, prefer: 'return=representation' }); }
+  catch (e) { console.log('trilha_filtros', String(e).slice(0, 200)); return json({ error: 'indisponivel' }, 503); }
+  if (!up || !up.length) return devolve({ again: true });
+  await db(env, 'events', { method: 'POST', body: [{ kind: 'trilha_resgate', level: 'info', detail: `n:3|a:filtros|f:${f.p}${f.e}${f.g}|x:${x.n === 3 ? 1 : 0}` }] }).catch(() => {});
+  const s2 = estadoTrilha(await trilhaRows(env, user.email));
+  const A = [...ans]; A[0] = f.e;
+  const list = withWhy(s2.titles, ans).map((y) => (y.d[0] === x.d[0] ? { ...y, A, why: porqueFiltro(x, f), pm: x.mp ? f.p : '', aj: { k: 'filtros', ...f, exato: x.n === 3 } } : y));
+  return tickets(list, await pickStatus(env, user.email), { pend: s2.pend.length, novo: x.d[0] }, ans);
 }

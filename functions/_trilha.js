@@ -185,13 +185,18 @@ export function ajustar(ans, aj = {}) {
   let fe = '', entendi = [];
   if (k === 'feijao') { fe = aj.d === '-' ? '-' : '+'; A[2] = ORD_FE[Math.max(0, Math.min(2, ORD_FE.indexOf(A[2]) + (fe === '+' ? 1 : -1)))]; }
   if (k === 'emocao' && /^[rebpag]$/.test(aj.s || '')) { A[0] = aj.s; A[1] = '*'; }
-  if (k === 'livre') {
+  if (k === 'livre' || k === 'chat') {
     const r = lerTexto(aj.txt); entendi = r.entendi; const x = r.aj;
     if (x.s) A[0] = [...x.s].sort((a, b) => Q[0].indexOf(a) - Q[0].indexOf(b)).join('');
     if (x.p) A[1] = x.p;
     if (x.f) { fe = x.f; A[2] = ORD_FE[Math.max(0, Math.min(2, ORD_FE.indexOf(A[2]) + (fe === '+' ? 1 : -1)))]; }
     if (x.ev) { const ev = new Set([...(A[3] === 'n' ? '' : A[3]), ...x.ev]); A[3] = [...ev].sort((a, b) => Q[3].indexOf(a) - Q[3].indexOf(b)).join(''); }
     if (x.tm) A[6] = x.tm; if (x.or) A[5] = x.or; if (x.er) A[4] = x.er;
+    // 12/12/2026 (funil da Maratona): na conversa do 2º ingresso, a 2ª seção afina o que o texto não disse (Grau de feijão ou tempo).
+    if (k === 'chat') {
+      if (!fe && (aj.d === '+' || aj.d === '-')) { fe = aj.d; A[2] = ORD_FE[Math.max(0, Math.min(2, ORD_FE.indexOf(A[2]) + (fe === '+' ? 1 : -1)))]; }
+      if (/^[cml]$/.test(aj.tm || '')) A[6] = aj.tm;
+    }
   }
   return { A, fe, entendi, nova: k === 'emocao' || k === 'contraste' };
 }
@@ -216,6 +221,41 @@ export function chooseNext(ans, used = [], aj = {}, rnd = Math.random, opts = {}
   if (!ranked.length) return null;
   const top = ranked[Math.floor(rnd() * ranked.length)];
   return { d: CATALOG[top.i], why: top.why, A, entendi };
+}
+
+// ---------- 12/12/2026 (André, funil da Maratona): o 3º ingresso sai pelos filtros ----------
+// A pessoa cruza Premissa (9) · Emoção (12) · Grau de feijão (4 faixas). O servidor monta a seleção (até 6), sempre na mesma
+// ordem para os mesmos filtros: primeiro os filmes com as 3 características; se forem menos de 3, completa com os que têm 2
+// (Premissa + Emoção antes). A tela mostra os cards borrados (só a quantidade sai antes da escolha) e a pessoa revela um.
+export const EMO12 = 'raipnsgdevbc';
+export const FILTRO_G = { b: [1, 3], m: [4, 6], a: [7, 8], x: [9, 10] };
+const T_G = { b: 'Grau de feijão baixo', m: 'Grau de feijão médio', a: 'Grau de feijão alto', x: 'Grau de feijão extremo' };
+const EMO_TXT = { r: 'dar boas risadas', a: 'se apaixonar', i: 'sair inspirado', p: 'pensar na vida', n: 'dar um nó na cabeça', s: 'viver reviravoltas insanas', g: 'roer as unhas', d: 'não dormir à noite', e: 'se emocionar', v: 'viajar sem sair do lugar', b: 'ficar de boca aberta', c: 'ver abraçado' };
+export function filtrosOk(f) {
+  if (!f || typeof f !== 'object') return null;
+  const p = String(f.p || ''), e = String(f.e || ''), g = String(f.g || '');
+  return PREM[p] && p.length === 1 && e.length === 1 && EMO12.includes(e) && FILTRO_G[g] ? { p, e, g } : null;
+}
+export function candidatosFiltro(f, used = [], ans = null, opts = {}) {
+  const pes = opts.pesado || {}, A = ans ? norm(ans) : null;
+  const evV = A && A[3].includes('v'), evT = A && A[3].includes('t') && f.e !== 'd'; // quem escolhe "não dormir à noite" pediu susto
+  const [lo, hi] = FILTRO_G[f.g], L = [];
+  for (const d of CATALOG) {
+    if (d[11] == null || has(d, 'Série') || has(d, 'Curta') || used.includes(d[0])) continue;
+    if (evV && pes[d[0]]) continue;
+    if (evT && (has(d, 'Terror') || /alguns sustos|vários sustos|muitos sustos/.test((FICHAS[d[0]] || {}).su || ''))) continue;
+    const c = CUR[d[0]]; if (!c) continue;
+    const g = grauPublico(d[0]) || 0, mp = c[1].includes(f.p), me = c[0].includes(f.e), mg = g >= lo && g <= hi;
+    L.push({ d, n: mp + me + mg, pe: mp + me, mp, me, mg, r: d[9] == null ? 0 : d[9] });
+  }
+  L.sort((a, b) => b.n - a.n || b.pe - a.pe || b.mp - a.mp || b.r - a.r || (a.d[0] < b.d[0] ? -1 : 1));
+  const tres = L.filter((x) => x.n === 3);
+  const out = tres.length >= 3 ? tres.slice(0, 6) : tres.concat(L.filter((x) => x.n === 2)).slice(0, 6);
+  return out.length ? out : L.filter((x) => x.mp || x.me).slice(0, 6); // nunca fica sem nada para mostrar
+}
+// Motivos do ingresso pelos filtros: só o que o filme tem de fato.
+export function porqueFiltro(x, f) {
+  return [x.mp && 'premissa ' + PREM[f.p], x.me && 'para ' + EMO_TXT[f.e], x.mg && T_G[f.g]].filter(Boolean);
 }
 
 // 11/12/2026 (briefing, seção 12): as respostas da trilha em texto, para o Meu Perfil Cinematográfico e o Pergunte ao PCF.

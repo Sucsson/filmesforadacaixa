@@ -96,7 +96,7 @@ const fazer = async () => { d.querySelector('[data-trilha]').click(); await slee
   await sleep(1700); return b; };
 let body = await fazer();
 ok(!sent, 'visitante: nada é pedido ao servidor antes do e-mail');
-ok(!body.querySelector('.tkc') && body.querySelector('#trMail') && /revelar o seu 1º ingresso/.test(body.textContent) && /Revelar meu 1º ingresso/.test(body.querySelector('#trMail button').textContent), 'depois da 7ª pergunta, o e-mail é pedido para revelar o 1º ingresso');
+ok(!body.querySelector('.tkc') && body.querySelector('#trMail') && /Seu primeiro filme está quase pronto!/.test(body.textContent) && /revelar sua primeira descoberta e guardar seu ingresso da Maratona Pipoca com Feijão/.test(body.textContent) && /Revelar meu filme/.test(body.querySelector('#trMail button').textContent) && body.querySelector('#trEmail').placeholder === 'Digite seu melhor e-mail', 'depois da 7ª pergunta, o e-mail é pedido para revelar o 1º ingresso (texto do funil da Maratona)');
 d.getElementById('trEmail').value = 'novo@ex.com'; body.querySelector('#trMail').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true })); await sleep(50);
 ok(otp && /\?trilha=([A-Za-z*]{1,5}-){6}[A-Za-z*]{1,5}$/.test(otp.options.emailRedirectTo), 'o link do e-mail leva as respostas (funciona em outro aparelho)');
 d.getElementById('dTrilha').close();
