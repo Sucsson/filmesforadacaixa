@@ -6,21 +6,13 @@ const A = fs.readFileSync(ROOT + 'public/app.js', 'utf8'), H = fs.readFileSync(R
 const C = await import(ROOT + 'functions/_creditos.js');
 const env = { SUPABASE_URL: 'https://sb.test', SUPABASE_SERVICE_KEY: 'svc' };
 const AGORA = Date.parse('2026-12-12T15:00:00Z');
-ok(C.REWARDS.DIA1 === 5 && C.REWARDS.DIA1_H === 24, 'bônus de 1º dia: +5 créditos até 24 h depois da trilha');
-ok(C.dentroDia1('2026-12-12T00:00:00Z', AGORA) && !C.dentroDia1('2026-12-11T14:00:00Z', AGORA) && !C.dentroDia1(null, AGORA), 'janela de 24 h contada do horário da trilha');
+// 12/12/2026 (André): bônus de 1º dia desligado (o +5 agora é o do plano Anual)
+ok(C.REWARDS.DIA1 === 0 && C.REWARDS.ANUAL === 5, 'bônus de 1º dia desligado; o +5 é o do Anual');
 let calls = [];
-const mock = (trilha) => { calls = []; globalThis.fetch = async (url, init = {}) => { const u = new URL(url); if (u.pathname.endsWith('/free_picks')) return new Response(JSON.stringify(trilha ? [{ created_at: trilha }] : []), { status: 200 }); if (u.pathname.endsWith('/rpc/grant_credits')) { calls.push(JSON.parse(init.body)); return new Response('5', { status: 200 }); } return new Response('[]', { status: 200 }); }; };
-mock('2026-12-12T10:00:00Z'); await C.rewardDia1(env, 'ana@ex.com', AGORA);
-ok(calls.length === 1 && calls[0].p_key === 'dia1' && calls[0].p_qty === 5 && calls[0].p_kind === 'dia1', 'assinou 5 h depois da trilha: +5 com chave única "dia1" (uma vez por pessoa)');
-mock('2026-12-10T10:00:00Z'); await C.rewardDia1(env, 'ana@ex.com', AGORA);
-ok(!calls.length, 'assinou 2 dias depois: sem bônus');
-mock(null); await C.rewardDia1(env, 'ana@ex.com', AGORA);
-ok(!calls.length, 'sem trilha registrada: sem bônus');
-ok(/m\.rewardDia1\(env, email\)/.test(L) && /if \(p\.status === 'authorized' && \(!prev \|\| prev\.status !== 'authorized'\)\) await import\('\.\/_creditos\.js'\)\.then\(\(m\) => m\.rewardDia1/.test(L), 'concedido na 1ª autorização da assinatura (aviso do Mercado Pago)');
-ok(C.PUBLIC_RULES.some((r) => r.k === 'dia1' && r.v === 5), 'regra pública na carteira');
-ok(/const DIA1 = 5, DIA1_H = 24;/.test(A) && /\$\{dia1HTML\(\)\}<\/div>`;/.test(A) && /id="dia1Nota"/.test(H), 'aviso no paywall e na janela de assinatura, com os mesmos valores do servidor');
-ok(/Bônus de 1º dia:<\/b> quem assina \(qualquer plano\) até 24 horas depois de fazer a trilha/.test(T), 'Termos explicam o bônus');
-ok(/Bônus de 1º dia: \+\$\{REWARDS\.DIA1\}/.test(fs.readFileSync(ROOT + 'functions/_fdc.js', 'utf8')), 'o chat conhece a regra');
+globalThis.fetch = async (url, init = {}) => { calls.push(url); return new Response('[]', { status: 200 }); };
+ok(await C.rewardDia1(env, 'ana@ex.com', AGORA) === -1 && !calls.length, 'nada é concedido nem consultado');
+ok(!C.PUBLIC_RULES.some((r) => r.k === 'dia1') && C.PUBLIC_RULES.some((r) => r.k === 'anual' && r.v === 5), 'carteira sem o card do 1º dia, com o do Anual');
+ok(/const DIA1 = 0, DIA1_H = 24;/.test(A) && /const dia1Ate = \(\) => \{ if \(!DIA1\) return 0;/.test(A) && !/Bônus de 1º dia:<\/b>/.test(T), 'site e Termos sem o aviso do 1º dia');
 const AB = await import(ROOT + 'functions/_ab.js');
 ok(!AB.testeAtivo() && AB.TESTES.find((x) => x.id === 'cta2').inicio === '2026-12-11', 'teste A/B cta2 encerrado: "Descobrir meus 3 filmes grátis" virou o texto do site (11/12/2026)');
 ok(!/\bPix\b/i.test(H.slice(H.indexOf('<section class="vsec assin"'), H.indexOf('</section>', H.indexOf('<section class="vsec assin"')))), 'sem Pix na página de planos (MEI)');

@@ -60,10 +60,10 @@ const sumLedger = (e) => T.credit_ledger.filter((r) => r.email === e).reduce((a,
 const active = (email, pre) => T.subscriptions.push({ email, status: 'authorized', until: iso(NOW + 20 * DAY), preapproval_id: pre || 'pre-' + email });
 
 // 1. Valores aprovados pelo André
-ok(REWARDS.GIFT === 5 && REWARDS.ANUAL === 5 && REWARDS.MENSAL === 3 && REWARDS.REVIEW === 2 && REWARDS.REFERRAL === 10 && REWARDS.FIRST_REVIEW === 0 && REWARDS.HYPE_MILESTONE === 3 && REWARDS.HYPE_AT === 10, 'valores (12/12/2026): presente 5, Anual +5, mês 3, resenha 2, amigo 10, 10 HYPAR = 3');
+ok(REWARDS.GIFT === 5 && REWARDS.ANUAL === 5 && REWARDS.MENSAL === 3 && REWARDS.REVIEW === 2 && REWARDS.REFERRAL === 10 && REWARDS.FIRST_REVIEW === 2 && REWARDS.FIRST_REVIEW_LINHAS === 7 && REWARDS.HYPE_MILESTONE === 3 && REWARDS.HYPE_AT === 10, 'valores (12/12/2026): presente 5, Anual +5, mês 3, resenha 2, 1ª resenha de 7+ linhas +2, amigo 10, 10 HYPAR = 3');
 const pub = JSON.stringify(PUBLIC_RULES) + FDC_TEXT + JSON.stringify((await call(config, null, null, 'GET')).j);
 ok(!/HYPAR[^.]*\+?\s*3 crédit|alcan[çc]ar? 10|hype_milestone|HYPE_AT|hypar10/i.test(pub) && !/"hype/i.test(pub), 'recompensa por HYPAR não aparece em regras públicas, base do chat nem /api/config');
-ok(!/R\$ 1,99|50 perguntas/.test(FDC_TEXT) && /10 créditos por R\$ 9,90 ou 30 créditos por R\$ 19,90/.test(FDC_TEXT), "base do chat: só os pacotes atuais (09/12/2026), nada dos pacotes antigos");
+ok(!/R\$ 1,99|50 perguntas/.test(FDC_TEXT) && /10 créditos por R\$ 12,90/.test(FDC_TEXT), "base do chat: só os pacotes atuais (09/12/2026), nada dos pacotes antigos");
 
 // 2. Pacotes antigos (por quantidade) não existem mais: só os pacotes atuais (tests/venda-creditos.test.mjs)
 let r = await call(giros, { kind: 'chat', qty: 5 }, 'tS');

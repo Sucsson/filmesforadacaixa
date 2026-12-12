@@ -25,7 +25,7 @@ const LS = {
 let D = [];                 // acervo (só chega para assinantes)
 let ME = { loggedIn: false, active: false, admin: false };
 let SESSION = null;
-let RWD = { gift: 5, anual: 5, review: 2, firstReview: 0, discussion: 5, discussionPeople: 3, referral: 10 }; // recompensas públicas (vêm de /api/config)
+let RWD = { gift: 5, anual: 5, review: 2, firstReview: 2, firstLines: 7, discussion: 5, discussionPeople: 3, referral: 10 }; // recompensas públicas (vêm de /api/config)
 let MK = LS.get('filmes-marcas', {}) || {};        // avaliações {titulo: 'bom'|'ruim'}
 let SV = new Set(LS.get('filmes-lista', []));      // minha lista (títulos)
 let SVD = LS.get('filmes-lista-dados', {}) || {};  // dados dos filmes salvos no modo grátis
@@ -493,8 +493,8 @@ const SOON = []; // recompensas e créditos entraram na Etapa 3B (estão em BENE
 const PAY_BEN = ['🎲 Descobertas sem limite', '🎬 Catálogo completo', '💬 Chat com o curador', '🎞️ Seu Perfil Cinematográfico'];
 // 11/12/2026 (Plano do funil, 7.3): bônus de 1º dia (+DIA1 créditos para quem assina até 24 h depois da trilha; o servidor
 // confere pelo horário real da trilha, functions/_creditos.js REWARDS.DIA1). Aqui só o aviso, pelo horário guardado neste aparelho.
-const DIA1 = 5, DIA1_H = 24;
-const dia1Ate = () => { const t = Number(LS.get('pcf:trilhaAt', 0)) || 0, ate = t + DIA1_H * 3600e3; return t && !FULL() && Date.now() < ate ? ate : 0; };
+const DIA1 = 0, DIA1_H = 24; // 12/12/2026 (André): bônus de 1º dia desligado (o +5 é o do Anual)
+const dia1Ate = () => { if (!DIA1) return 0; const t = Number(LS.get('pcf:trilhaAt', 0)) || 0, ate = t + DIA1_H * 3600e3; return t && !FULL() && Date.now() < ate ? ate : 0; };
 const dia1HTML = () => { const ate = dia1Ate(); if (!ate) return ''; const d = new Date(ate), hoje = d.toDateString() === new Date().toDateString(); return `<p class="dia1">⚡ Assinando até ${hoje ? 'hoje' : 'amanhã'} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, você ganha <b>+${DIA1} créditos extras</b> para conversar com o curador.</p>`; };
 const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três filmes fora do óbvio. Mas o acervo tem muito mais esperando por você.</b></p><p>Com a assinatura, suas descobertas não têm limite: explore o catálogo completo, converse com nosso curador e encontre seu próximo filme sempre que quiser.</p><ul class="fbben">${PAY_BEN.map((b) => `<li>${esc(b)}</li>`).join('')}</ul><button type="button" class="ok" data-paywall>Quero descobrir sem limites</button><p class="fbpr">Planos a partir de R$ 8,33/mês no Anual (R$ 99,90 por ano, à vista).</p>${dia1HTML()}</div>`;
 function showQuota() {
@@ -1282,7 +1282,7 @@ function chDraw() {
   const pay = free && !can && CH.on, buy = !free && n === 0 && CH.on;
   $('chPay').hidden = !pay; $('chBuy').hidden = !buy;
   $('chSug').hidden = convMsgs().length > 0 || buy || pay; document.querySelector('.chrule').hidden = buy || pay || !CH.on; $('chForm').hidden = buy || pay || !CH.on;
-  $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Compre um pacote no cartão (10 por R$ 9,90 ou 30 por R$ 19,90) ou ganhe participando:' : 'Cada filme indicado pelo chat usa 1 crédito. Compre um pacote no cartão ou ganhe participando:';
+  $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Compre 10 créditos por R$ 12,90 no cartão ou ganhe participando:' : 'Cada filme indicado pelo chat usa 1 crédito. Compre um pacote no cartão ou ganhe participando:';
   $('chSubB').parentElement.hidden = FULL();
   $('chatFab').dataset.modo = getModo();
   $('chatFab').innerHTML = `<img src="${FAB_IMG()}" alt="" width="40" height="40" draggable="false">` + '<span class="ft">Não sei o que assistir</span>' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
@@ -1717,7 +1717,7 @@ function editorHTML(kind, o = {}) {
     + (o.pick ? `<label class="clb">${kind === 'review' ? 'Filme do catálogo' : 'Filme (opcional)'}<input name="film" list="cFilms" placeholder="${kind === 'review' ? 'Busque o filme que você quer resenhar…' : 'Deixe em branco para falar de cinema em geral'}" autocomplete="off"></label>` : '')
     + (kind === 'topic' ? `<label class="clb">Título<input name="title" maxlength="100" placeholder="Ex.: Qual final te deixou mais tempo pensando?" value="${esc(o.title || '')}" autocomplete="off"></label>` : '')
     + `${big ? `<label class="clb">${kind === 'review' ? 'Sua resenha' : 'Seu ponto de vista'}</label>` : ''}<textarea maxlength="${kind === 'review' ? 4000 : kind === 'topic' ? 3000 : 1500}" rows="${kind === 'review' ? 9 : kind === 'topic' ? 6 : 3}" placeholder="${esc(o.ph || '')}" aria-label="${esc(o.ph || 'Texto')}">${esc(o.body || '')}</textarea>`
-    + (kind === 'review' && !o.id ? `<p class="crw">🪙 Cada resenha publicada vale <b>+${RWD.review || 2} créditos</b> para o chat (entram depois de 24 horas publicada).</p>` : '')
+    + (kind === 'review' && !o.id ? `<p class="crw">🪙 Cada resenha publicada vale <b>+${RWD.review || 2} créditos</b> para o chat; a primeira, com no mínimo ${RWD.firstLines || 7} linhas, vale <b>+${RWD.firstReview || 2} de bônus</b> (entram depois de 24 horas publicada).</p>` : '')
     + (kind === 'topic' && !o.id ? `<p class="crw">🪙 Quando <b>${RWD.discussionPeople || 3} pessoas diferentes</b> comentarem a sua discussão, você ganha <b>+${RWD.discussion || 5} créditos</b> para o chat.</p>` : '')
     + `<div class="cedb"><label><input type="checkbox" name="sp"${o.spoiler ? ' checked' : ''}> Contém spoiler</label>${kind === 'review' && !o.id ? '<span class="ccount" aria-live="polite"></span>' : ''}<button type="submit" class="ok">${o.id ? 'Salvar' : kind === 'review' ? 'Publicar resenha' : kind === 'topic' ? 'Abrir discussão' : 'Responder'}</button>${o.id || o.cancel ? '<button type="button" class="cbt" data-cancel>Cancelar</button>' : ''}</div><p class="cmsg" role="status"></p></form>`;
 }
