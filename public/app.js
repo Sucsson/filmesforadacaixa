@@ -25,7 +25,7 @@ const LS = {
 let D = [];                 // acervo (só chega para assinantes)
 let ME = { loggedIn: false, active: false, admin: false };
 let SESSION = null;
-let RWD = { gift: 10, anual: 10, firstReview: 3, discussion: 5, discussionPeople: 3, referral: 10 }; // recompensas públicas (vêm de /api/config)
+let RWD = { gift: 0, anual: 5, mensal: 3, review: 0, firstReview: 2, firstLines: 7, discussion: 5, discussionPeople: 3, referral: 10 }; // recompensas públicas (vêm de /api/config)
 let MK = LS.get('filmes-marcas', {}) || {};        // avaliações {titulo: 'bom'|'ruim'}
 let SV = new Set(LS.get('filmes-lista', []));      // minha lista (títulos)
 let SVD = LS.get('filmes-lista-dados', {}) || {};  // dados dos filmes salvos no modo grátis
@@ -487,14 +487,14 @@ let PREV = LS.get('fdc:prev', null); // última prévia bloqueada da conta grát
 const pl = (n, a, b) => (n === 1 ? a : b);
 const PK = () => (ME && ME.picks) || {};
 const extraPicks = () => (PK().paid || 0) + (PK().chat_credits || 0); // compradas antes da Etapa 1: valem no chat
-const BENEFITS = ['Acesso ao catálogo e às informações completas dos filmes.', 'Atendimento personalizado pelo chat, com 10 créditos de presente (20 no plano Anual) e mais 10 todo mês.', 'Bastidores e curiosidades cinematográficas.', 'Possibilidade de salvar filmes na sua lista.', 'Funcionalidades de avaliação.', 'Acesso à comunidade.', 'Publicação de resenhas sobre os filmes do catálogo.', 'HYPAR e reconhecimento pelas suas contribuições.', 'Créditos para o chat ao publicar sua primeira resenha e ao indicar amigos que assinam.'];
+const BENEFITS = ['Acesso ao catálogo e às informações completas dos filmes.', 'Atendimento personalizado pelo chat, com 3 créditos todo mês (e 5 de bônus no plano Anual).', 'Bastidores e curiosidades cinematográficas.', 'Possibilidade de salvar filmes na sua lista.', 'Funcionalidades de avaliação.', 'Acesso à comunidade.', 'Publicação de resenhas sobre os filmes do catálogo.', 'HYPAR e reconhecimento pelas suas contribuições.', 'Créditos para o chat ao publicar sua primeira resenha e ao indicar amigos que assinam.'];
 const SOON = []; // recompensas e créditos entraram na Etapa 3B (estão em BENEFITS)
 // 10/12/2026 (André): mensagem depois das 3 indicações grátis = texto da Ordem de Execução; benefícios antes do preço; CTA "Quero descobrir sem limites".
 const PAY_BEN = ['🎲 Descobertas sem limite', '🎬 Catálogo completo', '💬 Chat com o curador', '🎞️ Seu Perfil Cinematográfico'];
 // 11/12/2026 (Plano do funil, 7.3): bônus de 1º dia (+DIA1 créditos para quem assina até 24 h depois da trilha; o servidor
 // confere pelo horário real da trilha, functions/_creditos.js REWARDS.DIA1). Aqui só o aviso, pelo horário guardado neste aparelho.
-const DIA1 = 5, DIA1_H = 24;
-const dia1Ate = () => { const t = Number(LS.get('pcf:trilhaAt', 0)) || 0, ate = t + DIA1_H * 3600e3; return t && !FULL() && Date.now() < ate ? ate : 0; };
+const DIA1 = 0, DIA1_H = 24; // 12/12/2026 (André): bônus de 1º dia desligado (o +5 é o do Anual)
+const dia1Ate = () => { if (!DIA1) return 0; const t = Number(LS.get('pcf:trilhaAt', 0)) || 0, ate = t + DIA1_H * 3600e3; return t && !FULL() && Date.now() < ate ? ate : 0; };
 const dia1HTML = () => { const ate = dia1Ate(); if (!ate) return ''; const d = new Date(ate), hoje = d.toDateString() === new Date().toDateString(); return `<p class="dia1">⚡ Assinando até ${hoje ? 'hoje' : 'amanhã'} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, você ganha <b>+${DIA1} créditos extras</b> para conversar com o curador.</p>`; };
 const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três filmes fora do óbvio. Mas o acervo tem muito mais esperando por você.</b></p><p>Com a assinatura, suas descobertas não têm limite: explore o catálogo completo, converse com nosso curador e encontre seu próximo filme sempre que quiser.</p><ul class="fbben">${PAY_BEN.map((b) => `<li>${esc(b)}</li>`).join('')}</ul><button type="button" class="ok" data-paywall>Quero descobrir sem limites</button><p class="fbpr">Planos a partir de R$ 8,33/mês no Anual (R$ 99,90 por ano, à vista).</p>${dia1HTML()}</div>`;
 function showQuota() {
@@ -502,7 +502,7 @@ function showQuota() {
   rollG.hidden = !FULL();
   if (FULL()) { quotaEl.hidden = !ME.active || ME.admin; rollB.disabled = false;
     if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`
-      + (ME.migrar ? '<button type="button" class="qmig" id="qMig"><span class="qmsh" aria-hidden="true"></span><span class="qmi" aria-hidden="true">🔄</span><span class="qmt"><b>Renove sua assinatura</b><small>Sem cobrança agora · leva 1 minuto</small></span><span class="qmg">🎁 +10 créditos<small>no plano Anual</small></span><span class="qma" aria-hidden="true">›</span></button>' : '');
+      + (ME.migrar ? '<button type="button" class="qmig" id="qMig"><span class="qmsh" aria-hidden="true"></span><span class="qmi" aria-hidden="true">🔄</span><span class="qmt"><b>Renove sua assinatura</b><small>Sem cobrança agora · leva 1 minuto</small></span><span class="qmg">🎁 +5 créditos<small>no plano Anual</small></span><span class="qma" aria-hidden="true">›</span></button>' : '');
     if (ME.migrar && $('qMig')) $('qMig').onclick = () => openApoio(false, ME.migrar);
     try { ppDraw(); } catch (e) {} return; }
   rollB.disabled = false;
@@ -1048,8 +1048,8 @@ function openApoio(paywall, mig) { track('assinar'); $('subMsg').textContent = '
   { const fund = !!(MIG && MIG.fundador), pf = document.querySelector('#dApoio .pl-fund'); if (pf) pf.hidden = !fund; document.querySelector('#dApoio .pl-mensal').hidden = fund;
     const n = $('migNota'); n.hidden = !MIG;
     if (MIG) { const d = MIG.ate ? new Date(new Date(MIG.ate).getTime() - 3 * 864e5) : null; const quando = d && d > Date.now() ? d.toLocaleDateString('pt-BR') : 'hoje';
-      n.innerHTML = `🔄 <b>Renovação da sua assinatura</b> (o Pipoca com Feijão agora recebe pela conta da empresa). <b>Nada é cobrado agora:</b> a nova assinatura começa em <b>${esc(quando)}</b>, quando a atual renovaria, e a atual é cancelada sozinha. Seu acesso continua igual.<br>🎁 <b>Escolhendo o Anual, você ganha +10 créditos no chat.</b>`; }
-    document.querySelector('#dApoio .pl-anual .plg').textContent = MIG ? '🎁 +10 créditos' : '🎁 20 créditos'; $('anualBon').hidden = !!MIG; }
+      n.innerHTML = `🔄 <b>Renovação da sua assinatura</b> (o Pipoca com Feijão agora recebe pela conta da empresa). <b>Nada é cobrado agora:</b> a nova assinatura começa em <b>${esc(quando)}</b>, quando a atual renovaria, e a atual é cancelada sozinha. Seu acesso continua igual.<br>🎁 <b>Escolhendo o Anual, você ganha +5 créditos no chat.</b>`; }
+    document.querySelector('#dApoio .pl-anual .plg').textContent = MIG ? '🎁 +5 créditos' : '🎁 +5 créditos'; $('anualBon').hidden = !!MIG; }
   { const an = document.querySelector('#dApoio input[name="plano"][value="anual"]'); if (an) { an.checked = true; mostraPlano(); } } // abre sempre com o Anual marcado
   { const me = $('subMpEmail'); if (!me.value && SESSION && SESSION.user && SESSION.user.email) me.value = SESSION.user.email; me.placeholder = SESSION ? 'E-mail da sua conta do Mercado Pago' : 'E-mail da sua conta do Mercado Pago';
     // O campo do e-mail do Mercado Pago fica recolhido: só aparece para quem toca em "usa outro e-mail?" (ou já tinha trocado antes).
@@ -1215,6 +1215,25 @@ const convMsgs = () => CHM.filter((m) => m.conv === CONV);
 // (que continuam na tela, acima de "Nova conversa", e guardadas na conta).
 const CHAT_TTL = 3 * 3600e3;
 const chFresh = () => { if (FREECHAT()) return false; /* conta grátis: a conversa é a da indicação (dúvidas sobre o filme seguem sem gastar) */ const last = CHM[CHM.length - 1], t = last && Date.parse(last.at || ''); if (Number.isFinite(t) && Date.now() - t > CHAT_TTL) { CONV = newConv(); return true; } return false; };
+// 12/12/2026 (André): assinante: cada filme indicado usa 1 crédito. Antes de cada pedido a pessoa escolhe o caminho:
+// "Quero logo a indicação" (1 filme · 1 crédito) ou "Quero especificar mais" (perguntas grátis e depois 2 filmes · 2 créditos).
+// Depois de uma indicação, também "É só uma dúvida" (não gasta). A escolha vale até o próximo filme chegar.
+let CHE = LS.get('fdc:che', null), CHPEND = '', CHLAST = '';
+const cheAtual = () => (CHE && CHE.c === CONV ? CHE.e : null);
+const cheSet = (e) => { CHE = e ? { c: CONV, e } : null; LS.set('fdc:che', CHE); };
+const chPrecisaEscolher = () => !FREECHAT() && !cheAtual();
+function chEscolha(t) {
+  CHPEND = t; chIn.value = '';
+  chLog.querySelectorAll('.chesc').forEach((x) => x.remove());
+  const n = CH.chat, depois = convMsgs().some((m) => m.role === 'assistant' && m.films && m.films.length);
+  const dois = ME.admin || !(n < 2);
+  const box = document.createElement('div'); box.className = 'chesc';
+  box.innerHTML = `<p>Como você prefere?</p><div class="chq"><button type="button" data-e="logo">🎯 Quero logo a indicação<small>1 filme · 1 crédito</small></button><button type="button" data-e="conversa">💬 Quero especificar mais<small>${dois ? 'perguntas grátis + 2 filmes · 2 créditos' : 'perguntas grátis + 1 filme · 1 crédito (seu saldo)'}</small></button>${depois ? '<button type="button" data-e="duvida">❓ É só uma dúvida<small>não gasta crédito</small></button>' : ''}</div>`;
+  box.addEventListener('click', (e) => { const b = e.target.closest('button[data-e]'); if (!b || $('chSend').disabled) return;
+    box.remove(); cheSet(b.dataset.e); chIn.value = CHPEND; CHPEND = ''; $('chForm').requestSubmit(); });
+  chSay('u', esc(t)).classList.add('chpend'); chLog.append(box); chScroll(box);
+  $('chMsg').textContent = 'Cada filme indicado usa 1 crédito. Perguntas e dúvidas não gastam.';
+}
 const convFilm = () => { const m = convMsgs().find((x) => x.role === 'assistant' && x.films && x.films.length); return m ? m.films[0] : null; };
 // 6F: a rolagem acontece só dentro da conversa (chLog), nunca na página.
 const chScroll = (el) => { const top = el ? el.offsetTop - chLog.offsetTop - 6 : chLog.scrollHeight; try { chLog.scrollTo({ top, behavior: 'smooth' }); } catch (e) { chLog.scrollTop = top; } };
@@ -1238,7 +1257,7 @@ const chFilm = (f) => { const el = document.createElement('div'); el.className =
   }));
   el.insertAdjacentHTML('afterbegin', filmArt(f.t, f.p, f.y, f.l)); el.dataset.t = f.t; chLog.append(el); };
 // 11/12/2026 (Ciclo 2): primeira conversa do assinante com o curador: como funciona e o custo, em poucas linhas.
-const CH_INTRO = () => `<b>Seu curador está pronto 🎬</b><br>Antes de indicar, ele faz até 2 perguntas para acertar no seu gosto.<br><small>Cada mensagem usa 1 crédito${CH.chat != null ? ` (você tem ${CH.chat})` : ''}. Dúvidas sobre o Pipoca com Feijão não gastam.</small>`;
+const CH_INTRO = () => `<b>Seu curador está pronto 🎬</b><br>A cada pedido, você escolhe: a indicação na hora (1 filme) ou especificar mais o que deseja (o curador faz até 2 perguntas e indica 2 filmes).<br><small>Cada filme indicado usa 1 crédito${CH.chat != null ? ` (você tem ${CH.chat})` : ''}. Perguntas e dúvidas não gastam.</small>`;
 function chDrawLog() {
   chLog.innerHTML = ''; $('chClr').hidden = !CHM.length;
   if (FULL() && !ME.admin && !CHM.some((m) => m.role === 'user')) chSay('a', CH_INTRO(), 'intro');
@@ -1246,7 +1265,7 @@ function chDrawLog() {
   CHM.forEach((m, i) => {
     if (i && (m.conv || null) !== last && (m.conv || last)) chSay('a', 'Nova conversa', 'sep');
     last = m.conv || null;
-    chSay(m.role === 'user' ? 'u' : 'a', m.role === 'user' ? esc(m.content) : md(m.content)); (m.films || []).forEach(chFilm);
+    chSay(m.role === 'user' ? 'u' : 'a', m.role === 'user' ? esc(m.content) : md(String(m.content || '').replace(/\n?[ \t]*\**ESCLARECER\**:[^\n]*/gi, '').trim())); (m.films || []).forEach(chFilm); // 12/12/2026: conversas antigas sem a linha de controle
   });
   if (CHM.length && !convMsgs().length) chSay('a', 'Nova conversa', 'sep');
   $('chSug').hidden = convMsgs().length > 0;
@@ -1263,7 +1282,7 @@ function chDraw() {
   const pay = free && !can && CH.on, buy = !free && n === 0 && CH.on;
   $('chPay').hidden = !pay; $('chBuy').hidden = !buy;
   $('chSug').hidden = convMsgs().length > 0 || buy || pay; document.querySelector('.chrule').hidden = buy || pay || !CH.on; $('chForm').hidden = buy || pay || !CH.on;
-  $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Escolha um pacote:' : 'Cada mensagem ao chat usa 1 crédito. Escolha um pacote:';
+  $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Compre 10 créditos por R$ 12,90 no cartão ou ganhe participando:' : 'Cada filme indicado pelo chat usa 1 crédito. Compre um pacote no cartão ou ganhe participando:';
   $('chSubB').parentElement.hidden = FULL();
   $('chatFab').dataset.modo = getModo();
   $('chatFab').innerHTML = `<img src="${FAB_IMG()}" alt="" width="40" height="40" draggable="false">` + '<span class="ft">Não sei o que assistir</span>' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
@@ -1281,13 +1300,13 @@ function getModo() { return 'jao'; }
 function FAB_IMG() { return '/cena/fab-jao.webp?v=2'; }
 function fabModo() { const src = FAB_IMG(); document.querySelectorAll('#chatFab img, #chatShow img').forEach((i) => { if (!i.src.endsWith(src)) i.src = src; }); $('chatFab').dataset.modo = 'jao'; }
 fabModo();
-$('chNew').addEventListener('click', () => { CONV = newConv(); CHQ = false; $('chMsg').textContent = FREECHAT() ? '' : 'Conversa nova: o curador começa do zero, mas continua lembrando do seu gosto.'; chDrawLog(); chDraw(); if (CH.chat > 0) setTimeout(() => chIn.focus({ preventScroll: true }), 60); });
+$('chNew').addEventListener('click', () => { CONV = newConv(); CHQ = false; cheSet(null); $('chMsg').textContent = FREECHAT() ? '' : 'Conversa nova: o curador começa do zero, mas continua lembrando do seu gosto.'; chDrawLog(); chDraw(); if (CH.chat > 0) setTimeout(() => chIn.focus({ preventScroll: true }), 60); });
 async function chLoad() {
   if (!SESSION || !SESSION.access_token) { chDraw(); return; }
   try { const j = await api('/api/chat').then((x) => x.json()); if (j && 'chat' in j) { CH = j; if (j.picks) { ME.picks = j.picks; showQuota(); }
       if (j.feedback) CHF = j.feedback;
       if (Array.isArray(j.history)) { CHM = j.history; LS.set('fdc:chat', CHM.slice(-30)); chDrawLog(); try { if (FULL()) { stats(); if (tab === 'desc') render(); } } catch (e) {} } // descobertas do curador
-      if (j.gift) $('chMsg').innerHTML = '🎁 Presente de assinante: <b>10 créditos</b> liberados para você!';
+      if (j.gift) $('chMsg').innerHTML = '🎁 Presente de assinante: <b>5 créditos</b> liberados para você!';
       else if (j.newCredits > 0) $('chMsg').innerHTML = `🪙 Você ganhou <b>${j.newCredits} ${pl(j.newCredits, 'crédito', 'créditos')}</b>! <button type="button" class="lnk" data-wallet>Ver na carteira</button>`; } } catch (e) {}
   chSugDraw(); chDraw();
 }
@@ -1386,6 +1405,7 @@ $('chMore').addEventListener('click', () => { const h = $('chHelp'); h.hidden = 
 $('chSug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.id === 'chMore') return;
   if (b.hasAttribute('data-cat')) { CHCAT = +b.dataset.cat; chSugDraw(); return; }
   if (b.hasAttribute('data-surp')) { surprise(); return; }
+  if (b.closest('#chHelp') && !FREECHAT()) cheSet('duvida'); // dúvida sobre o Pipoca com Feijão: sem escolha, não gasta
   chAsk(b.textContent); });
 // Sugestões para continuar, logo abaixo da última resposta.
 function chNext(list) {
@@ -1393,7 +1413,7 @@ function chNext(list) {
   if (!list || !list.length) return;
   const box = document.createElement('div'); box.className = 'chnext';
   box.innerHTML = list.map((q) => `<button type="button">${esc(q)}</button>`).join('');
-  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !$('chSend').disabled) { box.remove(); chAsk(b.textContent); } });
+  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !$('chSend').disabled) { box.remove(); if (!FREECHAT() && !cheAtual() && CHLAST === 'duvida') cheSet('duvida'); /* sugestão depois de uma dúvida segue como dúvida */ chAsk(b.textContent); } });
   chLog.append(box); chLog.scrollTop = chLog.scrollHeight;
 }
 // "Me surpreenda!": perguntas rápidas de múltipla escolha (grátis) e, no fim, uma única pergunta à IA (1 crédito).
@@ -1410,7 +1430,7 @@ function surprise(step = 0, ans = []) {
   if (step === 0) { $('chSug').hidden = true; $('chMsg').textContent = ''; chSay('u', '🎲 Me surpreenda!'); }
   if (step === SURP.length) {
     const txt = `Me surpreenda! Hoje estou ${ans[0].toLowerCase()}, vou assistir ${ans[1].toLowerCase()}, tenho ${ans[2].toLowerCase()}, quero ${ans[3].toLowerCase()} e, sobre ser pesado: ${ans[4].toLowerCase()}. Escolha o filme ideal para mim.`;
-    chIn.value = txt; $('chForm').requestSubmit(); return;
+    if (!FREECHAT()) cheSet('logo'); chIn.value = txt; $('chForm').requestSubmit(); return;
   }
   const [q, opts] = SURP[step];
   chSay('a', `${esc(q)} <small style="opacity:.6">(${step + 1}/${SURP.length})</small>`);
@@ -1428,13 +1448,15 @@ $('chForm').addEventListener('submit', async (e) => {
   const t = chIn.value.trim(); if (!t) return;
   if (!(CH.chat > 0) && !(FREECHAT() && convFilm())) { chDraw(); return; }
   if (chFresh()) chDrawLog();
-  const conv = CONV;
+  if (chPrecisaEscolher()) { chEscolha(t); return; }
+  chLog.querySelectorAll('.chpend,.chesc').forEach((x) => x.remove());
+  const conv = CONV, estilo = cheAtual() || 'conversa'; CHLAST = estilo;
   CHM.push({ role: 'user', content: t, conv, at: new Date().toISOString() }); ppMark('curador'); chIn.value = ''; $('chSug').hidden = true; chLog.querySelectorAll('.chnext').forEach((x) => x.remove()); chSay('u', esc(t));
   const wait = chSay('a', 'O curador está pensando…', 'w'); $('chSend').disabled = true; $('chMsg').textContent = '';
   try {
     const hist = CHM.filter((m) => m.conv === conv); // só a conversa atual (Nova indicação ou 3 h parado começam outra)
     if (FULL()) track('uso');
-    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: hist.slice(-10).map(({ role, content, k }) => (role === 'assistant' ? { role, content, k: k || '' } : { role, content })), lastClarify: CHQ, conv, modo: getModo() }) });
+    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: hist.slice(-10).map(({ role, content, k }) => (role === 'assistant' ? { role, content, k: k || '' } : { role, content })), lastClarify: CHQ, conv, modo: getModo(), ...(FREECHAT() ? {} : { estilo }) }) });
     const j = await r.json().catch(() => ({}));
     wait.remove();
     if ('chat' in j) CH.chat = j.chat;
@@ -1448,9 +1470,12 @@ $('chForm').addEventListener('submit', async (e) => {
       CHM.push({ role: 'assistant', content: j.reply || '', films: j.films || [], k: j.k != null ? j.k : (j.films || []).length ? 'r' : j.clarify ? 'q' : '', conv, at: new Date().toISOString() });
       const rEl = chSay('a', md(j.reply || '')); (j.films || []).forEach(chFilm); chNext(j.next); chScroll(rEl); // mostra o começo da resposta
       CHQ = !!j.clarify; $('chClr').hidden = false;
+      if (!FREECHAT() && ((j.films || []).length || estilo === 'duvida' || estilo === 'logo')) cheSet(null); // o próximo pedido pergunta de novo
       CHM = CHM.slice(-60); LS.set('fdc:chat', CHM.slice(-30));
       if (j.clarify && FREECHAT()) $('chMsg').textContent = 'Essa pergunta para entender seu pedido não gasta indicação.';
-      else if (j.fdc && !FREECHAT() && j.chat >= 0) $('chMsg').textContent = 'Dúvidas sobre o funcionamento do Pipoca com Feijão não gastam crédito.';
+      else if (!FREECHAT() && j.usados > 0) $('chMsg').textContent = `🎬 ${j.usados} ${pl(j.usados, 'filme indicado', 'filmes indicados')} · ${j.usados} ${pl(j.usados, 'crédito usado', 'créditos usados')}.`;
+      else if (!FREECHAT() && j.clarify) $('chMsg').textContent = 'Perguntas para entender seu pedido não gastam crédito.';
+      else if (!FREECHAT()) $('chMsg').textContent = 'Perguntas e dúvidas não gastam crédito.';
       if (j.picked) $('chMsg').textContent = '🎟️ Indicação registrada. Pode tirar dúvidas sobre o filme nesta conversa, sem gastar nada.';
       if (j.warn) $('chMsg').textContent = j.warn >= 3 ? '⏸️ O chat foi pausado por 24 horas por mensagens fora das regras.' : `⚠️ Aviso ${j.warn} de 3.`;
     }
@@ -1493,8 +1518,10 @@ async function openWallet() {
   const sign = (v) => (v > 0 ? '+' : '−') + Math.abs(v);
   let h = j.notices.length ? `<div class="wnew">🎉 ${j.notices.map((x) => `<b>${sign(x.delta)} ${pl(Math.abs(x.delta), 'crédito', 'créditos')}</b> · ${esc(x.note || '')}`).join('<br>')}</div>` : '';
   h += `<div class="wtot"><div><b>${j.balance}</b><span>saldo</span></div><div><b>${j.earned}</b><span>ganhos</span></div><div><b>${j.spent}</b><span>usados</span></div></div>`;
-  h += `<p class="msg" style="margin:0">Seus créditos são conquistados aqui dentro${(j.packs || []).length ? ' (e, se tiver pressa, dá para comprar um pacote)' : ''}. Cada mensagem ao chat usa 1 crédito; dúvidas sobre o Pipoca com Feijão não gastam. Os créditos não expiram.</p>`;
-  if (!j.sub) h += `<div class="wref"><p><b>Ganhar créditos é um benefício de assinante.</b> Assinando, você recebe ${RWD.gift} créditos de presente (${RWD.gift + (RWD.anual || 0)} no plano Anual)${RWD.mensal ? ` e mais ${RWD.mensal} todo mês` : ''} e passa a ganhar mais participando.</p><button type="button" class="ok wide" data-paywall>⭐ Conhecer a assinatura</button></div>`;
+  // 12/12/2026 (André): os créditos do mês valem até o fim do mês (não acumulam); os outros não expiram
+  if (j.doMes > 0 && j.mes) { const [yy, mm] = j.mes.split('-').map(Number), ult = new Date(Date.UTC(yy, mm, 0)).getUTCDate(); h += `<p class="msg wmes">📆 ${j.doMes} ${j.doMes === 1 ? 'crédito do mês vale' : 'créditos do mês valem'} até ${ult}/${String(mm).padStart(2, '0')} (são usados primeiro). Os outros não expiram.</p>`; }
+  h += `<p class="msg" style="margin:0">Seus créditos são conquistados aqui dentro${(j.packs || []).length ? ' (e, se tiver pressa, dá para comprar um pacote)' : ''}. Cada filme indicado pelo chat usa 1 crédito; perguntas e dúvidas não gastam. Os créditos do mês valem até o fim do mês; os outros não expiram.</p>`;
+  if (!j.sub) h += `<div class="wref"><p><b>Ganhar créditos é um benefício de assinante.</b> Assinando, você recebe ${RWD.mensal || 3} créditos todo mês${RWD.anual ? ` (e ${RWD.anual} de bônus no plano Anual)` : ''} e passa a ganhar mais participando.</p><button type="button" class="ok wide" data-paywall>⭐ Conhecer a assinatura</button></div>`;
   h += `<h4>Como ganhar créditos</h4><ul class="wrules">${j.rules.map((r) => r.v ? `<li title="${esc(r.t)}"><i aria-hidden="true">${r.i || ''}</i><b>+${r.v}</b><span>${esc(r.s)}</span></li>` : `<li class="wrt"><span>${esc(r.t)}</span></li>`).join('')}<li class="wsoon"><i aria-hidden="true">✨</i><b>Em breve</b><span>novas formas de ganhar</span></li></ul>`;
   h += `<p class="msg wmuda" style="margin:6px 0 0;font-size:12.5px">ℹ️ As regras e os valores para ganhar créditos podem mudar. Créditos que você já ganhou continuam na sua carteira.</p>`;
   if (j.ref) {
@@ -1692,7 +1719,7 @@ function editorHTML(kind, o = {}) {
     + (o.pick ? `<label class="clb">${kind === 'review' ? 'Filme do catálogo' : 'Filme (opcional)'}<input name="film" list="cFilms" placeholder="${kind === 'review' ? 'Busque o filme que você quer resenhar…' : 'Deixe em branco para falar de cinema em geral'}" autocomplete="off"></label>` : '')
     + (kind === 'topic' ? `<label class="clb">Título<input name="title" maxlength="100" placeholder="Ex.: Qual final te deixou mais tempo pensando?" value="${esc(o.title || '')}" autocomplete="off"></label>` : '')
     + `${big ? `<label class="clb">${kind === 'review' ? 'Sua resenha' : 'Seu ponto de vista'}</label>` : ''}<textarea maxlength="${kind === 'review' ? 4000 : kind === 'topic' ? 3000 : 1500}" rows="${kind === 'review' ? 9 : kind === 'topic' ? 6 : 3}" placeholder="${esc(o.ph || '')}" aria-label="${esc(o.ph || 'Texto')}">${esc(o.body || '')}</textarea>`
-    + (kind === 'review' && !o.id ? `<p class="crw">🪙 Sua primeira resenha vale <b>+${RWD.firstReview} créditos</b> para o chat (entram depois de 24 horas publicada).</p>` : '')
+    + (kind === 'review' && !o.id ? (RWD.firstReview ? `<p class="crw">🪙 Sua primeira resenha, com no mínimo ${RWD.firstLines || 7} linhas, vale <b>+${RWD.firstReview} créditos</b> para o chat (entram depois de 24 horas publicada).</p>` : '') : '')
     + (kind === 'topic' && !o.id ? `<p class="crw">🪙 Quando <b>${RWD.discussionPeople || 3} pessoas diferentes</b> comentarem a sua discussão, você ganha <b>+${RWD.discussion || 5} créditos</b> para o chat.</p>` : '')
     + `<div class="cedb"><label><input type="checkbox" name="sp"${o.spoiler ? ' checked' : ''}> Contém spoiler</label>${kind === 'review' && !o.id ? '<span class="ccount" aria-live="polite"></span>' : ''}<button type="submit" class="ok">${o.id ? 'Salvar' : kind === 'review' ? 'Publicar resenha' : kind === 'topic' ? 'Abrir discussão' : 'Responder'}</button>${o.id || o.cancel ? '<button type="button" class="cbt" data-cancel>Cancelar</button>' : ''}</div><p class="cmsg" role="status"></p></form>`;
 }
@@ -1806,7 +1833,7 @@ async function drawDesafio() {
     return `<li class="dsf"><a class="dsn" href="${fhash(f)}">${esc(ctitle(f))}</a>${r ? `<span class="dsr">✅ ${r.acertos}/${r.acertos + r.erros} · ${r.creditos >= 0 ? '+' : '−'}${Math.abs(r.creditos)} ${pl(Math.abs(r.creditos), 'crédito', 'créditos')}</span><a class="dsb ghost" href="${fhash(f)}">✍️ Resenha vale 2</a>`
       : j.participando ? `<button type="button" class="dsb" data-quiz="${esc(f)}">Fazer o quiz</button>` : ''}</li>`; };
   el.innerHTML = `<section class="cbox desf"><div class="dsh"><span class="dsk">🎬 Desafio do mês · até ${fim}</span><h3>${esc(d.titulo)}</h3>
-    <p class="cnote">Assista aos 3 filmes e responda o quiz de cada um quando quiser: <b>+${j.regras.hit} crédito por acerto, −${j.regras.miss} por erro</b>. Resenha de filme do desafio vale <b>crédito dobrado</b>.</p></div>
+    <p class="cnote">Assista aos 3 filmes e responda o quiz de cada um quando quiser: <b>+${j.regras.hit} crédito por acerto, −${j.regras.miss} por erro</b>.</p></div>
     <ol class="dsl">${d.filmes.map(tile).join('')}</ol>
     ${j.participando ? '' : '<button type="button" class="ok dsgo" id="desIn">🎬 Quero participar: vou assistir aos 3 filmes</button>'}
     ${j.placar.length ? `<div class="dsp"><b>🏆 Placar</b><ol>${j.placar.map((x) => `<li><a href="${ahash(x.nick)}">@${esc(x.nick)}</a> <small>${x.pontos} ${pl(Math.abs(x.pontos), 'ponto', 'pontos')}</small></li>`).join('')}</ol>${j.meu ? `<p class="cnote">Você: ${j.meu.pos}º lugar · ${j.meu.pontos} ${pl(Math.abs(j.meu.pontos), 'ponto', 'pontos')}</p>` : ''}</div>` : ''}

@@ -61,7 +61,7 @@ const idx = (t) => CATALOG.findIndex((d) => d[0] === t);
 const Q = (content) => ({ messages: [{ role: 'user', content }], conv: 'convteste0001' });
 
 // 1. Base de conhecimento montada das constantes reais
-ok(FDC_TEXT.includes('R$ ' + PRICE.toFixed(2).replace('.', ',')) && FDC_TEXT.includes(`exatamente ${FREE_PICKS} indicações grátis`) && FDC_TEXT.includes(`${CHAT_GIFT} créditos de presente`), 'base do FDC usa preço, indicações e presente reais');
+ok(FDC_TEXT.includes('R$ ' + PRICE.toFixed(2).replace('.', ',')) && FDC_TEXT.includes(`exatamente ${FREE_PICKS} indicações grátis`) && CHAT_GIFT === 0 && /Não há presente de créditos ao assinar/.test(FDC_TEXT), 'base do FDC usa preço e indicações reais; sem presente ao assinar');
 ok(/NÃO é streaming/.test(FDC_TEXT) && /não invente outras/.test(FDC_TEXT), 'base: não é streaming e não promete recompensas que ainda não existem');
 ok(!/denúncias de pessoas diferentes|REPORT_LIMIT|3 denúncias/i.test(FDC_TEXT), 'base não revela o mecanismo de moderação/antifraude');
 ok(SUGGESTIONS.length === 5 && SUGGESTIONS.every(([t, q]) => t && q.length >= 3), 'botões sugeridos: 5 assuntos');
@@ -100,7 +100,7 @@ ok(bal('sub@ex.com') === 3 && r.j.fdc === false, 'TIPO fdc com filme indicado é
 for (let i = 0; i < 25; i++) T.events.push({ kind: 'chat_fdc', detail: 'sub@ex.com', created_at: new Date().toISOString() });
 AI.push('Resposta.\nTIPO: fdc\nFILMES: nenhum');
 r = await call(Q('como funciona o ranking?'), 'tS');
-ok(bal('sub@ex.com') === 2, 'passou de 20 dúvidas no dia: volta a cobrar');
+ok(bal('sub@ex.com') === 3, 'dúvida sem filme não gasta crédito, em qualquer quantidade (12/12/2026: só filme indicado gasta)');
 
 // 7. Ficha técnica e pessoas mandadas para a IA
 AI.push('Resposta.\nFILMES: nenhum');
@@ -117,7 +117,7 @@ T.posts = [{ email: 'sub@ex.com', kind: 'review', status: 'ok', hypes: 4 }, { em
 AI.push('Você tem créditos.\nTIPO: fdc\nFILMES: nenhum');
 r = await call(Q('quantos créditos eu tenho? e quantas resenhas da bia@ex.com?'), 'tS');
 const s8 = sys();
-ok(s8.includes('DADOS DA CONTA DE QUEM PERGUNTA') && s8.includes('Créditos do chat: 9') && s8.includes('@cinefila') && s8.includes('4 HYPAR'), 'pergunta sobre a conta traz saldo, assinatura e comunidade da pessoa');
+ok(s8.includes('DADOS DA CONTA DE QUEM PERGUNTA') && s8.includes('Créditos do chat: 10') && s8.includes('@cinefila') && s8.includes('4 HYPAR'), 'pergunta sobre a conta traz saldo, assinatura e comunidade da pessoa');
 const d8 = LAST.system.map((b) => b.text).find((t) => t.startsWith('DADOS DA CONTA')) || '';
 ok(!sys().includes('bia@ex.com') && !d8.includes('77') && !d8.includes('@bia') && !d8.includes('9 HYPAR'), 'nunca manda dados de outro usuário');
 

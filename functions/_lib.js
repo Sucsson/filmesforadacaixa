@@ -49,10 +49,10 @@ export async function isFundador(env, email) {
 }
 // Presente de créditos do chat para assinantes. A venda de pacotes de créditos foi encerrada na Etapa 3B
 // (os saldos e o histórico continuam; valores de recompensa em functions/_creditos.js).
-export const CHAT_GIFT = 10;
+export const CHAT_GIFT = 0; // 12/12/2026 (André): sem presente ao assinar, só o bônus do Anual (era 10, depois 5)
 // 11/12/2026 (André): cota mensal do assinante: +CHAT_MENSAL créditos do chat a cada mês de assinatura ativa (chave 'mensal:AAAA-MM',
 // uma vez por mês, no horário de Brasília). Concedida na primeira vez que a pessoa abre o chat ou a carteira no mês.
-export const CHAT_MENSAL = 10;
+export const CHAT_MENSAL = 3; // 12/12/2026 (André): era 10
 export const mesSP = (t = Date.now()) => new Date(t - 3 * 3600e3).toISOString().slice(0, 7);
 
 export function json(data, status = 200, extra = {}) {
@@ -269,12 +269,50 @@ export async function creditPixPayment(env, pay) {
   return true;
 }
 
+// 12/12/2026 (André): os CHAT_MENSAL créditos do mês expiram no fim do mês (não acumulam); os outros são permanentes.
+// Os do mês são gastos primeiro. Na virada, o que sobrou do mês anterior sai da carteira (lançamento 'expirou',
+// chave única 'expira:AAAA-MM', então nunca sai duas vezes). Sem mudar o banco: o saldo é baixado com
+// "compare e troca" (só grava se o saldo ainda for o lido), para não atropelar um gasto feito ao mesmo tempo.
+const fimDoMes = (k) => { const [y, m] = k.split('-').map(Number); return new Date(Date.UTC(m === 12 ? y + 1 : y, m === 12 ? 0 : m, 1, 3)).toISOString(); }; // meia-noite de Brasília
+export async function mensalInfo(env, email, mes = mesSP()) {
+  const e = encodeURIComponent(lower(email));
+  const g = (await db(env, `credit_ledger?email=eq.${e}&kind=eq.mensal&select=key,delta,created_at&order=created_at.desc&limit=3`)) || [];
+  const usados = async (r) => { const fim = fimDoMes(r.key.slice(7)); const L = (await db(env, `credit_ledger?email=eq.${e}&kind=eq.chat&created_at=gte.${encodeURIComponent(r.created_at)}&created_at=lt.${encodeURIComponent(fim)}&select=delta&limit=5000`)) || []; return -L.reduce((a, x) => a + (x.delta || 0), 0); };
+  return { g, usados };
+}
+export async function expirarMensal(env, email, mes = mesSP()) {
+  const e = encodeURIComponent(lower(email));
+  const { g, usados } = await mensalInfo(env, email, mes);
+  const prev = g.find((r) => r.key && r.key !== 'mensal:' + mes); if (!prev) return 0;
+  const key = 'expira:' + prev.key.slice(7);
+  const ja = await db(env, `credit_ledger?email=eq.${e}&key=eq.${encodeURIComponent(key)}&select=id&limit=1`);
+  if (ja && ja.length) return 0;
+  const bal = ((await db(env, `chat_credits?email=eq.${e}&select=balance`)) || [])[0];
+  const n = Math.max(0, Math.min(prev.delta - (await usados(prev)), bal ? bal.balance : 0));
+  const ins = await db(env, 'credit_ledger?on_conflict=email,key', { method: 'POST', prefer: 'resolution=ignore-duplicates,return=representation', body: [{ email: lower(email), delta: -n, kind: 'expirou', key, note: `Créditos do mês ${prev.key.slice(7)} não usados (expiram no fim do mês)`, seen: true }] });
+  if (!ins || !ins.length || !n) return 0;
+  for (let i = 0; i < 5; i++) {
+    const b = ((await db(env, `chat_credits?email=eq.${e}&select=balance`)) || [])[0]; if (!b) return 0;
+    const novo = Math.max(0, b.balance - n);
+    const up = await db(env, `chat_credits?email=eq.${e}&balance=eq.${b.balance}`, { method: 'PATCH', prefer: 'return=representation', body: { balance: novo, updated_at: new Date().toISOString() } });
+    if (up && up.length) return n;
+  }
+  return 0;
+}
+// Quantos créditos do mês ainda restam (para avisar "expiram no fim do mês").
+export async function mensalResta(env, email, saldo, mes = mesSP()) {
+  const { g, usados } = await mensalInfo(env, email, mes);
+  const cur = g.find((r) => r.key === 'mensal:' + mes); if (!cur) return 0;
+  return Math.max(0, Math.min(cur.delta - (await usados(cur)), saldo));
+}
+
 // Saldo de perguntas ao chat. Assinante ativo ganha o presente de boas-vindas uma única vez.
 export async function chatStatus(env, user) {
   let gift = false;
   try {
+    if (!isAdmin(user, env)) await expirarMensal(env, user.email).catch((e) => console.log('expira', String(e).slice(0, 200)));
     if (await canSeeCatalog(user, env)) {
-      gift = !!(await rpc(env, 'give_chat_gift', { p_email: user.email, p_qty: CHAT_GIFT }));
+      if (CHAT_GIFT > 0) gift = !!(await rpc(env, 'give_chat_gift', { p_email: user.email, p_qty: CHAT_GIFT }));
       if (!isAdmin(user, env)) await rpc(env, 'grant_credits', { p_email: user.email, p_qty: CHAT_MENSAL, p_kind: 'mensal', p_key: 'mensal:' + mesSP(), p_note: `Créditos do mês (${mesSP()})`, p_seen: false }).catch(() => -1);
     }
     const rows = await db(env, `chat_credits?email=eq.${encodeURIComponent(user.email)}&select=balance`);
@@ -348,7 +386,7 @@ export async function sendWelcome(env, email, opts = {}) {
 <p style="margin:0 0 6px">🎬 Mais de 500 filmes inusitados de mais de 40 países</p>
 <p style="margin:0 0 6px">🎞️ Curiosidades de bastidores dos filmes</p>
 <p style="margin:0 0 6px">🔎 Busca personalizada e filtros exclusivos</p>
-<p style="margin:0 0 6px">💬 Curador no chat, com créditos de presente para conversar</p>
+<p style="margin:0 0 6px">💬 Curador no chat: ${CHAT_MENSAL} créditos todo mês para pedir indicações</p>
 <p style="margin:0 0 6px">✍️ Comunidade com resenhas e HYPAR</p>
 <p style="margin:0 0 18px">🆕 Um acervo em constante descoberta</p>
 </td></tr>
@@ -418,7 +456,7 @@ export async function syncPreapproval(env, id) {
   // não pode derrubar nem trocar a assinatura atual. Só uma assinatura nova autorizada pode substituir a registrada.
   if (prev && prev.preapproval_id && prev.preapproval_id !== p.id && p.status !== 'authorized') return p;
   const pl = planoDoPreapproval(p);
-  // Plano Anual autorizado: +10 créditos, uma vez por pessoa. Import dinâmico: _creditos.js importa este arquivo.
+  // Plano Anual autorizado: bônus de créditos (REWARDS.ANUAL), uma vez por pessoa. Import dinâmico: _creditos.js importa este arquivo.
   const bonusAnual = p.status === 'authorized' && pl.plano === 'anual' ? await import('./_creditos.js').then((m) => m.rewardAnnual(env, email)).catch(() => -1) : -1;
   // 11/12/2026 (Plano do funil, 7.3): assinou até 24 h depois da trilha: +5, uma vez por pessoa (vale nos dois planos)
   if (p.status === 'authorized' && (!prev || prev.status !== 'authorized')) await import('./_creditos.js').then((m) => m.rewardDia1(env, email)).catch(() => -1);

@@ -20,7 +20,7 @@ ok(/O Anjo Exterminador · Coherence · Primer/.test(e1.text) && /Grau de feijã
 ok(!/4ª|quarta indicação|dica extra que ficou de fora|bônus/i.test(e1.text + e1.subject), 'e-mail 1 sem 4ª indicação grátis (continuam exatamente 3)');
 ok(/Premissa, Emoção e Grau de feijão/.test(e2.subject) && /Experimentos sociais/.test(e2.text) && /Grau de feijão extremo/.test(e2.text) && /não é nota de qualidade/.test(e2.text) && /7 dias/.test(e2.text), 'e-mail 2 explica a convergência de Premissa, Emoção e Feijão e a garantia de 7 dias (Plano V5)');
 const brl = (v) => v.toFixed(2).replace('.', ',');
-ok(e3.text.includes(`R$ ${brl(PLANOS.anual.valor)}`) && e3.text.includes(`R$ ${brl(PLANOS.mensal.valor)}`) && /R\$ 8,33 por mês/.test(e3.text) && /20 créditos/.test(e3.text) && /plano=anual/.test(e3.text), 'e-mail 3 com os preços de PLANOS, 20 créditos e link direto para o Anual');
+ok(e3.text.includes(`R$ ${brl(PLANOS.anual.valor)}`) && e3.text.includes(`R$ ${brl(PLANOS.mensal.valor)}`) && /R\$ 8,33 por mês/.test(e3.text) && /3 créditos para pedir indicações/.test(e3.text) && /5 de bônus/.test(e3.text) && /plano=anual/.test(e3.text), 'e-mail 3 com os preços de PLANOS, créditos do mês, bônus do Anual e link direto para o Anual');
 ok([e1, e2, e3].every((m) => m.html.includes(fx.sair.replace(/&/g, '&amp;')) && m.text.includes(fx.sair) && /Não quero mais receber estes e-mails/.test(m.html)), 'todos com o link para sair da lista');
 ok([e1, e2, e3].every((m) => !/toda semana|9,99/.test(m.text)), 'sem promessa de frequência e sem preço de fundador');
 ok([e1, e2, e3].every((m) => /utm_source=email&utm_medium=recuperacao&utm_campaign=e\d/.test(m.text)), 'links com UTM (aparecem em Aquisição no Painel)');

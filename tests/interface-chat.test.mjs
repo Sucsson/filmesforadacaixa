@@ -55,6 +55,13 @@ ok(nx.length === 2 && nx[0].textContent === 'Como funciona o HYPAR?', 'sugestõe
 ok(/não gastam crédito/.test($('chMsg').textContent), 'aviso de que dúvida sobre o FDC não gastou crédito');
 nx[0].click(); await sleep(100);
 ok(CP.length === 2 && CP[1].messages.at(-1).content === 'Como funciona o HYPAR?' && $('chLog').querySelectorAll('.chnext').length === 1, 'tocar numa sugestão envia e troca as sugestões');
+ok(CP[0].estilo === 'duvida' && CP[1].estilo === 'duvida', 'dúvidas sobre o Pipoca com Feijão vão sem a escolha e não gastam (12/12/2026)');
+$('chNew').click(); await sleep(20);
+$('chIn').value = 'quero rir muito'; $('chForm').requestSubmit(); await sleep(50);
+const esc = $('chLog').querySelector('.chesc');
+ok(CP.length === 2 && esc && /Quero logo a indicação/.test(esc.textContent) && /Quero especificar mais/.test(esc.textContent) && /2 filmes · 2 créditos/.test(esc.textContent) && !/É só uma dúvida/.test(esc.textContent), 'pedido novo: antes de responder, botões "logo" (1 filme) e "especificar mais" (2 filmes)');
+esc.querySelector('[data-e="logo"]').click(); await sleep(100);
+ok(CP.length === 3 && CP[2].estilo === 'logo' && CP[2].messages.at(-1).content === 'quero rir muito' && !$('chLog').querySelector('.chesc'), 'escolher envia o pedido com o estilo');
 ok(posts.some((x) => x.carteira && x.carteira.code === 'abcd2345') && !w.localStorage.getItem('fdc:ref') && !w.location.search.includes('ref='), 'link ?ref= é guardado, enviado após o login e limpo do endereço');
 ok(!$('walBtn').hidden && !w.document.querySelector('[data-pack]'), 'botão Carteira ao lado do e-mail e nenhum pacote à venda');
 $('walBtn').click(); await sleep(150);

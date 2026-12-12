@@ -1,4 +1,4 @@
-import { json, getUser, db, isAdmin, canSeeCatalog, chatStatus } from '../_lib.js';
+import { json, getUser, db, isAdmin, canSeeCatalog, chatStatus, mensalResta, mesSP } from '../_lib.js';
 import { desafioAtivo } from '../_desafio.js';
 import { codigoFilme } from '../_filme_link.js';
 import { REWARDS, PUBLIC_RULES, DESAFIO_RULES, checkRewards, refCode, bindReferral, wallet, maskEmail, PACOTES, vendaAtiva, meioCreditos } from '../_creditos.js';
@@ -34,8 +34,10 @@ export const onRequestGet = async ({ request, env }) => {
       const fr = (await db(env, `referrals?referrer_email=eq.${E(user.email)}&select=friend_email,status,created_at,done_at&order=created_at.desc&limit=50`).catch(() => [])) || [];
       ref = { code, link: `${site}/?ref=${code}`, reward: REWARDS.REFERRAL, friends: fr.map((f) => ({ who: maskEmail(f.friend_email), status: f.status, at: f.done_at || f.created_at })) };
     }
-    const packs = sub && !isAdmin(user, env) && vendaAtiva(env) ? Object.values(PACOTES) : [];
-    return json({ ready: true, sub, ...w, rules: (await desafioAtivo(env).catch(() => null)) ? [...PUBLIC_RULES, ...DESAFIO_RULES] : PUBLIC_RULES, ref, packs, meio: meioCreditos(env) });
+    const packs = (sub || isAdmin(user, env)) && vendaAtiva(env) ? Object.values(PACOTES) : []; // 12/12/2026: o dono também vê os pacotes (a compra dele é recusada: chat sem limite)
+    // 12/12/2026: quantos créditos do mês ainda restam (expiram no último dia do mês)
+    const doMes = sub && !isAdmin(user, env) ? await mensalResta(env, user.email, w.balance).catch(() => 0) : 0;
+    return json({ ready: true, sub, ...w, doMes, mes: mesSP(), rules: (await desafioAtivo(env).catch(() => null)) ? [...PUBLIC_RULES, ...DESAFIO_RULES] : PUBLIC_RULES, ref, packs, meio: meioCreditos(env) });
   } catch (e) {
     console.log('carteira', String(e).slice(0, 200));
     return json({ ready: false, sub, error: 'indisponivel' }, 503); // etapa3.sql ainda não rodado

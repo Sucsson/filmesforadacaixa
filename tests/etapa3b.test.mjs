@@ -60,10 +60,10 @@ const sumLedger = (e) => T.credit_ledger.filter((r) => r.email === e).reduce((a,
 const active = (email, pre) => T.subscriptions.push({ email, status: 'authorized', until: iso(NOW + 20 * DAY), preapproval_id: pre || 'pre-' + email });
 
 // 1. Valores aprovados pelo André
-ok(REWARDS.GIFT === 10 && REWARDS.REFERRAL === 10 && REWARDS.FIRST_REVIEW === 3 && REWARDS.HYPE_MILESTONE === 3 && REWARDS.HYPE_AT === 10, 'valores: presente 10, amigo assinante 10, primeira resenha 3, 10 HYPAR = 3');
+ok(REWARDS.GIFT === 0 && REWARDS.ANUAL === 5 && REWARDS.MENSAL === 3 && REWARDS.REVIEW === 0 && REWARDS.REFERRAL === 10 && REWARDS.FIRST_REVIEW === 2 && REWARDS.FIRST_REVIEW_LINHAS === 7 && REWARDS.HYPE_MILESTONE === 3 && REWARDS.HYPE_AT === 10, 'valores (12/12/2026): sem presente, Anual +5, mês 3, só a 1ª resenha de 7+ linhas +2, amigo 10, 10 HYPAR = 3');
 const pub = JSON.stringify(PUBLIC_RULES) + FDC_TEXT + JSON.stringify((await call(config, null, null, 'GET')).j);
 ok(!/HYPAR[^.]*\+?\s*3 crédit|alcan[çc]ar? 10|hype_milestone|HYPE_AT|hypar10/i.test(pub) && !/"hype/i.test(pub), 'recompensa por HYPAR não aparece em regras públicas, base do chat nem /api/config');
-ok(!/R\$ 1,99|50 perguntas/.test(FDC_TEXT) && /10 créditos por R\$ 9,90 ou 40 créditos por R\$ 19,90/.test(FDC_TEXT), "base do chat: só os pacotes atuais (09/12/2026), nada dos pacotes antigos");
+ok(!/R\$ 1,99|50 perguntas/.test(FDC_TEXT) && /10 créditos por R\$ 12,90/.test(FDC_TEXT), "base do chat: só os pacotes atuais (09/12/2026), nada dos pacotes antigos");
 
 // 2. Pacotes antigos (por quantidade) não existem mais: só os pacotes atuais (tests/venda-creditos.test.mjs)
 let r = await call(giros, { kind: 'chat', qty: 5 }, 'tS');
@@ -79,25 +79,25 @@ ok(bal('free@ex.com') === 4, 'não assinante não ganha recompensas (resenha e H
 // 4. Assinante: presente, primeira resenha só depois de 24 h, sem repetir
 active('sub@ex.com');
 await call(chat, null, 'tS', 'GET'); // abre o chat: presente de assinante
-ok(bal('sub@ex.com') === 10 && T.credit_ledger.some((x) => x.email === 'sub@ex.com' && x.kind === 'presente'), 'presente de assinante (+10) registrado no histórico');
+ok(!(bal('sub@ex.com') > 0) && !T.credit_ledger.some((x) => x.email === 'sub@ex.com' && x.kind === 'presente'), 'sem presente ao assinar (12/12/2026)');
 T.posts.push({ id: 1, email: 'sub@ex.com', kind: 'review', status: 'ok', hypes: 0, film: 'O Lagosta (2015)', created_at: iso(NOW - 2 * 3600e3) });
 r = await call(carteira, null, 'tS', 'GET');
-ok(bal('sub@ex.com') === 10, 'resenha com menos de 24 h ainda não rende crédito');
+ok(!(bal('sub@ex.com') > 0), 'resenha com menos de 24 h ainda não rende crédito');
 T.posts[1].created_at = iso(NOW - 25 * 3600e3);
-T.posts.push({ id: 2, email: 'sub@ex.com', kind: 'review', status: 'ok', hypes: 0, film: 'Pi (1998)', created_at: iso(NOW - 30 * 3600e3) });
+T.posts.push({ id: 2, email: 'sub@ex.com', kind: 'review', status: 'ok', hypes: 0, film: 'Pi (1998)', body: 'Um filme sobre números que vira um pesadelo em preto e branco. '.repeat(7), created_at: iso(NOW - 30 * 3600e3) });
 r = await call(carteira, null, 'tS', 'GET');
-ok(bal('sub@ex.com') === 15 && r.j.notices.length === 3 && r.j.notices.some((n) => /primeira resenha/i.test(n.note)), 'primeira resenha: +3 uma vez, com aviso (e +1 por resenha publicada, 09/12/2026)');
+ok(bal('sub@ex.com') === 2 && r.j.notices.length === 1 && r.j.notices.some((n) => /primeira resenha/i.test(n.note) && /Pi \(1998\)/.test(n.note)), 'só a primeira resenha com 7+ linhas rende +2 (a curta não conta; 12/12/2026)');
 r = await call(carteira, null, 'tS', 'GET');
-ok(bal('sub@ex.com') === 15 && r.j.notices.length === 0, 'resenha já paga não rende de novo; aviso aparece uma vez só');
+ok(bal('sub@ex.com') === 2 && r.j.notices.length === 0, 'resenha já paga não rende de novo; aviso aparece uma vez só');
 T.posts.push({ id: 3, email: 'sub@ex.com', kind: 'review', status: 'hidden', hypes: 0, film: 'X', created_at: iso(NOW - 40 * 3600e3) });
 
 // 5. Marco sigiloso de HYPAR: só quem ganha é avisado
 T.posts[1].hypes = 9; await call(carteira, null, 'tS', 'GET');
-ok(bal('sub@ex.com') === 15, '9 HYPAR: nada');
+ok(bal('sub@ex.com') === 2, '9 HYPAR: nada');
 T.posts[1].hypes = 10; r = await call(carteira, null, 'tS', 'GET');
-ok(bal('sub@ex.com') === 18 && r.j.notices.some((n) => /alcançou 10 HYPAR/.test(n.note)), 'resenha com 10 HYPAR: +3 e aviso só para o autor');
+ok(bal('sub@ex.com') === 5 && r.j.notices.some((n) => /alcançou 10 HYPAR/.test(n.note)), 'resenha com 10 HYPAR: +3 e aviso só para o autor');
 T.posts[1].hypes = 30; await call(carteira, null, 'tS', 'GET');
-ok(bal('sub@ex.com') === 18, 'mais HYPAR na mesma resenha não rende de novo');
+ok(bal('sub@ex.com') === 5, 'mais HYPAR na mesma resenha não rende de novo');
 ok(!JSON.stringify(r.j.rules).includes('HYPAR'), 'carteira não lista a recompensa de HYPAR em "como ganhar"');
 
 // 6. Link de indicação
@@ -117,7 +117,7 @@ r = await call(carteira, { action: 'ref', code: 'zzzzzzzz' }, 'tN'); ok(r.s === 
 r = await call(carteira, { action: 'ref', code }, 'tN');
 ok(r.s === 200 && T.referrals.length === 1 && T.referrals[0].referrer_email === 'sub@ex.com', 'conta nova pelo link: indicação registrada como pendente');
 r = await call(carteira, { action: 'ref', code }, 'tN'); ok(r.s === 409 && r.j.error === 'ja_indicado', 'mesmo amigo não é indicado duas vezes');
-ok(bal('sub@ex.com') === 18, 'só cadastro (ou uso de indicação) não rende crédito');
+ok(bal('sub@ex.com') === 5, 'só cadastro (ou uso de indicação) não rende crédito');
 
 // 8. Amigo assina sem login pelo link (ref vai junto no /api/subscribe)
 r = await call(subscribe, { email: 'visita@ex.com', ref: code }, null);
@@ -127,14 +127,14 @@ ok(r.j.url && T.referrals.some((x) => x.friend_email === 'visita@ex.com' && x.st
 T.subscriptions.push({ email: 'novo@ex.com', status: 'authorized', until: iso(NOW + 30 * DAY), preapproval_id: 'pre-novo' });
 MPP['111'] = { preapproval_id: 'pre-novo', payment: { status: 'rejected' } };
 await webhook.onRequestPost({ request: req({ type: 'subscription_authorized_payment', data: { id: '111' } }, null), env });
-ok(bal('sub@ex.com') === 18, 'cobrança recusada não rende crédito');
+ok(bal('sub@ex.com') === 5, 'cobrança recusada não rende crédito');
 MPP['112'] = { preapproval_id: 'pre-novo', payment: { status: 'approved' }, transaction_amount: 9.99 };
 await webhook.onRequestPost({ request: req({ type: 'subscription_authorized_payment', data: { id: '112' } }, null), env });
-ok(bal('sub@ex.com') === 28 && T.referrals.find((x) => x.friend_email === 'novo@ex.com').status === 'recompensada', 'pagamento confirmado do amigo: +10 para quem indicou');
+ok(bal('sub@ex.com') === 15 && T.referrals.find((x) => x.friend_email === 'novo@ex.com').status === 'recompensada', 'pagamento confirmado do amigo: +10 para quem indicou');
 MPP['113'] = { preapproval_id: 'pre-novo', payment: { status: 'approved' } };
 await webhook.onRequestPost({ request: req({ type: 'subscription_authorized_payment', data: { id: '113' } }, null), env });
 await webhook.onRequestPost({ request: req({ type: 'subscription_authorized_payment', data: { id: '112' } }, null), env });
-ok(bal('sub@ex.com') === 28, 'renovações e avisos repetidos não pagam de novo');
+ok(bal('sub@ex.com') === 15, 'renovações e avisos repetidos não pagam de novo');
 r = await call(carteira, null, 'tS', 'GET');
 ok(r.j.ref.friends.some((f) => f.status === 'recompensada' && f.who === 'no***@ex.com') && !JSON.stringify(r.j).includes('novo@ex.com'), 'carteira mostra o amigo com e-mail mascarado');
 
@@ -151,7 +151,7 @@ await call(chat, { messages: [{ role: 'user', content: 'Como funciona o HYPAR?' 
 ok(bal('sub@ex.com') === before, 'dúvida sobre o FDC: crédito devolvido');
 r = await call(carteira, null, 'tS', 'GET');
 ok(sumLedger('sub@ex.com') === bal('sub@ex.com') && r.j.balance === bal('sub@ex.com'), 'saldo = soma do histórico (auditável)');
-ok(r.j.earned === 28 && r.j.spent === 0, 'ganhos e usados corretos (devolução não conta como uso)');
+ok(r.j.earned === 15 && r.j.spent === 0, 'ganhos e usados corretos (devolução não conta como uso)');
 ['sub@ex.com', 'sub@ex.com'].forEach(() => ledger('sub@ex.com', -1, 'chat')); T.chat_credits.find((x) => x.email === 'sub@ex.com').balance -= 2;
 r = await call(carteira, null, 'tS', 'GET');
 const chatRow = r.j.history.find((h) => h.kind === 'chat');
@@ -165,10 +165,10 @@ r = await call(carteira, null, null, 'GET'); ok(r.s === 401, 'carteira exige log
 // 13. Painel do dono
 r = await call(admin, null, 'tS', 'GET'); ok(r.s === 403, 'métricas de créditos só para o dono');
 r = await call(admin, null, 'tD', 'GET');
-ok(r.s === 200 && r.j.granted.indicacao === 10 && r.j.granted.resenha === 5 && r.j.granted.hypar === 3 && r.j.spent === 2 && r.j.referrals.length >= 3, 'painel: concedidos por origem, consumidos e indicações');
+ok(r.s === 200 && r.j.granted.indicacao === 10 && r.j.granted.resenha === 2 && r.j.granted.hypar === 3 && r.j.spent === 2 && r.j.referrals.length >= 3, 'painel: concedidos por origem, consumidos e indicações');
 T.referrals.push({ friend_email: 'p@ex.com', referrer_email: 'sub@ex.com', status: 'pendente', created_at: iso(NOW) });
 r = await call(admin, { action: 'aprovar', friend: 'p@ex.com' }, 'tD');
-ok(r.j.ok && bal('sub@ex.com') === 26 + 10, 'dono aprova indicação pendente: créditos entram');
+ok(r.j.ok && bal('sub@ex.com') === 13 + 10, 'dono aprova indicação pendente: créditos entram');
 r = await call(admin, { action: 'aprovar', friend: 'p@ex.com' }, 'tD'); ok(r.s === 409, 'indicação decidida não é aprovada de novo');
 
 // 14. Chat explica as regras reais e enxerga a carteira da pessoa

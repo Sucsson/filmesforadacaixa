@@ -13,7 +13,7 @@ import { grauPublico } from '../_grau.js';
 import { ciChat, CI_ATIVA } from '../_ci.js';
 import { avisoDe } from '../_pesado.js';
 import { TETO, tetoDoDia } from '../_teto_ia.js';
-import { stageText, tasteText, alreadyShown, rounds, kindOf } from '../_gosto.js';
+import { stageText, tasteText, alreadyShown, rounds, kindOf, ESTILOS, filmesDoEstilo, estiloText } from '../_gosto.js';
 import { trilhaTexto } from '../_trilha.js';
 import { checarSaldoIA } from '../_saldo_ia.js';
 import { json, getUser, rpc, db, chatStatus, notify, isAdmin, canSeeCatalog, pickStatus, usePick, chatPicksLeft, filmCard, getSub, addChatCredits } from '../_lib.js';
@@ -21,13 +21,14 @@ import { json, getUser, rpc, db, chatStatus, notify, isAdmin, canSeeCatalog, pic
 // GET: saldo (e dá o presente de assinante, se for a primeira vez).
 // POST { messages: [{ role: 'user'|'assistant', content }], conv }: devolve a resposta.
 // Dois jeitos de pagar a conversa:
-//   - assinante: cada mensagem usa 1 crédito do chat (como antes);
+//   - assinante (12/12/2026, André): cada FILME indicado usa 1 crédito; perguntas e dúvidas não gastam. Antes de cada pedido
+//     a pessoa escolhe body.estilo: 'logo' (1 filme) ou 'conversa' (perguntas e depois 2 filmes); 'duvida' não indica filme;
 //   - conta grátis: cada CONVERSA (conv) que entrega um filme usa 1 das indicações grátis (contagem central em
 //     free_pick_status/use_free_pick). Abrir o chat, perguntas para entender o pedido e dúvidas depois da indicação
 //     não gastam nada; falha da IA também não. Indicações e créditos do chat comprados antes continuam valendo.
 // Etapa 3A: o chat também é a central de conhecimento do Pipoca com Feijão (functions/_fdc.js), responde ficha técnica
 // (functions/_tecnica.js; nunca inventa elenco ou prêmios), lê os dados da PRÓPRIA conta quando a pergunta é sobre ela
-// e devolve perguntas sugeridas para continuar a conversa. Dúvidas sobre o Pipoca com Feijão não gastam crédito (até FDC_FREE_DAY por dia).
+// e devolve perguntas sugeridas para continuar a conversa. Dúvidas (sobre filmes ou sobre o Pipoca com Feijão) não gastam crédito.
 // Precisa do segredo ANTHROPIC_API_KEY no Cloudflare. CHAT_MODEL é opcional.
 
 const EXP = { r: 'dar boas risadas', a: 'se apaixonar', i: 'sair inspirado', p: 'pensar na vida', s: 'se surpreender', g: 'ficar intrigado', e: 'se emocionar', v: 'viajar sem sair do lugar', b: 'ficar de boca aberta', c: 'assistir acompanhado' };
@@ -173,7 +174,7 @@ async function accountText(env, user, { owner, free, picks }) {
 const FREE_MSGS_PER_CONV = 8;   // mensagens da pessoa por conversa
 const FREE_MSGS_PER_DAY = 30;   // mensagens da pessoa por dia
 const FREE_ASKS = 2;            // perguntas para afinar o pedido antes de indicar
-const FDC_FREE_DAY = 20;        // respostas sobre o Pipoca com Feijão sem gastar crédito, por pessoa por dia (assinante)
+const ASSIN_MSGS_DIA = 80;       // 12/12/2026: mensagens por dia do assinante (perguntas não gastam crédito; limite só contra abuso)
 const FREE_NEW = (asks) => `MODO CONTA GRÁTIS: esta conversa vale UMA indicação. Se a pessoa só perguntar sobre o Pipoca com Feijão, responda sem indicar filme. Ao indicar, indique EXATAMENTE 1 filme (nunca 2).${asks >= FREE_ASKS ? ' Você já fez perguntas suficientes: indique agora, sem novas perguntas.' : ' Se o desejo dela ainda não estiver claro, você pode antes fazer uma pergunta interpretativa.'}`;
 const FREE_DONE = (t) => `MODO CONTA GRÁTIS: esta conversa já entregou a indicação "${t}". Responda dúvidas sobre esse filme (a ficha dele está abaixo). NÃO indique outros filmes: se a pessoa pedir outra indicação, diga em uma frase que cada conversa traz uma indicação e que ela pode começar uma nova conversa no botão "Nova indicação". Termine com FILMES: nenhum.`;
 const CONV_OK = (c) => typeof c === 'string' && /^[A-Za-z0-9_-]{8,48}$/.test(c);
@@ -269,9 +270,17 @@ export const onRequestPost = async ({ request, env, waitUntil }) => {
     if ((inDay || []).length >= FREE_MSGS_PER_DAY) return json({ error: 'limite_dia', picks, chat: chatPicksLeft(picks) }, 429);
     if (done) { const di = CATALOG.findIndex((d) => d[0] === done); if (di >= 0 && !cited.includes(di)) cited.unshift(di); }
   }
-  if (!owner && !free) await chatStatus(env, user); // garante o presente de assinante antes de cobrar
-  const left = owner || free ? 999 : await rpc(env, 'use_chat_credit', { p_email: user.email }).catch(() => -1);
-  if (left < 0) return json({ error: 'sem créditos', chat: 0 }, 402);
+  // Assinante: o saldo é conferido antes, mas só os filmes indicados são cobrados, depois da resposta.
+  const estilo = ESTILOS.includes(body.estilo) ? body.estilo : 'conversa';
+  let saldo = 999;
+  if (!owner && !free) {
+    saldo = (await chatStatus(env, user)).chat; // garante o presente de assinante antes
+    if (!(saldo > 0)) return json({ error: 'sem créditos', chat: 0 }, 402);
+    const dia = (await db(env, `chat_messages?email=eq.${encodeURIComponent(user.email)}&role=eq.user&created_at=gte.${since}&select=id&limit=${ASSIN_MSGS_DIA + 1}`).catch(() => [])) || [];
+    if (dia.length >= ASSIN_MSGS_DIA) return json({ error: 'limite_dia', chat: saldo }, 429); // proteção de custo: conversa sem indicação não gasta crédito
+  }
+  const maxFilmes = owner || free ? 2 : Math.min(2, saldo);
+  const left = saldo;
   const asks = rounds(msgs); // rodadas de perguntas de descoberta desde a última indicação
   const e = encodeURIComponent(user.email);
   // Aprendizado: o que a pessoa já recebeu, avaliou, salvou e disse antes (só dela).
@@ -296,7 +305,7 @@ export const onRequestPost = async ({ request, env, waitUntil }) => {
     ...(account ? [{ type: 'text', text: account }] : []),
     ...(taste ? [{ type: 'text', text: taste }] : []),
     ...(cited.length ? [{ type: 'text', text: 'FICHAS DOS FILMES CITADOS:\n\n' + cited.slice(0, 4).map(fichaText).join('\n\n') }] : []),
-    { type: 'text', text: free ? (done ? FREE_DONE(done) : FREE_NEW(asks)) : stageText(msgs) },
+    { type: 'text', text: free ? (done ? FREE_DONE(done) : FREE_NEW(asks)) : estiloText(estilo, msgs, maxFilmes) },
     { type: 'text', text: MODOS[modoDe(body.modo)] + ' ' + MODO_NEUTRO },
   ];
   const callAI = async (sys) => {
@@ -332,12 +341,11 @@ export const onRequestPost = async ({ request, env, waitUntil }) => {
   }
   const textOk = r && r.ok && (j.content || []).some((c) => c.type === 'text' && c.text && c.text.trim());
   if (!textOk) {
-    // Falhou: devolve a pergunta para a pessoa não perder o crédito.
-    if (!owner && !free) await addChatCredits(env, user.email, 1, 'estorno').catch(() => {});
+    // Falhou: nada foi cobrado (o assinante só paga pelos filmes indicados).
     console.log('anthropic', r && r.status, JSON.stringify(j || {}).slice(0, 300));
     if (r && r.ok) j = { error: { type: 'resposta_vazia', stop: j.stop_reason } };
     await notify(env, 'erro_chat', 'Erro no chat com IA', [`Status: ${r ? r.status : 'sem resposta'}`, JSON.stringify((j && j.error) || {}).slice(0, 300), 'A pergunta foi devolvida para a pessoa.'], 'erro');
-    return json({ error: 'ia', chat: free ? chatPicksLeft(picks) : left + 1, ...(free ? { picks } : {}) }, 502);
+    return json({ error: 'ia', chat: free ? chatPicksLeft(picks) : left, ...(free ? { picks } : {}) }, 502);
   }
 
   const text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
@@ -348,8 +356,8 @@ export const onRequestPost = async ({ request, env, waitUntil }) => {
   reply = reply.replace(/\n?ALERTA:\s*abuso\s*/gi, '').trim();
   // Pergunta para entender melhor o pedido: não cobra (só uma vez seguida, para não virar conversa de graça).
   const clarify = /ESCLARECER:\s*sim/i.test(reply) && !ids.length;
-  reply = reply.replace(/\n?ESCLARECER:\s*sim\s*/gi, '').trim();
-  // Resposta só sobre o funcionamento do Pipoca com Feijão: não cobra (até FDC_FREE_DAY por dia).
+  reply = reply.replace(/\n?[ \t]*\**ESCLARECER\**:[^\n]*/gi, '').trim(); // 12/12/2026: some com qualquer valor ("sim", "não")
+  // Resposta só sobre o funcionamento do Pipoca com Feijão (marcada para o aviso no site; não indica filme, então não cobra).
   const fdc = /TIPO:\s*fdc/i.test(reply) && !ids.length;
   reply = reply.replace(/\n?TIPO:\s*\w+\s*/gi, '').trim();
   // Perguntas sugeridas para continuar a conversa.
@@ -357,20 +365,22 @@ export const onRequestPost = async ({ request, env, waitUntil }) => {
   const next = sm ? sm[1].split('|').map((x) => clean(x, 60)).filter((x) => x.length >= 4).slice(0, 3) : [];
   if (sm) reply = reply.slice(0, sm.index).trim();
   reply = reply.replace(/\n?SUGEST(?:Õ|O)ES:[^\n]*/gi, '').trim();
-  // Assinante: 1 crédito por mensagem, inclusive as respostas às perguntas do curador (decisão do André, 08/12/2026:
-  // uma indicação com 2 rodadas de perguntas custa ~3 créditos). Só as dúvidas sobre o Pipoca com Feijão não gastam.
-  let charged = !owner && !free;
-  if (fdc && charged) {
-    const today = (await db(env, `events?kind=eq.chat_fdc&detail=eq.${encodeURIComponent(user.email)}&created_at=gte.${since}&select=id`).catch(() => [])) || [];
-    if (today.length < FDC_FREE_DAY) { await addChatCredits(env, user.email, 1, 'estorno').catch(() => {}); charged = false; }
-  }
   if (fdc && !owner) db(env, 'events', { method: 'POST', body: [{ kind: 'chat_fdc', level: 'info', detail: user.email }] }).catch(() => {});
   if (abuse) {
     await db(env, 'events', { method: 'POST', body: [{ kind: 'chat_abuso', level: 'info', detail: user.email }] }).catch(() => {});
     if (flags.length + 1 >= 3) await notify(env, 'chat_bloqueio', `Chat pausado por 24h: ${user.email}`, [`${user.email} mandou 3 mensagens abusivas no chat em 24h. O chat dessa pessoa ficou pausado por 24 horas. O texto das mensagens não é guardado.`]);
   }
   let films = ids.map((i) => filmCard(CATALOG[i], cur(CATALOG[i][0])));
-  let picked = false;
+  let picked = false, usados = 0, saldoDepois = left;
+  if (!free) {
+    // 12/12/2026 (André): 1 crédito por filme indicado; "só uma dúvida" não traz filme; nunca mais filmes do que o saldo permite.
+    films = films.slice(0, estilo === 'duvida' ? 0 : estilo === 'logo' ? 1 : maxFilmes);
+    if (!owner) {
+      const pagos = [];
+      for (const f of films) { const v = await rpc(env, 'use_chat_credit', { p_email: user.email }).catch(() => -1); if (v < 0) break; pagos.push(f); saldoDepois = v; }
+      films = pagos; usados = pagos.length;
+    }
+  }
   if (free) {
     if (done) films = []; // dúvidas depois da indicação: nada de filme novo
     else if (films.length) {
@@ -412,5 +422,5 @@ export const onRequestPost = async ({ request, env, waitUntil }) => {
     { email: user.email, role: 'user', content: msgs[msgs.length - 1].content, ...(conv ? { conv } : {}) },
     { email: user.email, role: 'assistant', content: reply, films: films.length ? films.map((f) => f.t) : null, ...(conv ? { conv } : {}) },
   ] }).catch(() => {});
-  return json({ reply, films, k: films.length ? 'r' : clarify ? 'q' : '', chat: owner ? 999 : free ? chatPicksLeft(picks) : charged ? left : left + 1, clarify, fdc, next, ...(free ? { picks, picked, done: done || (films[0] && films[0].t) || null } : {}), ...(abuse ? { warn: flags.length + 1 } : {}) });
+  return json({ reply, films, k: films.length ? 'r' : clarify ? 'q' : '', chat: owner ? 999 : free ? chatPicksLeft(picks) : saldoDepois, usados, estilo, clarify, fdc, next, ...(free ? { picks, picked, done: done || (films[0] && films[0].t) || null } : {}), ...(abuse ? { warn: flags.length + 1 } : {}) });
 };

@@ -1,7 +1,7 @@
 import { json, getUser, mp, db, getCredits, creditPixPayment, chatStatus, isAdmin, canSeeCatalog, lower, notify } from '../_lib.js';
 import { PACOTES, vendaAtiva, meioCreditos } from '../_creditos.js';
 // Compras no Pix: indicações avulsas seguem encerradas (Etapa 1). Pacotes de créditos do chat RELIGADOS em 09/12/2026,
-// só para assinantes (functions/_creditos.js: PACOTES). POST { kind: 'chat', pacote: 'c10' | 'c40' } -> Pix (QR e copia e cola).
+// só para assinantes (functions/_creditos.js: PACOTES). POST { kind: 'chat', pacote: 'c10' | 'c30' } -> cartão (Checkout do Mercado Pago).
 // GET ?id=: confere se um Pix foi pago e credita (o aviso do Mercado Pago também credita, pelo webhook).
 
 const brData = (t) => { const d = new Date(t - 3 * 3600e3); return d.toISOString().replace('Z', '-03:00'); }; // horário de Brasília

@@ -585,7 +585,7 @@ async function drawCred(ai) {
   <div class="tot"><div><b>${n(Object.values(j.grantedMonth).reduce((a, b) => a + b, 0))}</b><span>concedidos em 30 dias</span></div><div><b>${n(j.spentMonth)}</b><span>consumidos em 30 dias</span></div><div><b>${n(j.balance)}</b><span>saldo somado de ${n(j.holders)} ${j.holders === 1 ? 'pessoa' : 'pessoas'}</span></div><div><b>${brl(j.balance * per)}</b><span>custo máximo da IA se todo o saldo for usado</span></div></div>
   <table class="dt"><tr><th>Origem</th><th>30 dias</th><th>Desde o início</th></tr>${kinds.map((k) => `<tr><td>${esc(Lb[k] || k)}</td><td>${n(j.grantedMonth[k])}</td><td>${n(j.granted[k])}</td></tr>`).join('') || '<tr><td colspan="3">Nenhum crédito concedido ainda.</td></tr>'}
   <tr><td>Consumidos no chat</td><td>${n(j.spentMonth)}</td><td>${n(j.spent)}</td></tr></table>
-  <p class="msg" style="margin-top:8px">Custo médio da IA por mensagem (1 crédito): ${brl(per)}. Sem o seu uso de testes, fora dos totais.</p>
+  <p class="msg" style="margin-top:8px">Custo médio da IA por mensagem: ${brl(per)}. Sem o seu uso de testes, fora dos totais.</p>
   <p class="msg">Valores atuais (em functions/_creditos.js): presente de assinante +${R.GIFT} · primeira resenha +${R.FIRST_REVIEW} (após ${R.REVIEW_HOLD_H} h no ar) · amigo que assina e paga +${R.REFERRAL} · resenha com ${R.HYPE_AT} HYPAR +${R.HYPE_MILESTONE} <b>(sigilosa: só quem ganha é avisado)</b> · discussão com ${R.DISCUSSION_PEOPLE || 3} pessoas comentando +${R.DISCUSSION || 5} · plano Anual +${R.ANUAL || 10}. Créditos só são concedidos a assinantes. <b>Venda de pacotes (só assinantes):</b> 10 créditos por R$ 9,90 · 40 por R$ 19,90, hoje no cartão (para voltar ao Pix: CREDITOS_MEIO=pix; para pausar: CREDITOS_VENDA_DESLIGADA=1, no Cloudflare). Cada compra paga gera o aviso "Compra no cartão" ou "Compra no Pix".</p>
   <h2 style="font-size:15px;margin-top:12px">Indicações de amigos${pend.length ? ' (' + pend.length + ' aguardando)' : ''}</h2>
   ${j.referrals.length ? '<ul>' + j.referrals.slice(0, 60).map((r) => `<li><div class="e">${esc(r.friend)}<small>indicado por ${esc(r.referrer)} · ${new Date(r.at).toLocaleDateString('pt-BR')}${r.reason ? ' · ' + esc(r.reason) : ''}</small></div>${r.status === 'pendente' ? `<span><button data-ref="aprovar" data-f="${esc(r.friend)}">Dar créditos</button> <button data-ref="recusar" data-f="${esc(r.friend)}">Recusar</button></span>` : `<span class="chip ${ST[r.status][1]}">${ST[r.status][0]}</span>`}</li>`).join('') + '</ul>' : '<p class="msg">Nenhuma indicação ainda.</p>'}
@@ -1439,7 +1439,7 @@ async function drawDes() {
   <div class="dsrow"><input id="desNome" value="${esc(D.titulo)}" placeholder="Nome do desafio (ex.: Natal fora do óbvio)"></div>
   <fieldset class="dsall" ${ed ? '' : 'disabled'}>${(D.filmes.length ? D.filmes : ['', '', '']).map(blocoFilme).join('')}</fieldset>
   <datalist id="desTit">${j.titulos.map((t) => `<option value="${esc(t)}">`).join('')}</datalist>
-  <p class="mnote">Regras no site: +1 crédito por acerto, −1 por erro (o saldo nunca fica negativo); resenha de filme do desafio vale 2 créditos; um quiz por filme por pessoa; só assinantes.</p>
+  <p class="mnote">Regras no site: +1 crédito por acerto, −1 por erro (o saldo nunca fica negativo); um quiz por filme por pessoa; só assinantes.</p>
   <div class="lbtns"><button type="button" id="desSalvar">💾 Salvar</button>${D.id && D.status === 'rascunho' ? '<button type="button" id="desLancar" class="ok">🚀 Lançar agora (30 dias)</button>' : ''}${D.status === 'ativo' ? '<button type="button" id="desEnc">Encerrar agora</button>' : ''}</div><p class="msg" id="desMsg"></p>`;
   const msg = (t) => { el.querySelector('#desMsg').textContent = t; };
   el.querySelectorAll('[data-sel]').forEach((b) => { b.onclick = () => { DES_SEL = b.dataset.sel || '__novo'; drawDes(); }; });
@@ -2048,7 +2048,7 @@ const TOTEXP = [
   [/^assinantes ativos/, 'Contas com assinatura paga ativa agora (cortesias ficam à parte).'],
   [/^contas grátis/, 'Contas sem assinatura nem cortesia ativa.'],
   [/^concedidos em 30 dias/, 'Créditos do chat dados nos últimos 30 dias (presente de assinante, indicações, resenhas, compras…).'],
-  [/^consumidos em 30 dias/, 'Créditos gastos no chat nos últimos 30 dias (1 por mensagem).'],
+  [/^consumidos em 30 dias/, 'Créditos gastos no chat nos últimos 30 dias (1 por filme indicado; até 11/12/2026, 1 por mensagem).'],
   [/^saldo somado/, 'Soma dos saldos de créditos de todas as pessoas que ainda têm crédito.'],
   [/^custo máximo da IA/, 'Quanto a IA custaria se todo o saldo de créditos fosse usado, pelo custo médio de uma mensagem.'],
   [/^mensagens este mês/, 'Mensagens enviadas ao chat no mês atual (cada uma é uma chamada à IA).'],

@@ -16,5 +16,5 @@ ok(C.mesInicio(Date.parse('2026-12-09T12:00:00Z')) === '2026-12-01T03:00:00.000Z
 const api = fs.readFileSync(new URL('../functions/api/comunidade.js', import.meta.url), 'utf8'), A = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), F = fs.readFileSync(new URL('../functions/_fdc.js', import.meta.url), 'utf8');
 ok(/credit_ledger\?created_at=gte\.\$\{mesInicio\(\)\}&kind=in\.\(\$\{RANK_KINDS/.test(api) && /ranking: workRank\(led, nicks, banned\)/.test(api), 'comunidade busca só os créditos de atividades do mês');
 ok(/Ranking da comunidade · este mês/.test(A) && /Créditos comprados e presentes de assinatura não entram/.test(A) && !/Ranking de escritores/.test(A), 'tela mostra o ranking do mês e avisa que compra não conta');
-ok(/Créditos comprados, o presente de assinante e o bônus do plano Anual não contam/.test(F), 'chat explica a regra do ranking');
+ok(/Créditos comprados, créditos do mês e o bônus do plano Anual não contam/.test(F), 'chat explica a regra do ranking');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);

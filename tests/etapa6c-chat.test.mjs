@@ -87,7 +87,7 @@ T.subscriptions.push({ email: 'sub@ex.com', until: new Date(Date.now() + 30 * 86
 T.chat_credits.push({ email: 'sub@ex.com', balance: 10 });
 AI.push('Borgman mexe com várias coisas: o desconforto, a ambiguidade, o intruso enigmático. O que mais te pegou?\nESCLARECER: sim\nSUGESTÕES: O desconforto | O intruso estranho | Outra coisa\nFILMES: nenhum');
 let r = await call({ messages: [{ role: 'user', content: 'vi Borgman e quero algo parecido' }], conv: 'convsub00001' }, 'tS');
-ok(r.s === 200 && r.j.clarify === true && r.j.k === 'q' && bal('sub@ex.com') === 9 && r.j.chat === 9, 'pergunta do curador: 1 crédito por mensagem, marcada como pergunta (k=q)');
+ok(r.s === 200 && r.j.clarify === true && r.j.k === 'q' && bal('sub@ex.com') === 10 && r.j.chat === 10, 'pergunta do curador: não gasta crédito (12/12/2026: só filme indicado gasta), marcada como pergunta (k=q)');
 ok(r.j.next.length <= 3 && !/ESCLARECER|SUGEST|FILMES/.test(r.j.reply), 'linhas de controle saem da resposta');
 ok(/rodada 1 de 2/.test(sys()) && /Entenda antes de indicar/.test(sys()) && /Borgman/.test(LAST.system[0].text), 'IA recebe as instruções interpretativas e a etapa da conversa');
 ok(T.chat_messages.filter((m) => m.conv === 'convsub00001').length === 2, 'conversa do assinante guardada com o id (para separar conversas)');
@@ -127,7 +127,7 @@ ok(r.s === 200 && r.j.clarify && r.j.picks.used === 0 && /MODO CONTA GRÁTIS/.te
 ok(/<h3>Pergunte ao PCF<\/h3>/.test(IDX) && /id="chMore"/.test(IDX) && /id="chHelp" hidden/.test(IDX) && /id="chWal"/.test(IDX), 'chat: título, dúvidas recolhidas e Carteira abaixo do saldo');
 ok(/id="chatShow"[^>]*><img src="\/cena\/fab-jao.webp(\?v=\d+)?"/.test(IDX) && /body\.nochat \.totop\{bottom:calc\(88px/.test(IDX) && /\.chatshow\{position:fixed;right:14px;bottom:calc\(20px/.test(IDX), 'chat escondido: o feijão logo abaixo da seta de voltar ao topo');
 ok(/k: k \|\| ''/.test(APP) && /j\.k != null/.test(APP), 'app manda e guarda o tipo de cada resposta (pergunta/indicação)');
-ok(/inclusive as respostas às perguntas/.test(FDC_TEXT) && /até 2 rodadas de perguntas/.test(FDC_TEXT), 'base do FDC explica a cobrança e o jeito de conversar');
+ok(/cada filme indicado pelo chat usa 1 crédito/.test(FDC_TEXT) && /Quero especificar mais/.test(FDC_TEXT) && /até 2 rodadas de perguntas/.test(FDC_TEXT), 'base do FDC explica a cobrança e o jeito de conversar');
 
 // 8. Custo por mensagem acima de R$ 0,04 (média de 7 dias): e-mail ao dono, no máximo 1 por dia
 { const f0 = globalThis.fetch; let mails = 0;
@@ -142,5 +142,30 @@ ok(/inclusive as respostas às perguntas/.test(FDC_TEXT) && /até 2 rodadas de p
   await call({ messages: [{ role: 'user', content: 'é longo?' }], conv: 'convsub00010' }, 'tS'); await new Promise((res) => setTimeout(res, 30));
   ok(mails === 1 && T.events.filter((e) => e.kind === 'custo_chat_alto').length === 1, 'custo médio acima de R$ 0,04: 1 e-mail ao dono (não repete no mesmo dia)');
   globalThis.fetch = f0; delete env.RESEND_API_KEY; }
+
+{ // 12/12/2026 (André): 1 crédito por filme indicado; o assinante escolhe "logo" (1 filme) ou "especificar mais" (2 filmes)
+  const A2 = CATALOG[5][0], B2 = CATALOG[9][0], C2 = CATALOG[14][0];
+  T.chat_credits = [{ email: 'sub@ex.com', balance: 10 }]; T.chat_messages = [];
+  AI.push(`Este e este.\nFILMES: ${idx(A2)}, ${idx(B2)}`);
+  let r = await call({ messages: [{ role: 'user', content: 'quero rir' }], conv: 'convest00001', estilo: 'logo' }, 'tS');
+  ok(r.s === 200 && r.j.films.length === 1 && r.j.usados === 1 && bal('sub@ex.com') === 9 && r.j.chat === 9 && /indicação LOGO/.test(sys()) && /EXATAMENTE 1 filme/.test(sys()), '"Quero logo a indicação": 1 filme, 1 crédito, sem perguntas');
+  AI.push('O que você quer sentir?\nESCLARECER: sim\nFILMES: nenhum');
+  r = await call({ messages: [{ role: 'user', content: 'quero algo estranho' }], conv: 'convest00002', estilo: 'conversa' }, 'tS');
+  ok(r.s === 200 && r.j.clarify && !r.j.films.length && bal('sub@ex.com') === 9 && /especificar mais/.test(sys()) && /EXATAMENTE 2 filmes/.test(sys()), '"Quero especificar mais": pergunta não gasta crédito');
+  AI.push(`Dois.\nFILMES: ${idx(B2)}, ${idx(C2)}`);
+  r = await call({ messages: [{ role: 'user', content: 'quero algo estranho' }, { role: 'assistant', content: 'O que você quer sentir?', k: 'q' }, { role: 'user', content: 'desconforto' }], conv: 'convest00002', estilo: 'conversa' }, 'tS');
+  ok(r.s === 200 && r.j.films.length === 2 && r.j.usados === 2 && bal('sub@ex.com') === 7, '"especificar mais": 2 filmes, 2 créditos');
+  AI.push(`Sim, tem.\nFILMES: ${idx(A2)}`);
+  r = await call({ messages: [{ role: 'user', content: 'tem sustos?' }], conv: 'convest00002', estilo: 'duvida' }, 'tS');
+  ok(r.s === 200 && !r.j.films.length && r.j.usados === 0 && bal('sub@ex.com') === 7 && /só uma dúvida/.test(sys()), '"É só uma dúvida": nenhum filme, nenhum crédito');
+  T.chat_credits[0].balance = 1;
+  AI.push(`Dois.\nFILMES: ${idx(A2)}, ${idx(C2)}`);
+  r = await call({ messages: [{ role: 'user', content: 'me indica' }], conv: 'convest00003', estilo: 'conversa' }, 'tS');
+  ok(r.s === 200 && r.j.films.length === 1 && bal('sub@ex.com') === 0 && /EXATAMENTE 1 filme/.test(sys()), 'com 1 crédito só, vem 1 filme (nunca saldo negativo)');
+  r = await call({ messages: [{ role: 'user', content: 'mais um' }], conv: 'convest00004', estilo: 'logo' }, 'tS');
+  ok(r.s === 402, 'sem crédito: pede para recarregar');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  ok(/data-e="logo">🎯 Quero logo a indicação/.test(app) && /data-e="conversa">💬 Quero especificar mais/.test(app) && /data-e="duvida">❓ É só uma dúvida/.test(app) && /if \(chPrecisaEscolher\(\)\) \{ chEscolha\(t\); return; \}/.test(app), 'site: botões de escolha antes de enviar o pedido');
+}
 
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);

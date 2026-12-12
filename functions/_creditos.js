@@ -7,8 +7,7 @@ import { db, rpc, getSub, subActive, lower, CHAT_MENSAL } from './_lib.js';
 import { CONVERSA } from './_comunidade.js';
 
 export const PACOTES = {
-  c10: { id: 'c10', qty: 10, valor: 9.90 },
-  c40: { id: 'c40', qty: 40, valor: 19.90 }, // R$ 0,50 por crédito: ~50% mais barato que 4 pacotes de 10 (André, 09/12/2026; antes R$ 29,90)
+  c10: { id: 'c10', qty: 10, valor: 12.90 }, // 12/12/2026 (André): uma oferta só, 10 créditos por R$ 12,90, no cartão (antes 9,90 + pacote maior)
 };
 export const vendaAtiva = (env) => String(env.CREDITOS_VENDA_DESLIGADA || '') !== '1';
 // Meio de pagamento dos pacotes. 09/12/2026: CARTÃO (Checkout do Mercado Pago) enquanto a conta do CNPJ não consegue
@@ -20,8 +19,9 @@ export const vendaAtiva = (env) => String(env.CREDITOS_VENDA_DESLIGADA || '') !=
 export const meioCreditos = (env) => (String(env.CREDITOS_MEIO || '').toLowerCase() === 'pix' ? 'pix' : 'cartao');
 
 export const REWARDS = {
-  GIFT: 10,           // presente de boas-vindas da assinatura (uma vez)
-  FIRST_REVIEW: 3,    // primeira resenha publicada (uma vez), confirmada depois de REVIEW_HOLD_H horas no ar
+  GIFT: 0,            // 12/12/2026 (André): não há presente ao assinar, só o bônus do Anual (era 10, depois 5)
+  FIRST_REVIEW: 2,    // 12/12/2026 (André): bônus da 1ª resenha com no mínimo FIRST_REVIEW_LINHAS linhas (era 3), além do REVIEW
+  FIRST_REVIEW_LINHAS: 7,
   REFERRAL: 10,       // amigo indicado que assina, com o 1º pagamento confirmado (era 15; André, 09/12/2026)
   HYPE_MILESTONE: 3,  // SIGILOSO: resenha que alcança HYPE_AT HYPAR. Nunca divulgar; só avisar a quem ganhou.
   HYPE_AT: 10,
@@ -29,35 +29,38 @@ export const REWARDS = {
   REFERRAL_MAX_MONTH: 20, // teto de recompensas por indicação por pessoa por mês (acima disso, o dono revisa)
   DISCUSSION: 5,      // discussão aberta pela pessoa que recebe comentários de DISCUSSION_PEOPLE pessoas diferentes (vale para cada discussão; André, 09/12/2026)
   DISCUSSION_PEOPLE: 3,
-  REVIEW: 1,          // cada resenha publicada (uma por filme), confirmada depois de REVIEW_HOLD_H horas no ar (André, 09/12/2026)
-  REVIEW_DESAFIO: 2,  // resenha de filme do Desafio do mês, escrita durante o desafio: crédito dobrado
+  REVIEW: 0,          // 12/12/2026 (André): só a 1ª resenha (FIRST_REVIEW) rende créditos; antes 1 e depois 2. Cada resenha publicada (uma por filme), confirmada depois de REVIEW_HOLD_H horas no ar (André, 09/12/2026)
+  REVIEW_DESAFIO: 0,  // 12/12/2026 (André): o Desafio do mês não tem nada a ver com resenha; só a 1ª resenha (de qualquer filme do catálogo) rende
   QUIZ_HIT: 1, QUIZ_MISS: 1, // quiz do Desafio do mês: +1 por acerto, -1 por erro (saldo nunca negativo)
-  ANUAL: 10,          // escolheu o plano ANUAL: +10 além do presente de assinante (uma vez por pessoa; André, 09/12/2026)
+  ANUAL: 5,           // escolheu o plano ANUAL: +5 de bônus além do presente de assinante (uma vez por pessoa; 12/12/2026, André: era 10)
   MENSAL: CHAT_MENSAL, // todo mês de assinatura ativa (chave 'mensal:AAAA-MM'; André, 11/12/2026). Concedido em chatStatus (_lib.js).
-  DIA1: 5,            // assinou até DIA1_H horas depois da trilha: +5 (uma vez por pessoa; Plano do funil 7.3, aprovado pelo André em 11/12/2026)
+  DIA1: 0,            // 12/12/2026 (André): desligado; o bônus de +5 é o do plano Anual (era +5 para quem assinava até DIA1_H horas depois da trilha)
   DIA1_H: 24,
 };
 
 // O que a plataforma divulga (a recompensa por HYPAR fica de fora de propósito).
 export const PUBLIC_RULES = [
-  { k: 'presente', i: '🎁', v: REWARDS.GIFT, s: 'Ao assinar', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` },
-  { k: 'mensal', i: '📆', v: REWARDS.MENSAL, s: 'Todo mês de assinatura', t: `📆 Todo mês de assinatura ativa: +${REWARDS.MENSAL} créditos` },
-  { k: 'dia1', i: '⚡', v: REWARDS.DIA1, s: `Assinou até ${REWARDS.DIA1_H} h depois da trilha`, t: `⚡ Assinou até ${REWARDS.DIA1_H} horas depois de fazer a trilha: +${REWARDS.DIA1} créditos extras (uma vez)` },
-  { k: 'anual', i: '📅', v: REWARDS.ANUAL, s: 'Extras no plano Anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos extras ao assinar (${REWARDS.GIFT + REWARDS.ANUAL} no total com o presente)` },
-  { k: 'resenha', i: '✍️', v: REWARDS.FIRST_REVIEW, s: 'Sua 1ª resenha', t: `✍️ Sua primeira resenha na comunidade: +${REWARDS.FIRST_REVIEW} créditos` },
-  { k: 'resenhas', i: '📝', v: REWARDS.REVIEW, s: 'Cada resenha publicada', t: `📝 Cada resenha publicada (uma por filme): +${REWARDS.REVIEW} crédito, além do bônus da primeira` },
+  ...(REWARDS.GIFT > 0 ? [{ k: 'presente', i: '🎁', v: REWARDS.GIFT, s: 'Ao assinar', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` }] : []),
+  { k: 'mensal', i: '📆', v: REWARDS.MENSAL, s: 'Todo mês (valem até o fim do mês)', t: `📆 Todo mês de assinatura ativa: +${REWARDS.MENSAL} créditos, que valem até o fim do mês (não acumulam)` },
+  ...(REWARDS.DIA1 > 0 ? [{ k: 'dia1', i: '⚡', v: REWARDS.DIA1, s: `Assinou até ${REWARDS.DIA1_H} h depois da trilha`, t: `⚡ Assinou até ${REWARDS.DIA1_H} horas depois de fazer a trilha: +${REWARDS.DIA1} créditos extras (uma vez)` }] : []),
+  { k: 'anual', i: '📅', v: REWARDS.ANUAL, s: 'Bônus ao assinar o Anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos de bônus ao assinar (uma vez)` },
+  ...(REWARDS.FIRST_REVIEW > 0 ? [{ k: 'resenha', i: '✍️', v: REWARDS.FIRST_REVIEW, s: `Sua 1ª resenha (mín. ${REWARDS.FIRST_REVIEW_LINHAS} linhas)`, t: `✍️ Sua primeira resenha na comunidade, com no mínimo ${REWARDS.FIRST_REVIEW_LINHAS} linhas: +${REWARDS.FIRST_REVIEW} créditos` }] : []),
+  ...(REWARDS.REVIEW > 0 ? [{ k: 'resenhas', i: '📝', v: REWARDS.REVIEW, s: 'Cada resenha publicada', t: `📝 Cada resenha publicada (uma por filme): +${REWARDS.REVIEW} créditos` }] : []),
   ...(CONVERSA ? [{ k: 'discussao', i: '💬', v: REWARDS.DISCUSSION, s: `Discussão sua com ${REWARDS.DISCUSSION_PEOPLE} pessoas comentando`, t: `💬 Cada discussão sua que receber comentários de ${REWARDS.DISCUSSION_PEOPLE} pessoas diferentes: +${REWARDS.DISCUSSION} créditos` }] : []), // 10/12/2026: sem discussões por enquanto (CONVERSA em _comunidade.js)
   { k: 'indicacao', i: '🤝', v: REWARDS.REFERRAL, s: 'Amigo que assinar pelo seu link', t: `🤝 Cada amigo que assinar pelo seu link: +${REWARDS.REFERRAL} créditos, quando o 1º pagamento dele for confirmado` },
 ];
 // Só aparecem na carteira enquanto houver Desafio do mês no ar.
 export const DESAFIO_RULES = [
   { k: 'quiz', i: '🎬', v: REWARDS.QUIZ_HIT, s: 'Cada acerto no quiz do Desafio (erro tira 1)', t: `🎬 Quiz do Desafio do mês: +${REWARDS.QUIZ_HIT} por acerto e −${REWARDS.QUIZ_MISS} por erro (o saldo nunca fica negativo)` },
-  { k: 'resenha_desafio', i: '🎄', v: REWARDS.REVIEW_DESAFIO, s: 'Resenha de filme do Desafio', t: `🎬 Resenha de filme do Desafio do mês: +${REWARDS.REVIEW_DESAFIO} créditos (dobrado)` },
+  ...(REWARDS.REVIEW_DESAFIO > 0 ? [{ k: 'resenha_desafio', i: '🎄', v: REWARDS.REVIEW_DESAFIO, s: 'Resenha de filme do Desafio', t: `🎬 Resenha de filme do Desafio do mês: +${REWARDS.REVIEW_DESAFIO} créditos` }] : []),
 ];
 
+// 12/12/2026 (André): "mínimo 7 linhas" = linhas como aparecem no celular (cerca de 55 caracteres por linha; cada parágrafo começa numa linha nova).
+export const LINHA_CHARS = 55;
+export const linhasResenha = (t) => String(t || '').split(/\n/).map((x) => x.trim()).filter(Boolean).reduce((n, x) => n + Math.ceil(x.length / LINHA_CHARS), 0);
 export const LABELS = {
   saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', mensal: 'Créditos do mês', dia1: 'Bônus do 1º dia', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
-  indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', discussao: 'Discussão movimentada', quiz: 'Quiz do Desafio do mês', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix', cartao: 'Compra no cartão', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
+  indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', discussao: 'Discussão movimentada', quiz: 'Quiz do Desafio do mês', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix', expirou: 'Créditos do mês que expiraram', cartao: 'Compra no cartão', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
 };
 
 const E = encodeURIComponent;
@@ -71,10 +74,10 @@ export async function checkRewards(env, email) {
   const got = [];
   const hold = new Date(Date.now() - REWARDS.REVIEW_HOLD_H * 3600e3).toISOString();
   const [first, big] = await Promise.all([
-    db(env, `posts?email=eq.${E(email)}&kind=eq.review&status=eq.ok&created_at=lte.${hold}&select=id,film&order=created_at.asc&limit=1`).catch(() => []),
+    db(env, `posts?email=eq.${E(email)}&kind=eq.review&status=eq.ok&created_at=lte.${hold}&select=id,film,body&order=created_at.asc&limit=50`).then((rows) => (rows || []).filter((p) => linhasResenha(p.body) >= REWARDS.FIRST_REVIEW_LINHAS).slice(0, 1)).catch(() => []),
     db(env, `posts?email=eq.${E(email)}&kind=eq.review&status=eq.ok&hypes=gte.${REWARDS.HYPE_AT}&select=id,film`).catch(() => []),
   ]);
-  if (first && first[0]) {
+  if (REWARDS.FIRST_REVIEW > 0 && first && first[0]) {
     const b = await rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.FIRST_REVIEW, p_kind: 'resenha', p_key: 'primeira_resenha', p_note: `Sua primeira resenha: ${first[0].film}`, p_seen: false }).catch(() => -1);
     if (b >= 0) got.push('resenha');
   }
@@ -166,7 +169,7 @@ export async function wallet(env, email) {
   ]);
   const L = rows || [];
   const earned = L.filter((r) => r.delta > 0 && r.kind !== 'estorno').reduce((a, r) => a + r.delta, 0);
-  const spentGross = -L.filter((r) => r.delta < 0).reduce((a, r) => a + r.delta, 0);
+  const spentGross = -L.filter((r) => r.delta < 0 && r.kind !== 'expirou').reduce((a, r) => a + r.delta, 0); // 12/12/2026: créditos do mês que expiraram não contam como usados
   const back = L.filter((r) => r.kind === 'estorno').reduce((a, r) => a + r.delta, 0);
   const hist = [], day = {};
   for (const r of L) {
@@ -187,12 +190,13 @@ export async function wallet(env, email) {
 }
 
 // Plano Anual: +REWARDS.ANUAL créditos, uma vez por pessoa (chave 'anual'), quando a assinatura anual é autorizada.
-// Vale para novos assinantes (somam com o presente de assinante: 20 no total) e para os fundadores que renovam no Anual
-// pelo botão da migração (esses já tinham recebido o presente antes: ganham os +10).
+// Vale para novos assinantes (somam com o presente de assinante) e para os fundadores que renovam no Anual
+// pelo botão da migração (esses já tinham recebido o presente antes: ganham o bônus do Anual).
 // 11/12/2026 (Plano do funil, 7.3): bônus de 1º dia. Quem assina até DIA1_H horas depois de fazer a trilha ganha +DIA1,
 // uma vez por pessoa (chave 'dia1'). O horário vem do servidor (free_picks da trilha), nunca do navegador.
 export const dentroDia1 = (trilhaAt, agora = Date.now()) => !!trilhaAt && agora - new Date(trilhaAt).getTime() >= 0 && agora - new Date(trilhaAt).getTime() <= REWARDS.DIA1_H * 3600e3;
 export async function rewardDia1(env, email, agora = Date.now()) {
+  if (!(REWARDS.DIA1 > 0)) return -1; // 12/12/2026: desligado
   const r = await db(env, `free_picks?email=eq.${E(email)}&source=eq.trilha&select=created_at&limit=1`).catch(() => null);
   if (!r || !r[0] || !dentroDia1(r[0].created_at, agora)) return -1;
   return rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.DIA1, p_kind: 'dia1', p_key: 'dia1', p_note: `Bônus por assinar até ${REWARDS.DIA1_H} h depois da trilha`, p_seen: false }).catch(() => -1);
@@ -211,6 +215,7 @@ export async function rewardReviews(env, email, hold) {
   const got = [];
   for (const r of rows || []) {
     const t = Date.parse(r.created_at), dobro = (des || []).some((d) => (d.filmes || []).includes(r.film) && d.inicio && Date.parse(d.inicio) <= t && (!d.fim || Date.parse(d.fim) > t));
+    if (!((dobro ? REWARDS.REVIEW_DESAFIO : REWARDS.REVIEW) > 0)) continue;
     const b = await rpc(env, 'grant_credits', { p_email: email, p_qty: dobro ? REWARDS.REVIEW_DESAFIO : REWARDS.REVIEW, p_kind: 'resenha', p_key: 'resenha_filme:' + r.film, p_note: `${dobro ? 'Resenha do Desafio do mês' : 'Resenha'}: ${r.film}`, p_seen: false }).catch(() => -1);
     if (b >= 0) got.push('resenha');
   }

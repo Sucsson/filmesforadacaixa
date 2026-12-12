@@ -28,5 +28,5 @@ export const onRequestGet = async ({ env }) => json({
   // ID do cliente Google (é público; o segredo fica só no Supabase). Com ele, a tela do Google mostra pipocacomfeijao.com.br.
   googleClientId: String(env.GOOGLE_CLIENT_ID || '').replace(/\s+/g, ''),
   // Recompensas públicas (a de HYPAR é sigilosa e não sai daqui).
-  rewards: { gift: REWARDS.GIFT, anual: REWARDS.ANUAL, mensal: REWARDS.MENSAL, discussion: CONVERSA ? REWARDS.DISCUSSION : 0, discussionPeople: REWARDS.DISCUSSION_PEOPLE, firstReview: REWARDS.FIRST_REVIEW, referral: REWARDS.REFERRAL },
+  rewards: { gift: REWARDS.GIFT, anual: REWARDS.ANUAL, mensal: REWARDS.MENSAL, discussion: CONVERSA ? REWARDS.DISCUSSION : 0, discussionPeople: REWARDS.DISCUSSION_PEOPLE, firstReview: REWARDS.FIRST_REVIEW, firstLines: REWARDS.FIRST_REVIEW_LINHAS, review: REWARDS.REVIEW, referral: REWARDS.REFERRAL },
 });
