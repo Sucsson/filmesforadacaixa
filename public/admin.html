@@ -1248,7 +1248,7 @@ async function drawVod() {
     <div class="lbtns"><button type="button" class="vmais" data-a="maisfora">＋ Outro país</button><button type="button" data-a="fora">Salvar fora do Brasil</button></div></details></div>`;
   el.innerHTML = `<h2>Mapa de disponibilidade (VOD)</h2>
   ${contSel}${contTab}
-  <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado - (j.fora || 0)), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (a conferir)'], ['div', n(c.divergente + CIU.length + CID.length), 'divergentes (conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`], ['fora', n(j.fora || 0), 'só fora do Brasil']].map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
+  <div class="tot vodt">${[['todos', n(j.total), 'filmes no catálogo'], ['confirmado', n(c.confirmado), 'com plataforma confirmada'], ['confirmado', pc(j.coverage), 'cobertura'], ['nao_confirmado', n(c.nao_confirmado - (j.fora || 0)), 'não encontrado em nenhuma plataforma'], ['pendente', n(c.pendente), 'pendentes (a conferir)'], ['vencido', n(c.vencido), `vencidos (mais de ${j.validity} dias)`], ['fora', n(j.fora || 0), 'só fora do Brasil']].concat(c.divergente ? [['div', n(c.divergente), 'divergentes (conferir)']] : []) // 11/12/2026 (André): sem o quadro da classificação +18; divergentes só aparece quando uma pesquisa nova deixar filme para conferir.map(([f, v, l], k) => `<button type="button" data-f="${f}" data-k="${k}" aria-pressed="false"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
   <div id="vodList"></div>
   <datalist id="vodPaises">${['EUA', 'Reino Unido', 'Canadá', 'Portugal', 'Espanha', 'França', 'Alemanha', 'Itália', 'México', 'Argentina', 'Japão', 'Coreia do Sul', 'Austrália'].map((p) => `<option value="${p}">`).join('')}</datalist>
   <datalist id="vodPlats">${(j.lista || []).map((p) => `<option value="${esc(p)}">`).join('')}</datalist>
@@ -1279,7 +1279,7 @@ async function drawVod() {
     b.setAttribute('aria-pressed', 'true'); VOD_ABERTO = b.dataset.k;
     const f = b.dataset.f;
     if (f === 'uma' || f === 'div') {
-      const L = j.conferir || [], LC = CIU.concat(CID); // 11/12/2026 (André): "apenas 1 IA" e "+18" saíram do mapa; os de 1 IA ficam em Divergentes
+      const L = j.conferir || [], LC = []; // 11/12/2026 (André): "apenas 1 IA" e "+18" saíram do mapa; os de 1 IA ficam em Divergentes
       vl.innerHTML = `<h3 class="vlh">${LT[f]} (${n(L.length + LC.length)})</h3>` + (L.length + LC.length ? `${L.length ? `<p class="msg">▶ Disponibilidade: ${n(L.length)}</p>` + L.map(mine).join('') : ''}${LC.length ? `<p class="msg" style="margin-top:12px">🔞 Classificação indicativa (+18): ${n(LC.length)}</p>` + LC.map(ciBox).join('') : ''}` : '<p class="msg">Nenhum filme aqui. 🎉</p>');
     } else if (f === 'confirmado') { // 09/12/2026: dá para corrigir: desmarque a plataforma errada, acrescente outra ou "Não achei em nenhuma"
       const L = (j.confirmed || []).map((x) => ({ ...x, br: x.br && x.br.length ? x.br : (x.p || []).map((s) => ({ s })), pre: true }));
