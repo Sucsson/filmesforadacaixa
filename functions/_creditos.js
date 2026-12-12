@@ -7,7 +7,7 @@ import { db, rpc, getSub, subActive, lower, CHAT_MENSAL } from './_lib.js';
 import { CONVERSA } from './_comunidade.js';
 
 export const PACOTES = {
-  c10: { id: 'c10', qty: 10, valor: 12.90 }, // 12/12/2026 (André): uma oferta só, 10 créditos por R$ 12,90, no cartão (antes 9,90 + pacote maior)
+  c10: { id: 'c10', qty: 10, valor: 9.90 }, // 12/12/2026 (André): uma oferta só, 10 créditos por R$ 9,90, no cartão (por um tempo foi 12,90)
 };
 export const vendaAtiva = (env) => String(env.CREDITOS_VENDA_DESLIGADA || '') !== '1';
 // Meio de pagamento dos pacotes. 09/12/2026: CARTÃO (Checkout do Mercado Pago) enquanto a conta do CNPJ não consegue

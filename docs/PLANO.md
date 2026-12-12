@@ -620,3 +620,4 @@ Versão nova do plano do funil: resgate progressivo dos 3 ingressos, maratona de
 - 12/12/2026 (André): o Desafio do mês não tem relação com resenha: tirado o crédito extra de resenha de filme do desafio. A 1ª resenha (7+ linhas) de qualquer filme do catálogo rende +2.
 - 12/12/2026 (André): os 3 créditos do mês valem até o fim do mês e não acumulam (são gastos primeiro; o que sobra sai na virada, lançamento "expirou" com chave única por mês, sem mudar o banco). Os demais créditos são permanentes. Carteira mostra quantos do mês restam e até quando; Termos, perguntas frequentes e chat explicam.
 - 12/12/2026 (André): não há presente de créditos ao assinar; só o bônus de +5 do plano Anual (uma vez) e os 3 créditos do mês. Textos da assinatura, carteira, Termos, e-mails e chat atualizados.
+- 12/12/2026 (André): compra no cartão: 10 créditos por R$ 9,90. Também: imagem de prévia (OG) de "Interestelar (2014)", incluído pelo Painel.
