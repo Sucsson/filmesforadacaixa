@@ -127,7 +127,7 @@ ok(d.getElementById('dOnde').open && body.querySelector('.osv svg.ock') && /Clar
 ok(!body.querySelector('a') && !/Aluguel|Assinatura|Incluído|R\$|Abrir/.test(body.textContent) && !d.querySelector('#dOnde a'), 'quadro sem links, preço ou tipo de acesso');
 const other = btns.find((a) => !/Malkovich/.test(a.dataset.onde));
 other.click(); await new Promise((r) => setTimeout(r, 30));
-ok(/não quer dizer que ele não esteja disponível/.test(body.textContent) && !body.querySelector('svg.ock'), 'sem confirmação: avisa que não é indisponibilidade');
+ok(/Ainda não encontramos este filme em plataformas oficiais/.test(body.textContent) && !body.querySelector('svg.ock'), 'sem confirmação: frase de plataformas oficiais (11/12/2026)');
 
 const selW = d.getElementById('onde');
 ok(selW.options[0].textContent.includes('Onde assistir') && [...selW.options].some((o) => o.value === 'Claro tv+'), 'filtro lista as plataformas confirmadas');
