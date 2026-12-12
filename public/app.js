@@ -665,7 +665,7 @@ function showPick() {
   const d = PICK; if (!d) { pickEl.hidden = true; return; }
   const g = PICKG ? 'jao' : ''; // 10/12/2026: o card do sorteio pelo gosto sempre com o feijão
   pickEl.classList.toggle('gosto', !!g); pickEl.classList.toggle('g-jao', g === 'jao');
-  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button>${g ? `<img class="pgm" src="/cena/feijao-solo.webp?v=2" alt="" aria-hidden="true">` : ''}<p class="k">Hoje você vai assistir…</p><h3>${dispH(d)}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</p>${avisoHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a><button type="button" class="bs" data-share="${esc(d[0])}">📤 Compartilhar</button></div>`;
+  pickEl.innerHTML = `${filmArt(d[0], d[13], d[4], d[14], true, FAV.has(d[0]))}<button type="button" class="x" aria-label="Fechar">×</button>${g ? `<img class="pgm" src="/cena/feijao-solo.webp?v=2" alt="" aria-hidden="true">` : ''}${g ? '<p class="pgb">✨ Sorteio personalizado</p>' : ''}<p class="k">Hoje você vai assistir…</p><h3>${dispH(d)}</h3>${synOrPrem(d, 'p')}<p class="m">${grauHTML(d)}${ciHTML(d)}${esc(meta(d))}</p>${avisoHTML(d)}${litHTML(d[18])}${premBtn(d)}${premHTML(d)}${hasB(d) ? bastHTML(d[0], d[19], d[20]) : ''}<div class="row"><button type="button" class="sv" aria-pressed="${SV.has(d[0])}">${SV.has(d[0]) ? 'Salvo na lista' : 'Salvar na lista'}</button><a class="go" href="${watchUrl(d)}" data-onde="${esc(d[0])}">Onde assistir</a>${hasB(d) ? '<button type="button" class="bs" aria-expanded="false">🎬 Bastidores</button>' : ''}<a class="go" href="${fhash(d[0])}">💬 Resenhas</a><button type="button" class="bs" data-share="${esc(d[0])}">📤 Compartilhar</button></div>`;
   pickEl.hidden = false;
 }
 showPick();
@@ -1158,6 +1158,7 @@ async function openOnde(title) {
   const p = j && Array.isArray(j.p) ? j.p : null;
   $('oBody').innerHTML = !p ? '<p class="onone">Não consegui carregar agora. Tente de novo em instantes.</p>'
     : p.length ? `<h4>🇧🇷 No Brasil</h4><ul class="olist">${p.map((s) => `<li class="osv">${OCK}<b>${esc(s)}</b></li>`).join('')}</ul>`
+    : Array.isArray(j.fora) && j.fora.length ? '' // 12/12/2026 (André): com "Disponível em outros países", sem o aviso de não encontrado
     : '<p class="onone">Ainda não encontramos este filme em plataformas oficiais. Isso não quer dizer que ele não esteja disponível: a conferência é feita à mão e atualizada aos poucos.</p>' // 11/12/2026 (André);
   // 11/12/2026 (André): só quando não há plataforma no Brasil: "Disponível em outros países", um item por plataforma, "Netflix - Portugal" (sem links)
   if (p && !p.length && Array.isArray(j.fora) && j.fora.length) $('oBody').insertAdjacentHTML('beforeend', `<h4>🌍 Disponível em outros países</h4><ul class="olist ofora">${j.fora.flatMap((f) => (f.p || []).map((s) => `<li><b>${esc(s)}</b> - ${esc(f.pais)}</li>`)).slice(0, 16).join('')}</ul>`);
@@ -2382,11 +2383,12 @@ function setMode() {
   // 10/12/2026: com nome de usuário, o topo mostra o nome (não o e-mail) e o lápis troca o nome
   const nk = SESSION && ME.nick ? ME.nick : '';
   $('acct').innerHTML = !em ? '' : nk
-    ? `<span class="av" aria-hidden="true">${esc(nk[0].toUpperCase())}</span><span class="who"><span class="emr"><span class="em">${esc(nk)}</span><button type="button" class="emh" data-trocar-nome aria-label="Trocar nome de usuário" title="Trocar nome de usuário">✏️</button>${ptsHTML()}</span><span class="atag">${tag}</span></span>`
-    : `<span class="av" aria-hidden="true">${oc ? '👤' : esc(em[0].toUpperCase())}</span><span class="who"><span class="emr"><span class="em">${oc ? 'Usuário' : esc(em)}</span><button type="button" class="emh" data-ocultar-email aria-pressed="${oc}" aria-label="${oc ? 'Mostrar e-mail' : 'Ocultar e-mail'}" title="${oc ? 'Mostrar e-mail' : 'Ocultar e-mail'}">${oc ? OLHO_FECHADO : OLHO}</button></span><span class="atag">${tag}</span></span>`;
+    ? `<span class="who"><span class="emr"><span class="em">${esc(nk)}</span><button type="button" class="emh" data-trocar-nome aria-label="Trocar nome de usuário" title="Trocar nome de usuário">✏️</button>${ptsHTML()}</span><span class="atag">${tag}</span></span>`
+    : `<span class="who"><span class="emr"><span class="em">${oc ? 'Usuário' : esc(em)}</span><button type="button" class="emh" data-ocultar-email aria-pressed="${oc}" aria-label="${oc ? 'Mostrar e-mail' : 'Ocultar e-mail'}" title="${oc ? 'Mostrar e-mail' : 'Ocultar e-mail'}">${oc ? OLHO_FECHADO : OLHO}</button></span><span class="atag">${tag}</span></span>`;
   $('acct').closest('.acctbar').classList.toggle('on', !!em);
   $('acct').hidden = !SESSION;
-  $('walBtn').hidden = !SESSION; // carteira de créditos, ao lado do e-mail e do Sair
+  $('walBtn').hidden = !SESSION;
+  $('sgrTop').hidden = !SESSION; // 12/12/2026 (André): logado, o "Sugira um filme" vai para baixo do painel do usuário // carteira de créditos, ao lado do e-mail e do Sair
   { const dm = $('desMini'); if (dm) dm.hidden = true; } // 10/12/2026 (André, D7): sem "Desafio do Mês · Em breve"; o desafio só aparece quando estiver no ar
   $('pfBtn').hidden = !SESSION; // Meu Perfil Cinematográfico (6D)
   $('apoiar').hidden = full;

@@ -1675,6 +1675,23 @@ body.visitor:not(.salespage) footer.site .fig,body.visitor:not(.salespage) foote
 body.visitor:not(.salespage) .vsec.como{padding-top:14px!important}
 body.visitor:not(.salespage) .vsec.como>.vkick{margin-bottom:26px!important}
 body.entrada.visitor:not(.salespage) header{min-height:100svh!important}
+/* 12/12/2026 (André): logado, "Sugira um filme com muito feijão" fica no canto direito, abaixo do painel do usuário */
+.sgrtop{display:flex;justify-content:flex-end;margin:10px max(0px,calc(100% - var(--mw,1240px))) 0 auto;width:max-content;max-width:100%}
+.sgrtop[hidden]{display:none}
+.sgrtop .sgr{min-height:40px;padding:0 16px;font-size:15px}
+.sgrtop .sgr span{font-size:17px}
+body:not(.visitor) .rolls .sgr{display:none}
+@media(min-width:1500px){
+ body:not(.guest) header>.sgrtop{grid-column:2/-1;grid-row:1;justify-self:end;align-self:start;margin:62px 0 0}
+ body.guest header>.sgrtop{grid-column:2;grid-row:3;justify-self:end;align-self:start;margin:10px 0 0}
+ .acctbar.on~.sgrtop{margin-right:0}
+}
+/* 12/12/2026 (André): logado, o feijão ao lado do título fica proporcional ao título e ao subtítulo */
+@media(min-width:700px){body:not(.visitor) .capa{width:clamp(70px,5.4vw,98px)}}
+/* 12/12/2026 (André): sorteio pelo meu gosto: card com borda dourada e selo de sorteio personalizado */
+.pick.gosto,.pick.gosto.g-jao{--gc:#f0c43c;border:3px solid #f0c43c;box-shadow:0 0 0 4px rgba(240,196,60,.28),0 0 28px rgba(240,196,60,.35),0 14px 34px rgba(0,0,0,.35)}
+.pick.gosto .pgb{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 12px;border-radius:999px;background:linear-gradient(135deg,#ffe08a,#f0c43c);color:#3b1a05;font:800 12.5px/1 Inter,sans-serif;letter-spacing:.4px;text-transform:uppercase;box-shadow:0 2px 0 #c99a1c}
+.pick.gosto.g-jao .k{color:light-dark(#8a3a24,#ffd76a)!important}
 </style>
 </head>
 <body class="guest visitor"><script>/* 10/12/2026: /assinatura mostra só a página de vendas */if(/^\/assinatura\/?$/.test(location.pathname)){document.body.classList.add("salespage");document.title="Assinatura e planos · Pipoca com Feijão";}</script><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><script>/* 11/12/2026 (André): 1ª página de quem nunca resgatou um ingresso (e de quem vem do Instagram): só a marca, o título, o botão e o microtexto. Depois do 1º ingresso, a página completa. */try{var ua=navigator.userAgent||"",B=document.body,ig=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Threads|TikTok|musical_ly|Bytedance/i.test(ua)||/[?&]utm_source=instagram\b/i.test(location.search),ja=!!localStorage.getItem("pcf:resgatou")||/"pv"/.test(localStorage.getItem("fdc:trilha")||"");if(B.classList.contains("visitor")&&!B.classList.contains("salespage")&&!/[?&](trilha|ref|creditos|renovar|v)=|^\/f\//.test(location.search+location.pathname)&&(ig||!ja)){B.classList.add("entrada");if(ig)B.classList.add("igmode");}}catch(e){}</script>
@@ -1683,6 +1700,7 @@ body.entrada.visitor:not(.salespage) header{min-height:100svh!important}
   <div class="hd"><div><h1 class="logo" aria-label="Pipoca com Feijão"><span aria-hidden="true"><span class="l1">Pipoca</span> <span class="l2"><em>c<svg class="reel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="currentColor"/><circle cx="20" cy="20" r="3.4" fill="#6c0f16"/><circle cx="20" cy="9.5" r="5" fill="#6c0f16"/><circle cx="20" cy="30.5" r="5" fill="#6c0f16"/><circle cx="9.5" cy="20" r="5" fill="#6c0f16"/><circle cx="30.5" cy="20" r="5" fill="#6c0f16"/></svg>m</em> Feijão</span></span><svg class="brush" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9C60 4 150 2 296 6C220 8 120 10 30 12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></h1>
   <p class="sub"><span>Critério na curadoria</span> <span>e caos na combinação</span></p><span class="capa" role="img" aria-label="O mascote do Pipoca com Feijão: o feijão de cachecol segurando um rolo de filme"><i class="csh csh-f" aria-hidden="true"></i><img class="cpf" src="/cena/feijao-solo.webp?v=2" alt="" width="362" height="518"><i class="spk s1" aria-hidden="true">✦</i><i class="spk s2" aria-hidden="true">✦</i><i class="spk s3" aria-hidden="true">✧</i></span></div></div>
   <div class="acctbar"><span class="acct" id="acct" hidden></span><a class="adm" id="adminLink" href="/admin.html" hidden>Painel de Controle</a><button type="button" class="ent walb pfb" id="pfBtn" data-perfil hidden aria-label="Meu Perfil Cinematográfico">🎞️<span class="wt"> Meu perfil</span></button><button type="button" class="ent walb" id="walBtn" data-wallet hidden aria-label="Carteira de créditos">🪙<span class="wt"> Carteira</span></button><a class="ent plb hcf" href="/#como">Como funciona</a><a class="ent plb" href="/assinatura">Planos</a><button type="button" class="ent tema" id="tema" aria-label="Mudar para o modo claro" title="Mudar para o modo claro">☀️</button><button type="button" class="ent" id="entrar">Entrar</button></div>
+  <div class="sgrtop" id="sgrTop" hidden><button type="button" class="sgr" data-sugerir><span aria-hidden="true">🫘</span>Sugira um filme com muito feijão</button></div>
   <div class="stats" id="stats"></div>
   <a class="desmini" id="desMini" href="#comunidade" hidden aria-label="Desafio do Mês: em breve. Abrir a Comunidade"><span class="dsbadge">Em breve</span><b>🎬 Desafio do Mês</b><small>Filmes escolhidos pela curadoria e um quiz para cada um. Em breve por aqui.</small></a>
   <a class="comub" id="comuBtn" href="#comunidade" hidden><span class="ci" aria-hidden="true">💬</span><span class="ct"><b>Comunidade</b><small>Resenhas, HYPAR e ranking</small></span><span class="ca" aria-hidden="true">›</span><span class="cvolta" aria-hidden="true"><span class="cva">‹</span><b>VOLTAR AO CATÁLOGO</b></span></a>
@@ -1874,5 +1892,5 @@ body.entrada.visitor:not(.salespage) header{min-height:100svh!important}
 <p class="legal">Ao entrar, você concorda com os <a href="/termos.html" target="_blank">Termos de Uso e a Política de Privacidade</a>.</p>
 <p class="msg" id="lgMsg" role="status"></p>
 <div class="mdsp" aria-hidden="true"></div></dialog>
-<script type="module" src="/app.js?v=20261213p"></script>
+<script type="module" src="/app.js?v=20261213r"></script>
 </body></html>

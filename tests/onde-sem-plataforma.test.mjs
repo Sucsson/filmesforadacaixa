@@ -7,4 +7,5 @@ t(!/Ainda não temos uma plataforma confirmada/.test(A), 'frase antiga saiu');
 t(/'Achou em algum lugar oficial\?'/.test(A) && /data-ck="onde">Avise a gente/.test(A), '"Achou em algum lugar oficial? Avise a gente" abre o Sugerir correção');
 t(!/procure no YouTube|youtube\.com\/results/i.test(A), 'nenhuma indicação para procurar no YouTube');
 t(/plataformas oficiais\. Isso não quer dizer que ele não esteja disponível/.test(A), 'aviso: não encontrado não quer dizer indisponível');
+t(/Array\.isArray\(j\.fora\) && j\.fora\.length \? '' \/\/ 12\/12/.test(A), 'com "Disponível em outros países", o aviso de não encontrado não aparece');
 console.log(`\n${ok} ok, ${bad} falharam`); if (bad) process.exit(1);
