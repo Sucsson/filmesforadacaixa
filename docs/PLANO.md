@@ -612,3 +612,4 @@ Versão nova do plano do funil: resgate progressivo dos 3 ingressos, maratona de
 - 11/12/2026 (André): filme sem plataforma oficial volta a ter o aviso "Isso não quer dizer que ele não esteja disponível: a conferência é feita à mão e atualizada aos poucos."
 - 12/12/2026 (André): quando o filme aparece em "Disponível em outros países", o aviso "Ainda não encontramos este filme em plataformas oficiais..." não aparece.
 - 12/12/2026 (André): logado: "Sugira um filme com muito feijão" no canto direito, abaixo do painel do usuário; sem a bolinha com a inicial ao lado do nome; card do "Sortear pelo meu gosto" com borda dourada e selo "✨ Sorteio personalizado"; feijão ao lado do título menor no computador. Inclui o #155 (sem aviso de não encontrado quando há "Disponível em outros países").
+- 12/12/2026: chat: a linha de controle "ESCLARECER: ..." some com qualquer valor (a IA às vezes escrevia "ESCLARECER: não"), também nas conversas já gravadas.

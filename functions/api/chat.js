@@ -348,7 +348,7 @@ export const onRequestPost = async ({ request, env, waitUntil }) => {
   reply = reply.replace(/\n?ALERTA:\s*abuso\s*/gi, '').trim();
   // Pergunta para entender melhor o pedido: não cobra (só uma vez seguida, para não virar conversa de graça).
   const clarify = /ESCLARECER:\s*sim/i.test(reply) && !ids.length;
-  reply = reply.replace(/\n?ESCLARECER:\s*sim\s*/gi, '').trim();
+  reply = reply.replace(/\n?[ \t]*\**ESCLARECER\**:[^\n]*/gi, '').trim(); // 12/12/2026: some com qualquer valor ("sim", "não")
   // Resposta só sobre o funcionamento do Pipoca com Feijão: não cobra (até FDC_FREE_DAY por dia).
   const fdc = /TIPO:\s*fdc/i.test(reply) && !ids.length;
   reply = reply.replace(/\n?TIPO:\s*\w+\s*/gi, '').trim();
