@@ -174,6 +174,8 @@ async function refreshMe() {
     if (!ME || !ME.loggedIn) { try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} SESSION = null; ME = { loggedIn: false }; try { localStorage.removeItem('fdc:me'); } catch (e) {} }
   }
   if (!failed) { if (ME.loggedIn) LS.set('fdc:me', ME); else { try { localStorage.removeItem('fdc:me'); } catch (e) {} } }
+  // nomes no Brasil (para todos: catálogo, ingressos e listas)
+  fetch('/nomes-br.json').then((r) => (r.ok ? r.json() : {})).then((j) => { if (j && typeof j === 'object' && Object.keys(j).length) { NB = j; try { render(); } catch (e) {} } }).catch(() => {});
   if (FULL() && (!D.length || CACHED_CAT)) {
     try { const r = await api('/api/catalog'); if (r.ok) { D = await r.json(); CACHED_CAT = false; initFilters(); LS.set('fdc:cat', D); rvCounts(); } } catch (e) {}
   }
@@ -255,7 +257,10 @@ const gens = (d) => (d[8] === 'Indefinido' ? [] : d[8].split(', '));
 const dec = (y) => (y ? Math.floor(y / 10) * 10 : null);
 const durOk = (d, v) => { const m = d[11]; if (!v) return true; if (v === 's') return m == null; if (m == null) return false; if (v === 'c') return m <= 40; if (v === '90') return m > 40 && m <= 90; if (v === '120') return m > 90 && m <= 120; return m > 120; };
 const st = (d) => MK[d[0]] || '';
-const base = (t) => t.replace(/\s*\([^()]*\)\s*$/, '').trim();
+// 11/12/2026 (André): nome no Brasil quando o acervo guarda o título original (public/nomes-br.json, editado pelo Painel).
+// A chave do filme continua a mesma (listas, notas e resenhas não mudam); só o nome mostrado muda.
+let NB = {};
+const base = (t) => (NB[t] || t.replace(/\s*\([^()]*\)\s*$/, '')).trim();
 const sameT = (a, b) => norm(a).replace(/[^a-z0-9]/g, '') === norm(b).replace(/[^a-z0-9]/g, '');
 const disp = (d) => { const b = base(d[0]), o = d[10] || ''; const parts = [d[4] || '', o && !sameT(b, o) ? o : ''].filter(Boolean); return b + (parts.length ? ' (' + parts.join(' · ') + ')' : ''); };
 const durTxt = (d) => { const m = d[11]; if (m == null) return 'Série'; const h = Math.floor(m / 60), mm = m % 60; return h ? h + 'h' + (mm ? ' ' + String(mm).padStart(2, '0') + 'min' : '') : mm + ' min'; };
@@ -329,7 +334,7 @@ function ok(d, t) {
   if (nv && nv !== 'none') { if (r == null) return false; const lim = +nv; if (lim > 0 ? r < lim : r >= -lim) return false; }
   if (v === 'nao' && x) return false;
   if ((v === 'bom' || v === 'ruim') && x !== v) return false;
-  if (t && !norm(d[0] + ' ' + (d[10] || '') + ' ' + d[7]).includes(t)) return false;
+  if (t && !norm(d[0] + ' ' + (NB[d[0]] || '') + ' ' + (d[10] || '') + ' ' + d[7]).includes(t)) return false;
   const p = selP.value;
   if (p === '!EUA') { if ((ctry(d).includes('EUA') && ctry(d).length === 1) || d[5] === 'Não identificado') return false; }
   else if (p && !ctry(d).includes(p)) return false;

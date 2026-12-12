@@ -85,4 +85,18 @@ t(/Divergentes \(1\)/.test(card.querySelector('#vodList').textContent) && card.q
   card.querySelector('.vodt button[data-f="fora"]').click();
   t(card.querySelectorAll('#vodList [data-titulo]').length === 1, 'quadro "só fora do Brasil" lista esses filmes');
 }
+card.ownerDocument.defaultView.HTMLElement.prototype.scrollIntoView = () => {};
+{ // 11/12/2026 (André): 2 países já abertos em "Achei só fora do Brasil" (+ Outro país), várias plataformas por vírgula, e nome no Brasil
+  const bf = card.querySelector('.vodt button[data-f="nao_confirmado"]'); if (bf.getAttribute('aria-pressed') !== 'true') bf.click();
+  const bx = card.querySelector('#vodList [data-titulo]'); const n0 = posts.length;
+  t(bx.querySelectorAll('.vfl').length === 2 && bx.querySelector('input[data-k="nb"]'), 'card com 2 países para "fora do Brasil" e o campo "Nome no Brasil"');
+  bx.querySelector('[data-a="maisfora"]').click(); t(bx.querySelectorAll('.vfl').length === 3, '"＋ Outro país" abre mais uma linha');
+  const L = bx.querySelectorAll('.vfl');
+  L[0].querySelector('input[data-k="pais"]').value = 'EUA'; L[0].querySelector('input[data-k="fs"]').value = 'Tubi, Netflix';
+  L[1].querySelector('input[data-k="pais"]').value = 'Portugal'; L[1].querySelector('input[data-k="fs"]').value = 'Filmin';
+  bx.querySelector('input[data-k="nb"]').value = 'Deu a Louca nos Nazis';
+  bx.querySelector('[data-a="fora"]').click(); await new Promise((r) => setTimeout(r, 20));
+  const p = posts[n0];
+  t(p && p.fora.length === 2 && p.fora[0].s === 'Tubi, Netflix' && p.fora[1].pais === 'Portugal' && p.nomeBr === 'Deu a Louca nos Nazis', 'envia os 2 países (plataformas por vírgula) e o nome no Brasil');
+}
 console.log(`${ok} ok, ${bad} falharam`); if (bad) process.exitCode = 1;

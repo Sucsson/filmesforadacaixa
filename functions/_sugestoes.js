@@ -207,7 +207,7 @@ export function incluirNosArquivos(files, card, { date, onde, fora = [], by = 's
 }
 
 // ---------- GitHub: um commit com todos os arquivos ----------
-export const PATHS = { feijao: 'functions/_feijao.js', catalog: 'functions/_catalog.js', curadoria: 'functions/_curadoria.js', inclusao: 'functions/_inclusao.js', onde: 'functions/_onde.js', classind: 'functions/_classind.js', cur: SUG.CUR_FILE };
+export const PATHS = { feijao: 'functions/_feijao.js', catalog: 'functions/_catalog.js', curadoria: 'functions/_curadoria.js', inclusao: 'functions/_inclusao.js', onde: 'functions/_onde.js', nomes: 'public/nomes-br.json', classind: 'functions/_classind.js', cur: SUG.CUR_FILE };
 // only = quais arquivos ler (ex.: ['onde']); sem only, lê todos. Leituras em paralelo.
 // Se outra gravação publicou no meio (ref mudou), refaz com a versão nova (até 3 vezes).
 export async function commitGitHub(env, mutate, message, fetchFn = fetch, only = null) {

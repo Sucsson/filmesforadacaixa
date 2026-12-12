@@ -30,7 +30,7 @@ export const PLATAFORMAS = ['Netflix', 'Prime Video', 'HBO Max', 'Disney+', 'App
   'Claro video', 'MovieSaints', 'DOCSVILLE', 'DocAlliance Films', 'True Story', 'Eventive', 'Pijama Films', 'Lente Curta+', 'Takflix',
   'Dekkoo', 'Kocowa', 'Hoichoi', 'Sun Nxt', 'Tencent Video', 'Shahid VIP', 'Curiosity Stream', 'Magellan TV', 'Revry', 'WOW Presents Plus',
   'BroadwayHD', 'GOSPEL PLAY', 'KableOne', 'FOUND TV', 'MovieMe', 'Filmzie', 'Artify', 'CaixaForum+', 'TV Brasil Play', 'JustWatch TV',
-  'Retina Latina'];
+  'Retina Latina', 'Bandplay'];
 export const TIPOS = ['assinatura', 'aluguel', 'compra', 'gratis', 'anuncios'];
 export const ESTADOS = {
   confirmado: 'Confirmado', nao_confirmado: 'Não encontrado em nenhuma plataforma', pendente: 'Pendente',

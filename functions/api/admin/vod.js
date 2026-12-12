@@ -32,11 +32,18 @@ export const onRequestPost = async ({ request, env }) => {
   if (!CATALOG.some((d) => d[0] === titulo)) return json({ error: 'titulo', msg: 'Filme não está no acervo.' }, 400);
   const pl = (Array.isArray(b.plataformas) ? b.plataformas : []).slice(0, 20).map((p) => ({ s: String(p && p.s || ''), t: TIPOS.includes(p && p.t) ? p.t : 'assinatura' }));
   if (pl.some((p) => !PLATAFORMAS.includes(p.s))) return json({ error: 'plataforma', msg: 'Plataforma que o site não conhece.' }, 400);
-  const fora = (Array.isArray(b.fora) ? b.fora : []).slice(0, 10).map((f) => ({ pais: String(f && f.pais || '').trim(), s: String(f && f.s || '').trim(), u: /^https?:\/\//.test(String(f && f.u || '')) ? String(f.u) : '' })).map((f) => ({ ...f, pais: f.pais || 'Fora do Brasil', s: f.s || 'plataforma não informada' })); // 09/12/2026: país e plataforma são opcionais
+  // 11/12/2026 (André): vários países, e várias plataformas por país separadas por vírgula ("Tubi, Netflix")
+  const fora = (Array.isArray(b.fora) ? b.fora : []).slice(0, 10).flatMap((f) => { const pais = String(f && f.pais || '').trim(), u = /^https?:\/\//.test(String(f && f.u || '')) ? String(f.u) : ''; const ss = String(f && f.s || '').split(/\s*,\s*/).map((x) => x.trim()).filter(Boolean); return (ss.length ? ss : ['']).slice(0, 6).map((s) => ({ pais, s, u })); }).filter((f, i, a) => (f.pais || f.s) || a.length === 1).map((f) => ({ ...f, pais: f.pais || 'Fora do Brasil', s: f.s || 'plataforma não informada' })); // 09/12/2026: país e plataforma são opcionais
   if (!env.GITHUB_TOKEN) return json({ error: 'github', msg: 'Falta o segredo GITHUB_TOKEN no Cloudflare.' }, 500);
   const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
   try {
-    const r = await commitGitHub(env, (files) => ({ out: { onde: conferirOnde(files.onde, titulo, pl, hoje, fora) } }), `Onde assistir: ${titulo} conferido pelo dono no Painel (${pl.length ? pl.map((p) => p.s).join(', ') : 'nenhuma plataforma no Brasil'}${fora.length ? '; fora: ' + fora.map((f) => f.pais + ' ' + f.s).join(', ') : ''})`, fetch, ['onde']);
+    // 11/12/2026 (André): nome no Brasil (opcional), para filmes guardados com o título original
+    const temNome = typeof b.nomeBr === 'string', nomeBr = temNome ? b.nomeBr.replace(/[<>"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+    const r = await commitGitHub(env, (files) => {
+      const out = { onde: conferirOnde(files.onde, titulo, pl, hoje, fora) };
+      if (temNome) { let nb = {}; try { nb = JSON.parse(files.nomes || '{}'); } catch (e) {} const antes = nb[titulo] || ''; if (nomeBr) nb[titulo] = nomeBr; else delete nb[titulo]; if (antes !== nomeBr) out.nomes = JSON.stringify(nb, null, 2) + '\n'; }
+      return { out };
+    }, `Onde assistir: ${titulo} conferido pelo dono no Painel (${pl.length ? pl.map((p) => p.s).join(', ') : 'nenhuma plataforma no Brasil'}${fora.length ? '; fora: ' + fora.map((f) => f.pais + ' ' + f.s).join(', ') : ''}${nomeBr ? '; nome no Brasil: ' + nomeBr : ''})`, fetch, temNome ? ['onde', 'nomes'] : ['onde']);
     return json({ ok: true, sha: r.sha });
   } catch (e) { return json({ error: 'github', msg: String(e.message || e).slice(0, 200) }, 502); }
 };
