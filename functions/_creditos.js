@@ -8,7 +8,7 @@ import { CONVERSA } from './_comunidade.js';
 
 export const PACOTES = {
   c10: { id: 'c10', qty: 10, valor: 9.90 },
-  c40: { id: 'c40', qty: 40, valor: 19.90 }, // R$ 0,50 por crédito: ~50% mais barato que 4 pacotes de 10 (André, 09/12/2026; antes R$ 29,90)
+  c30: { id: 'c30', qty: 30, valor: 19.90 }, // 12/12/2026 (André): 30 por R$ 19,90 (antes 40); só no cartão
 };
 export const vendaAtiva = (env) => String(env.CREDITOS_VENDA_DESLIGADA || '') !== '1';
 // Meio de pagamento dos pacotes. 09/12/2026: CARTÃO (Checkout do Mercado Pago) enquanto a conta do CNPJ não consegue
@@ -20,8 +20,8 @@ export const vendaAtiva = (env) => String(env.CREDITOS_VENDA_DESLIGADA || '') !=
 export const meioCreditos = (env) => (String(env.CREDITOS_MEIO || '').toLowerCase() === 'pix' ? 'pix' : 'cartao');
 
 export const REWARDS = {
-  GIFT: 10,           // presente de boas-vindas da assinatura (uma vez)
-  FIRST_REVIEW: 3,    // primeira resenha publicada (uma vez), confirmada depois de REVIEW_HOLD_H horas no ar
+  GIFT: 5,            // presente de boas-vindas da assinatura (uma vez; 12/12/2026, André: era 10)
+  FIRST_REVIEW: 0,    // 12/12/2026 (André): sem bônus da 1ª resenha; cada resenha publicada vale REVIEW (era 3)
   REFERRAL: 10,       // amigo indicado que assina, com o 1º pagamento confirmado (era 15; André, 09/12/2026)
   HYPE_MILESTONE: 3,  // SIGILOSO: resenha que alcança HYPE_AT HYPAR. Nunca divulgar; só avisar a quem ganhou.
   HYPE_AT: 10,
@@ -29,10 +29,10 @@ export const REWARDS = {
   REFERRAL_MAX_MONTH: 20, // teto de recompensas por indicação por pessoa por mês (acima disso, o dono revisa)
   DISCUSSION: 5,      // discussão aberta pela pessoa que recebe comentários de DISCUSSION_PEOPLE pessoas diferentes (vale para cada discussão; André, 09/12/2026)
   DISCUSSION_PEOPLE: 3,
-  REVIEW: 1,          // cada resenha publicada (uma por filme), confirmada depois de REVIEW_HOLD_H horas no ar (André, 09/12/2026)
-  REVIEW_DESAFIO: 2,  // resenha de filme do Desafio do mês, escrita durante o desafio: crédito dobrado
+  REVIEW: 2,          // 12/12/2026 (André): era 1. Cada resenha publicada (uma por filme), confirmada depois de REVIEW_HOLD_H horas no ar (André, 09/12/2026)
+  REVIEW_DESAFIO: 4,  // 12/12/2026: continua o dobro de REVIEW (era 2 quando REVIEW era 1)
   QUIZ_HIT: 1, QUIZ_MISS: 1, // quiz do Desafio do mês: +1 por acerto, -1 por erro (saldo nunca negativo)
-  ANUAL: 10,          // escolheu o plano ANUAL: +10 além do presente de assinante (uma vez por pessoa; André, 09/12/2026)
+  ANUAL: 5,           // escolheu o plano ANUAL: +5 de bônus além do presente de assinante (uma vez por pessoa; 12/12/2026, André: era 10)
   MENSAL: CHAT_MENSAL, // todo mês de assinatura ativa (chave 'mensal:AAAA-MM'; André, 11/12/2026). Concedido em chatStatus (_lib.js).
   DIA1: 5,            // assinou até DIA1_H horas depois da trilha: +5 (uma vez por pessoa; Plano do funil 7.3, aprovado pelo André em 11/12/2026)
   DIA1_H: 24,
@@ -43,9 +43,9 @@ export const PUBLIC_RULES = [
   { k: 'presente', i: '🎁', v: REWARDS.GIFT, s: 'Ao assinar', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` },
   { k: 'mensal', i: '📆', v: REWARDS.MENSAL, s: 'Todo mês de assinatura', t: `📆 Todo mês de assinatura ativa: +${REWARDS.MENSAL} créditos` },
   { k: 'dia1', i: '⚡', v: REWARDS.DIA1, s: `Assinou até ${REWARDS.DIA1_H} h depois da trilha`, t: `⚡ Assinou até ${REWARDS.DIA1_H} horas depois de fazer a trilha: +${REWARDS.DIA1} créditos extras (uma vez)` },
-  { k: 'anual', i: '📅', v: REWARDS.ANUAL, s: 'Extras no plano Anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos extras ao assinar (${REWARDS.GIFT + REWARDS.ANUAL} no total com o presente)` },
-  { k: 'resenha', i: '✍️', v: REWARDS.FIRST_REVIEW, s: 'Sua 1ª resenha', t: `✍️ Sua primeira resenha na comunidade: +${REWARDS.FIRST_REVIEW} créditos` },
-  { k: 'resenhas', i: '📝', v: REWARDS.REVIEW, s: 'Cada resenha publicada', t: `📝 Cada resenha publicada (uma por filme): +${REWARDS.REVIEW} crédito, além do bônus da primeira` },
+  { k: 'anual', i: '📅', v: REWARDS.ANUAL, s: 'Bônus no plano Anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos extras ao assinar (${REWARDS.GIFT + REWARDS.ANUAL} no total com o presente)` },
+  ...(REWARDS.FIRST_REVIEW > 0 ? [{ k: 'resenha', i: '✍️', v: REWARDS.FIRST_REVIEW, s: 'Sua 1ª resenha', t: `✍️ Sua primeira resenha na comunidade: +${REWARDS.FIRST_REVIEW} créditos` }] : []),
+  { k: 'resenhas', i: '📝', v: REWARDS.REVIEW, s: 'Cada resenha publicada', t: `📝 Cada resenha publicada (uma por filme): +${REWARDS.REVIEW} créditos` },
   ...(CONVERSA ? [{ k: 'discussao', i: '💬', v: REWARDS.DISCUSSION, s: `Discussão sua com ${REWARDS.DISCUSSION_PEOPLE} pessoas comentando`, t: `💬 Cada discussão sua que receber comentários de ${REWARDS.DISCUSSION_PEOPLE} pessoas diferentes: +${REWARDS.DISCUSSION} créditos` }] : []), // 10/12/2026: sem discussões por enquanto (CONVERSA em _comunidade.js)
   { k: 'indicacao', i: '🤝', v: REWARDS.REFERRAL, s: 'Amigo que assinar pelo seu link', t: `🤝 Cada amigo que assinar pelo seu link: +${REWARDS.REFERRAL} créditos, quando o 1º pagamento dele for confirmado` },
 ];
@@ -74,7 +74,7 @@ export async function checkRewards(env, email) {
     db(env, `posts?email=eq.${E(email)}&kind=eq.review&status=eq.ok&created_at=lte.${hold}&select=id,film&order=created_at.asc&limit=1`).catch(() => []),
     db(env, `posts?email=eq.${E(email)}&kind=eq.review&status=eq.ok&hypes=gte.${REWARDS.HYPE_AT}&select=id,film`).catch(() => []),
   ]);
-  if (first && first[0]) {
+  if (REWARDS.FIRST_REVIEW > 0 && first && first[0]) {
     const b = await rpc(env, 'grant_credits', { p_email: email, p_qty: REWARDS.FIRST_REVIEW, p_kind: 'resenha', p_key: 'primeira_resenha', p_note: `Sua primeira resenha: ${first[0].film}`, p_seen: false }).catch(() => -1);
     if (b >= 0) got.push('resenha');
   }
@@ -187,8 +187,8 @@ export async function wallet(env, email) {
 }
 
 // Plano Anual: +REWARDS.ANUAL créditos, uma vez por pessoa (chave 'anual'), quando a assinatura anual é autorizada.
-// Vale para novos assinantes (somam com o presente de assinante: 20 no total) e para os fundadores que renovam no Anual
-// pelo botão da migração (esses já tinham recebido o presente antes: ganham os +10).
+// Vale para novos assinantes (somam com o presente de assinante) e para os fundadores que renovam no Anual
+// pelo botão da migração (esses já tinham recebido o presente antes: ganham o bônus do Anual).
 // 11/12/2026 (Plano do funil, 7.3): bônus de 1º dia. Quem assina até DIA1_H horas depois de fazer a trilha ganha +DIA1,
 // uma vez por pessoa (chave 'dia1'). O horário vem do servidor (free_picks da trilha), nunca do navegador.
 export const dentroDia1 = (trilhaAt, agora = Date.now()) => !!trilhaAt && agora - new Date(trilhaAt).getTime() >= 0 && agora - new Date(trilhaAt).getTime() <= REWARDS.DIA1_H * 3600e3;

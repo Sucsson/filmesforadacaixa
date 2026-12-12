@@ -34,7 +34,7 @@ export const onRequestGet = async ({ request, env }) => {
       const fr = (await db(env, `referrals?referrer_email=eq.${E(user.email)}&select=friend_email,status,created_at,done_at&order=created_at.desc&limit=50`).catch(() => [])) || [];
       ref = { code, link: `${site}/?ref=${code}`, reward: REWARDS.REFERRAL, friends: fr.map((f) => ({ who: maskEmail(f.friend_email), status: f.status, at: f.done_at || f.created_at })) };
     }
-    const packs = sub && !isAdmin(user, env) && vendaAtiva(env) ? Object.values(PACOTES) : [];
+    const packs = (sub || isAdmin(user, env)) && vendaAtiva(env) ? Object.values(PACOTES) : []; // 12/12/2026: o dono também vê os pacotes (a compra dele é recusada: chat sem limite)
     return json({ ready: true, sub, ...w, rules: (await desafioAtivo(env).catch(() => null)) ? [...PUBLIC_RULES, ...DESAFIO_RULES] : PUBLIC_RULES, ref, packs, meio: meioCreditos(env) });
   } catch (e) {
     console.log('carteira', String(e).slice(0, 200));

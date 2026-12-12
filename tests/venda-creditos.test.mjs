@@ -1,4 +1,4 @@
-// Venda de pacotes de créditos no Pix (09/12/2026): 10 por R$ 9,90 e 40 por R$ 19,90, só assinantes.
+// Venda de pacotes de créditos no Pix (09/12/2026): 10 por R$ 9,90 e 30 por R$ 19,90, só assinantes.
 import fs from 'fs';
 const R = new URL('../functions', import.meta.url).pathname, P = new URL('../public', import.meta.url).pathname;
 const env = { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_KEY: 's', MP_ACCESS_TOKEN: 'NOVA', ADMIN_EMAIL: 'dono@ex.com', SITE_URL: 'https://site.test', RESEND_API_KEY: 'r', CREDITOS_MEIO: 'pix' }; // os testes de Pix; o cartão é testado no fim (sem CREDITOS_MEIO)
@@ -35,7 +35,7 @@ const buy = async (body, tok, e = env) => { const r = await giros.onRequestPost(
 let pass = 0, fail = 0; const ok = (c, n) => { c ? pass++ : fail++; console.log(c ? '✅' : '❌', n); };
 T.subscriptions.push({ email: 'sub@ex.com', status: 'authorized', until: iso(Date.now() + 30 * D) });
 
-ok(cr.PACOTES.c10.qty === 10 && cr.PACOTES.c10.valor === 9.9 && cr.PACOTES.c40.qty === 40 && cr.PACOTES.c40.valor === 19.9, 'pacotes: 10 por R$ 9,90 e 40 por R$ 19,90');
+ok(cr.PACOTES.c10.qty === 10 && cr.PACOTES.c10.valor === 9.9 && cr.PACOTES.c30.qty === 30 && cr.PACOTES.c30.valor === 19.9, 'pacotes: 10 por R$ 9,90 e 30 por R$ 19,90');
 let r = await buy({ kind: 'chat', pacote: 'c10' }, null); ok(r.s === 401, 'sem login não compra');
 r = await buy({ kind: 'chat', pacote: 'c10' }, 'tF'); ok(r.s === 403 && /assinantes/.test(r.j.msg), 'conta grátis não compra (só assinantes)');
 r = await buy({ kind: 'chat', pacote: 'c10' }, 'tD'); ok(r.s === 403, 'o dono não compra (chat sem limite)');
@@ -55,13 +55,13 @@ await lib.creditPixPayment(env, pay); await giros.onRequestGet({ request: req(nu
 ok(T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === 10, 'aviso repetido (webhook + conferência) não credita duas vezes');
 ok(T.events.some((e) => e.kind === 'pix_pago'), 'dono avisado da compra');
 // pacote de 40 com valor adulterado no pagamento
-r = await buy({ kind: 'chat', pacote: 'c40' }, 'tS'); const p40 = MP.get(r.j.id);
-ok(MPPOST[1].body.transaction_amount === 19.9 && r.j.qty === 40, 'pacote de 40 sai por R$ 19,90');
-p40.status = 'approved'; p40.transaction_amount = 9.9;
-await lib.creditPixPayment(env, p40);
+r = await buy({ kind: 'chat', pacote: 'c30' }, 'tS'); const p30 = MP.get(r.j.id);
+ok(MPPOST[1].body.transaction_amount === 19.9 && r.j.qty === 30, 'pacote de 30 sai por R$ 19,90');
+p30.status = 'approved'; p30.transaction_amount = 9.9;
+await lib.creditPixPayment(env, p30);
 ok(T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === 10 && T.events.some((e) => e.kind === 'pix_valor'), 'valor pago diferente do pedido: não credita e avisa o dono');
-p40.transaction_amount = 19.9; await lib.creditPixPayment(env, p40);
-ok(T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === 50, 'com o valor certo, +40 créditos');
+p30.transaction_amount = 19.9; await lib.creditPixPayment(env, p30);
+ok(T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === 40, 'com o valor certo, +30 créditos');
 // trava de Pix em aberto
 await buy({ kind: 'chat', pacote: 'c10' }, 'tS'); await buy({ kind: 'chat', pacote: 'c10' }, 'tS'); await buy({ kind: 'chat', pacote: 'c10' }, 'tS');
 r = await buy({ kind: 'chat', pacote: 'c10' }, 'tS'); ok(r.s === 429, 'no máximo 3 Pix em aberto na última meia hora');
@@ -79,25 +79,25 @@ w = await cw('tS', { ...env, CREDITOS_VENDA_DESLIGADA: '1' }); ok(!w.packs.lengt
 const envC = { ...env, CREDITOS_MEIO: 'cartao' };
 { const { meioCreditos } = await import(R + '/_creditos.js'); ok(meioCreditos({}) === 'cartao' && meioCreditos({ CREDITOS_MEIO: 'pix' }) === 'pix', 'cartão é o padrão (10/12/2026, tarde); Pix só com CREDITOS_MEIO=pix'); }
 T.pix_orders.forEach((o) => { o.credited = true; }); // limpa a trava de Pix em aberto
-r = await buy({ kind: 'chat', pacote: 'c40' }, 'tS', envC);
+r = await buy({ kind: 'chat', pacote: 'c30' }, 'tS', envC);
 const pf = PREFS[PREFS.length - 1];
 ok(r.s === 200 && r.j.meio === 'cartao' && r.j.url === 'https://mp.test/checkout/' + PREFS.length && /^c-[0-9a-f-]{36}$/.test(r.j.oid), 'cartão: gera o link do Checkout do Mercado Pago');
-ok(pf.items[0].unit_price === 19.9 && pf.items[0].quantity === 1 && pf.payment_methods.installments === 1 && pf.payment_methods.excluded_payment_types.some((x) => x.id === 'bank_transfer') && pf.payment_methods.excluded_payment_types.some((x) => x.id === 'ticket') && pf.external_reference === `chat:c40:sub@ex.com:${r.j.oid}` && pf.back_urls.success === `https://site.test/?creditos=${r.j.oid}` && pf.notification_url === 'https://site.test/api/mp-webhook', 'Checkout só cartão, à vista, R$ 19,90, com pedido próprio, volta ao site e aviso');
-ok(T.pix_orders.some((o) => o.id === r.j.oid && o.qty === 40 && o.amount === 19.9 && !o.credited), 'pedido do cartão registrado');
+ok(pf.items[0].unit_price === 19.9 && pf.items[0].quantity === 1 && pf.payment_methods.installments === 1 && pf.payment_methods.excluded_payment_types.some((x) => x.id === 'bank_transfer') && pf.payment_methods.excluded_payment_types.some((x) => x.id === 'ticket') && pf.external_reference === `chat:c30:sub@ex.com:${r.j.oid}` && pf.back_urls.success === `https://site.test/?creditos=${r.j.oid}` && pf.notification_url === 'https://site.test/api/mp-webhook', 'Checkout só cartão, à vista, R$ 19,90, com pedido próprio, volta ao site e aviso');
+ok(T.pix_orders.some((o) => o.id === r.j.oid && o.qty === 30 && o.amount === 19.9 && !o.credited), 'pedido do cartão registrado');
 const antes = T.chat_credits.find((x) => x.email === 'sub@ex.com').balance;
 let gc = await (await giros.onRequestGet({ request: req(null, 'tS', 'GET', 'https://site.test/api/giros?id=' + r.j.oid), env: envC })).json();
 ok(!gc.credited && T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === antes, 'antes de pagar: nada creditado');
 const pc = { id: ++nPay, status: 'approved', transaction_amount: 19.9, external_reference: pf.external_reference }; MP.set(String(pc.id), pc);
 gc = await (await giros.onRequestGet({ request: req(null, 'tS', 'GET', 'https://site.test/api/giros?id=' + r.j.oid), env: envC })).json();
-ok(gc.credited && gc.qty === 40 && T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === antes + 40 && T.credit_ledger.some((x) => x.kind === 'cartao'), 'pagou no cartão: +40 créditos ao voltar ao site (histórico "Compra no cartão")');
+ok(gc.credited && gc.qty === 30 && T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === antes + 30 && T.credit_ledger.some((x) => x.kind === 'cartao'), 'pagou no cartão: +30 créditos ao voltar ao site (histórico "Compra no cartão")');
 await lib.creditPixPayment(envC, pc);
-ok(T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === antes + 40 && T.events.some((e) => e.kind === 'pix_pago' && /no cartão/.test(e.detail)), 'aviso do Mercado Pago depois: não credita de novo; dono avisado "Compra no cartão"');
+ok(T.chat_credits.find((x) => x.email === 'sub@ex.com').balance === antes + 30 && T.events.some((e) => e.kind === 'pix_pago' && /no cartão/.test(e.detail)), 'aviso do Mercado Pago depois: não credita de novo; dono avisado "Compra no cartão"');
 gc = await giros.onRequestGet({ request: req(null, 'tF', 'GET', 'https://site.test/api/giros?id=' + r.j.oid), env: envC }); ok(gc.status === 404, 'ninguém confere o pedido de outra pessoa');
 w = await cw('tS', envC); ok(w.meio === 'cartao', 'carteira informa que o pagamento é no cartão');
 ok(/Pagar <b>\$\{brl\(p\.valor\)\}<\/b> no cartão/.test(fs.readFileSync(P + '/app.js', 'utf8')) && /voltaCompra\(\)/.test(fs.readFileSync(P + '/app.js', 'utf8')), 'tela: botão "Pagar no cartão" e confirmação ao voltar do Mercado Pago');
 // textos
 const A = fs.readFileSync(P + '/app.js', 'utf8'), TM = fs.readFileSync(P + '/termos.html', 'utf8'), F = fs.readFileSync(R + '/_fdc.js', 'utf8');
 ok(/⚡ Quer agilizar\?/.test(A) && /buyCredits\(okb\.dataset\.buy\)/.test(A) && /id="wBuyGo" hidden>Confirmar</.test(A) && /Gerar Pix de <b>/.test(A) && /startPix\(\{ kind: 'chat', pacote \}/.test(A), 'carteira: seção "Quer agilizar?": escolhe o pacote e confirma no botão para gerar o Pix');
-ok(/10 créditos por R\$ 9,90<\/b> ou <b>40 créditos por R\$ 19,90/.test(TM) && !/foi encerrada\. Quem já comprou/.test(TM), 'Termos: preços e regras da compra');
-ok(/10 créditos por R\$ 9,90 ou 40 créditos por R\$ 19,90/.test(F), 'chat sabe explicar a compra');
+ok(/10 créditos por R\$ 9,90<\/b> ou <b>30 créditos por R\$ 19,90/.test(TM) && !/foi encerrada\. Quem já comprou/.test(TM), 'Termos: preços e regras da compra');
+ok(/10 créditos por R\$ 9,90 ou 30 créditos por R\$ 19,90/.test(F), 'chat sabe explicar a compra');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);

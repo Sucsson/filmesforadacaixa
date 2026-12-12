@@ -75,10 +75,10 @@ ok(CONTAS.ANTIGA.get('OLD1').status === 'cancelled' && PUTS.some(([t, id]) => t 
 ok(new Date(s.until) >= new Date(ateAntes), 'o acesso já pago não encolhe');
 ok(T.events.some((e) => e.kind === 'assinatura_trocada'), 'dono avisado da troca');
 const cred = (e) => (T.credit_ledger || []).filter((x) => x.email === e && x.kind === 'anual').reduce((a, x) => a + x.delta, 0);
-ok(cred('fund@ex.com') === 10, 'fundador que renova no Anual ganha +10 créditos (as boas-vindas ele já tinha)');
+ok(cred('fund@ex.com') === 5, 'fundador que renova no Anual ganha +5 créditos (as boas-vindas ele já tinha)');
 const cr = await import(R + '/_creditos.js');
-ok(await cr.rewardAnnual(env, 'fund@ex.com') === -1 && cred('fund@ex.com') === 10, 'os +10 do Anual são dados uma vez só');
-ok(cr.REWARDS.ANUAL === 10 && cr.PUBLIC_RULES.some((x) => x.k === 'anual' && /\+10 créditos extras.*20 no total/.test(x.t)), 'regra pública: +10 no Anual, 20 no total com o presente');
+ok(await cr.rewardAnnual(env, 'fund@ex.com') === -1 && cred('fund@ex.com') === 5, 'os +5 do Anual são dados uma vez só');
+ok(cr.REWARDS.ANUAL === 5 && cr.PUBLIC_RULES.some((x) => x.k === 'anual' && /\+5 créditos extras.*10 no total/.test(x.t)), 'regra pública: +5 no Anual, 10 no total com o presente (12/12/2026)');
 r = await me.onRequestGet({ request: req(null, 'tokF', 'GET'), env }); j = await r.json();
 ok(!j.migrar, 'depois de migrado, o aviso some');
 
@@ -101,13 +101,13 @@ ok((await hook.onRequestPost({ request: await hreq('outro'), env })).status === 
 CONTAS.NOVA.set('NA1', { id: 'NA1', status: 'authorized', external_reference: 'anual@ex.com', payer_email: 'anual@ex.com', next_payment_date: iso(Date.now() + 365 * D), auto_recurring: { frequency: 12, frequency_type: 'months', transaction_amount: 99.9 } });
 CONTAS.NOVA.set('NM1', { id: 'NM1', status: 'authorized', external_reference: 'mensal@ex.com', payer_email: 'mensal@ex.com', next_payment_date: iso(Date.now() + 30 * D), auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: 12.9 } });
 await lib.syncPreapproval(env, 'NA1'); await lib.syncPreapproval(env, 'NM1'); await lib.syncPreapproval(env, 'NA1');
-ok(cred('anual@ex.com') === 10, 'novo assinante no Anual ganha +10 créditos (além dos 10 de boas-vindas), uma vez só');
+ok(cred('anual@ex.com') === 5, 'novo assinante no Anual ganha +5 créditos (além dos 5 de boas-vindas), uma vez só');
 ok(cred('mensal@ex.com') === 0, 'novo assinante no Mensal não ganha o bônus do Anual');
 
 // 8. Telas
 const H = fs.readFileSync(P + '/index.html', 'utf8'), A = fs.readFileSync(P + '/app.js', 'utf8');
 ok(!/<label class="pl pl-fund"/.test(H) && /const FUND_HTML = \(\) => '<label class="pl pl-fund"><input type="radio" name="plano" value="fundador">/.test(A) && /id="migNota" hidden/.test(H) && /class="pl pl-mensal"/.test(H), 'janela: plano de fundador escondido por padrão e aviso de renovação');
 ok(/ME\.migrar \? '<button type="button" class="qmig"/.test(A) && /openApoio\(false, ME\.migrar\)/.test(A) && /Nada é cobrado agora:/.test(A), 'assinante a migrar vê o botão de renovação, sem cobrança agora');
-ok(/🎁 \+10 créditos<small>no plano Anual/.test(A) && /class="plt plg">🎁 20 créditos/.test(H) && /Escolhendo o Anual, você ganha \+10 créditos/.test(A) && /@keyframes qmPulse/.test(H), 'botão chamativo do fundador com +10 créditos no Anual');
-ok(/No Anual: 20 créditos no chat<\/b> \(10 de boas-vindas \+ 10 pela escolha do Anual\)/.test(H) && /MIG \? '🎁 \+10 créditos' : '🎁 20 créditos'/.test(A), 'janela anuncia 20 créditos no Anual (10 + 10); para fundador, +10');
+ok(/🎁 \+5 créditos<small>no plano Anual/.test(A) && /class="plt plg">🎁 10 créditos/.test(H) && /Escolhendo o Anual, você ganha \+5 créditos/.test(A) && /@keyframes qmPulse/.test(H), 'botão chamativo do fundador com +5 créditos no Anual');
+ok(/No Anual: 10 créditos no chat<\/b> \(5 de boas-vindas \+ 5 de bônus pela escolha do Anual\)/.test(H) && /MIG \? '🎁 \+5 créditos' : '🎁 10 créditos'/.test(A), 'janela anuncia 10 créditos no Anual (5 + 5); para fundador, +5');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);

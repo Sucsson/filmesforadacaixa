@@ -25,7 +25,7 @@ const LS = {
 let D = [];                 // acervo (só chega para assinantes)
 let ME = { loggedIn: false, active: false, admin: false };
 let SESSION = null;
-let RWD = { gift: 10, anual: 10, firstReview: 3, discussion: 5, discussionPeople: 3, referral: 10 }; // recompensas públicas (vêm de /api/config)
+let RWD = { gift: 5, anual: 5, review: 2, firstReview: 0, discussion: 5, discussionPeople: 3, referral: 10 }; // recompensas públicas (vêm de /api/config)
 let MK = LS.get('filmes-marcas', {}) || {};        // avaliações {titulo: 'bom'|'ruim'}
 let SV = new Set(LS.get('filmes-lista', []));      // minha lista (títulos)
 let SVD = LS.get('filmes-lista-dados', {}) || {};  // dados dos filmes salvos no modo grátis
@@ -487,7 +487,7 @@ let PREV = LS.get('fdc:prev', null); // última prévia bloqueada da conta grát
 const pl = (n, a, b) => (n === 1 ? a : b);
 const PK = () => (ME && ME.picks) || {};
 const extraPicks = () => (PK().paid || 0) + (PK().chat_credits || 0); // compradas antes da Etapa 1: valem no chat
-const BENEFITS = ['Acesso ao catálogo e às informações completas dos filmes.', 'Atendimento personalizado pelo chat, com 10 créditos de presente (20 no plano Anual) e mais 10 todo mês.', 'Bastidores e curiosidades cinematográficas.', 'Possibilidade de salvar filmes na sua lista.', 'Funcionalidades de avaliação.', 'Acesso à comunidade.', 'Publicação de resenhas sobre os filmes do catálogo.', 'HYPAR e reconhecimento pelas suas contribuições.', 'Créditos para o chat ao publicar sua primeira resenha e ao indicar amigos que assinam.'];
+const BENEFITS = ['Acesso ao catálogo e às informações completas dos filmes.', 'Atendimento personalizado pelo chat, com 5 créditos de presente (10 no plano Anual) e mais 3 todo mês.', 'Bastidores e curiosidades cinematográficas.', 'Possibilidade de salvar filmes na sua lista.', 'Funcionalidades de avaliação.', 'Acesso à comunidade.', 'Publicação de resenhas sobre os filmes do catálogo.', 'HYPAR e reconhecimento pelas suas contribuições.', 'Créditos para o chat ao publicar sua primeira resenha e ao indicar amigos que assinam.'];
 const SOON = []; // recompensas e créditos entraram na Etapa 3B (estão em BENEFITS)
 // 10/12/2026 (André): mensagem depois das 3 indicações grátis = texto da Ordem de Execução; benefícios antes do preço; CTA "Quero descobrir sem limites".
 const PAY_BEN = ['🎲 Descobertas sem limite', '🎬 Catálogo completo', '💬 Chat com o curador', '🎞️ Seu Perfil Cinematográfico'];
@@ -502,7 +502,7 @@ function showQuota() {
   rollG.hidden = !FULL();
   if (FULL()) { quotaEl.hidden = !ME.active || ME.admin; rollB.disabled = false;
     if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`
-      + (ME.migrar ? '<button type="button" class="qmig" id="qMig"><span class="qmsh" aria-hidden="true"></span><span class="qmi" aria-hidden="true">🔄</span><span class="qmt"><b>Renove sua assinatura</b><small>Sem cobrança agora · leva 1 minuto</small></span><span class="qmg">🎁 +10 créditos<small>no plano Anual</small></span><span class="qma" aria-hidden="true">›</span></button>' : '');
+      + (ME.migrar ? '<button type="button" class="qmig" id="qMig"><span class="qmsh" aria-hidden="true"></span><span class="qmi" aria-hidden="true">🔄</span><span class="qmt"><b>Renove sua assinatura</b><small>Sem cobrança agora · leva 1 minuto</small></span><span class="qmg">🎁 +5 créditos<small>no plano Anual</small></span><span class="qma" aria-hidden="true">›</span></button>' : '');
     if (ME.migrar && $('qMig')) $('qMig').onclick = () => openApoio(false, ME.migrar);
     try { ppDraw(); } catch (e) {} return; }
   rollB.disabled = false;
@@ -1048,8 +1048,8 @@ function openApoio(paywall, mig) { track('assinar'); $('subMsg').textContent = '
   { const fund = !!(MIG && MIG.fundador), pf = document.querySelector('#dApoio .pl-fund'); if (pf) pf.hidden = !fund; document.querySelector('#dApoio .pl-mensal').hidden = fund;
     const n = $('migNota'); n.hidden = !MIG;
     if (MIG) { const d = MIG.ate ? new Date(new Date(MIG.ate).getTime() - 3 * 864e5) : null; const quando = d && d > Date.now() ? d.toLocaleDateString('pt-BR') : 'hoje';
-      n.innerHTML = `🔄 <b>Renovação da sua assinatura</b> (o Pipoca com Feijão agora recebe pela conta da empresa). <b>Nada é cobrado agora:</b> a nova assinatura começa em <b>${esc(quando)}</b>, quando a atual renovaria, e a atual é cancelada sozinha. Seu acesso continua igual.<br>🎁 <b>Escolhendo o Anual, você ganha +10 créditos no chat.</b>`; }
-    document.querySelector('#dApoio .pl-anual .plg').textContent = MIG ? '🎁 +10 créditos' : '🎁 20 créditos'; $('anualBon').hidden = !!MIG; }
+      n.innerHTML = `🔄 <b>Renovação da sua assinatura</b> (o Pipoca com Feijão agora recebe pela conta da empresa). <b>Nada é cobrado agora:</b> a nova assinatura começa em <b>${esc(quando)}</b>, quando a atual renovaria, e a atual é cancelada sozinha. Seu acesso continua igual.<br>🎁 <b>Escolhendo o Anual, você ganha +5 créditos no chat.</b>`; }
+    document.querySelector('#dApoio .pl-anual .plg').textContent = MIG ? '🎁 +5 créditos' : '🎁 10 créditos'; $('anualBon').hidden = !!MIG; }
   { const an = document.querySelector('#dApoio input[name="plano"][value="anual"]'); if (an) { an.checked = true; mostraPlano(); } } // abre sempre com o Anual marcado
   { const me = $('subMpEmail'); if (!me.value && SESSION && SESSION.user && SESSION.user.email) me.value = SESSION.user.email; me.placeholder = SESSION ? 'E-mail da sua conta do Mercado Pago' : 'E-mail da sua conta do Mercado Pago';
     // O campo do e-mail do Mercado Pago fica recolhido: só aparece para quem toca em "usa outro e-mail?" (ou já tinha trocado antes).
@@ -1282,7 +1282,7 @@ function chDraw() {
   const pay = free && !can && CH.on, buy = !free && n === 0 && CH.on;
   $('chPay').hidden = !pay; $('chBuy').hidden = !buy;
   $('chSug').hidden = convMsgs().length > 0 || buy || pay; document.querySelector('.chrule').hidden = buy || pay || !CH.on; $('chForm').hidden = buy || pay || !CH.on;
-  $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Escolha um pacote:' : 'Cada filme indicado pelo chat usa 1 crédito. Escolha um pacote:';
+  $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Compre um pacote no cartão (10 por R$ 9,90 ou 30 por R$ 19,90) ou ganhe participando:' : 'Cada filme indicado pelo chat usa 1 crédito. Compre um pacote no cartão ou ganhe participando:';
   $('chSubB').parentElement.hidden = FULL();
   $('chatFab').dataset.modo = getModo();
   $('chatFab').innerHTML = `<img src="${FAB_IMG()}" alt="" width="40" height="40" draggable="false">` + '<span class="ft">Não sei o que assistir</span>' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
@@ -1306,7 +1306,7 @@ async function chLoad() {
   try { const j = await api('/api/chat').then((x) => x.json()); if (j && 'chat' in j) { CH = j; if (j.picks) { ME.picks = j.picks; showQuota(); }
       if (j.feedback) CHF = j.feedback;
       if (Array.isArray(j.history)) { CHM = j.history; LS.set('fdc:chat', CHM.slice(-30)); chDrawLog(); try { if (FULL()) { stats(); if (tab === 'desc') render(); } } catch (e) {} } // descobertas do curador
-      if (j.gift) $('chMsg').innerHTML = '🎁 Presente de assinante: <b>10 créditos</b> liberados para você!';
+      if (j.gift) $('chMsg').innerHTML = '🎁 Presente de assinante: <b>5 créditos</b> liberados para você!';
       else if (j.newCredits > 0) $('chMsg').innerHTML = `🪙 Você ganhou <b>${j.newCredits} ${pl(j.newCredits, 'crédito', 'créditos')}</b>! <button type="button" class="lnk" data-wallet>Ver na carteira</button>`; } } catch (e) {}
   chSugDraw(); chDraw();
 }
@@ -1717,7 +1717,7 @@ function editorHTML(kind, o = {}) {
     + (o.pick ? `<label class="clb">${kind === 'review' ? 'Filme do catálogo' : 'Filme (opcional)'}<input name="film" list="cFilms" placeholder="${kind === 'review' ? 'Busque o filme que você quer resenhar…' : 'Deixe em branco para falar de cinema em geral'}" autocomplete="off"></label>` : '')
     + (kind === 'topic' ? `<label class="clb">Título<input name="title" maxlength="100" placeholder="Ex.: Qual final te deixou mais tempo pensando?" value="${esc(o.title || '')}" autocomplete="off"></label>` : '')
     + `${big ? `<label class="clb">${kind === 'review' ? 'Sua resenha' : 'Seu ponto de vista'}</label>` : ''}<textarea maxlength="${kind === 'review' ? 4000 : kind === 'topic' ? 3000 : 1500}" rows="${kind === 'review' ? 9 : kind === 'topic' ? 6 : 3}" placeholder="${esc(o.ph || '')}" aria-label="${esc(o.ph || 'Texto')}">${esc(o.body || '')}</textarea>`
-    + (kind === 'review' && !o.id ? `<p class="crw">🪙 Sua primeira resenha vale <b>+${RWD.firstReview} créditos</b> para o chat (entram depois de 24 horas publicada).</p>` : '')
+    + (kind === 'review' && !o.id ? `<p class="crw">🪙 Cada resenha publicada vale <b>+${RWD.review || 2} créditos</b> para o chat (entram depois de 24 horas publicada).</p>` : '')
     + (kind === 'topic' && !o.id ? `<p class="crw">🪙 Quando <b>${RWD.discussionPeople || 3} pessoas diferentes</b> comentarem a sua discussão, você ganha <b>+${RWD.discussion || 5} créditos</b> para o chat.</p>` : '')
     + `<div class="cedb"><label><input type="checkbox" name="sp"${o.spoiler ? ' checked' : ''}> Contém spoiler</label>${kind === 'review' && !o.id ? '<span class="ccount" aria-live="polite"></span>' : ''}<button type="submit" class="ok">${o.id ? 'Salvar' : kind === 'review' ? 'Publicar resenha' : kind === 'topic' ? 'Abrir discussão' : 'Responder'}</button>${o.id || o.cancel ? '<button type="button" class="cbt" data-cancel>Cancelar</button>' : ''}</div><p class="cmsg" role="status"></p></form>`;
 }

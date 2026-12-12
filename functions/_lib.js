@@ -49,10 +49,10 @@ export async function isFundador(env, email) {
 }
 // Presente de créditos do chat para assinantes. A venda de pacotes de créditos foi encerrada na Etapa 3B
 // (os saldos e o histórico continuam; valores de recompensa em functions/_creditos.js).
-export const CHAT_GIFT = 10;
+export const CHAT_GIFT = 5; // 12/12/2026 (André): era 10
 // 11/12/2026 (André): cota mensal do assinante: +CHAT_MENSAL créditos do chat a cada mês de assinatura ativa (chave 'mensal:AAAA-MM',
 // uma vez por mês, no horário de Brasília). Concedida na primeira vez que a pessoa abre o chat ou a carteira no mês.
-export const CHAT_MENSAL = 10;
+export const CHAT_MENSAL = 3; // 12/12/2026 (André): era 10
 export const mesSP = (t = Date.now()) => new Date(t - 3 * 3600e3).toISOString().slice(0, 7);
 
 export function json(data, status = 200, extra = {}) {
@@ -418,7 +418,7 @@ export async function syncPreapproval(env, id) {
   // não pode derrubar nem trocar a assinatura atual. Só uma assinatura nova autorizada pode substituir a registrada.
   if (prev && prev.preapproval_id && prev.preapproval_id !== p.id && p.status !== 'authorized') return p;
   const pl = planoDoPreapproval(p);
-  // Plano Anual autorizado: +10 créditos, uma vez por pessoa. Import dinâmico: _creditos.js importa este arquivo.
+  // Plano Anual autorizado: bônus de créditos (REWARDS.ANUAL), uma vez por pessoa. Import dinâmico: _creditos.js importa este arquivo.
   const bonusAnual = p.status === 'authorized' && pl.plano === 'anual' ? await import('./_creditos.js').then((m) => m.rewardAnnual(env, email)).catch(() => -1) : -1;
   // 11/12/2026 (Plano do funil, 7.3): assinou até 24 h depois da trilha: +5, uma vez por pessoa (vale nos dois planos)
   if (p.status === 'authorized' && (!prev || prev.status !== 'authorized')) await import('./_creditos.js').then((m) => m.rewardDia1(env, email)).catch(() => -1);

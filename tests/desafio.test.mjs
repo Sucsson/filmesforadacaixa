@@ -70,8 +70,8 @@ T.posts.push({ email: 'bia@ex.com', kind: 'review', status: 'ok', film: FILMES[1
 d0.inicio = iso(Date.now() - 2 * 864e5);
 const b0 = bal('bia@ex.com'); await checkRewards(env, 'bia@ex.com'); await checkRewards(env, 'bia@ex.com');
 const L = T.credit_ledger.filter((x) => x.email === 'bia@ex.com' && /^resenha_filme:/.test(x.key || ''));
-ok(L.find((x) => x.key === 'resenha_filme:' + FILMES[1]).delta === 2 && L.find((x) => x.key === 'resenha_filme:Pi (1998)').delta === 1 && L.length === 2, 'resenha do desafio +2, resenha comum +1, uma vez por filme');
-ok(bal('bia@ex.com') === b0 + 3 + 3, '…mais o bônus da primeira resenha (+3)');
+ok(L.find((x) => x.key === 'resenha_filme:' + FILMES[1]).delta === 4 && L.find((x) => x.key === 'resenha_filme:Pi (1998)').delta === 2 && L.length === 2, 'resenha do desafio +4, resenha comum +2, uma vez por filme (12/12/2026)');
+ok(bal('bia@ex.com') === b0 + 4 + 2, '…sem bônus separado da primeira resenha (12/12/2026)');
 // Ranking do mês soma o quiz (acertos − erros)
 const C = await import(R + '/_comunidade.js');
 const rk = C.workRank([{ email: 'a', kind: 'quiz', delta: 5 }, { email: 'a', kind: 'quiz', delta: -3 }, { email: 'b', kind: 'quiz', delta: 1 }, { email: 'c', kind: 'resenha', delta: 3 }, { email: 'd', kind: 'quiz', delta: -2 }], { a: 'A', b: 'B', c: 'C', d: 'D' });
