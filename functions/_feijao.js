@@ -510,5 +510,6 @@ export default {
   "Sombras da Vida (2017)": [8,8],
   "Mad God (2021)": [10,10],
   "O Ensaio (2022)": [9,9],
-  "American Vandal (2017)": [7,7]
+  "American Vandal (2017)": [7,7],
+  "Como Seria se…? (2022)": [6,6]
 };

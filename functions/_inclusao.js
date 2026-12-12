@@ -7,4 +7,5 @@ export const JANELA_DIAS = 30;
 export default {
   "O Ensaio (2022)": "2026-12-07",
   "American Vandal (2017)": "2026-12-07",
+  "Como Seria se…? (2022)": "2026-12-11",
 };
