@@ -162,8 +162,18 @@ export function listaOnde(onde) {
   if (L.some((o) => !PLATAFORMAS.includes(o.s) || !TIPOS.includes(o.t))) return null;
   const seen = new Set(); return L.filter((o) => { const k = o.s + '|' + o.t; if (seen.has(k)) return false; seen.add(k); return true; });
 }
+// 11/12/2026 (André): "Disponível em outros países" da inclusão: [{ s: 'Netflix', pais: 'Portugal' }] -> { Portugal: [{ s, src }] }.
+export function listaFora(fora, src = '') {
+  const out = {};
+  for (const f of (Array.isArray(fora) ? fora : []).slice(0, 12)) {
+    const s = String((f && f.s) || '').replace(/[<>"]/g, '').trim().slice(0, 60), pais = String((f && f.pais) || '').replace(/[<>"]/g, '').trim().slice(0, 30);
+    if (!s || !pais) continue;
+    out[pais] = out[pais] || []; if (!out[pais].some((x) => x.s === s)) out[pais].push({ s, ...(src ? { src } : {}) });
+  }
+  return out;
+}
 // Recebe o texto atual de cada arquivo e devolve os novos textos. "onde" (opcional): plataformas conferidas pelo dono ({ s, t } ou lista).
-export function incluirNosArquivos(files, card, { date, onde, by = 'sugestão de assinante', grau = 0 } = {}) {
+export function incluirNosArquivos(files, card, { date, onde, fora = [], by = 'sugestão de assinante', grau = 0 } = {}) {
   const t = tituloCatalogo(card);
   const m = /^export default (\[[\s\S]*\]);\s*$/.exec(files.catalog || '');
   if (!m) throw new Error('formato inesperado em _catalog.js');
@@ -186,10 +196,11 @@ export function incluirNosArquivos(files, card, { date, onde, by = 'sugestão de
   if (files.feijao != null) out.feijao = incluirProposta(files.feijao, t, card.feijao && card.feijao.nota, grauDe(grau));
   const L = listaOnde(onde);
   if (!L) throw new Error('plataforma ou tipo inválido');
-  if (L.length) {
+  const src = 'conferido pelo dono (' + (by === 'curadoria' ? 'inclusão pelo Painel' : by) + ')';
+  const ex = listaFora(fora, src);
+  if (L.length || Object.keys(ex).length) {
     if (!/\n\};?\s*$/.test(files.onde || '')) throw new Error('formato inesperado em _onde.js');
-    const src = 'conferido pelo dono (' + (by === 'curadoria' ? 'inclusão pelo Painel' : by) + ')';
-    const e = { at: date, br: L.map((o) => ({ s: o.s, t: o.t, src })) };
+    const e = { at: date, br: L.map((o) => ({ s: o.s, t: o.t, src })), ...(Object.keys(ex).length ? { ex } : {}) };
     out.onde = files.onde.replace(/\s*\n\};?\s*$/, `,\n  ${pj(t)}: ${JSON.stringify(e)}\n};\n`);
   }
   return { out, title: t, idx };

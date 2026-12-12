@@ -163,6 +163,7 @@ main{max-width:none}
 #sugCard .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
 #sugCard textarea{width:100%;box-sizing:border-box;min-height:64px;border-radius:10px;border:1px solid var(--line);padding:8px 12px;font:500 14px/1.4 Inter,sans-serif;background:var(--card);color:var(--ink);resize:vertical}
 #sugCard .hint{font-weight:400;color:var(--mute)}
+#sugCard .frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:8px}#sugCard .frow input{min-width:0}
 #sugCard .orow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px) 44px;gap:8px;align-items:center;margin-bottom:8px}#sugCard .orow select{min-width:0;padding:0 8px}#sugCard .orow .rmo{margin:0;min-height:44px;width:44px;padding:0;background:var(--card2);color:var(--soft);border:1px solid var(--line)}@media(max-width:520px){#sugCard .orow{grid-template-columns:minmax(0,1fr) 44px}#sugCard .orow select[data-o=s]{grid-column:1/-1}#sugCard .orow{margin-bottom:16px}}#sugCard .addo{margin:0 0 4px;min-height:36px;padding:0 13px;font-size:12.5px;background:var(--card2);color:var(--ink);border:1px solid var(--line)}
 #sugCard .addf{background:var(--bg2);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin-bottom:4px}#sugCard .addf h2{margin-top:0}
 .top .acts{display:flex;gap:8px;flex-wrap:wrap}
@@ -1736,7 +1737,27 @@ async function drawSug() {
   const dt = (a) => new Date(a).toLocaleDateString('pt-BR');
   const warn = [!j.ia ? 'Falta o segredo ANTHROPIC_API_KEY no Cloudflare: sem ele a IA não gera o card.' : '', !j.github ? 'Falta o segredo GITHUB_TOKEN no Cloudflare: sem ele o botão "Adicionar ao catálogo" não grava o filme.' : ''].filter(Boolean);
   const v = (x, k) => esc(x == null ? '' : String(x));
-  const ondeRow = () => `<div class="orow"><select data-o="s" aria-label="Plataforma"><option value="">Não conferi</option>${j.plataformas.map((p) => `<option>${esc(p)}</option>`).join('')}</select><select data-o="t" aria-label="Tipo">${j.tipos.map((t) => `<option>${esc(t)}</option>`).join('')}</select><button type="button" class="sec2 rmo" data-rmo aria-label="Tirar esta plataforma">✕</button></div>`;
+  // 11/12/2026 (André): o que quem sugeriu escreveu em "onde" já vem preenchido. No Brasil: a plataforma da lista do site;
+  // com país (ex.: "Netflix Portugal", "MUBI - EUA"): vai para "Disponível em outros países" (Plataforma + País).
+  const PAISES = ['Portugal', 'EUA', 'Estados Unidos', 'Reino Unido', 'Inglaterra', 'Espanha', 'França', 'Alemanha', 'Itália', 'Japão', 'Coreia do Sul', 'Coreia', 'Canadá', 'México', 'Argentina', 'Chile', 'Colômbia', 'Uruguai', 'Austrália', 'Irlanda', 'Holanda', 'Bélgica', 'Suécia', 'Noruega', 'Dinamarca', 'Finlândia', 'Índia', 'China', 'Taiwan', 'Hong Kong', 'Rússia', 'Polônia', 'Suíça', 'Áustria', 'Turquia', 'Israel', 'Nova Zelândia', 'África do Sul'];
+  const PAIS_ALIAS = { 'estados unidos': 'EUA', usa: 'EUA', us: 'EUA', uk: 'Reino Unido', inglaterra: 'Reino Unido', coreia: 'Coreia do Sul' };
+  const achaPlat = (n) => { const k = crNorm(n); if (!k) return ''; return j.plataformas.find((p) => crNorm(p) === k) || j.plataformas.find((p) => k.length >= 3 && (crNorm(p).startsWith(k) || k.startsWith(crNorm(p)))) || ''; };
+  const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+  function sugOnde(txt) {
+    const br = [], fora = [];
+    for (let seg of String(txt || '').split(/\s*[;,\n]\s*|\s+e\s+(?=[A-ZÀ-Ú])/)) {
+      seg = seg.trim(); if (!seg) continue;
+      let pais = '';
+      for (const p of PAISES) { const re = new RegExp('(^|[\\s(\\-–—/:])' + escRe(p) + '(?=$|[\\s)\\-–—/:.])', 'i'); if (re.test(seg)) { pais = PAIS_ALIAS[p.toLowerCase()] || p; seg = seg.replace(re, ' '); break; } }
+      if (!pais) { const m = /\b(USA|US|UK)\b/.exec(seg); if (m) { pais = PAIS_ALIAS[m[1].toLowerCase()]; seg = seg.replace(m[0], ' '); } }
+      const nome = seg.replace(/\b(?:no|na|em|do|da|de|fora do brasil|brasil)\b/gi, ' ').replace(/[()\-–—:/]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!nome) continue;
+      if (pais) fora.push({ s: achaPlat(nome) || nome, pais }); else { const p = achaPlat(nome); if (p && !br.includes(p)) br.push(p); }
+    }
+    return { br, fora };
+  }
+  const foraRow = (f = {}) => `<div class="frow"><input data-f2="s" placeholder="Plataforma (ex.: Netflix)" value="${esc(f.s || '')}" aria-label="Plataforma"><input data-f2="pais" placeholder="País (ex.: Portugal)" value="${esc(f.pais || '')}" aria-label="País"><button type="button" class="sec2 rmo" data-rmf aria-label="Tirar">✕</button></div>`;
+  const ondeRow = (sel = '') => `<div class="orow"><select data-o="s" aria-label="Plataforma"><option value="">Não conferi</option>${j.plataformas.map((p) => `<option${p === sel ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><select data-o="t" aria-label="Tipo">${j.tipos.map((t) => `<option>${esc(t)}</option>`).join('')}</select><button type="button" class="sec2 rmo" data-rmo aria-label="Tirar esta plataforma">✕</button></div>`;
   const editor = (x) => { const c = x.card; return `<div class="ed" data-ed="${x.id}">
     <div class="fj ${c.feijao.tem ? 'sim' : 'nao'}"><b>${c.feijao.tem ? '🫘 Tem feijão' : '🧂 Sem feijão'} · ${c.feijao.nota}/10</b><span>${esc(c.feijao.motivo)}</span></div>
     ${c.duvida ? `<p class="msg">⚠️ ${esc(c.duvida)}</p>` : ''}${SUG_JA[x.id] ? `<p class="msg">⚠️ Parece que já está no acervo: <b>${esc(SUG_JA[x.id])}</b></p>` : ''}
@@ -1753,8 +1774,11 @@ async function drawSug() {
     <label>E se…? (dilema para quem lê)</label><textarea data-f="pergunta">${v(c.pergunta)}</textarea>
     <label>Premissa (a sacada)</label><textarea data-f="premissa">${v(c.premissa)}</textarea>
     <label>Onde assistir no Brasil <span class="hint">só o que você conferiu; sem nenhuma, o filme fica pendente no mapa</span></label>
-    <div class="ondes" data-ondes="${x.id}">${ondeRow()}</div>
+    ${(() => { const so = sugOnde(x.onde); return `<div class="ondes" data-ondes="${x.id}">${(so.br.length ? so.br : ['']).map((p) => ondeRow(p)).join('')}</div>
     <button type="button" class="sec2 addo" data-addo="${x.id}">＋ Outra plataforma</button>
+    <label>Disponível em outros países <span class="hint">plataforma e país; aparece no card só quando não há plataforma no Brasil</span></label>
+    <div class="foras" data-foras="${x.id}">${(so.fora.length ? so.fora : [{}]).map((f) => foraRow(f)).join('')}</div>
+    <button type="button" class="sec2 addo" data-addf="${x.id}">＋ Outro país</button>`; })()}
     ${x.onde ? `<p class="msg">Quem sugeriu disse: ${esc(x.onde)}</p>` : ''}
     <div class="sa" style="margin-top:12px"><button type="button" data-sg="adicionar" data-id="${x.id}">➕ Adicionar ao catálogo</button><button type="button" class="sec2" data-sg="gerar" data-id="${x.id}">↻ Gerar de novo</button></div></div>`; };
   const row = (x) => `<li><div class="e">${esc(x.title)}${x.year ? ` (${x.year})` : ' (sem ano)'}${x.pessoas > 1 ? ` <span class="chip soon">${x.pessoas} pessoas</span>` : ''}<small>${dt(x.at)} · ${x.dono ? 'incluído por você' : esc(x.email)}${x.onde ? ' · onde: ' + esc(x.onde) : ''}${x.grau ? ' · 🫘 grau sugerido: ' + x.grau + '/10' : ''}${x.film ? ' · no catálogo como <b>' + esc(x.film) + '</b>' : ''}</small>${x.motivo ? `<small>💬 Por que sugeriu: ${esc(x.motivo)}</small>` : ''}${x.ja ? `<small>Já está no acervo: <b>${esc(x.ja)}</b></small>` : ''}</div>
@@ -1777,6 +1801,8 @@ async function drawSug() {
   const okX = document.getElementById('sgOkX'); if (okX) okX.onclick = () => { SUG_OK = null; document.getElementById('sgOk').remove(); };
   // Onde assistir: uma linha por plataforma (ex.: HBO Max + Prime Video)
   el.querySelectorAll('[data-addo]').forEach((b) => b.onclick = () => { const box = el.querySelector(`[data-ondes="${b.dataset.addo}"]`); box.insertAdjacentHTML('beforeend', ondeRow()); box.lastElementChild.querySelector('select').focus(); });
+  el.querySelectorAll('[data-addf]').forEach((b) => b.onclick = () => { const box = el.querySelector(`[data-foras="${b.dataset.addf}"]`); box.insertAdjacentHTML('beforeend', foraRow()); box.lastElementChild.querySelector('input').focus(); });
+  el.addEventListener('click', (e) => { const r = e.target.closest('[data-rmf]'); if (!r) return; const box = r.closest('.foras'); if (box.children.length > 1) r.closest('.frow').remove(); else r.closest('.frow').querySelectorAll('input').forEach((i) => { i.value = ''; }); });
   el.onclick = (e) => { const r = e.target.closest('[data-rmo]'); if (!r) return; const box = r.closest('.ondes'); if (box.children.length > 1) r.closest('.orow').remove(); else r.closest('.orow').querySelector('[data-o=s]').value = ''; };
   document.getElementById('afGo').onclick = async () => {
     const m = document.getElementById('afMsg'), btn = document.getElementById('afGo');
@@ -1799,7 +1825,8 @@ async function drawSug() {
       const ed = el.querySelector(`[data-ed="${id}"]`), card = { ...(items.find((x) => x.id === id).card || {}) };
       ed.querySelectorAll('[data-f]').forEach((f) => { card[f.dataset.f] = f.value.trim(); });
       body.grau = +ed.querySelector('[data-grau]').value; body.card = card; body.onde = [...ed.querySelectorAll('.orow')].map((o) => ({ s: o.querySelector('[data-o=s]').value, t: o.querySelector('[data-o=t]').value })).filter((o) => o.s);
-      if (!confirm(`Adicionar "${card.titulo_br} (${card.ano})" ao catálogo?\nGrau de feijão: ${body.grau}/10${body.onde.length ? '\nOnde assistir: ' + body.onde.map((o) => o.s + ' (' + o.t + ')').join(', ') : '\nOnde assistir: pendente'}`)) return;
+      body.fora = [...ed.querySelectorAll('.frow')].map((o) => ({ s: o.querySelector('[data-f2=s]').value.trim(), pais: o.querySelector('[data-f2=pais]').value.trim() })).filter((o) => o.s && o.pais);
+      if (!confirm(`Adicionar "${card.titulo_br} (${card.ano})" ao catálogo?\nGrau de feijão: ${body.grau}/10${body.onde.length ? '\nOnde assistir: ' + body.onde.map((o) => o.s + ' (' + o.t + ')').join(', ') : '\nOnde assistir: pendente'}${body.fora.length ? '\nDisponível em outros países: ' + body.fora.map((o) => o.s + ' - ' + o.pais).join(', ') : ''}`)) return;
     }
     b.disabled = true; m.textContent = act === 'gerar' ? 'A IA está pesquisando o filme… (até 1 minuto)' : act === 'adicionar' ? 'Gravando no catálogo…' : 'Salvando…';
     const r = await fetch('/api/admin/sugestoes', { method: 'POST', headers: H, body: JSON.stringify(body) });
