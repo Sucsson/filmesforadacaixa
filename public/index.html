@@ -1729,6 +1729,13 @@ body:not(.visitor) .rolls .sgr{display:none}
 li:has(>.fa.dupla)::before,li:has(>.fa.dupla)::after{top:76px}
 .novos li:has(>.fa.dupla){-webkit-mask:radial-gradient(circle 10px at 0 86px,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 86px,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 10px at 0 86px,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 86px,#0000 96%,#000) right/51% 100% no-repeat}
 @media(min-width:700px) and (max-width:1499px){main ul{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}} /* 12/12/2026 (André): cards do acervo mais largos, menos por linha */
+/* 12/12/2026 (André): nome da premissa maior nos cards */
+.fa .fwhy{font-size:16px;letter-spacing:1.1px}
+.fa.dupla .fwhy{font-size:15px}.fa.dupla .fwhy .w2{font-size:.9em}
+.chf .fa .fwhy{font-size:12.5px}
+.pick .fa .fwhy{font-size:19px}.pick .fa.dupla .fwhy{font-size:18px}
+@media(max-width:520px){.pick .fa .fwhy{font-size:16px}.pick .fa.dupla .fwhy{font-size:15px}}
+.tkc .tkm .fa .fwhy{font-size:17px}
 </style>
 </head>
 <body class="guest visitor"><script>/* 10/12/2026: /assinatura mostra só a página de vendas */if(/^\/assinatura\/?$/.test(location.pathname)){document.body.classList.add("salespage");document.title="Assinatura e planos · Pipoca com Feijão";}</script><script>/* 08/12/2026: aplica o último login salvo antes do primeiro desenho da tela (sem piscar "Entrar" ao atualizar) */try{var t=0;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))t=1;var m=t&&JSON.parse(localStorage.getItem("fdc:me")||"null");if(m&&m.loggedIn){var b=document.body;b.classList.remove("visitor");if(m.admin||m.active)b.classList.remove("guest");b.classList.add("pre");}}catch(e){}</script><script>/* 11/12/2026 (André): 1ª página de quem nunca resgatou um ingresso (e de quem vem do Instagram): só a marca, o título, o botão e o microtexto. Depois do 1º ingresso, a página completa. */try{var ua=navigator.userAgent||"",B=document.body,ig=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Threads|TikTok|musical_ly|Bytedance/i.test(ua)||/[?&]utm_source=instagram\b/i.test(location.search),ja=!!localStorage.getItem("pcf:resgatou")||/"pv"/.test(localStorage.getItem("fdc:trilha")||"");if(B.classList.contains("visitor")&&!B.classList.contains("salespage")&&!/[?&](trilha|ref|creditos|renovar|v)=|^\/f\//.test(location.search+location.pathname)&&(ig||!ja)){B.classList.add("entrada");if(ig)B.classList.add("igmode");}}catch(e){}</script>
