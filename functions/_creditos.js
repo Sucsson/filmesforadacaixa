@@ -41,7 +41,7 @@ export const REWARDS = {
 // O que a plataforma divulga (a recompensa por HYPAR fica de fora de propósito).
 export const PUBLIC_RULES = [
   { k: 'presente', i: '🎁', v: REWARDS.GIFT, s: 'Ao assinar', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` },
-  { k: 'mensal', i: '📆', v: REWARDS.MENSAL, s: 'Todo mês de assinatura', t: `📆 Todo mês de assinatura ativa: +${REWARDS.MENSAL} créditos` },
+  { k: 'mensal', i: '📆', v: REWARDS.MENSAL, s: 'Todo mês (valem até o fim do mês)', t: `📆 Todo mês de assinatura ativa: +${REWARDS.MENSAL} créditos, que valem até o fim do mês (não acumulam)` },
   ...(REWARDS.DIA1 > 0 ? [{ k: 'dia1', i: '⚡', v: REWARDS.DIA1, s: `Assinou até ${REWARDS.DIA1_H} h depois da trilha`, t: `⚡ Assinou até ${REWARDS.DIA1_H} horas depois de fazer a trilha: +${REWARDS.DIA1} créditos extras (uma vez)` }] : []),
   { k: 'anual', i: '📅', v: REWARDS.ANUAL, s: 'Bônus no plano Anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos extras ao assinar (${REWARDS.GIFT + REWARDS.ANUAL} no total com o presente)` },
   ...(REWARDS.FIRST_REVIEW > 0 ? [{ k: 'resenha', i: '✍️', v: REWARDS.FIRST_REVIEW, s: `Sua 1ª resenha (mín. ${REWARDS.FIRST_REVIEW_LINHAS} linhas)`, t: `✍️ Sua primeira resenha na comunidade, com no mínimo ${REWARDS.FIRST_REVIEW_LINHAS} linhas: +${REWARDS.FIRST_REVIEW} créditos` }] : []),
@@ -60,7 +60,7 @@ export const LINHA_CHARS = 55;
 export const linhasResenha = (t) => String(t || '').split(/\n/).map((x) => x.trim()).filter(Boolean).reduce((n, x) => n + Math.ceil(x.length / LINHA_CHARS), 0);
 export const LABELS = {
   saldo_anterior: 'Saldo que você já tinha', presente: 'Presente de assinante', mensal: 'Créditos do mês', dia1: 'Bônus do 1º dia', resenha: 'Primeira resenha', hypar: 'Reconhecimento da comunidade',
-  indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', discussao: 'Discussão movimentada', quiz: 'Quiz do Desafio do mês', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix', cartao: 'Compra no cartão', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
+  indicacao: 'Amigo indicado assinou', anual: 'Bônus do plano Anual', discussao: 'Discussão movimentada', quiz: 'Quiz do Desafio do mês', dono: 'Cortesia do Pipoca com Feijão', pix: 'Compra no Pix', expirou: 'Créditos do mês que expiraram', cartao: 'Compra no cartão', chat: 'Conversa no chat', estorno: 'Devolução de crédito',
 };
 
 const E = encodeURIComponent;
@@ -169,7 +169,7 @@ export async function wallet(env, email) {
   ]);
   const L = rows || [];
   const earned = L.filter((r) => r.delta > 0 && r.kind !== 'estorno').reduce((a, r) => a + r.delta, 0);
-  const spentGross = -L.filter((r) => r.delta < 0).reduce((a, r) => a + r.delta, 0);
+  const spentGross = -L.filter((r) => r.delta < 0 && r.kind !== 'expirou').reduce((a, r) => a + r.delta, 0); // 12/12/2026: créditos do mês que expiraram não contam como usados
   const back = L.filter((r) => r.kind === 'estorno').reduce((a, r) => a + r.delta, 0);
   const hist = [], day = {};
   for (const r of L) {
