@@ -21,20 +21,11 @@ card.querySelector('.vmore').click(); t(vis('#vodList li').length === 40, '"Most
 const f = card.querySelector('.vfind'); f.value = 'F44'; f.dispatchEvent(new w.Event('input'));
 t(vis('#vodList li').length === 1, 'a busca acha também os filmes ocultos'); f.value = ''; f.dispatchEvent(new w.Event('input'));
 t(vis('#vodList li').length === 40 && !card.querySelector('.vmore').hidden, 'limpar a busca volta ao limite');
-card.querySelector('.vodt button[data-f="ci18"]').click();
-t(vis('#vodList [data-ci]').length === 20 && card.querySelectorAll('input[data-sel18]').length === 45, '+18: 20 visíveis e caixinha de seleção em cada filme');
-const go = card.querySelector('#v18go'); t(go.disabled, 'botão em conjunto desligado sem seleção');
-card.querySelector('#v18n').value = '25'; card.querySelector('#v18qt').click();
-t(card.querySelectorAll('input[data-sel18]:checked').length === 25 && /\(25\)/.test(go.textContent) && vis('#vodList [data-ci]').length === 40, 'selecionar os primeiros 25 (abre o que estava oculto)');
-card.querySelector('#v18none').click(); t(!card.querySelectorAll('input[data-sel18]:checked').length && go.disabled, 'limpar seleção');
-card.querySelector('#v18all').click(); t(card.querySelectorAll('input[data-sel18]:checked').length === 40, '"selecionar todos os visíveis" marca só os que estão na tela');
-go.click(); t(!posts.length && /Toque de novo/.test(go.textContent), 'pede confirmação antes de tirar o selo de vários');
-go.click(); await new Promise((r) => setTimeout(r, 30));
-t(posts.length === 1 && posts[0].u === '/api/admin/classind' && posts[0].b.itens.length === 40 && posts[0].b.itens.every((i) => i.c === 'N18'), 'tira o selo de todos os selecionados numa gravação só');
+t(!card.querySelector('.vodt button[data-f="ci18"]'), 'quadro "+18" saiu do mapa (11/12/2026)');
 // Fora do Brasil sem país e plataforma
 card.querySelector('.vodt button[data-f="nao_confirmado"]').click();
 const bx = card.querySelector('#vodList [data-titulo]'); bx.querySelector('[data-a="fora"]').click(); await new Promise((r) => setTimeout(r, 30));
-t(posts[1] && posts[1].b.fora.length === 1 && posts[1].b.fora[0].pais === '' && /gravado/.test(bx.textContent), '"Salvar fora do Brasil" grava sem exigir país e plataforma');
+t(posts[0] && posts[0].b.fora.length === 1 && posts[0].b.fora[0].pais === '' && /gravado/.test(bx.textContent), '"Salvar fora do Brasil" grava sem exigir país e plataforma');
 const api = fs.readFileSync(new URL('../functions/api/admin/vod.js', import.meta.url), 'utf8');
 t(/pais: f\.pais \|\| 'Fora do Brasil', s: f\.s \|\| 'plataforma não informada'/.test(api) && !/\.filter\(\(f\) => f\.pais && f\.s\)/.test(api), 'servidor aceita país e plataforma em branco');
 const A = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), I = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
