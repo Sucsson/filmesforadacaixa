@@ -21,7 +21,7 @@ export const FDC_TEXT = `O QUE É
 CONTA GRÁTIS
 - Entrar é só com o e-mail: o site manda um link de acesso, sem senha.
 - Cada conta tem exatamente ${FREE_PICKS} indicações grátis: ligadas à trilha de 7 perguntas da página inicial (cada filme num ingresso, com o motivo da escolha): formam a Maratona Pipoca com Feijão, e cada ingresso sai por uma ferramenta diferente: o 1º pelo Quiz (a trilha, revelado depois de informar o e-mail), o 2º pelo Chat (a pessoa conta o que quer assistir e responde uma pergunta para refinar) e o 3º pelos Filtros (escolhe uma Premissa, uma Emoção e uma faixa de Grau de feijão, vê uma seleção de cards borrados e revela um). Ficam reservadas desde o cadastro: é só voltar à página da conta, onde a Maratona mostra as 3 vagas, e resgatar na ordem. Contas antigas que ainda tinham indicações pelo chat continuam com elas (cada conversa que entrega um filme usa 1; perguntas para entender o pedido e dúvidas sobre o filme depois da indicação não gastam).
-- O sorteio de prévias é ilimitado e não gasta indicação, mas mostra só a categoria do filme, com o resto bloqueado.
+- A conta grátis não tem sorteio (desde 12/12/2026): o botão "Sortear um filme" e as prévias bloqueadas são só da assinatura.
 - A comunidade aparece como vitrine bloqueada.
 - Depois da 3ª indicação, para continuar é preciso assinar.
 

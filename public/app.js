@@ -481,6 +481,7 @@ topB.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
 // Assinante: sorteia no acervo completo. Conta grátis: sorteio ILIMITADO de prévias bloqueadas
 // (o servidor só manda a categoria temática; título e detalhes nunca chegam ao navegador).
 const pickEl = $('pick'), rollB = $('roll'), quotaEl = $('quota');
+const SORTEIO_GRATIS = false; // 12/12/2026 (André): sem sorteio de prévias na conta grátis
 const rollG = $('rollG'), rgMsg = $('rollGMsg'); let PICKG = LS.get('fdc:pickg', null); // sorteio pelo gosto (tema do card)
 let PICK = LS.get('fdc:pick', null); // último sorteio fica até fechar ou sortear de novo
 let PREV = LS.get('fdc:prev', null); // última prévia bloqueada da conta grátis
@@ -500,6 +501,8 @@ const paywallHTML = () => `<div class="fbp"><p><b>Você já descobriu três film
 function showQuota() {
   quotaEl.classList.remove('fb');
   rollG.hidden = !FULL();
+  rollB.hidden = !FULL() && !SORTEIO_GRATIS; const rw = rollB.closest('.rolls'); if (rw) rw.hidden = !FULL() && !SORTEIO_GRATIS;
+  if (!FULL() && !SORTEIO_GRATIS) pickEl.hidden = true;
   if (FULL()) { quotaEl.hidden = !ME.active || ME.admin; rollB.disabled = false;
     if (ME.active && !ME.admin && ME.until) quotaEl.innerHTML = `⭐ Assinante do acervo completo até <b>${new Date(ME.until).toLocaleDateString('pt-BR')}</b>`
       + (ME.migrar ? '<button type="button" class="qmig" id="qMig"><span class="qmsh" aria-hidden="true"></span><span class="qmi" aria-hidden="true">🔄</span><span class="qmt"><b>Renove sua assinatura</b><small>Sem cobrança agora · leva 1 minuto</small></span><span class="qmg">🎁 +5 créditos<small>no plano Anual</small></span><span class="qma" aria-hidden="true">›</span></button>' : '');
@@ -522,7 +525,7 @@ function showQuota() {
   if (left) head = `Você tem <b>${left} de 3</b> ${pl(left, 'indicação grátis', 'indicações grátis')}${P.trilha_left ? ', ' + pl(left, 'que começa', 'que começam') + ' na trilha de 7 perguntas' : ' pelo chat'}.`;
   else head = extra ? 'Suas 3 indicações grátis já foram usadas.' : '';
   const note = (extra ? `<p class="fbn">Você também tem <b>${extra}</b> ${pl(extra, 'indicação comprada', 'indicações compradas')} antes, que ${pl(extra, 'vale', 'valem')} no chat.</p>` : '')
-    + '<p class="fbn">🎲 Sortear prévias é ilimitado e não gasta suas indicações.</p>';
+    + (SORTEIO_GRATIS ? '<p class="fbn">🎲 Sortear prévias é ilimitado e não gasta suas indicações.</p>' : '');
   // 11/12/2026 (André): sem mais indicações, os 3 filmes aparecem no formato do card do assinante, lado a lado (no lugar dos canhotos e do "Ver minhas indicações").
   quotaEl.innerHTML = (left || extra) ? `${tk(used)}<p class="fbh">${head}</p><div class="fba">${acts.join('')}</div>${note}` : `${P.trilha_done || used ? qIndHTML() : tk(used)}${paywallHTML()}`;
   if (!left && !extra) { track('limite'); track('paywall', 1); } // acabaram as 3 indicações grátis: o paywall aparece aqui
@@ -629,6 +632,7 @@ document.addEventListener('click', (e) => {
 async function roll() {
   if (SESSION && !SESSION.access_token) await READY; // ainda confirmando o login salvo
   if (!FULL() && !SESSION) { openTrilha(); return; }
+  if (!FULL() && !SORTEIO_GRATIS) return;
   rollB.disabled = true; track('sorteio', FULL() ? 1 : 0);
   try {
     if (FULL() && D.length) { const pool = D.filter((x) => st(x) !== 'ruim' && (!PICK || x[0] !== PICK[0])); PICK = pool[Math.floor(Math.random() * pool.length)]; PICKG = null; LS.set('fdc:pickg', null); if (PICK) { track('sorteado', 0, PICK[0]); ppMark('sorteio'); descAdd(PICK[0], 'sorteio'); } }
@@ -694,6 +698,8 @@ function showPick() {
   LS.set('fdc:pick', PICK); LS.set('fdc:prev', PREV);
   pickEl.classList.remove('lock');
   if (!FULL()) {
+    // 12/12/2026 (André): a conta grátis não tem mais o sorteio de prévias bloqueadas (nem o botão "Sortear um filme")
+    if (!SORTEIO_GRATIS) { pickEl.hidden = true; return; }
     const v = PREV; if (!v || !SESSION) { pickEl.hidden = true; return; }
     const DIS = (t) => `<button type="button" disabled aria-disabled="true" tabindex="-1">${t}</button>`;
     pickEl.classList.add('lock');
