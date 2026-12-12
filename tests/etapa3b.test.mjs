@@ -63,7 +63,7 @@ const active = (email, pre) => T.subscriptions.push({ email, status: 'authorized
 ok(REWARDS.GIFT === 0 && REWARDS.ANUAL === 5 && REWARDS.MENSAL === 3 && REWARDS.REVIEW === 0 && REWARDS.REFERRAL === 10 && REWARDS.FIRST_REVIEW === 2 && REWARDS.FIRST_REVIEW_LINHAS === 7 && REWARDS.HYPE_MILESTONE === 3 && REWARDS.HYPE_AT === 10, 'valores (12/12/2026): sem presente, Anual +5, mês 3, só a 1ª resenha de 7+ linhas +2, amigo 10, 10 HYPAR = 3');
 const pub = JSON.stringify(PUBLIC_RULES) + FDC_TEXT + JSON.stringify((await call(config, null, null, 'GET')).j);
 ok(!/HYPAR[^.]*\+?\s*3 crédit|alcan[çc]ar? 10|hype_milestone|HYPE_AT|hypar10/i.test(pub) && !/"hype/i.test(pub), 'recompensa por HYPAR não aparece em regras públicas, base do chat nem /api/config');
-ok(!/R\$ 1,99|50 perguntas/.test(FDC_TEXT) && /10 créditos por R\$ 9,90/.test(FDC_TEXT), "base do chat: só os pacotes atuais (09/12/2026), nada dos pacotes antigos");
+ok(!/R\$ 1,99|50 perguntas/.test(FDC_TEXT) && /5 créditos por R\$ 9,90 ou 10 créditos por R\$ 12,90/.test(FDC_TEXT), "base do chat: só os pacotes atuais (09/12/2026), nada dos pacotes antigos");
 
 // 2. Pacotes antigos (por quantidade) não existem mais: só os pacotes atuais (tests/venda-creditos.test.mjs)
 let r = await call(giros, { kind: 'chat', qty: 5 }, 'tS');
