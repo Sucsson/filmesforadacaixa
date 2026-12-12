@@ -610,3 +610,4 @@ Versão nova do plano do funil: resgate progressivo dos 3 ingressos, maratona de
 - 11/12/2026 (André): "Onde assistir" de filme sem plataforma agora diz "Ainda não encontramos este filme em plataformas oficiais." e, para quem está logado, "Achou em algum lugar oficial? Avise a gente" (abre o Sugerir correção). Os filmes continuam no catálogo; nunca indicar YouTube não oficial.
 - 11/12/2026 (André): saiu do mapa o quadro "divergentes (conferir)" (os 21 eram conferências de classificação +18). O quadro só volta sozinho se uma pesquisa nova de onde assistir deixar filme divergente.
 - 11/12/2026 (André): filme sem plataforma oficial volta a ter o aviso "Isso não quer dizer que ele não esteja disponível: a conferência é feita à mão e atualizada aos poucos."
+- 12/12/2026 (André): quando o filme aparece em "Disponível em outros países", o aviso "Ainda não encontramos este filme em plataformas oficiais..." não aparece.
