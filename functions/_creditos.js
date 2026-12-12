@@ -30,7 +30,7 @@ export const REWARDS = {
   DISCUSSION: 5,      // discussão aberta pela pessoa que recebe comentários de DISCUSSION_PEOPLE pessoas diferentes (vale para cada discussão; André, 09/12/2026)
   DISCUSSION_PEOPLE: 3,
   REVIEW: 0,          // 12/12/2026 (André): só a 1ª resenha (FIRST_REVIEW) rende créditos; antes 1 e depois 2. Cada resenha publicada (uma por filme), confirmada depois de REVIEW_HOLD_H horas no ar (André, 09/12/2026)
-  REVIEW_DESAFIO: 2,  // resenha de filme do Desafio do mês, escrita durante o desafio (12/12/2026: resenha comum não rende mais)
+  REVIEW_DESAFIO: 0,  // 12/12/2026 (André): o Desafio do mês não tem nada a ver com resenha; só a 1ª resenha (de qualquer filme do catálogo) rende
   QUIZ_HIT: 1, QUIZ_MISS: 1, // quiz do Desafio do mês: +1 por acerto, -1 por erro (saldo nunca negativo)
   ANUAL: 5,           // escolheu o plano ANUAL: +5 de bônus além do presente de assinante (uma vez por pessoa; 12/12/2026, André: era 10)
   MENSAL: CHAT_MENSAL, // todo mês de assinatura ativa (chave 'mensal:AAAA-MM'; André, 11/12/2026). Concedido em chatStatus (_lib.js).
@@ -52,7 +52,7 @@ export const PUBLIC_RULES = [
 // Só aparecem na carteira enquanto houver Desafio do mês no ar.
 export const DESAFIO_RULES = [
   { k: 'quiz', i: '🎬', v: REWARDS.QUIZ_HIT, s: 'Cada acerto no quiz do Desafio (erro tira 1)', t: `🎬 Quiz do Desafio do mês: +${REWARDS.QUIZ_HIT} por acerto e −${REWARDS.QUIZ_MISS} por erro (o saldo nunca fica negativo)` },
-  { k: 'resenha_desafio', i: '🎄', v: REWARDS.REVIEW_DESAFIO, s: 'Resenha de filme do Desafio', t: `🎬 Resenha de filme do Desafio do mês: +${REWARDS.REVIEW_DESAFIO} créditos` },
+  ...(REWARDS.REVIEW_DESAFIO > 0 ? [{ k: 'resenha_desafio', i: '🎄', v: REWARDS.REVIEW_DESAFIO, s: 'Resenha de filme do Desafio', t: `🎬 Resenha de filme do Desafio do mês: +${REWARDS.REVIEW_DESAFIO} créditos` }] : []),
 ];
 
 // 12/12/2026 (André): "mínimo 7 linhas" = linhas como aparecem no celular (cerca de 55 caracteres por linha; cada parágrafo começa numa linha nova).

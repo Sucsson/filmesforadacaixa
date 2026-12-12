@@ -1,5 +1,5 @@
 // Desafio do mês (09/12/2026): 3 filmes, quiz de 5 perguntas por filme, só assinantes. Tabelas em supabase/etapa17.sql.
-// +1 crédito por acerto e -1 por erro (o saldo nunca fica negativo). Resenha de filme do desafio vale o dobro.
+// +1 crédito por acerto e -1 por erro (o saldo nunca fica negativo). (12/12/2026: resenha não tem mais relação com o desafio.)
 import { db } from './_lib.js';
 export const DESAFIO = { PERGUNTAS: 5, OPCOES: 4, DIAS: 30, HIT: 1, MISS: 1 };
 const E = encodeURIComponent;

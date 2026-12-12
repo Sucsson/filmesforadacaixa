@@ -1831,7 +1831,7 @@ async function drawDesafio() {
     return `<li class="dsf"><a class="dsn" href="${fhash(f)}">${esc(ctitle(f))}</a>${r ? `<span class="dsr">✅ ${r.acertos}/${r.acertos + r.erros} · ${r.creditos >= 0 ? '+' : '−'}${Math.abs(r.creditos)} ${pl(Math.abs(r.creditos), 'crédito', 'créditos')}</span><a class="dsb ghost" href="${fhash(f)}">✍️ Resenha vale 2</a>`
       : j.participando ? `<button type="button" class="dsb" data-quiz="${esc(f)}">Fazer o quiz</button>` : ''}</li>`; };
   el.innerHTML = `<section class="cbox desf"><div class="dsh"><span class="dsk">🎬 Desafio do mês · até ${fim}</span><h3>${esc(d.titulo)}</h3>
-    <p class="cnote">Assista aos 3 filmes e responda o quiz de cada um quando quiser: <b>+${j.regras.hit} crédito por acerto, −${j.regras.miss} por erro</b>. Resenha de filme do desafio vale <b>crédito dobrado</b>.</p></div>
+    <p class="cnote">Assista aos 3 filmes e responda o quiz de cada um quando quiser: <b>+${j.regras.hit} crédito por acerto, −${j.regras.miss} por erro</b>.</p></div>
     <ol class="dsl">${d.filmes.map(tile).join('')}</ol>
     ${j.participando ? '' : '<button type="button" class="ok dsgo" id="desIn">🎬 Quero participar: vou assistir aos 3 filmes</button>'}
     ${j.placar.length ? `<div class="dsp"><b>🏆 Placar</b><ol>${j.placar.map((x) => `<li><a href="${ahash(x.nick)}">@${esc(x.nick)}</a> <small>${x.pontos} ${pl(Math.abs(x.pontos), 'ponto', 'pontos')}</small></li>`).join('')}</ol>${j.meu ? `<p class="cnote">Você: ${j.meu.pos}º lugar · ${j.meu.pontos} ${pl(Math.abs(j.meu.pontos), 'ponto', 'pontos')}</p>` : ''}</div>` : ''}

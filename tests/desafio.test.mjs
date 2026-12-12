@@ -64,14 +64,13 @@ r = await S('tB'); ok(r.j.placar[0].nick === 'Bia' && r.j.placar[0].pontos === 5
 ok(r.j.participantes === 2, 'conta participantes');
 r = await A('tD'); ok(r.j.desafios[0].quizzes === 4 && r.j.desafios[0].placar.length === 2, 'Painel vê participantes, quizzes e placar');
 r = await A('tD', { acao: 'salvar', id: ID, titulo: 'Natal 2', filmes: [CAT[0], CAT[1], CAT[2]], perguntas: {} }); ok(r.j.ok && T.desafios[0].titulo === 'Natal 2' && T.desafios[0].filmes[0] === FILMES[0], 'desafio no ar: só o nome muda (filmes e gabarito ficam)');
-// Resenha de filme do desafio vale o dobro
+// 12/12/2026: resenha de filme do desafio não vale mais nada a mais
 const { checkRewards } = await import(R + '/_creditos.js');
 T.posts.push({ email: 'bia@ex.com', kind: 'review', status: 'ok', film: FILMES[1], created_at: iso(Date.now() - 25 * 3600e3), hypes: 0 }, { email: 'bia@ex.com', kind: 'review', status: 'ok', film: 'Pi (1998)', created_at: iso(Date.now() - 26 * 3600e3), hypes: 0 });
 d0.inicio = iso(Date.now() - 2 * 864e5);
 const b0 = bal('bia@ex.com'); await checkRewards(env, 'bia@ex.com'); await checkRewards(env, 'bia@ex.com');
 const L = T.credit_ledger.filter((x) => x.email === 'bia@ex.com' && /^resenha_filme:/.test(x.key || ''));
-ok(L.find((x) => x.key === 'resenha_filme:' + FILMES[1]).delta === 2 && L.length === 1, 'resenha do desafio +2; resenha comum não rende (12/12/2026: só a 1ª resenha)');
-ok(bal('bia@ex.com') === b0 + 2, '…uma vez por filme (as resenhas curtas não ganham o bônus da 1ª)');
+ok(L.length === 0 && bal('bia@ex.com') === b0, 'resenha de filme do desafio não rende nada a mais (12/12/2026: o desafio não tem relação com resenha)');
 // Ranking do mês soma o quiz (acertos − erros)
 const C = await import(R + '/_comunidade.js');
 const rk = C.workRank([{ email: 'a', kind: 'quiz', delta: 5 }, { email: 'a', kind: 'quiz', delta: -3 }, { email: 'b', kind: 'quiz', delta: 1 }, { email: 'c', kind: 'resenha', delta: 3 }, { email: 'd', kind: 'quiz', delta: -2 }], { a: 'A', b: 'B', c: 'C', d: 'D' });

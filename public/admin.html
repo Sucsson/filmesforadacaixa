@@ -1439,7 +1439,7 @@ async function drawDes() {
   <div class="dsrow"><input id="desNome" value="${esc(D.titulo)}" placeholder="Nome do desafio (ex.: Natal fora do óbvio)"></div>
   <fieldset class="dsall" ${ed ? '' : 'disabled'}>${(D.filmes.length ? D.filmes : ['', '', '']).map(blocoFilme).join('')}</fieldset>
   <datalist id="desTit">${j.titulos.map((t) => `<option value="${esc(t)}">`).join('')}</datalist>
-  <p class="mnote">Regras no site: +1 crédito por acerto, −1 por erro (o saldo nunca fica negativo); resenha de filme do desafio vale 2 créditos; um quiz por filme por pessoa; só assinantes.</p>
+  <p class="mnote">Regras no site: +1 crédito por acerto, −1 por erro (o saldo nunca fica negativo); um quiz por filme por pessoa; só assinantes.</p>
   <div class="lbtns"><button type="button" id="desSalvar">💾 Salvar</button>${D.id && D.status === 'rascunho' ? '<button type="button" id="desLancar" class="ok">🚀 Lançar agora (30 dias)</button>' : ''}${D.status === 'ativo' ? '<button type="button" id="desEnc">Encerrar agora</button>' : ''}</div><p class="msg" id="desMsg"></p>`;
   const msg = (t) => { el.querySelector('#desMsg').textContent = t; };
   el.querySelectorAll('[data-sel]').forEach((b) => { b.onclick = () => { DES_SEL = b.dataset.sel || '__novo'; drawDes(); }; });
