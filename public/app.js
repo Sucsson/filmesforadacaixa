@@ -1282,7 +1282,7 @@ function chDraw() {
   const pay = free && !can && CH.on, buy = !free && n === 0 && CH.on;
   $('chPay').hidden = !pay; $('chBuy').hidden = !buy;
   $('chSug').hidden = convMsgs().length > 0 || buy || pay; document.querySelector('.chrule').hidden = buy || pay || !CH.on; $('chForm').hidden = buy || pay || !CH.on;
-  $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Compre 10 créditos por R$ 9,90 no cartão ou ganhe participando:' : 'Cada filme indicado pelo chat usa 1 crédito. Compre um pacote no cartão ou ganhe participando:';
+  $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Compre 5 créditos por R$ 9,90 ou 10 por R$ 12,90 no cartão, ou ganhe participando:' : 'Cada filme indicado pelo chat usa 1 crédito. Compre um pacote no cartão ou ganhe participando:';
   $('chSubB').parentElement.hidden = FULL();
   $('chatFab').dataset.modo = getModo();
   $('chatFab').innerHTML = `<img src="${FAB_IMG()}" alt="" width="40" height="40" draggable="false">` + '<span class="ft">Não sei o que assistir</span>' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
@@ -1532,7 +1532,7 @@ async function openWallet() {
   if ((j.packs || []).length) { // 09/12/2026: venda de créditos no Pix, como atalho (só assinantes)
     const maior = j.packs.reduce((a, p) => (p.qty > a.qty ? p : a)), base = j.packs.reduce((a, p) => (p.qty < a.qty ? p : a));
     const desc = Math.round((1 - (maior.valor / maior.qty) / (base.valor / base.qty)) * 100);
-    h += `<h4>⚡ Quer agilizar?</h4><div class="wbuy"><p>Ganhar participando é o caminho principal. Se tiver pressa, compre um pacote${j.meio === 'cartao' ? '' : ' no Pix'}:</p><div class="wpk">${j.packs.map((p) => `<button type="button" class="wpkb${p === maior ? ' best' : ''}" data-buy="${esc(p.id)}" aria-pressed="false">${p === maior && desc > 0 ? `<em>${desc}% mais barato</em>` : ''}<b>${p.qty} créditos</b><span>${brl(p.valor)}</span></button>`).join('')}</div><button type="button" class="ok wide wbuygo" id="wBuyGo" hidden>Confirmar</button>${j.meio === 'cartao' ? '<p class="msg" style="margin:8px 0 0;text-align:center">💳 Pagamento à vista no cartão, pelo Mercado Pago. Os créditos entram assim que o pagamento é aprovado.</p>' : ''}</div>`;
+    h += `<h4>⚡ Quer agilizar?</h4><div class="wbuy"><p>Se você é um cinéfilo contumaz e não quer esperar o próximo mês, compre um pacote:</p><div class="wpk">${j.packs.map((p) => `<button type="button" class="wpkb${p === maior ? ' best' : ''}" data-buy="${esc(p.id)}" aria-pressed="false">${p === maior && desc > 0 ? `<em>${desc}% mais barato</em>` : ''}<b>${p.qty} créditos</b><span>${brl(p.valor)}</span></button>`).join('')}</div><button type="button" class="ok wide wbuygo" id="wBuyGo" hidden>Confirmar</button>${j.meio === 'cartao' ? '<p class="msg" style="margin:8px 0 0;text-align:center">💳 Pagamento à vista no cartão, pelo Mercado Pago. Os créditos entram assim que o pagamento é aprovado.</p>' : ''}</div>`;
   }
   // 09/12/2026: a carteira não mostra mais o histórico (pedido do André); saldo, ganhos e usados continuam no topo.
   $('wBody').innerHTML = h;
