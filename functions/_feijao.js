@@ -511,5 +511,6 @@ export default {
   "Mad God (2021)": [10,10],
   "O Ensaio (2022)": [9,9],
   "American Vandal (2017)": [7,7],
-  "Como Seria se…? (2022)": [6,6]
+  "Como Seria se…? (2022)": [6,6],
+  "Interestelar (2014)": [7,8]
 };
