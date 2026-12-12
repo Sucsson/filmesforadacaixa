@@ -1158,13 +1158,13 @@ async function openOnde(title) {
   const p = j && Array.isArray(j.p) ? j.p : null;
   $('oBody').innerHTML = !p ? '<p class="onone">Não consegui carregar agora. Tente de novo em instantes.</p>'
     : p.length ? `<h4>🇧🇷 No Brasil</h4><ul class="olist">${p.map((s) => `<li class="osv">${OCK}<b>${esc(s)}</b></li>`).join('')}</ul>`
-    : '<p class="onone">Ainda não temos uma plataforma confirmada para este filme no Brasil. Isso não quer dizer que ele não esteja disponível: a conferência é feita à mão e atualizada aos poucos.</p>';
+    : '<p class="onone">Ainda não encontramos este filme em plataformas oficiais.</p>' // 11/12/2026 (André);
   // 11/12/2026 (André): só quando não há plataforma no Brasil: "Disponível em outros países", um item por plataforma, "Netflix - Portugal" (sem links)
   if (p && !p.length && Array.isArray(j.fora) && j.fora.length) $('oBody').insertAdjacentHTML('beforeend', `<h4>🌍 Disponível em outros países</h4><ul class="olist ofora">${j.fora.flatMap((f) => (f.p || []).map((s) => `<li><b>${esc(s)}</b> - ${esc(f.pais)}</li>`)).slice(0, 16).join('')}</ul>`);
   // 10/12/2026: frase padrão em todo "Onde assistir" (texto do André)
   if (p) $('oBody').insertAdjacentHTML('beforeend', '<p class="odt">A curadoria considera apenas canais oficiais e conteúdos licenciados.<br>A plataforma informada pode oferecer o filme na assinatura ou com pagamento à parte.<br>Disponibilidade sujeita a mudanças.</p>');
   // 10/12/2026: a curadoria é feita aos poucos, com a ajuda da comunidade
-  if (p && SESSION) $('oBody').insertAdjacentHTML('beforeend', `<p class="oinfo">${p.length ? 'Viu algo errado ou achou em outro streaming?' : 'Achou em algum streaming?'} <button type="button" data-corrigir="${esc(title)}" data-ck="onde">Avise a gente</button></p>`);
+  if (p && SESSION) $('oBody').insertAdjacentHTML('beforeend', `<p class="oinfo">${p.length ? 'Viu algo errado ou achou em outro streaming?' : 'Achou em algum lugar oficial?'} <button type="button" data-corrigir="${esc(title)}" data-ck="onde">Avise a gente</button></p>`);
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-onde]'); if (!a) return;
