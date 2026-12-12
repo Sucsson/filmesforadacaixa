@@ -2370,12 +2370,14 @@ function setMode() {
   $('entrar').textContent = SESSION ? 'Sair' : 'Entrar';
   const em = SESSION ? (ME.email || SESSION.user.email || '') : '';
   const tag = ME.admin ? 'Desenvolvedor' : ME.active ? '⭐ Assinante' : 'Conta grátis';
+  // 11/12/2026 (André): pontos conquistados participando, ao lado do nome (créditos ganhos com resenhas, HYPAR, amigos e Desafio do Mês)
+  const ptsHTML = () => (typeof ME.pontos === 'number' ? `<span class="apts" title="Pontos conquistados participando: resenhas, HYPAR, amigos indicados e Desafio do Mês">🏆 ${ME.pontos} ${ME.pontos === 1 ? 'ponto' : 'pontos'}</span>` : '');
   // 08/12/2026: botão de ocultar o e-mail (para mostrar a tela, gravar ou tirar print); a escolha fica no aparelho
   const oc = emOculto();
   // 10/12/2026: com nome de usuário, o topo mostra o nome (não o e-mail) e o lápis troca o nome
   const nk = SESSION && ME.nick ? ME.nick : '';
   $('acct').innerHTML = !em ? '' : nk
-    ? `<span class="av" aria-hidden="true">${esc(nk[0].toUpperCase())}</span><span class="who"><span class="emr"><span class="em">${esc(nk)}</span><button type="button" class="emh" data-trocar-nome aria-label="Trocar nome de usuário" title="Trocar nome de usuário">✏️</button></span><span class="atag">${tag}</span></span>`
+    ? `<span class="av" aria-hidden="true">${esc(nk[0].toUpperCase())}</span><span class="who"><span class="emr"><span class="em">${esc(nk)}</span><button type="button" class="emh" data-trocar-nome aria-label="Trocar nome de usuário" title="Trocar nome de usuário">✏️</button>${ptsHTML()}</span><span class="atag">${tag}</span></span>`
     : `<span class="av" aria-hidden="true">${oc ? '👤' : esc(em[0].toUpperCase())}</span><span class="who"><span class="emr"><span class="em">${oc ? 'Usuário' : esc(em)}</span><button type="button" class="emh" data-ocultar-email aria-pressed="${oc}" aria-label="${oc ? 'Mostrar e-mail' : 'Ocultar e-mail'}" title="${oc ? 'Mostrar e-mail' : 'Ocultar e-mail'}">${oc ? OLHO_FECHADO : OLHO}</button></span><span class="atag">${tag}</span></span>`;
   $('acct').closest('.acctbar').classList.toggle('on', !!em);
   $('acct').hidden = !SESSION;

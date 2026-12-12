@@ -129,6 +129,8 @@ export function relevant(posts, now = Date.now()) {
 // (resenha, discussão movimentada, amigo indicado, reconhecimento). Créditos comprados, presente de assinante, bônus do
 // Anual, cortesias e devoluções NÃO entram.
 export const RANK_KINDS = ['resenha', 'discussao', 'indicacao', 'hypar', 'quiz']; // quiz conta o saldo (acertos - erros)
+// 11/12/2026 (André): "pontos" = créditos ganhos participando (as mesmas atividades do ranking), somados desde sempre. Nunca negativo.
+export function pontosDe(ledger) { let n = 0; for (const l of ledger || []) if (RANK_KINDS.includes(l.kind) && (l.delta > 0 || l.kind === 'quiz')) n += Number(l.delta) || 0; return Math.max(0, n); }
 export function mesInicio(now = Date.now()) { const d = new Date(now - 3 * 3600e3); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1, 3)).toISOString(); }
 export function workRank(ledger, nicks, banned = new Set()) {
   const A = new Map();
