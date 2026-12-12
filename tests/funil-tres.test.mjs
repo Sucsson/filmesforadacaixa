@@ -149,17 +149,13 @@ ok(/Dar boas risadas/.test(passos), 'a preparação mostra as respostas da próp
 await sleep(1600);
 ok(posted && posted.answers.split('-').length === 7, 'as 7 respostas vão ao servidor');
 if (process.env.SNAP) fs.writeFileSync(process.env.SNAP + '-ingressos.html', dom.serialize());
-const tk = [...body.querySelectorAll('.tkc')];
-ok(tk.length === 3, 'aparecem os 3 ingressos');
-ok(tk.every((x) => x.querySelector('.tkcu') && /Por que indicamos/.test(x.textContent)), 'cada ingresso tem "Por que indicamos"');
-ok(tk.some((x) => /Direção:/.test(x.textContent)) && /Indicação grátis 2 de 3/.test(tk[1].textContent), 'direção e numeração "2 de 3"');
-const pay = body.querySelector('.trpay');
-const minis = [...body.querySelectorAll('.trmini')], tempo = body.querySelector('.trtempo');
-ok(minis.length === 3 && minis.every((x) => x.compareDocumentPosition(pay) & 4) && /Você desbloqueou seu fim de semana sem perder horas caçando o que assistir!/.test(body.textContent), 'funil da Maratona: conclusão com os 3 resumidos e a oferta logo depois');
-ok(pay && /Sua Maratona Pipoca com Feijão está completa/.test(pay.textContent) && /Quero descobrir meu próximo filme/.test(pay.querySelector('[data-paywall]').textContent), 'oferta da conclusão com o botão do documento');
-ok(body.querySelector('.trall[hidden]') && body.querySelector('[data-trall]'), 'os 3 ingressos completos ficam em "Ver os 3 ingressos completos"');
-tk[2].querySelector('[data-tkfb="1"]').click(); await sleep(10);
-ok(body.querySelectorAll('.tkc')[2].querySelector('[data-tkfb="1"]').getAttribute('aria-pressed') === 'true', 'cada ingresso tem sua própria avaliação 👍/👎');
+// 12/12/2026 (diretrizes da Maratona): conta que recebe as 3 juntas (modelo antigo) vai direto para a página da Maratona.
+ok(/Seus 3 ingressos estão na sua Maratona/.test(body.textContent) && body.querySelector('[data-mara]'), 'as 3 juntas: o modal leva à Maratona');
+body.querySelector('[data-mara]').click(); await sleep(900);
+const q3 = d.getElementById('quota'), tk = [...q3.querySelectorAll('.mtks>.mtk')];
+ok(tk.length === 3 && tk.every((x) => x.classList.contains('st-resg') && x.querySelector('.mtkc li')), 'aparecem os 3 ingressos, cada um no card original');
+const pay = q3.querySelector('.mfim2 .fbp');
+ok(pay && /Você desbloqueou seu fim de semana sem perder horas caçando o que assistir!/.test(q3.textContent) && pay.querySelector('[data-paywall]'), 'conclusão com o convite comercial logo depois');
 const A = fs.readFileSync(ROOT + '/public/app.js', 'utf8');
 ok(!/1 pela trilha de 7 perguntas e 2 pelo chat/.test(A + fs.readFileSync(ROOT + '/public/termos.html', 'utf8') + fs.readFileSync(R + '/_fdc.js', 'utf8')), 'textos do site, Termos e base do chat sem a regra antiga "1 + 2 pelo chat"');
 function await_tec() { return TEC; }

@@ -530,36 +530,243 @@ function showQuota() {
   quotaEl.innerHTML = (left || extra) ? `${tk(used)}<p class="fbh">${head}</p><div class="fba">${acts.join('')}</div>${note}` : `${P.trilha_done || used ? qIndHTML() : tk(used)}${paywallHTML()}`;
   if (!left && !extra) { track('limite'); track('paywall', 1); } // acabaram as 3 indicações grátis: o paywall aparece aqui
 }
-// ---------- 12/12/2026 (André, funil da Maratona): página da conta grátis ----------
-// Três vagas (Quiz · Chat · Filtros): o filme conquistado com o selo e a ferramenta usada, ou a vaga vazia esperando.
-// Abaixo, a caixa que conduz à próxima etapa e as ferramentas (chat e barra de filtros). O catálogo completo não abre aqui.
+// ---------- 12/12/2026 (André, funil da Maratona + diretrizes visuais): página da conta grátis ----------
+// O ingresso é uma MOLDURA de conquista em volta do CARD ORIGINAL do filme: numeração (01 · 02 · 03), origem (QUIZ · CHAT ·
+// FILTROS) e estado (Disponível · Em descoberta · Resgatado). Cada etapa usa a ferramenta original do site: o 2º sai no chat
+// (Pergunte ao PCF) e o 3º na barra de filtros (Premissa · Emoção · Grau de feijão), com um passo a passo no próprio lugar.
 const MTOOL = ['Quiz', 'Chat', 'Filtros'];
+const MSTAT = { disp: 'Disponível', desc: 'Em descoberta', resg: 'Resgatado', bloq: 'Bloqueado' };
+var MDESC = -1; // vaga em descoberta enquanto o chat ou os filtros da Maratona estão abertos
+const n2 = (i) => '0' + (i + 1);
+const MVAZ = ['Encontre pelo Quiz', 'Encontre conversando no Chat', 'Encontre cruzando os Filtros'];
+const MBTN = ['Resgatar primeiro ingresso', 'Resgatar segundo ingresso', 'Resgatar terceiro ingresso'];
+function mtkHTML(i, f, st, extra = '') {
+  const ic = st === 'resg' ? '✓ ' : st === 'bloq' ? '🔒 ' : st === 'desc' ? '<i class="mdot" aria-hidden="true"></i>' : '';
+  const body = f ? `<ul class="qcards mtkc">${item(qRow(f), true)}</ul>` : `<div class="mtkv"><span aria-hidden="true">🎟️</span><small>${MVAZ[i]}</small>${extra}</div>`;
+  return `<div class="mtk st-${st}" data-i="${i}"><div class="mtkh"><b class="mtkn">${n2(i)}</b><span class="mtko">${MTOOL[i].toUpperCase()}</span><span class="mtkst">${ic}${MSTAT[st]}</span></div><div class="mtkb">${body}</div></div>`;
+}
+// Progressão sempre à vista (no celular fica presa no topo enquanto a pessoa rola os ingressos): 1/3 → 2/3 → 3/3 e o próximo passo.
+function mprogHTML(got) {
+  const up = got > (LS.get(QIND_K() + ':got', 0) || 0); LS.set(QIND_K() + ':got', got);
+  return `<div class="mprog${up ? ' up' : ''}" role="status" aria-label="${got} de 3 ingressos resgatados"><b class="mpn"><span>${got}</span>/3</b><ol>${[0, 1, 2].map((i) => `<li class="${i < got ? 'ok' : i === got ? 'cur' : ''}"><i>${i < got ? '✓' : n2(i)}</i>${MTOOL[i]}</li>`).join('')}</ol>`
+    + (got < 3 ? `<button type="button" class="mpgo" data-ticket>${MDESC === got ? 'Em descoberta…' : `Próximo: ${MTOOL[got]} ›`}</button>` : '') + '</div>';
+}
 const MARA_BOX = {
   2: ['Seu primeiro filme já está escolhido. Mas e se você pudesse simplesmente conversar sobre o que está procurando e deixar a gente encontrar o próximo?', 'Descubra uma segunda maneira de encontrar seu filme.', 'Resgatar segundo ingresso'],
   1: ['Agora vamos encontrar um filme do seu jeito.', 'Você já descobriu filmes pelo quiz e pela conversa. Agora, experimente escolher exatamente o que deseja encontrar. Vamos cruzar três características para chegar a uma seleção cinematográfica muito mais precisa.', 'Resgatar terceiro ingresso'],
 };
 function maraHTML(pend) {
   const got = 3 - pend, fs = (LS.get(QIND_K(), null) || []).slice(0, got);
-  // 12/12/2026 (correção): busca de novo sempre que faltar filme para a situação atual da conta (a chave muda com a conta e com
-  // os ingressos pendentes); antes, uma busca feita cedo demais (sem a sessão) deixava as vagas em "Carregando…" para sempre.
+  // busca de novo sempre que faltar filme para a situação atual da conta (a chave muda com a conta e com os ingressos pendentes)
   const lk = QIND_K() + '|' + pend, logado = !!(SESSION && SESSION.user);
   if (fs.length < got && logado && QIND_LOAD !== lk) qLoad(lk);
-  const slot = (i) => {
+  const tk = (i) => {
     const f = fs[i];
-    if (f) return item(qRow(f), true).replace(/^<li class="([^"]*)">/, (m, c) => `<li class="${c} mslot"><p class="mtag"><b>${MTOOL[i]}</b><span>✓ Ingresso conquistado</span></p>`);
-    const next = i === got;
-    const carregando = i < got && QIND_DONE !== lk;
-    if (i < got && !carregando) return `<li class="mslot mvazio"><p class="mtag"><b>${MTOOL[i]}</b><span>✓ Ingresso conquistado</span></p><div class="mvz"><span aria-hidden="true">🎟️</span><b>Ingresso ${i + 1}</b><small>Não consegui mostrar este filme agora.</small><button type="button" class="y" data-mrel>Tentar de novo</button></div></li>`;
-    return `<li class="mslot mvazio${next ? ' prox' : ''}"><p class="mtag"><b>${MTOOL[i]}</b><span>${carregando ? 'Carregando…' : next ? 'Pronto para desbloquear' : '🔒 Ainda bloqueado'}</span></p><div class="mvz"><span aria-hidden="true">🎟️</span><b>Ingresso ${i + 1}</b><small>${['', 'Encontre conversando no Chat', 'Encontre cruzando os Filtros'][i]}</small>${next ? `<button type="button" class="y" data-ticket>Desbloquear</button>` : ''}</div></li>`;
+    if (i < got) {
+      if (f) return mtkHTML(i, f, 'resg');
+      return QIND_DONE !== lk ? mtkHTML(i, null, 'resg', '<p class="mtkm">Carregando…</p>') : mtkHTML(i, null, 'resg', '<p class="mtkm">Não consegui mostrar este filme agora.</p><button type="button" class="y" data-mrel>Tentar de novo</button>');
+    }
+    if (i === MDESC) return mtkHTML(i, null, 'desc');
+    return i === got ? mtkHTML(i, null, 'disp', `<button type="button" class="y" data-ticket>${MBTN[i]}</button>`) : mtkHTML(i, null, 'bloq');
   };
   const B = MARA_BOX[pend];
-  const box = B ? `<div class="mbox"><p><b>${B[0]}</b></p><p>${B[1]}</p><button type="button" class="y" data-ticket>🎟️ ${B[2]}</button></div>` : fimBlocoHTML();
-  const st = (i) => (pend === 0 ? 'Sem limites na assinatura' : 3 - pend > i ? '✓ Usado' : 3 - pend === i ? 'Disponível agora' : '🔒 Depois do 2º ingresso');
-  const tools = `<div class="mtools"><button type="button" class="mtool" data-ticket${pend === 2 ? '' : ' disabled'}><b>💬 Chat de descoberta</b><small>${st(1)}</small></button>`
-    + `<div class="mtool mfbar"><b>🎛️ Filtros</b><div class="mfx">${['📦 Premissa', '🎭 Emoção', '🫘 Grau de feijão'].map((l) => `<button type="button" data-ticket${pend === 1 ? '' : ' disabled'}>${l} ▾</button>`).join('')}</div><small>${st(2)}</small></div></div>`;
-  return `<section class="mara qind" aria-label="Maratona Pipoca com Feijão"><p class="mk">🎟️ Maratona Pipoca com Feijão</p><h3>${pend ? `${got} de 3 ingressos resgatados` : 'Sua maratona está completa'}</h3>`
-    + `<ul class="qcards mcards">${[0, 1, 2].map(slot).join('')}</ul>${box}${pend ? tools : ''}</section>`;
+  const box = B && MDESC < 0 ? `<div class="mbox"><p><b>${B[0]}</b></p><p>${B[1]}</p><button type="button" class="y" data-ticket>🎟️ ${B[2]}</button></div>` : B ? '' : mfimHTML();
+  return `<section class="mara qind${pend ? '' : ' mdone'}" aria-label="Maratona Pipoca com Feijão"><p class="mk">🎟️ Maratona Pipoca com Feijão</p>${mprogHTML(got)}`
+    + `<div class="mtks">${[0, 1, 2].map(tk).join('')}</div>${box}</section>`;
 }
+// Conclusão: os 3 ingressos juntos (acima), o selo MARATONA COMPLETA e o convite com o componente comercial que já existe.
+function mfimHTML() {
+  const cele = !LS.get(QIND_K() + ':cele', 0); if (cele) LS.set(QIND_K() + ':cele', Date.now());
+  return `<div class="mfim2${cele ? ' cele' : ''}"><p class="mstamp" aria-hidden="true"><span>Maratona completa</span></p><h3>Você desbloqueou seu fim de semana sem perder horas caçando o que assistir!</h3>`
+    + '<p>Sua Maratona Pipoca com Feijão está completa.</p><p class="m3"><b>Três descobertas. Três filmes. Três maneiras de encontrar o que assistir.</b></p><p class="mprox">Para não perder os próximos que virão…</p>'
+    + `${paywallHTML()}</div>`;
+}
+const maraEl = () => quotaEl.querySelector('.mara');
+function maraVer() { showQuota(); const m = maraEl(); if (m && m.scrollIntoView) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+// Próxima etapa: 2º no chat original, 3º nos filtros originais.
+function maraProx() { const P = PK(); if (P.pend === 2) mcOpen(); else if (P.pend === 1) mfStart(); else maraVer(); }
+// O ingresso recém-resgatado "voa" até a sua vaga (breve; nada com movimento reduzido) e a vaga confirma com um brilho.
+function mFly(from, i) {
+  const go = () => { const t = quotaEl.querySelector(`.mtk[data-i="${i}"]`); if (!t) return; t.classList.add('mjust'); setTimeout(() => t.classList.remove('mjust'), 1600);
+    const nx = quotaEl.querySelector(`.mtk[data-i="${i + 1}"]`); if (nx) { nx.classList.add('mnext'); setTimeout(() => nx.classList.remove('mnext'), 2600); } };
+  const m = maraEl(); if (!m) return;
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  m.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'start' });
+  setTimeout(() => {
+    const t = quotaEl.querySelector(`.mtk[data-i="${i}"]`);
+    if (!from || !t || rm || !t.animate) { go(); return; }
+    const to = t.getBoundingClientRect(), g = t.cloneNode(true);
+    Object.assign(g.style, { position: 'fixed', left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', margin: 0, zIndex: 90, pointerEvents: 'none', transformOrigin: 'top left' });
+    g.classList.add('mghost'); document.body.append(g); t.style.visibility = 'hidden';
+    const sx = from.width / to.width, sy = Math.min(from.height / to.height, sx * 1.4);
+    g.animate([{ transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${sx},${sy})`, opacity: 0.85 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.2,.7,.2,1)' })
+      .finished.then(() => { g.remove(); t.style.visibility = ''; go(); }, () => { g.remove(); t.style.visibility = ''; go(); });
+  }, rm ? 0 : 420);
+}
+async function mResg(n, body) {
+  const r = await api('/api/trilha', { method: 'POST', body: JSON.stringify({ resgate: n, ...body }) }); const j = await r.json().catch(() => ({}));
+  if (j.picks) { ME.picks = j.picks; LS.set('fdc:me', ME); }
+  if (r.ok && j.films) { LS.set(QIND_K(), j.films.slice(0, 3)); const nv = j.films.find((f) => f.t === j.novo); if (nv) descAdd(nv.t, 'trilha'); }
+  return { r, j };
+}
+
+// ---------- 2º ingresso: no chat ORIGINAL (Pergunte ao PCF), sem IA ----------
+// Seção 1: o que a pessoa quer assistir agora (texto ou atalho). Seção 2: uma pergunta para refinar. Depois, o card original
+// do filme na moldura 02 · CHAT, com "Resgatar meu ingresso".
+var MCHAT = null;
+function mcChrome() {
+  if (!MCHAT) return;
+  $('chBal').textContent = '🎟️ Ingresso 02 · Chat · Em descoberta'; $('chTop').hidden = true; $('chDone').hidden = true; $('chSug').hidden = true;
+  $('chPay').hidden = true; $('chBuy').hidden = true; $('chForm').hidden = MCHAT.step !== 0; const rl = document.querySelector('.chrule'); if (rl) rl.hidden = true;
+  chIn.placeholder = 'Ex.: quero algo leve, para dar risada, sem sustos'; $('chSend').disabled = !!MCHAT.busy;
+}
+const mcChips = (arr) => { chLog.querySelectorAll('.chnext').forEach((x) => x.remove()); const box = document.createElement('div'); box.className = 'chnext';
+  box.innerHTML = arr.map(([v, l]) => `<button type="button" data-mc="${esc(v)}">${esc(l)}</button>`).join(''); chLog.append(box); chLog.scrollTop = chLog.scrollHeight; };
+function mcOpen() {
+  if (!SESSION) { openTrilha(); return; }
+  MCHAT = { step: 0 }; MDESC = 1; showQuota(); dChat.classList.add('mchat');
+  chLog.innerHTML = ''; $('chMsg').textContent = '';
+  chSay('a', 'Que bom ter você por aqui! Vamos encontrar mais um filme para sua maratona?');
+  chSay('a', 'Me conta: o que você gostaria de assistir neste momento?');
+  mcChips(C2_ATALHOS.map((t) => ['t:' + t, t]));
+  mcChrome(); openD(dChat); lockPage(); track('trilha_passo', 3);
+  setTimeout(() => chIn.focus({ preventScroll: true }), 60);
+}
+async function mcLer(txt) {
+  if (!MCHAT || MCHAT.busy) return;
+  chLog.querySelectorAll('.chnext').forEach((x) => x.remove());
+  chSay('u', esc(txt)); MCHAT = { step: 1, txt, busy: true }; mcChrome();
+  const w = chSay('a', 'O curador está lendo…', 'w');
+  let j = {};
+  try { const r = await api('/api/trilha', { method: 'POST', body: JSON.stringify({ resgate: 2, ler: txt }) }); j = await r.json().catch(() => ({})); } catch (e) {}
+  await new Promise((ok) => setTimeout(ok, 400));
+  if (!MCHAT) return; w.remove(); MCHAT.busy = false; mcChrome();
+  const ent = Array.isArray(j.entendi) ? j.entendi : [], f1 = (LS.get(QIND_K(), null) || [])[0] || {}, g = +f1.fe || 0;
+  chSay('a', ent.length ? `Entendi: ${esc(ent.join(' · '))}.` : 'Anotado! Vou buscar algo nessa linha.');
+  if (j.feijao) { chSay('a', 'Para refinar a busca: quanto tempo você tem para este filme?'); mcChips([['tc', '⏱️ Até 1h30'], ['tm', '🕑 Até 2h'], ['tl', '🌙 Sem pressa']]); return; }
+  chSay('a', `Para refinar a busca: ${g ? `seu 1º filme tem Grau de feijão ${g}. ` : ''}Quanto você quer fugir do convencional desta vez?`);
+  mcChips([['f=', '🫘 Na mesma medida'], ['f-', '🥄 Mais perto do convencional'], ['f+', '🌶️ Mais fora do comum']]);
+}
+async function mcEscolhe(v, label) {
+  if (!MCHAT || MCHAT.busy) return;
+  chLog.querySelectorAll('.chnext').forEach((x) => x.remove()); chSay('u', esc(label));
+  MCHAT.busy = true; mcChrome(); const w = chSay('a', 'O curador está escolhendo…', 'w'); const t0 = Date.now();
+  let res = null;
+  try { res = await mResg(2, { ajuste: { k: 'chat', txt: MCHAT.txt || '', ...(v[0] === 'f' ? { d: v[1] } : { tm: v[1] }) } }); } catch (e) {}
+  if (Date.now() - t0 < 900) await new Promise((ok) => setTimeout(ok, 900 - (Date.now() - t0)));
+  if (!MCHAT) return; w.remove(); MCHAT.busy = false;
+  if (!res || !res.r.ok || !res.j.films) { chSay('a', 'Não consegui escolher agora. Nada foi gasto: tente de novo.'); mcChips([[v, label]]); mcChrome(); return; }
+  const fs = res.j.films, f = fs[1] || fs[fs.length - 1]; MCHAT.step = 2; mcChrome();
+  track('trilha_resgate', 2, 'chat' + v.slice(1));
+  const aj = trAjTxt(f); if (aj) chSay('a', esc(aj));
+  chSay('a', `<div class="qind mtkwrap mrev">${mtkHTML(1, f, 'desc')}</div><button type="button" class="ok mres" data-mres="2">🎟️ Resgatar meu ingresso</button>`, 'mfilm');
+}
+// (ligado depois que o módulo inteiro carregou: chLog e dChat são declarados mais abaixo)
+setTimeout(() => chLog.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-mc],[data-mres]'); if (!b || !MCHAT) return;
+  if (b.dataset.mc) { const v = b.dataset.mc; if (v.startsWith('t:')) mcLer(v.slice(2)); else mcEscolhe(v, b.textContent.trim()); return; }
+  const fr = b.parentElement.querySelector('.mtk'), rect = fr ? fr.getBoundingClientRect() : null;
+  if (fr) fr.classList.add('stamp'); b.disabled = true;
+  setTimeout(() => { dChat.close(); mcFim(); mFly(rect, 1); }, 380);
+}), 0);
+function mcFim() { if (!MCHAT) return; MCHAT = null; MDESC = -1; dChat.classList.remove('mchat'); chLog.innerHTML = ''; $('chTop').hidden = false; chIn.placeholder = 'Ex.: vi Borgman e não paro de pensar nele'; showQuota(); }
+setTimeout(() => dChat.addEventListener('close', mcFim), 0);
+
+// ---------- 3º ingresso: na barra de filtros ORIGINAL, com passo a passo no próprio lugar ----------
+// Premissa (select #prem) → Emoção (#sent) → Grau de feijão (#feij). Depois, a seleção em cards originais borrados; a pessoa
+// toca um, ele se revela no design original, dentro da moldura 03 · FILTROS, e vai para a Maratona.
+var MFIL = null, MF_CASA = null;
+const MF_G = { 1: 'b', 4: 'm', 7: 'a', 9: 'x' };
+const MF_STEP = [['Premissas', 'Que tipo de história você quer encontrar?', 'Nove famílias de ideias que organizam os filmes pelo conceito central da história.'],
+  ['Emoções', 'O que você quer sentir?', 'Doze estados que traduzem a experiência que cada filme proporciona.'],
+  ['Grau de feijão', 'O quanto você quer fugir do convencional?', 'De 1 a 10: do familiar ao completamente fora do convencional.']];
+const mfSel = () => [selPr, selS, selGf];
+function mfStart() {
+  if (!SESSION) { openTrilha(); return; }
+  MFIL = { s: 0 }; MDESC = 2; mfSel().forEach((x) => { x.value = ''; }); document.body.classList.add('mfilt'); showQuota();
+  // A barra de filtros original sobe para logo abaixo da Maratona enquanto dura o passo a passo (na conta grátis ela fica no fim da página).
+  const bar0 = $('bar'); if (!MF_CASA) { MF_CASA = document.createComment('lugar da barra de filtros'); bar0.before(MF_CASA); } document.querySelector('header').after(bar0);
+  let r = $('mfres'); if (!r) { r = document.createElement('section'); r.id = 'mfres'; r.className = 'mfres qind'; r.setAttribute('aria-live', 'polite'); } bar0.after(r); r.innerHTML = '';
+  track('trilha_passo', 4);
+  const bar = $('bar'); const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try { scrollTo({ top: bar.getBoundingClientRect().top + scrollY - 8, behavior: rm ? 'auto' : 'smooth' }); } catch (e) {}
+  setTimeout(mfCoach, rm ? 0 : 450);
+}
+function mfTip() { let t = $('mftip'); if (!t) { t = document.createElement('div'); t.id = 'mftip'; t.className = 'mftip'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-live', 'polite'); document.body.append(t); } return t; }
+function mfPlace() {
+  const t = $('mftip'); if (!t || !MFIL) return;
+  const el = MFIL.s < 3 ? mfSel()[MFIL.s] : document.querySelector('.fkey'); if (!el) return;
+  const r = el.getBoundingClientRect(), w = Math.min(340, innerWidth - 24);
+  t.style.width = w + 'px'; t.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + 'px'; t.style.top = (r.bottom + 12) + 'px';
+}
+function mfCoach() {
+  if (!MFIL) return;
+  document.querySelectorAll('.mfspot').forEach((x) => x.classList.remove('mfspot'));
+  const t = mfTip(), dots = `<ol class="mfdots">${[0, 1, 2].map((i) => `<li class="${i < MFIL.s ? 'ok' : i === MFIL.s ? 'cur' : ''}">${i + 1}</li>`).join('')}</ol>`;
+  if (MFIL.s < 3) {
+    const el = mfSel()[MFIL.s], [k, q, d] = MF_STEP[MFIL.s]; el.classList.add('mfspot');
+    t.innerHTML = `<p class="mfk">Ingresso 03 · Filtros</p>${dots}<b>${k}</b><p>${q}</p><small>${d}</small><p class="mfh">Escolha no filtro destacado ↑</p><button type="button" class="lnk" data-mfx>Sair do passo a passo</button>`;
+  } else {
+    document.querySelector('.fkey').classList.add('mfspot');
+    const L = [selPr.options[selPr.selectedIndex].text, selS.options[selS.selectedIndex].text, selGf.options[selGf.selectedIndex].text];
+    t.innerHTML = `<p class="mfk">Ingresso 03 · Filtros</p>${dots}<b>Encontramos o caminho da sua próxima descoberta.</b><p>Com suas escolhas, preparamos uma seleção de filmes que combinam com o que você procura.</p><small>${L.map(esc).join(' · ')}</small><button type="button" class="ok" data-mfsel>Mostrar minha seleção</button><p class="mfh" data-mferr></p><button type="button" class="lnk" data-mfx>Sair do passo a passo</button>`;
+  }
+  t.classList.remove('in'); void t.offsetWidth; t.classList.add('in'); mfPlace();
+}
+function mfChange(e) {
+  if (!MFIL || MFIL.s > 3) return;
+  const i = mfSel().indexOf(e.target); if (i < 0) return;
+  const v = mfSel().map((x) => x.value);
+  MFIL.p = v[0]; MFIL.e = v[1]; MFIL.g = MF_G[v[2]] || '';
+  const s = !MFIL.p ? 0 : !MFIL.e ? 1 : !MFIL.g ? 2 : 3;
+  if (s !== MFIL.s) { MFIL.s = s; mfCoach(); }
+}
+mfSel().forEach((x) => x.addEventListener('change', mfChange));
+addEventListener('resize', mfPlace); addEventListener('scroll', mfPlace, { passive: true });
+function mfSair() {
+  MFIL = null; MDESC = -1; document.body.classList.remove('mfilt'); document.querySelectorAll('.mfspot').forEach((x) => x.classList.remove('mfspot'));
+  const t = $('mftip'); if (t) t.remove(); const r = $('mfres'); if (r) r.innerHTML = ''; mfSel().forEach((x) => { x.value = ''; });
+  if (MF_CASA && MF_CASA.parentNode) MF_CASA.parentNode.insertBefore($('bar'), MF_CASA);
+  showQuota();
+}
+// Card original "em segredo": mesma estrutura do card do acervo, com a premissa escolhida e o resto borrado até a escolha.
+const mfFake = (i) => { const d = ['Filme em segredo ' + (i + 1), '', 0, '', 2000, 'Em segredo', '', 'A sinopse fica guardada até você escolher este card.', 'Em segredo', 7, '', 100, '', MFIL.p, '']; d.length = 25; d[22] = 5; return d; };
+async function mfMostrar(btn) {
+  if (!MFIL) return; btn.disabled = true; const err = document.querySelector('[data-mferr]');
+  try {
+    const r = await api('/api/trilha', { method: 'POST', body: JSON.stringify({ resgate: 3, filtros: { p: MFIL.p, e: MFIL.e, g: MFIL.g } }) }); const j = await r.json().catch(() => ({}));
+    if (r.ok && j.sel) {
+      MFIL.s = 4; MFIL.n = j.sel; document.querySelectorAll('.mfspot').forEach((x) => x.classList.remove('mfspot')); const t = $('mftip'); if (t) t.remove();
+      const nota = j.exato >= j.sel ? '' : j.exato ? `${j.exato} ${pl(j.exato, 'filme reúne', 'filmes reúnem')} as três características; ${pl(j.sel - j.exato, 'o outro chega', 'os outros chegam')} perto, com duas delas.` : 'Nenhum filme reúne as três características ao mesmo tempo: estes chegam perto, com duas delas.';
+      $('mfres').innerHTML = `<p class="mk">🎟️ Ingresso 03 · Filtros</p><h3>Sua seleção: escolha um card</h3><p class="mfn">${j.sel} ${pl(j.sel, 'filme combina', 'filmes combinam')} com o que você escolheu. Toque em um card para revelar o seu filme.${nota ? ' ' + esc(nota) : ''}</p>`
+        + `<ul class="qcards mfgrid">${Array.from({ length: j.sel }, (_, i) => item(mfFake(i), true).replace(/^<li class="([^"]*)">/, (m, c) => `<li class="${c} mblur" style="--d:${i * 70}ms"><button type="button" class="mfpick" data-mfpick="${i}" aria-label="Revelar o card ${i + 1}"><span>Revelar</span></button>`)).join('')}</ul>`
+        + '<button type="button" class="lnk" data-mfx>Sair sem escolher</button>';
+      const res = $('mfres'); try { scrollTo({ top: res.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); } catch (e) {}
+      return;
+    }
+    if (j.films) { mfSair(); maraVer(); return; } // já resgatado em outra aba
+    if (err) err.textContent = 'Não consegui montar a seleção agora. Tente de novo.';
+  } catch (e) { if (err) err.textContent = 'Sem conexão. Tente de novo.'; }
+  btn.disabled = false;
+}
+async function mfRevela(i, li) {
+  if (!MFIL || MFIL.busy) return; MFIL.busy = true;
+  const grid = li.parentElement; grid.classList.add('escolheu'); li.classList.add('abrindo');
+  let res = null; try { res = await mResg(3, { filtros: { p: MFIL.p, e: MFIL.e, g: MFIL.g }, escolha: i }); } catch (e) {}
+  MFIL.busy = false;
+  if (!res || !res.r.ok || !res.j.films) { grid.classList.remove('escolheu'); li.classList.remove('abrindo'); const n = $('mfres').querySelector('.mfn'); if (n) n.textContent = 'Não consegui revelar agora. Nada foi gasto: toque de novo.'; return; }
+  const f = res.j.films[2] || res.j.films[res.j.films.length - 1]; track('trilha_resgate', 3, 'filtros');
+  const aj = trAjTxt(f);
+  $('mfres').innerHTML = `<p class="mk">🎟️ Ingresso 03 · Filtros</p><h3>Seu ingresso foi revelado</h3>${aj ? `<p class="mfn">${esc(aj)}</p>` : ''}<div class="mtkwrap mrev mfone">${mtkHTML(2, f, 'desc')}</div><button type="button" class="ok mres" data-mfres>🎟️ Resgatar meu ingresso</button>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-mfx],[data-mfsel],[data-mfpick],[data-mfres]'); if (!b) return;
+  if (b.hasAttribute('data-mfx')) { mfSair(); return; }
+  if (b.hasAttribute('data-mfsel')) { mfMostrar(b); return; }
+  if (b.dataset.mfpick != null) { mfRevela(+b.dataset.mfpick, b.closest('li')); return; }
+  const fr = $('mfres').querySelector('.mtk'), rect0 = fr ? fr.getBoundingClientRect() : null; if (fr) fr.classList.add('stamp'); b.disabled = true;
+  setTimeout(() => { const rect = fr ? fr.getBoundingClientRect() : rect0; mfSair(); track('trilha_passo', 5); mFly(rect, 2); }, 380);
+});
 function qLoad(k = QIND_K()) { QIND_LOAD = k; api('/api/trilha').then((r) => r.json()).then((j) => { const l = (j.films && j.films.length ? j.films : j.film ? [j.film] : []).concat(j.outras || []).filter((x, i, a) => x && a.findIndex((y) => y.t === x.t) === i).slice(0, 3); QIND_DONE = k; if (l.length) LS.set(QIND_K(), l); showQuota(); }).catch(() => { QIND_DONE = k; showQuota(); }); }
 // Os 3 filmes da conta grátis (GET /api/trilha), guardados neste aparelho para a página abrir já com eles.
 const QIND_K = () => 'pcf:qind:' + (SESSION && SESSION.user ? SESSION.user.id : '');
@@ -582,7 +789,7 @@ quotaEl.addEventListener('click', (e) => {
   }
   if (e.target.closest('[data-chat]')) openChat();
   if (e.target.closest('[data-mrel]')) { QIND_LOAD = ''; QIND_DONE = ''; showQuota(); return; }
-  if (e.target.closest('[data-ticket]')) openTrilha();
+  if (e.target.closest('[data-ticket]')) { if (PK().trilha_done && PK().pend) maraProx(); else openTrilha(); }
 });
 // ---------- Ciclo 2 (10/12/2026): primeiros passos do assinante ----------
 // Um passo de cada vez, sem tudo de uma vez: sortear, ver o Perfil Cinematográfico, falar com o curador e salvar um filme.
@@ -1334,6 +1541,7 @@ function chDraw() {
   $('chBuyTx').textContent = CHM.length ? 'Seus créditos acabaram. Compre 5 créditos por R$ 9,90 ou 10 por R$ 12,90 no cartão, ou ganhe participando:' : 'Cada filme indicado pelo chat usa 1 crédito. Compre um pacote no cartão ou ganhe participando:';
   $('chSubB').parentElement.hidden = FULL();
   $('chatFab').dataset.modo = getModo();
+  mcChrome();
   $('chatFab').innerHTML = `<img src="${FAB_IMG()}" alt="" width="40" height="40" draggable="false">` + '<span class="ft">Não sei o que assistir</span>' + (n === 0 || !SESSION ? ' <span class="lk" aria-hidden="true">🔒</span>' : '');
 }
 function emOculto() { try { return localStorage.getItem('pcf:ocultarEmail') === '1'; } catch (e) { return false; } }
@@ -1495,6 +1703,7 @@ chIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) 
 $('chForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const t = chIn.value.trim(); if (!t) return;
+  if (MCHAT) { if (MCHAT.step === 0 && t.length >= 2) { chIn.value = ''; mcLer(t); } return; } // 2º ingresso da Maratona: sem IA
   if (!(CH.chat > 0) && !(FREECHAT() && convFilm())) { chDraw(); return; }
   if (chFresh()) chDrawLog();
   if (chPrecisaEscolher()) { chEscolha(t); return; }
@@ -2111,10 +2320,10 @@ const trJoin = () => TR.a.join('-');
 let TR = { i: 0, ph: 'q', a: [] };
 const trLabel = (i) => [...(TR.a[i] || '')].map((c) => (TQ[i].o.find((x) => x[0] === c) || [])[2]).filter(Boolean).join(i === 3 ? ', ' : ' e ');
 function trProgress() {
-  const done = TR.ph === 'q' ? TR.i : TR.i + 1, all = ['mail', 'previa', 'plat', 'resgate', 'sent', 'load', 'open', 'ticket', 'err', 'conv2', 'load2', 'filt', 'fsel', 'fim'].includes(TR.ph);
+  const done = TR.ph === 'q' ? TR.i : TR.i + 1, all = ['mail', 'previa', 'plat', 'resgate', 'sent', 'load', 'open', 'ticket', 'err', 'load2'].includes(TR.ph);
   if (TR.ph === 'amigo') { $('trProg').innerHTML = ''; $('trBack').classList.add('off'); return; } // filme compartilhado: a trilha ainda não começou
   $('trProg').innerHTML = TQ.map((_, i) => `<i class="${all || i < done ? 'on' : i === TR.i ? 'cur' : ''}"></i>`).join('');
-  const back = (['q', 'b'].includes(TR.ph) && (TR.i > 0 || TR.ph === 'b')) || ['mail', 'plat', 'resgate'].includes(TR.ph) || (TR.ph === 'conv2' && !!(TR.c2 && TR.c2.step)) || (TR.ph === 'filt' && TR.fl && TR.fl.s > 0) || TR.ph === 'fsel';
+  const back = (['q', 'b'].includes(TR.ph) && (TR.i > 0 || TR.ph === 'b')) || ['mail', 'plat', 'resgate'].includes(TR.ph);
   $('trBack').classList.toggle('off', !back); $('trBack').tabIndex = back ? 0 : -1;
 }
 function trDraw() {
@@ -2164,21 +2373,13 @@ function trDraw() {
     h = '<p class="trk">Abrindo…</p><h3 class="trq">Buscando seus ingressos 🎟️</h3>';
   } else if (TR.ph === 'err') {
     h = `<p class="trk">Ops</p><h3 class="trq">${esc(TR.err || 'Não consegui revelar agora.')}</h3>${TR.pay ? paywallHTML() : '<button type="button" class="trgo" data-retry>Tentar de novo</button>'}`;
-  } else if (TR.ph === 'conv2') {
-    h = trConvHTML();
-  } else if (TR.ph === 'filt') {
-    h = trFiltHTML();
-  } else if (TR.ph === 'fsel') {
-    h = trSelHTML();
-  } else if (TR.ph === 'fim') {
-    h = trFimHTML();
   } else if (TR.ph === 'load2') {
     h = `<p class="trk">Ingresso ${TR.nres} de 3 · ${TR.nres === 3 ? 'Filtros' : 'Chat'}</p><h3 class="trq">${TR.nres === 3 ? 'Revelando o seu ingresso' : 'Encontrando o seu próximo filme'}</h3>${TR.nres === 2 ? trMinis() : ''}<div class="cvb cur typing" aria-label="Escolhendo"><i></i><i></i><i></i></div><p class="trsub">${TR.nres === 3 ? 'Abrindo o card que você escolheu…' : 'Cruzando o que você contou com Premissa, Emoção e Grau de feijão no acervo…'}</p>`;
   } else if (TR.ph === 'ticket' && !TR.full && TR.pend) {
     if (!LS.get('pcf:trilhaAt', 0)) LS.set('pcf:trilhaAt', Date.now());
     h = trProgHTML();
   } else if (TR.ph === 'ticket' && !TR.full && (TR.films || []).length >= 3 && TR.v5) {
-    h = TR.rev3 ? trProgHTML() : trFimHTML();
+    h = trProgHTML();
   } else if (TR.ph === 'ticket') {
     const fs = TR.films && TR.films.length ? TR.films : [{ ...TR.film, why: TR.why }];
     if (!TR.full && !LS.get('pcf:trilhaAt', 0)) LS.set('pcf:trilhaAt', Date.now()); // aviso do bônus de 1º dia (o servidor usa o horário real)
@@ -2188,7 +2389,6 @@ function trDraw() {
   trBody.innerHTML = `<div class="trfade">${h}</div>`;
   if (TR.ph === 'load') trPrepRun();
   if (TR.ph === 'mail') setTimeout(() => $('trEmail') && $('trEmail').focus(), 60);
-  if (TR.ph === 'conv2' && TR.c2 && !TR.c2.step) setTimeout(() => $('trLivre') && $('trLivre').focus(), 60);
   if (TR.ph === 'previa') { LS.set('pcf:resgatou', Date.now()); document.body.classList.remove('entrada', 'igmode'); } // depois do 1º ingresso, a página atrás volta a ser a completa
 }
 // 10/12/2026 (André): avaliação da indicação da trilha, para medir se as 3 indicações grátis acertam o gosto.
@@ -2288,31 +2488,7 @@ function trNextHTML(nf = 1) {
 // A escolha é sempre do servidor (sem IA). Documento: docs/funil-maratona.md.
 const trF = () => TR.films || [];
 const trMinis = (fs = trF()) => `<div class="trminis">${fs.map((f, i) => { const L = cvLbl(f); return `<div class="trmini"><small>🎟️ ${i + 1}º ingresso · ${MTOOL[i] || ''}</small><b>${esc(base(f.t))}${f.y ? ` <i>(${f.y})</i>` : ''}</b><span>${[L.pm, L.ex, L.fx && `${L.fx} · ${+f.fe}`].filter(Boolean).map(esc).join(' · ')}</span></div>`; }).join('')}</div>`;
-// Chat do 2º ingresso. Seção 1: o que a pessoa quer assistir agora (texto ou atalho). Seção 2: uma pergunta para refinar
-// (Grau de feijão em relação ao 1º; se o texto já falou disso, o tempo disponível). O curador mostra só o que entendeu de fato.
 const C2_ATALHOS = ['Algo para dar boas risadas', 'Um filme que me faça pensar na vida', 'Um suspense de roer as unhas', 'Algo bem estranho, fora do comum', 'Um romance diferente'];
-function trConvHTML() {
-  const c = TR.c2 || (TR.c2 = { step: 0 }), f1 = trF()[0] || TR.film || {}, g = +f1.fe || 0;
-  let h = `<p class="trk">Ingresso 2 de 3 · Chat 💬</p><h3 class="trq">Encontre um filme conversando</h3><div class="trcv">`
-    + '<p class="cvb cur">Que bom ter você por aqui! Vamos encontrar mais um filme para sua maratona?</p><p class="cvb cur">Me conta: o que você gostaria de assistir neste momento?</p>';
-  if (!c.step) return h + `<div class="cvchips">${C2_ATALHOS.map((t) => `<button type="button" data-c2t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`
-    + '<form class="trlivre" id="trLivreF"><textarea id="trLivre" maxlength="300" rows="3" placeholder="Ex.: quero algo leve, para dar risada, sem sustos"></textarea><button type="submit" class="trgo gold">Enviar</button></form>';
-  h += `<p class="cvb me">${esc(c.txt)}</p>`;
-  if (c.step === 'ler') return h + '<div class="cvb cur typing" aria-label="Lendo"><i></i><i></i><i></i></div></div>';
-  h += `<p class="cvb cur">${c.ent && c.ent.length ? `Entendi: ${esc(c.ent.join(' · '))}.` : 'Anotado! Vou buscar algo nessa linha.'}</p>`;
-  const chips = (arr) => `<div class="cvchips">${arr.map(([v, l]) => `<button type="button" data-c2="${v}">${l}</button>`).join('')}</div>`;
-  if (c.feijao) return h + '<p class="cvb cur">Para refinar a busca: quanto tempo você tem para este filme?</p>' + chips([['tc', '⏱️ Até 1h30'], ['tm', '🕑 Até 2h'], ['tl', '🌙 Sem pressa']]) + '</div>';
-  return h + `<p class="cvb cur">Para refinar a busca: ${g ? `seu 1º filme tem Grau de feijão ${g}. ` : ''}Quanto você quer fugir do convencional desta vez?</p>`
-    + chips([['f=', '🫘 Na mesma medida'], ['f-', '🥄 Mais perto do convencional'], ['f+', '🌶️ Mais fora do comum']]) + '</div>';
-}
-async function trC2Ler(txt) {
-  TR.c2 = { step: 'ler', txt }; trDraw();
-  let j = {};
-  try { const r = await api('/api/trilha', { method: 'POST', body: JSON.stringify({ resgate: 2, ler: txt }) }); j = await r.json().catch(() => ({})); } catch (e) {}
-  await new Promise((ok) => setTimeout(ok, 500));
-  if (TR.ph !== 'conv2' || !TR.c2 || TR.c2.txt !== txt) return;
-  TR.c2 = { step: 1, txt, ent: Array.isArray(j.entendi) ? j.entendi : [], feijao: !!j.feijao }; trDraw();
-}
 // Resposta do curador sobre a escolha (só o que foi pedido de fato).
 function trAjTxt(f) {
   const a = f && f.aj; if (!a) return '';
@@ -2324,83 +2500,14 @@ function trAjTxt(f) {
   if (a.k === 'filtros') return a.exato ? 'Este filme reúne as três características que você escolheu.' : 'Nenhum filme reunia as três características ao mesmo tempo: este chega mais perto, com duas delas.';
   return '';
 }
-// Ingresso recém-resgatado, com o botão de confirmar o resgate (leva à página da Maratona; o 3º leva à conclusão).
+// 12/12/2026 (diretrizes visuais da Maratona): o 1º ingresso revelado no modal da trilha aparece no CARD ORIGINAL do filme,
+// dentro da moldura do ingresso (01 · QUIZ · Em descoberta). "Resgatar meu ingresso" carimba e leva o ingresso até a sua vaga.
 function trProgHTML() {
   const fs = trF(), n = fs.length, f = fs[n - 1] || TR.film;
-  const conta = '<p class="trbr">Sua conta grátis já está criada: o ingresso fica guardado na sua Maratona Pipoca com Feijão.</p>';
-  if (n <= 1) return `<p class="trk">Ingresso 1 de 3 · Quiz 🎟️</p><h3 class="trq">Sua primeira descoberta</h3>${ticketHTML(f, f.why || TR.why, false, false, 1)}${TRNOTE}${conta}<button type="button" class="trgo gold" data-mara>🎟️ Resgatar meu ingresso</button>`;
-  const aj = trAjTxt(f);
-  return `<p class="trk">Ingresso ${n} de 3 · ${MTOOL[n - 1]} 🎟️</p><h3 class="trq">${n === 2 ? 'Encontramos o seu próximo filme' : 'Seu ingresso foi revelado'}</h3>${aj ? `<div class="trcv"><p class="cvb cur">${esc(aj)}</p></div>` : ''}${ticketHTML(f, f.why, false, false, n)}<button type="button" class="trgo gold" data-mara>🎟️ Resgatar meu ingresso</button>`;
+  if (n >= 3) return `<p class="trk">Maratona completa 🎟️🎟️🎟️</p><h3 class="trq">Seus 3 ingressos estão na sua Maratona</h3><button type="button" class="trgo gold" data-mara>Ver minha Maratona</button>`;
+  return `<p class="trk">Ingresso 01 · Quiz 🎟️</p><h3 class="trq">Sua primeira descoberta</h3><div class="qind mtkwrap mrev">${mtkHTML(n - 1 < 0 ? 0 : n - 1, f, 'desc')}</div>${TRNOTE}<p class="trbr">Sua conta grátis já está criada: o ingresso fica guardado na sua Maratona Pipoca com Feijão.</p><button type="button" class="trgo gold" data-mara>🎟️ Resgatar meu ingresso</button>`;
 }
-// ---------- 3º ingresso: os filtros, passo a passo ----------
-const FL_PREM = { E: 'Uma hipótese improvável muda tudo.', T: 'Loops, viagens no tempo e histórias fora da sequência.', R: 'Mundos paralelos, simulações e outras versões da realidade.', A: 'Romances que fogem de qualquer manual.', I: 'Duplos, trocas e a dúvida sobre quem é quem.', X: 'O absurdo invade o cotidiano e ninguém explica.', S: 'Regras estranhas testam até onde as pessoas vão.', D: 'Acasos e caminhos que ninguém poderia prever.', M: 'Universos inventados, com lógica própria.' };
-const FL_EMO = [['r', '😂'], ['a', '💘'], ['c', '🛋️'], ['i', '✨'], ['p', '🧠'], ['n', '🌀'], ['s', '🔀'], ['g', '😬'], ['d', '🌙'], ['e', '🥹'], ['v', '🎈'], ['b', '🤯']];
-const FL_G = [['b', '🫘', 'Grau de feijão baixo', '1 a 3', 'Perto do que você conhece, com um toque diferente.'], ['m', '🫘🫘', 'Grau de feijão médio', '4 a 6', 'Foge do comum sem tirar o chão.'], ['a', '🫘🫘🫘', 'Grau de feijão alto', '7 a 8', 'Bem longe do convencional.'], ['x', '🔥', 'Grau de feijão extremo', '9 a 10', 'Completamente fora do convencional.']];
-const flLbl = (fl) => [fl.p && PREM[fl.p][1], fl.e && EXPN[fl.e], fl.g && (FL_G.find((x) => x[0] === fl.g) || [])[2]].filter(Boolean);
-function trFiltHTML() {
-  const fl = TR.fl || (TR.fl = { s: 0 });
-  const steps = `<ol class="flstep">${['Premissas', 'Emoções', 'Grau de feijão'].map((l, i) => `<li class="${i < fl.s ? 'ok' : i === fl.s ? 'cur' : ''}"><b>${i + 1}</b>${l}</li>`).join('')}</ol>`;
-  const head = `<p class="trk">Ingresso 3 de 3 · Filtros 🎛️</p>${steps}`;
-  if (fl.s === 0) return head + '<h3 class="trq">Que tipo de história você quer encontrar?</h3><p class="trdica">Premissas: nove famílias de ideias que organizam os filmes pelo conceito central da história.</p><div class="flopt flprem">'
-    + Object.keys(PREM).map((k) => `<button type="button" data-fp="${k}" aria-pressed="${fl.p === k}" style="--c:${PREM[k][0]}"><svg viewBox="0 0 64 64" aria-hidden="true">${ICON[k]}</svg><span><b>${esc(PREM[k][1])}</b><small>${esc(FL_PREM[k])}</small></span></button>`).join('') + '</div>';
-  if (fl.s === 1) return head + '<h3 class="trq">O que você quer sentir?</h3><p class="trdica">Emoções: a experiência que cada filme proporciona a quem assiste.</p><div class="flopt flemo">'
-    + FL_EMO.map(([k, e]) => `<button type="button" data-fe="${k}" aria-pressed="${fl.e === k}"><span class="e" aria-hidden="true">${e}</span><span><b>${esc(EXPN[k])}</b></span></button>`).join('') + '</div>';
-  if (fl.s === 2) return head + '<h3 class="trq">O quanto você quer fugir do convencional?</h3><p class="trdica">Grau de feijão: de 1 a 10, o quanto o filme se distancia de uma narrativa convencional.</p><div class="flopt flg">'
-    + FL_G.map(([k, e, l, r, d]) => `<button type="button" data-fg="${k}" aria-pressed="${fl.g === k}"><span class="e" aria-hidden="true">${e}</span><span><b>${l} · ${r}</b><small>${d}</small></span></button>`).join('') + '</div>';
-  return head + `<h3 class="trq">Encontramos o caminho da sua próxima descoberta.</h3><p class="trbr">Com suas escolhas, preparamos uma seleção de filmes que combinam com o que você procura.</p><div class="trres">${flLbl(fl).map((l, i) => `<span><small>${['Premissa', 'Emoção', 'Grau de feijão'][i]}</small>${esc(l)}</span>`).join('')}</div><button type="button" class="trgo gold" data-flsel>Mostrar minha seleção</button><p class="trmsg" role="status">${esc(fl.err || '')}</p>`;
-}
-function trSelHTML() {
-  const fl = TR.fl || {}, n = fl.n || 0, c = PREM[fl.p] ? PREM[fl.p][0] : '#a93424';
-  const nota = fl.exato >= n ? '' : fl.exato ? `<p class="trdica">${fl.exato} ${pl(fl.exato, 'filme reúne', 'filmes reúnem')} as três características; ${pl(n - fl.exato, 'o outro chega', 'os outros chegam')} perto, com duas delas.</p>` : '<p class="trdica">Nenhum filme reúne as três características ao mesmo tempo: estes chegam perto, com duas delas.</p>';
-  return `<p class="trk">Ingresso 3 de 3 · Filtros 🎛️</p><h3 class="trq">Sua seleção: escolha um ingresso</h3><p class="trbr">${n} ${pl(n, 'filme combina', 'filmes combinam')} com ${esc(flLbl(fl).join(' · '))}. Toque em um card para revelar o seu filme.</p>${nota}`
-    + `<div class="flsel">${Array.from({ length: n }, (_, i) => `<button type="button" class="flcard" data-fpick="${i}" style="--c:${c}" aria-label="Revelar o card ${i + 1}"><span class="flblur" aria-hidden="true"><svg viewBox="0 0 64 64">${ICON[fl.p] || ICON.E}</svg><i></i><i></i><i></i></span><b>?</b><small>Card ${i + 1}</small></button>`).join('')}</div>`;
-}
-async function trFiltSel() {
-  const fl = TR.fl; fl.err = '';
-  try {
-    const r = await api('/api/trilha', { method: 'POST', body: JSON.stringify({ resgate: 3, filtros: { p: fl.p, e: fl.e, g: fl.g } }) }); const j = await r.json().catch(() => ({}));
-    if (r.ok && j.sel) { fl.n = j.sel; fl.exato = j.exato || 0; TR.ph = 'fsel'; trDraw(); trBody.scrollTop = 0; return; }
-    if (j.films) { TR = { ...TR, ph: 'ticket', films: j.films, film: j.film, pend: j.pend || 0, v5: true }; trDraw(); return; } // já resgatado em outra aba
-    fl.err = 'Não consegui montar a seleção agora. Tente de novo.';
-  } catch (e) { fl.err = 'Sem conexão. Tente de novo.'; }
-  trDraw();
-}
-// ---------- Conclusão da Maratona e conversão ----------
-function fimBlocoHTML() {
-  const FIM_BEN = ['Descobrir filmes por premissas, emoções e Grau de feijão.', 'Conversar com o chat sempre que quiser encontrar algo para assistir.', 'Explorar o catálogo completo e suas combinações de filtros.', 'Encontrar novas experiências cinematográficas sem depender das mesmas recomendações de sempre.'];
-  return `<div class="mfim"><p><b>Sua Maratona Pipoca com Feijão está completa.</b></p><p>Agora você já conhece três maneiras de encontrar filmes que combinam com o que deseja assistir.</p><p>Mas essa foi só uma pequena amostra do que podemos descobrir juntos.</p>`
-  + `<p class="mfben-h">Com a assinatura, você desbloqueia o catálogo completo e pode explorar livremente as possibilidades do Pipoca com Feijão:</p><ul class="fbben">${FIM_BEN.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`
-  + `<button type="button" class="ok" data-paywall>Quero descobrir meu próximo filme</button><p class="fbpr">Planos a partir de R$ 8,33/mês no Anual (R$ 99,90 por ano, à vista).</p></div>`;
-}
-function trFimHTML() {
-  const fs = trF().slice(0, 3);
-  return `<p class="trk">Maratona completa 🎟️🎟️🎟️</p><h3 class="trq">Você desbloqueou seu fim de semana sem perder horas caçando o que assistir!</h3>${trMinis(fs)}<div class="trnext trpay">${fimBlocoHTML()}</div>`
-    + `<button type="button" class="lnk trcomo" data-trall aria-expanded="false">Ver os 3 ingressos completos</button><div class="trall" hidden>${fs.map((f, i) => ticketHTML(f, f.why, false, false, i + 1)).join('')}${TRNOTE}</div>`;
-}
-async function trResgata(n, aj, extra = {}) {
-  TR.nres = n; TR.aj = aj; TR.rx = extra; TR.ph = 'load2'; trDraw(); trBody.scrollTop = 0;
-  const t0 = Date.now();
-  try {
-    const r = await api('/api/trilha', { method: 'POST', body: JSON.stringify({ resgate: n, ...(aj ? { ajuste: aj } : {}), ...extra }) }); const j = await r.json().catch(() => ({}));
-    if (j.picks) { ME.picks = j.picks; LS.set('fdc:me', ME); }
-    if (r.ok && j.films) {
-      if (Date.now() - t0 < 1200) await new Promise((ok) => setTimeout(ok, 1200 - (Date.now() - t0)));
-      const nv = j.films.find((f) => f.t === j.novo); if (nv) descAdd(nv.t, 'trilha');
-      LS.set(QIND_K(), j.films.slice(0, 3)); showQuota();
-      track('trilha_resgate', n, extra.filtros ? 'filtros' : aj && aj.k ? aj.k + (aj.d || aj.s || aj.tm || '') : '');
-      TR = { ...TR, ph: 'ticket', films: j.films, film: j.film, pend: j.pend || 0, v5: true, c2: null, nres: 0, rev3: n === 3 };
-      trDraw(); trBody.scrollTop = 0; return;
-    }
-    TR.ph = 'err'; TR.pay = false; TR.err = 'Não consegui resgatar agora. Nada foi gasto: tente de novo.';
-  } catch (e) { TR.ph = 'err'; TR.pay = false; TR.err = 'Sem conexão. Nada foi gasto: tente de novo.'; }
-  trDraw();
-}
-// Abre a próxima etapa da Maratona (2 → Chat, 1 → Filtros, 0 → conclusão).
-function trEtapa(pend) {
-  if (pend === 2) { TR.ph = 'conv2'; TR.c2 = { step: 0 }; track('trilha_passo', 3); }
-  else if (pend === 1) { TR.ph = 'filt'; TR.fl = { s: 0 }; track('trilha_passo', 4); }
-  else { TR.ph = 'ticket'; TR.rev3 = false; TR.v5 = true; }
-}
+function trFimHTML() { return trProgHTML(); }
 async function trSubmit() {
   TR.ph = 'load'; trDraw();
   const t0 = Date.now();
@@ -2422,13 +2529,15 @@ async function trSubmit() {
 }
 async function openTrilha() {
   if (SESSION && !SESSION.access_token) await READY;
+  // 12/12/2026 (diretrizes da Maratona): com a trilha feita, cada etapa abre na ferramenta ORIGINAL: o 2º no chat e o 3º na barra de filtros.
+  if (SESSION && PK().trilha_done && !FULL() && PK().pend) { maraProx(); return; }
+  if (SESSION && PK().trilha_done && !FULL() && !PK().chat_left) { maraVer(); return; }
   // Já revelou: mostra o ingresso de novo (sem gastar nada).
   if (SESSION && PK().trilha_done && !FULL()) {
     TR = { i: 6, ph: 'open', a: [] }; openD(dTrilha); trDraw();
     try { const j = await api('/api/trilha').then((r) => r.json()); if (j.film) {
       TR = { i: 6, ph: 'ticket', a: [], film: j.film, why: j.why || [], films: j.films || null, full: false, pend: j.pend || 0, v5: 'pend' in j };
       if (j.films && j.films.length) LS.set(QIND_K(), j.films.slice(0, 3));
-      if (TR.v5 && (TR.films || []).length + TR.pend >= 3) trEtapa(TR.pend); // 12/12/2026: abre direto a próxima ferramenta da Maratona
       trDraw(); return; } } catch (e) {}
     TR.ph = 'err'; TR.err = 'Não consegui abrir seu ingresso agora.'; trDraw(); return;
   }
@@ -2461,24 +2570,14 @@ trBody.addEventListener('click', (e) => {
     if (SESSION) trSubmit(); else { TR.ph = 'mail'; trDraw(); }
     return;
   }
-  if (b.hasAttribute('data-retry')) { if (TR.nres) trResgata(TR.nres, TR.aj, TR.rx || {}); else trSubmit(); return; }
-  if (b.hasAttribute('data-conv')) { trEtapa(2); trDraw(); trBody.scrollTop = 0; return; }
-  if (b.hasAttribute('data-mara')) { // confirma o resgate: o 3º leva à conclusão; os outros, à página da Maratona
-    if (TR.rev3 || (trF().length >= 3 && !TR.pend)) { TR.rev3 = false; TR.ph = 'ticket'; track('trilha_passo', 5); trDraw(); trBody.scrollTop = 0; return; }
-    dTrilha.close(); showQuota(); const q = $('quota'); if (q && q.scrollIntoView) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
+  if (b.hasAttribute('data-retry')) { trSubmit(); return; }
+  if (b.hasAttribute('data-conv')) { dTrilha.close(); maraProx(); return; }
+  if (b.hasAttribute('data-mara')) { // confirma o resgate: carimba, fecha e leva o ingresso até a vaga 01 da Maratona
+    const fr = trBody.querySelector('.mtk'), rect = fr ? fr.getBoundingClientRect() : null;
+    if (fr) fr.classList.add('stamp');
+    setTimeout(() => { dTrilha.close(); MDESC = -1; showQuota(); if (rect && trF().length < 3) mFly(rect, Math.max(0, trF().length - 1)); else maraVer(); }, rect ? 380 : 0);
+    return;
   }
-  if (b.dataset.c2t) { trC2Ler(b.dataset.c2t); return; } // atalho da seção 1 do chat
-  if (b.dataset.c2) { // seção 2 do chat: refinar e escolher
-    const v = b.dataset.c2, c = TR.c2 || {};
-    trResgata(2, { k: 'chat', txt: c.txt || '', ...(v[0] === 'f' ? { d: v[1] } : { tm: v[1] }) }); return;
-  }
-  if (b.dataset.fp || b.dataset.fe || b.dataset.fg) { // filtros do 3º: um passo de cada vez
-    const fl = TR.fl || (TR.fl = { s: 0 });
-    if (b.dataset.fp) { fl.p = b.dataset.fp; fl.s = 1; } else if (b.dataset.fe) { fl.e = b.dataset.fe; fl.s = 2; } else { fl.g = b.dataset.fg; fl.s = 3; }
-    trDraw(); trBody.scrollTop = 0; return;
-  }
-  if (b.hasAttribute('data-flsel')) { b.disabled = true; trFiltSel(); return; }
-  if (b.dataset.fpick != null) { const fl = TR.fl; trResgata(3, null, { filtros: { p: fl.p, e: fl.e, g: fl.g }, escolha: Number(b.dataset.fpick) }); return; }
   if (b.hasAttribute('data-trall')) { const box = trBody.querySelector('.trall'); if (box) { box.hidden = !box.hidden; b.setAttribute('aria-expanded', !box.hidden); } return; }
   if (b.hasAttribute('data-trstart')) { TR = { i: 0, ph: 'q', a: [] }; trDraw(); track('trilha_inicio'); return; }
   if (b.hasAttribute('data-close-tr')) { dTrilha.close(); return; }
@@ -2489,7 +2588,6 @@ trBody.addEventListener('click', (e) => {
   if (row && b.classList.contains('bs')) { const box = b.closest('.tkc').querySelector('.bst'); const open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', open); }
 });
 trBody.addEventListener('submit', async (e) => {
-  if (e.target.id === 'trLivreF') { e.preventDefault(); const t = ($('trLivre').value || '').trim(); if (t.length < 3) { $('trLivre').focus(); return; } trC2Ler(t); return; }
   if (e.target.id !== 'trMail') return;
   e.preventDefault();
   const email = $('trEmail').value.trim(), msg = $('trMsg');
@@ -2504,9 +2602,6 @@ trBody.addEventListener('submit', async (e) => {
   TR.email = email; TR.ph = 'sent'; trDraw(); track('trilha_email');
 });
 $('trBack').addEventListener('click', () => {
-  if (TR.ph === 'conv2') { TR.c2 = { step: 0 }; trDraw(); return; }
-  if (TR.ph === 'fsel') { TR.ph = 'filt'; TR.fl.s = 3; trDraw(); return; }
-  if (TR.ph === 'filt') { if (TR.fl && TR.fl.s > 0) TR.fl.s--; trDraw(); return; }
   if (TR.ph === 'resgate' || TR.ph === 'plat') TR.ph = 'previa'; else if (TR.ph === 'mail') { TR.i = 6; TR.ph = 'b'; } else if (TR.ph === 'b') TR.ph = 'q'; else if (TR.ph === 'q' && TR.i > 0) { TR.i--; TR.ph = 'q'; }
   trDraw();
 });
