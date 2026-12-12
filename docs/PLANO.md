@@ -629,3 +629,4 @@ Versão nova do plano do funil: resgate progressivo dos 3 ingressos, maratona de
 - 12/12/2026 (André): faixa de 2 premissas legível: no card do catálogo os dois símbolos sobem para o canto e os dois nomes ocupam a largura toda (faixa 86px, furos do ingresso acompanham); no computador os cards ficaram mais largos (mínimo 260px em vez de 220px).
 - 12/12/2026 (André): cards do acervo ainda mais largos no computador (mínimo 300px em telas largas e 290px nas médias), menos cards por linha, para os nomes das premissas não cortarem.
 - 12/12/2026 (André): nome da premissa maior nos cards (16px no catálogo; 15px com 2 premissas; 19px no filme sorteado; 17px no ingresso).
+- 12/12/2026 (André): o nome da premissa nunca encosta no desenho: com 1 premissa o texto para antes do símbolo; com 2 premissas os símbolos ficam menores no alto e os nomes embaixo, com folga (faixa 96px).
