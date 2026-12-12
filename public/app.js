@@ -1154,8 +1154,8 @@ async function openOnde(title) {
   $('oBody').innerHTML = !p ? '<p class="onone">Não consegui carregar agora. Tente de novo em instantes.</p>'
     : p.length ? `<h4>🇧🇷 No Brasil</h4><ul class="olist">${p.map((s) => `<li class="osv">${OCK}<b>${esc(s)}</b></li>`).join('')}</ul>`
     : '<p class="onone">Ainda não temos uma plataforma confirmada para este filme no Brasil. Isso não quer dizer que ele não esteja disponível: a conferência é feita à mão e atualizada aos poucos.</p>';
-  // 10/12/2026: fora do Brasil, só quando não há plataforma aqui (só país e plataforma, sem links)
-  if (p && !p.length && Array.isArray(j.fora) && j.fora.length) $('oBody').insertAdjacentHTML('beforeend', `<h4>🌍 Fora do Brasil <small>(não disponível aqui)</small></h4><ul class="olist ofora">${j.fora.map((f) => `<li><b>${esc(f.pais)}:</b> ${esc((f.p || []).join(', '))}</li>`).join('')}</ul>`);
+  // 11/12/2026 (André): "Disponível em outros países", um item por plataforma, no formato "Netflix - Portugal" (sem links)
+  if (p && Array.isArray(j.fora) && j.fora.length) $('oBody').insertAdjacentHTML('beforeend', `<h4>🌍 Disponível em outros países</h4><ul class="olist ofora">${j.fora.flatMap((f) => (f.p || []).map((s) => `<li><b>${esc(s)}</b> - ${esc(f.pais)}</li>`)).slice(0, 16).join('')}</ul>`);
   // 10/12/2026: frase padrão em todo "Onde assistir" (texto do André)
   if (p) $('oBody').insertAdjacentHTML('beforeend', '<p class="odt">A curadoria considera apenas canais oficiais e conteúdos licenciados.<br>A plataforma informada pode oferecer o filme na assinatura ou com pagamento à parte.<br>Disponibilidade sujeita a mudanças.</p>');
   // 10/12/2026: a curadoria é feita aos poucos, com a ajuda da comunidade

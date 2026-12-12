@@ -57,7 +57,7 @@ ok(!bad.length, 'nomes de plataforma e tipos padronizados' + (bad.length ? ': ' 
 const onde = await import(F + '/api/onde.js');
 const withLink = Object.keys(ONDE).find((t) => ONDE[t].br.some((x) => x.u));
 const rj = await (await onde.onRequestGet({ request: new Request('https://site.test/api/onde?t=' + encodeURIComponent(withLink)) })).text();
-ok(!/http|assinatura|aluguel|"at"|"ex"|nota/.test(rj) && Object.keys(JSON.parse(rj)).join() === 'p', '/api/onde: só os nomes (sem link, tipo, data, outros países ou nota)');
+ok(!/http|assinatura|aluguel|"at"|"ex"|nota|src/.test(rj) && Object.keys(JSON.parse(rj)).every((k) => k === 'p' || k === 'fora'), '/api/onde: só os nomes, e outros países só com país e plataforma (sem link, tipo, data ou nota)');
 ok(JSON.stringify(await (await onde.onRequestGet({ request: new Request('https://site.test/api/onde?t=nada') })).json()) === '{"p":[]}', '/api/onde: título desconhecido não quebra');
 
 // ---------- Painel ----------
