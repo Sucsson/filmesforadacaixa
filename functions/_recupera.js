@@ -78,7 +78,7 @@ export function textoRecup(n, f) {
       'Quando o seu tempo livre da semana é curto, errar a escolha de um filme pode custar seu único momento de lazer.',
       `No plano Anual, o Acervo Completo sai por R$ ${brl(mes)} por mês (R$ ${brl(anual)} cobrados uma vez por ano, no cartão). No Mensal, R$ ${brl(mensal)} por mês.`,
       'Acaba o tempo perdido rolando catálogo sem escolher nada: indicações sem limite, mais de 500 filmes, onde assistir cada um e o atendimento personalizado com o curador no chat.',
-      'O Anual já vem com 10 créditos de presente para pedir indicações ao curador (5 no Mensal), e todo mês de assinatura você ganha mais 3. E você tem 7 dias para desistir e receber o valor de volta.',
+      'Todo mês de assinatura você ganha 3 créditos para pedir indicações ao curador, e o Anual ainda vem com 5 de bônus. E você tem 7 dias para desistir e receber o valor de volta.',
     ],
     cta: ['Assinar o Anual', `${f.site}/assinatura${utm()}&plano=anual`],
   };

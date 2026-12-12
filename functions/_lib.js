@@ -49,7 +49,7 @@ export async function isFundador(env, email) {
 }
 // Presente de créditos do chat para assinantes. A venda de pacotes de créditos foi encerrada na Etapa 3B
 // (os saldos e o histórico continuam; valores de recompensa em functions/_creditos.js).
-export const CHAT_GIFT = 5; // 12/12/2026 (André): era 10
+export const CHAT_GIFT = 0; // 12/12/2026 (André): sem presente ao assinar, só o bônus do Anual (era 10, depois 5)
 // 11/12/2026 (André): cota mensal do assinante: +CHAT_MENSAL créditos do chat a cada mês de assinatura ativa (chave 'mensal:AAAA-MM',
 // uma vez por mês, no horário de Brasília). Concedida na primeira vez que a pessoa abre o chat ou a carteira no mês.
 export const CHAT_MENSAL = 3; // 12/12/2026 (André): era 10
@@ -312,7 +312,7 @@ export async function chatStatus(env, user) {
   try {
     if (!isAdmin(user, env)) await expirarMensal(env, user.email).catch((e) => console.log('expira', String(e).slice(0, 200)));
     if (await canSeeCatalog(user, env)) {
-      gift = !!(await rpc(env, 'give_chat_gift', { p_email: user.email, p_qty: CHAT_GIFT }));
+      if (CHAT_GIFT > 0) gift = !!(await rpc(env, 'give_chat_gift', { p_email: user.email, p_qty: CHAT_GIFT }));
       if (!isAdmin(user, env)) await rpc(env, 'grant_credits', { p_email: user.email, p_qty: CHAT_MENSAL, p_kind: 'mensal', p_key: 'mensal:' + mesSP(), p_note: `Créditos do mês (${mesSP()})`, p_seen: false }).catch(() => -1);
     }
     const rows = await db(env, `chat_credits?email=eq.${encodeURIComponent(user.email)}&select=balance`);
@@ -386,7 +386,7 @@ export async function sendWelcome(env, email, opts = {}) {
 <p style="margin:0 0 6px">🎬 Mais de 500 filmes inusitados de mais de 40 países</p>
 <p style="margin:0 0 6px">🎞️ Curiosidades de bastidores dos filmes</p>
 <p style="margin:0 0 6px">🔎 Busca personalizada e filtros exclusivos</p>
-<p style="margin:0 0 6px">💬 Curador no chat, com créditos de presente para conversar</p>
+<p style="margin:0 0 6px">💬 Curador no chat: ${CHAT_MENSAL} créditos todo mês para pedir indicações</p>
 <p style="margin:0 0 6px">✍️ Comunidade com resenhas e HYPAR</p>
 <p style="margin:0 0 18px">🆕 Um acervo em constante descoberta</p>
 </td></tr>

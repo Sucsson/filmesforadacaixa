@@ -78,7 +78,7 @@ const cred = (e) => (T.credit_ledger || []).filter((x) => x.email === e && x.kin
 ok(cred('fund@ex.com') === 5, 'fundador que renova no Anual ganha +5 créditos (as boas-vindas ele já tinha)');
 const cr = await import(R + '/_creditos.js');
 ok(await cr.rewardAnnual(env, 'fund@ex.com') === -1 && cred('fund@ex.com') === 5, 'os +5 do Anual são dados uma vez só');
-ok(cr.REWARDS.ANUAL === 5 && cr.PUBLIC_RULES.some((x) => x.k === 'anual' && /\+5 créditos extras.*10 no total/.test(x.t)), 'regra pública: +5 no Anual, 10 no total com o presente (12/12/2026)');
+ok(cr.REWARDS.ANUAL === 5 && cr.PUBLIC_RULES.some((x) => x.k === 'anual' && /\+5 créditos de bônus/.test(x.t)), 'regra pública: +5 de bônus no Anual (12/12/2026)');
 r = await me.onRequestGet({ request: req(null, 'tokF', 'GET'), env }); j = await r.json();
 ok(!j.migrar, 'depois de migrado, o aviso some');
 
@@ -108,6 +108,6 @@ ok(cred('mensal@ex.com') === 0, 'novo assinante no Mensal não ganha o bônus do
 const H = fs.readFileSync(P + '/index.html', 'utf8'), A = fs.readFileSync(P + '/app.js', 'utf8');
 ok(!/<label class="pl pl-fund"/.test(H) && /const FUND_HTML = \(\) => '<label class="pl pl-fund"><input type="radio" name="plano" value="fundador">/.test(A) && /id="migNota" hidden/.test(H) && /class="pl pl-mensal"/.test(H), 'janela: plano de fundador escondido por padrão e aviso de renovação');
 ok(/ME\.migrar \? '<button type="button" class="qmig"/.test(A) && /openApoio\(false, ME\.migrar\)/.test(A) && /Nada é cobrado agora:/.test(A), 'assinante a migrar vê o botão de renovação, sem cobrança agora');
-ok(/🎁 \+5 créditos<small>no plano Anual/.test(A) && /class="plt plg">🎁 10 créditos/.test(H) && /Escolhendo o Anual, você ganha \+5 créditos/.test(A) && /@keyframes qmPulse/.test(H), 'botão chamativo do fundador com +5 créditos no Anual');
-ok(/No Anual: 10 créditos no chat<\/b> \(5 de boas-vindas \+ 5 de bônus pela escolha do Anual\)/.test(H) && /MIG \? '🎁 \+5 créditos' : '🎁 10 créditos'/.test(A), 'janela anuncia 10 créditos no Anual (5 + 5); para fundador, +5');
+ok(/🎁 \+5 créditos<small>no plano Anual/.test(A) && /class="plt plg">🎁 \+5 créditos/.test(H) && /Escolhendo o Anual, você ganha \+5 créditos/.test(A) && /@keyframes qmPulse/.test(H), 'botão chamativo do fundador com +5 créditos no Anual');
+ok(/No Anual: 5 créditos de bônus no chat<\/b> ao assinar/.test(H) && /MIG \? '🎁 \+5 créditos' : '🎁 \+5 créditos'/.test(A), 'janela anuncia o bônus de 5 no Anual (12/12/2026: sem presente ao assinar)');
 console.log(`\n${pass} ok, ${fail} falharam`); if (fail) process.exit(1);

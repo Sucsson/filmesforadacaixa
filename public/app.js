@@ -25,7 +25,7 @@ const LS = {
 let D = [];                 // acervo (só chega para assinantes)
 let ME = { loggedIn: false, active: false, admin: false };
 let SESSION = null;
-let RWD = { gift: 5, anual: 5, review: 0, firstReview: 2, firstLines: 7, discussion: 5, discussionPeople: 3, referral: 10 }; // recompensas públicas (vêm de /api/config)
+let RWD = { gift: 0, anual: 5, mensal: 3, review: 0, firstReview: 2, firstLines: 7, discussion: 5, discussionPeople: 3, referral: 10 }; // recompensas públicas (vêm de /api/config)
 let MK = LS.get('filmes-marcas', {}) || {};        // avaliações {titulo: 'bom'|'ruim'}
 let SV = new Set(LS.get('filmes-lista', []));      // minha lista (títulos)
 let SVD = LS.get('filmes-lista-dados', {}) || {};  // dados dos filmes salvos no modo grátis
@@ -487,7 +487,7 @@ let PREV = LS.get('fdc:prev', null); // última prévia bloqueada da conta grát
 const pl = (n, a, b) => (n === 1 ? a : b);
 const PK = () => (ME && ME.picks) || {};
 const extraPicks = () => (PK().paid || 0) + (PK().chat_credits || 0); // compradas antes da Etapa 1: valem no chat
-const BENEFITS = ['Acesso ao catálogo e às informações completas dos filmes.', 'Atendimento personalizado pelo chat, com 5 créditos de presente (10 no plano Anual) e mais 3 todo mês.', 'Bastidores e curiosidades cinematográficas.', 'Possibilidade de salvar filmes na sua lista.', 'Funcionalidades de avaliação.', 'Acesso à comunidade.', 'Publicação de resenhas sobre os filmes do catálogo.', 'HYPAR e reconhecimento pelas suas contribuições.', 'Créditos para o chat ao publicar sua primeira resenha e ao indicar amigos que assinam.'];
+const BENEFITS = ['Acesso ao catálogo e às informações completas dos filmes.', 'Atendimento personalizado pelo chat, com 3 créditos todo mês (e 5 de bônus no plano Anual).', 'Bastidores e curiosidades cinematográficas.', 'Possibilidade de salvar filmes na sua lista.', 'Funcionalidades de avaliação.', 'Acesso à comunidade.', 'Publicação de resenhas sobre os filmes do catálogo.', 'HYPAR e reconhecimento pelas suas contribuições.', 'Créditos para o chat ao publicar sua primeira resenha e ao indicar amigos que assinam.'];
 const SOON = []; // recompensas e créditos entraram na Etapa 3B (estão em BENEFITS)
 // 10/12/2026 (André): mensagem depois das 3 indicações grátis = texto da Ordem de Execução; benefícios antes do preço; CTA "Quero descobrir sem limites".
 const PAY_BEN = ['🎲 Descobertas sem limite', '🎬 Catálogo completo', '💬 Chat com o curador', '🎞️ Seu Perfil Cinematográfico'];
@@ -1049,7 +1049,7 @@ function openApoio(paywall, mig) { track('assinar'); $('subMsg').textContent = '
     const n = $('migNota'); n.hidden = !MIG;
     if (MIG) { const d = MIG.ate ? new Date(new Date(MIG.ate).getTime() - 3 * 864e5) : null; const quando = d && d > Date.now() ? d.toLocaleDateString('pt-BR') : 'hoje';
       n.innerHTML = `🔄 <b>Renovação da sua assinatura</b> (o Pipoca com Feijão agora recebe pela conta da empresa). <b>Nada é cobrado agora:</b> a nova assinatura começa em <b>${esc(quando)}</b>, quando a atual renovaria, e a atual é cancelada sozinha. Seu acesso continua igual.<br>🎁 <b>Escolhendo o Anual, você ganha +5 créditos no chat.</b>`; }
-    document.querySelector('#dApoio .pl-anual .plg').textContent = MIG ? '🎁 +5 créditos' : '🎁 10 créditos'; $('anualBon').hidden = !!MIG; }
+    document.querySelector('#dApoio .pl-anual .plg').textContent = MIG ? '🎁 +5 créditos' : '🎁 +5 créditos'; $('anualBon').hidden = !!MIG; }
   { const an = document.querySelector('#dApoio input[name="plano"][value="anual"]'); if (an) { an.checked = true; mostraPlano(); } } // abre sempre com o Anual marcado
   { const me = $('subMpEmail'); if (!me.value && SESSION && SESSION.user && SESSION.user.email) me.value = SESSION.user.email; me.placeholder = SESSION ? 'E-mail da sua conta do Mercado Pago' : 'E-mail da sua conta do Mercado Pago';
     // O campo do e-mail do Mercado Pago fica recolhido: só aparece para quem toca em "usa outro e-mail?" (ou já tinha trocado antes).
@@ -1521,7 +1521,7 @@ async function openWallet() {
   // 12/12/2026 (André): os créditos do mês valem até o fim do mês (não acumulam); os outros não expiram
   if (j.doMes > 0 && j.mes) { const [yy, mm] = j.mes.split('-').map(Number), ult = new Date(Date.UTC(yy, mm, 0)).getUTCDate(); h += `<p class="msg wmes">📆 ${j.doMes} ${j.doMes === 1 ? 'crédito do mês vale' : 'créditos do mês valem'} até ${ult}/${String(mm).padStart(2, '0')} (são usados primeiro). Os outros não expiram.</p>`; }
   h += `<p class="msg" style="margin:0">Seus créditos são conquistados aqui dentro${(j.packs || []).length ? ' (e, se tiver pressa, dá para comprar um pacote)' : ''}. Cada filme indicado pelo chat usa 1 crédito; perguntas e dúvidas não gastam. Os créditos do mês valem até o fim do mês; os outros não expiram.</p>`;
-  if (!j.sub) h += `<div class="wref"><p><b>Ganhar créditos é um benefício de assinante.</b> Assinando, você recebe ${RWD.gift} créditos de presente (${RWD.gift + (RWD.anual || 0)} no plano Anual)${RWD.mensal ? ` e mais ${RWD.mensal} todo mês` : ''} e passa a ganhar mais participando.</p><button type="button" class="ok wide" data-paywall>⭐ Conhecer a assinatura</button></div>`;
+  if (!j.sub) h += `<div class="wref"><p><b>Ganhar créditos é um benefício de assinante.</b> Assinando, você recebe ${RWD.mensal || 3} créditos todo mês${RWD.anual ? ` (e ${RWD.anual} de bônus no plano Anual)` : ''} e passa a ganhar mais participando.</p><button type="button" class="ok wide" data-paywall>⭐ Conhecer a assinatura</button></div>`;
   h += `<h4>Como ganhar créditos</h4><ul class="wrules">${j.rules.map((r) => r.v ? `<li title="${esc(r.t)}"><i aria-hidden="true">${r.i || ''}</i><b>+${r.v}</b><span>${esc(r.s)}</span></li>` : `<li class="wrt"><span>${esc(r.t)}</span></li>`).join('')}<li class="wsoon"><i aria-hidden="true">✨</i><b>Em breve</b><span>novas formas de ganhar</span></li></ul>`;
   h += `<p class="msg wmuda" style="margin:6px 0 0;font-size:12.5px">ℹ️ As regras e os valores para ganhar créditos podem mudar. Créditos que você já ganhou continuam na sua carteira.</p>`;
   if (j.ref) {

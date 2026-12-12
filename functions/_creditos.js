@@ -19,7 +19,7 @@ export const vendaAtiva = (env) => String(env.CREDITOS_VENDA_DESLIGADA || '') !=
 export const meioCreditos = (env) => (String(env.CREDITOS_MEIO || '').toLowerCase() === 'pix' ? 'pix' : 'cartao');
 
 export const REWARDS = {
-  GIFT: 5,            // presente de boas-vindas da assinatura (uma vez; 12/12/2026, André: era 10)
+  GIFT: 0,            // 12/12/2026 (André): não há presente ao assinar, só o bônus do Anual (era 10, depois 5)
   FIRST_REVIEW: 2,    // 12/12/2026 (André): bônus da 1ª resenha com no mínimo FIRST_REVIEW_LINHAS linhas (era 3), além do REVIEW
   FIRST_REVIEW_LINHAS: 7,
   REFERRAL: 10,       // amigo indicado que assina, com o 1º pagamento confirmado (era 15; André, 09/12/2026)
@@ -40,10 +40,10 @@ export const REWARDS = {
 
 // O que a plataforma divulga (a recompensa por HYPAR fica de fora de propósito).
 export const PUBLIC_RULES = [
-  { k: 'presente', i: '🎁', v: REWARDS.GIFT, s: 'Ao assinar', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` },
+  ...(REWARDS.GIFT > 0 ? [{ k: 'presente', i: '🎁', v: REWARDS.GIFT, s: 'Ao assinar', t: `🎁 Presente de assinante: +${REWARDS.GIFT} créditos ao assinar` }] : []),
   { k: 'mensal', i: '📆', v: REWARDS.MENSAL, s: 'Todo mês (valem até o fim do mês)', t: `📆 Todo mês de assinatura ativa: +${REWARDS.MENSAL} créditos, que valem até o fim do mês (não acumulam)` },
   ...(REWARDS.DIA1 > 0 ? [{ k: 'dia1', i: '⚡', v: REWARDS.DIA1, s: `Assinou até ${REWARDS.DIA1_H} h depois da trilha`, t: `⚡ Assinou até ${REWARDS.DIA1_H} horas depois de fazer a trilha: +${REWARDS.DIA1} créditos extras (uma vez)` }] : []),
-  { k: 'anual', i: '📅', v: REWARDS.ANUAL, s: 'Bônus no plano Anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos extras ao assinar (${REWARDS.GIFT + REWARDS.ANUAL} no total com o presente)` },
+  { k: 'anual', i: '📅', v: REWARDS.ANUAL, s: 'Bônus ao assinar o Anual', t: `📅 Plano Anual: +${REWARDS.ANUAL} créditos de bônus ao assinar (uma vez)` },
   ...(REWARDS.FIRST_REVIEW > 0 ? [{ k: 'resenha', i: '✍️', v: REWARDS.FIRST_REVIEW, s: `Sua 1ª resenha (mín. ${REWARDS.FIRST_REVIEW_LINHAS} linhas)`, t: `✍️ Sua primeira resenha na comunidade, com no mínimo ${REWARDS.FIRST_REVIEW_LINHAS} linhas: +${REWARDS.FIRST_REVIEW} créditos` }] : []),
   ...(REWARDS.REVIEW > 0 ? [{ k: 'resenhas', i: '📝', v: REWARDS.REVIEW, s: 'Cada resenha publicada', t: `📝 Cada resenha publicada (uma por filme): +${REWARDS.REVIEW} créditos` }] : []),
   ...(CONVERSA ? [{ k: 'discussao', i: '💬', v: REWARDS.DISCUSSION, s: `Discussão sua com ${REWARDS.DISCUSSION_PEOPLE} pessoas comentando`, t: `💬 Cada discussão sua que receber comentários de ${REWARDS.DISCUSSION_PEOPLE} pessoas diferentes: +${REWARDS.DISCUSSION} créditos` }] : []), // 10/12/2026: sem discussões por enquanto (CONVERSA em _comunidade.js)

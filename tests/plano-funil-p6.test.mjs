@@ -25,7 +25,7 @@ ok(!calls.some(([fn]) => fn === 'grant_credits'), 'quem não assina não recebe'
 ok(C.PUBLIC_RULES.some((r) => r.k === 'mensal' && r.v === 3), 'regra pública na carteira');
 ok(/chatStatus\(env, user\); await checkRewards/.test(fs.readFileSync(ROOT + 'functions/api/carteira.js', 'utf8')), 'também entra ao abrir a carteira');
 const H = fs.readFileSync(ROOT + 'public/index.html', 'utf8'), T = fs.readFileSync(ROOT + 'public/termos.html', 'utf8'), F = fs.readFileSync(ROOT + 'functions/_fdc.js', 'utf8');
-ok(/com o curador \+ 3 todo mês/.test(H) && /3 a cada mês de assinatura ativa/.test(T) && /Créditos do mês: \+\$\{REWARDS\.MENSAL\}/.test(F), 'planos, Termos e chat explicam a cota mensal');
+ok(/com o curador todo mês/.test(H) && /3 a cada mês de assinatura ativa/.test(T) && /Créditos do mês: \+\$\{REWARDS\.MENSAL\}/.test(F), 'planos, Termos e chat explicam a cota mensal');
 ok(!/pagamento é no Pix/.test(F) && /no cartão de crédito, pelo Mercado Pago \(não há Pix\)/.test(F), 'o chat não diz mais que a compra de créditos é no Pix');
 console.log(f ? `\n${f} falha(s)` : '\nTudo certo.');
 process.exit(f ? 1 : 0);

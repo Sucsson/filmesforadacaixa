@@ -3,7 +3,7 @@ import fs from 'fs';
 let ok = 0, bad = 0; const t = (c, m) => { c ? ok++ : bad++; console.log((c ? '✅ ' : '❌ ') + m); };
 const C = await import('../functions/_creditos.js');
 const R = C.REWARDS;
-t(R.GIFT === 5 && R.ANUAL === 5 && R.MENSAL === 3 && R.REVIEW === 0 && R.FIRST_REVIEW === 2 && R.FIRST_REVIEW_LINHAS === 7 && R.REFERRAL === 10 && R.DIA1 === 0, 'assinar +5, Anual +5, mês +3, só a 1ª resenha de 7+ linhas +2, amigo +10, sem bônus de 1º dia');
+t(R.GIFT === 0 && R.ANUAL === 5 && R.MENSAL === 3 && R.REVIEW === 0 && R.FIRST_REVIEW === 2 && R.FIRST_REVIEW_LINHAS === 7 && R.REFERRAL === 10 && R.DIA1 === 0, 'sem presente ao assinar, Anual +5, mês +3, só a 1ª resenha de 7+ linhas +2, amigo +10, sem bônus de 1º dia');
 t(Object.values(C.PACOTES).length === 1 && C.PACOTES.c10.qty === 10 && C.PACOTES.c10.valor === 12.9, 'oferta única: 10 créditos por R$ 12,90');
 const curta = 'Gostei muito do filme, recomendo.';
 const longa = 'Um filme que começa como comédia e vira outra coisa no meio do caminho. '.repeat(6);
