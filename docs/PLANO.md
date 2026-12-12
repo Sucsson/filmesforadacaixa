@@ -624,3 +624,4 @@ Versão nova do plano do funil: resgate progressivo dos 3 ingressos, maratona de
 - 12/12/2026 (André): topo logado: nome do usuário com espaço da borda do painel (depois de tirar a bolinha).
 - 12/12/2026 (André): compra no cartão com 2 pacotes: 5 créditos por R$ 9,90 e 10 por R$ 12,90. Carteira, abaixo de "Quer agilizar?": "Se você é um cinéfilo contumaz e não quer esperar o próximo mês, compre um pacote:".
 - 12/12/2026: Painel (Créditos) mostra os valores atuais: mês +3 (expiram), 1ª resenha de 7+ linhas +2, Anual +5, sem presente; pacotes 5 por R$ 9,90 e 10 por R$ 12,90.
+- 12/12/2026 (André): chat: some o rótulo "Pipoca:" (ou "Curador:", "PCF:") que a IA às vezes punha no começo da resposta; também no histórico já gravado.
