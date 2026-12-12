@@ -29,7 +29,8 @@ export const PLATAFORMAS = ['Netflix', 'Prime Video', 'HBO Max', 'Disney+', 'App
   // lista de busca do pedido padrão (André, 08/12/2026)
   'Claro video', 'MovieSaints', 'DOCSVILLE', 'DocAlliance Films', 'True Story', 'Eventive', 'Pijama Films', 'Lente Curta+', 'Takflix',
   'Dekkoo', 'Kocowa', 'Hoichoi', 'Sun Nxt', 'Tencent Video', 'Shahid VIP', 'Curiosity Stream', 'Magellan TV', 'Revry', 'WOW Presents Plus',
-  'BroadwayHD', 'GOSPEL PLAY', 'KableOne', 'FOUND TV', 'MovieMe', 'Filmzie', 'Artify', 'CaixaForum+', 'TV Brasil Play', 'JustWatch TV'];
+  'BroadwayHD', 'GOSPEL PLAY', 'KableOne', 'FOUND TV', 'MovieMe', 'Filmzie', 'Artify', 'CaixaForum+', 'TV Brasil Play', 'JustWatch TV',
+  'Retina Latina'];
 export const TIPOS = ['assinatura', 'aluguel', 'compra', 'gratis', 'anuncios'];
 export const ESTADOS = {
   confirmado: 'Confirmado', nao_confirmado: 'Não encontrado em nenhuma plataforma', pendente: 'Pendente',
