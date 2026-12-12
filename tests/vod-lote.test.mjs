@@ -22,6 +22,7 @@ const f = card.querySelector('.vfind'); f.value = 'F44'; f.dispatchEvent(new w.E
 t(vis('#vodList li').length === 1, 'a busca acha também os filmes ocultos'); f.value = ''; f.dispatchEvent(new w.Event('input'));
 t(vis('#vodList li').length === 40 && !card.querySelector('.vmore').hidden, 'limpar a busca volta ao limite');
 t(!card.querySelector('.vodt button[data-f="ci18"]'), 'quadro "+18" saiu do mapa (11/12/2026)');
+t(!card.querySelector('.vodt button[data-f="div"]'), 'sem divergência de onde assistir, o quadro "divergentes" não aparece (11/12/2026)');
 // Fora do Brasil sem país e plataforma
 card.querySelector('.vodt button[data-f="nao_confirmado"]').click();
 const bx = card.querySelector('#vodList [data-titulo]'); bx.querySelector('[data-a="fora"]').click(); await new Promise((r) => setTimeout(r, 30));

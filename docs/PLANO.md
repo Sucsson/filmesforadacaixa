@@ -608,3 +608,4 @@ Versão nova do plano do funil: resgate progressivo dos 3 ingressos, maratona de
 
 - 11/12/2026 (André): no mapa "Onde assistir" do Painel saíram os quadros "apenas 1 IA identificou (conferir)" e "🔞 marcados como +18". Os filmes de "só 1 IA" agora entram em "divergentes (conferir)", com a etiqueta "só 1 IA". Também saiu o exemplo do campo "Nome no Brasil".
 - 11/12/2026 (André): "Onde assistir" de filme sem plataforma agora diz "Ainda não encontramos este filme em plataformas oficiais." e, para quem está logado, "Achou em algum lugar oficial? Avise a gente" (abre o Sugerir correção). Os filmes continuam no catálogo; nunca indicar YouTube não oficial.
+- 11/12/2026 (André): saiu do mapa o quadro "divergentes (conferir)" (os 21 eram conferências de classificação +18). O quadro só volta sozinho se uma pesquisa nova de onde assistir deixar filme divergente.
