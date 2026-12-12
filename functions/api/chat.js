@@ -360,8 +360,8 @@ export const onRequestPost = async ({ request, env, waitUntil }) => {
   reply = reply.replace(/\n?ALERTA:\s*abuso\s*/gi, '').trim();
   // Pergunta para entender melhor o pedido: não cobra (só uma vez seguida, para não virar conversa de graça).
   const clarify = /ESCLARECER:\s*sim/i.test(reply) && !ids.length;
-  reply = reply.replace(/\n?[ \t]*\**ESCLARECER\**:[^\n]*/gi, '').trim();
-  reply = semRotulo(reply); // 12/12/2026: a IA às vezes começava com "Pipoca:" // 12/12/2026: some com qualquer valor ("sim", "não")
+  reply = reply.replace(/\n?[ \t]*\**ESCLARECER\**:[^\n]*/gi, '').trim(); // 12/12/2026: some com qualquer valor ("sim", "não")
+  reply = semRotulo(reply); // 12/12/2026: a IA às vezes começava com "Pipoca:"
   // Resposta só sobre o funcionamento do Pipoca com Feijão (marcada para o aviso no site; não indica filme, então não cobra).
   const fdc = /TIPO:\s*fdc/i.test(reply) && !ids.length;
   reply = reply.replace(/\n?TIPO:\s*\w+\s*/gi, '').trim();
