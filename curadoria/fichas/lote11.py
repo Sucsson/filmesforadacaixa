@@ -1,0 +1,4 @@
+F = {
+508: dict(cl="romance e drama leve, com tom agridoce e esperançoso", ri="moderado", av="gravidez inesperada, temas de maternidade, linguagem leve", co="sozinho ou a dois", pq="quem gosta de histórias de 'e se' sobre escolhas de vida e de romances suaves", nq="quem quer trama complexa ou reviravoltas", pa="Questão de Tempo, Efeito Borboleta", cf="média"),
+509: dict(cl="ficção científica épica, emotiva e grandiosa", ri="moderado, com momentos de tensão intensa", av="tensão, perda e cenas de perigo no espaço", co="sozinho, com a família ou com amigos", pq="quem gosta de ficção científica grande, de ciência e de histórias sobre pais e filhos", nq="quem quer um filme curto e leve ou não gosta de ciência", pa="2001: Uma Odisseia no Espaço, A Chegada, Gravidade", tr="Hans Zimmer, com órgão de tubos marcante", cf="alta"),
+}

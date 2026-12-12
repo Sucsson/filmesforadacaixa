@@ -3006,5 +3006,17 @@ export default {
 "el": "Jimmy Tatro; Tyler Alvarez",
 "cu": "É uma paródia dos documentários policiais de true crime, produzida pela Netflix.",
 "cf": "média"
+},
+"Como Seria se…? (2022)": {
+"di": "Wanuri Kahiu",
+"el": "Lili Reinhart; Danny Ramirez; Aisha Dee; Luke Wilson; Nia Long",
+"cf": "média"
+},
+"Interestelar (2014)": {
+"di": "Christopher Nolan",
+"ro": "Jonathan Nolan e Christopher Nolan",
+"el": "Matthew McConaughey; Anne Hathaway; Jessica Chastain; Michael Caine; Mackenzie Foy",
+"pr": "Oscar de Efeitos Visuais",
+"cu": "O físico Kip Thorne foi consultor científico do filme."
 }
 };
