@@ -1246,7 +1246,7 @@ function chDrawLog() {
   CHM.forEach((m, i) => {
     if (i && (m.conv || null) !== last && (m.conv || last)) chSay('a', 'Nova conversa', 'sep');
     last = m.conv || null;
-    chSay(m.role === 'user' ? 'u' : 'a', m.role === 'user' ? esc(m.content) : md(String(m.content || '').replace(/\n?[ \t]*\**ESCLARECER\**:[^\n]*/gi, '').trim())); // 12/12/2026: conversas antigas sem a linha de controle (m.films || []).forEach(chFilm);
+    chSay(m.role === 'user' ? 'u' : 'a', m.role === 'user' ? esc(m.content) : md(String(m.content || '').replace(/\n?[ \t]*\**ESCLARECER\**:[^\n]*/gi, '').trim())); (m.films || []).forEach(chFilm); // 12/12/2026: conversas antigas sem a linha de controle
   });
   if (CHM.length && !convMsgs().length) chSay('a', 'Nova conversa', 'sep');
   $('chSug').hidden = convMsgs().length > 0;
